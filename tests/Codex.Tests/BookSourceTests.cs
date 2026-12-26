@@ -311,7 +311,7 @@ public partial class BookSourceTests : IClassFixture<RavenDbFixture>
         var id = "book-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
         {
-            Id = id,
+            Id = id, BookTemplate = "classic",
             Name = "Ashfall",
             SystemId = "srd5e",
             OwnerId = DmUser,

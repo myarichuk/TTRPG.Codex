@@ -19,7 +19,7 @@ public class BookDraftDocument
     /// <summary>Bounds that hold whatever is posted: a chapter's text, the GM's stylesheet, the number of chapters.</summary>
     public const int MaxChapterChars = 400_000;
     public const int MaxCssChars = Codex.Core.Book.BookCss.MaxLength;
-    public const int MaxChapters = 40;
+    public const int MaxChapters = 80;
 
     /// <summary>Languages a draft can be made in: the app's own. Anything else posted as a language is refused before it reaches an id.</summary>
     public static readonly IReadOnlySet<string> Languages = new HashSet<string>(["en", "ru", "he"], StringComparer.Ordinal);
@@ -43,6 +43,10 @@ public class BookDraftDocument
 
     /// <summary>The GM's own stylesheet, applied after the theme (cleaned on the way out, as the book's custom CSS always is).</summary>
     public string Css { get; set; } = string.Empty;
+
+    /// <summary>The template the chapters were last laid out by (<see cref="Codex.Core.Book.BookTemplates"/>, docs/BOOK_EXPORT.md 57). Null in a
+    /// draft stored before there were any, which is a classic one, until it is next opened.</summary>
+    public string? Template { get; set; }
 
     /// <summary>The chapters' section ids, in book order.</summary>
     public List<string> Chapters { get; set; } = new();
@@ -168,7 +172,9 @@ public enum BookDraftSave
 }
 
 /// <summary>What the follow pass did: chapters made to follow the campaign without asking (they were never edited), added and removed.</summary>
-public sealed record BookDraftFollowed(int Updated, int Added, int Removed);
+/// <param name="Switched">The book was laid out by another template: the GM's edits went with their entries (<see cref="BookDraftCarry"/>).</param>
+/// <param name="Kept">How many chapters of the GM's own were made for what had no place in it.</param>
+public sealed record BookDraftFollowed(int Updated, int Added, int Removed, bool Switched = false, int Kept = 0);
 
 public partial interface IBookDraftRepository
 {
@@ -176,7 +182,8 @@ public partial interface IBookDraftRepository
     Task<BookDraft?> GetAsync(CampaignAccess dm, string edition, string language);
 
     /// <summary>Makes the draft from <paramref name="generated"/> if there is none; returns the draft either way (null when not allowed).</summary>
-    Task<BookDraft?> CreateAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated, string pageSize = "Letter");
+    Task<BookDraft?> CreateAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated, string pageSize = "Letter",
+        string template = Codex.Core.Book.BookTemplates.Classic);
 
     /// <summary>The GM's own text for a chapter, saved only while the chapter is still at <paramref name="version"/>.</summary>
     Task<(BookDraftSave Result, int Version)> SaveChapterAsync(CampaignAccess dm, string edition, string language, string section, string markdown, int version);
@@ -198,9 +205,11 @@ public partial interface IBookDraftRepository
     /// <summary>
     /// Makes the draft follow the campaign where nobody edited it: a chapter whose text is still its base takes the generated text, a chapter
     /// the campaign has newly is added in its place, and a chapter the campaign no longer has is removed if it was never edited. An edited
-    /// chapter is never touched here; it gets the notice instead.
+    /// chapter is never touched here; it gets the notice instead. When <paramref name="template"/> is not the one the draft was laid out by, the
+    /// chapters are laid out anew and the GM's edits go with their entries (<see cref="BookDraftCarry"/>).
     /// </summary>
-    Task<BookDraftFollowed?> FollowAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated);
+    Task<BookDraftFollowed?> FollowAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated,
+        string template = Codex.Core.Book.BookTemplates.Classic);
 
     /// <summary>The GM's own chapters, in the draft's order, each with the chapter it follows: what the contents list of them. Empty when there
     /// are none, there is no draft, or the caller is not the campaign's GM now.</summary>
@@ -267,7 +276,8 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         return new BookDraft(draft, chapters);
     }
 
-    public async Task<BookDraft?> CreateAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated, string pageSize = "Letter")
+    public async Task<BookDraft?> CreateAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated, string pageSize = "Letter",
+        string template = Codex.Core.Book.BookTemplates.Classic)
     {
         if (await GmAsync(dm, edition, language) is not { } now) return null;
         if (generated.Count > BookDraftDocument.MaxChapters || generated.Any(g => !BookDraftDocument.IsSection(g.Section) || BookDraftDocument.IsOwn(g.Section)) || generated.DistinctBy(g => g.Section).Count() != generated.Count)
@@ -286,7 +296,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         var draft = new BookDraftDocument
         {
             Id = id, CampaignId = now.CampaignId, Edition = edition, Language = language, PageSize = Paper(pageSize), CreatedBy = now.UserId,
-            Theme = Codex.Core.Book.BookDraftThemes.Default.Id,
+            Theme = Codex.Core.Book.BookDraftThemes.Default.Id, Template = template,
             Chapters = generated.Select(g => g.Section).ToList()
         };
         // A changeVector of "" means "this id must not exist yet": two tabs making the same draft at once make it once.
@@ -410,7 +420,8 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         }
     }
 
-    public async Task<BookDraftFollowed?> FollowAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated)
+    public async Task<BookDraftFollowed?> FollowAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<BookDraftGenerated> generated,
+        string template = Codex.Core.Book.BookTemplates.Classic)
     {
         if (await GmAsync(dm, edition, language) is not { } now) return null;
         if (generated.Any(g => !BookDraftDocument.IsSection(g.Section) || BookDraftDocument.IsOwn(g.Section)) || generated.DistinctBy(g => g.Section).Count() != generated.Count) return null;
@@ -423,7 +434,22 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             var wanted = generated.ToDictionary(g => g.Section, StringComparer.Ordinal);
             int updated = 0, added = 0, removed = 0;
             var at = DateTime.UtcNow;
+            if ((draft.Document.Template ?? Codex.Core.Book.BookTemplates.Classic) != template)
+            {
+                var moved = await SwitchAsync(session, now, draft, generated, template, at);
+                try
+                {
+                    await session.SaveChangesAsync();
+                    return moved;
+                }
+                catch (ConcurrencyException) when (attempt < MaxAttempts)
+                {
+                    continue;
+                }
+            }
 
+            var recorded = draft.Document.Template != null;
+            draft.Document.Template = template;
             foreach (var chapter in draft.Chapters)
             {
                 if (wanted.TryGetValue(chapter.Section, out var g))
@@ -475,10 +501,10 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             // The campaign's chapters stand in the order the generator gives them now (a newer generator may order them differently). A chapter
             // it does not make (the GM's own, or an edited one the campaign no longer has) stays behind the chapter it stood behind.
             var ordered = Ordered(draft.Document.Chapters, generated);
-            var moved = !ordered.SequenceEqual(draft.Document.Chapters, StringComparer.Ordinal);
-            if (moved) draft.Document.Chapters = ordered;
-            if (updated + added + removed == 0 && !moved) return new BookDraftFollowed(0, 0, 0);
-            if (added + removed > 0 || moved)
+            var reordered = !ordered.SequenceEqual(draft.Document.Chapters, StringComparer.Ordinal);
+            if (reordered) draft.Document.Chapters = ordered;
+            if (updated + added + removed == 0 && !reordered && recorded) return new BookDraftFollowed(0, 0, 0);
+            if (added + removed > 0 || reordered)
             {
                 draft.Document.Version++;
                 draft.Document.UpdatedAt = at;
@@ -494,6 +520,70 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
                 // A tab saved a chapter in between: read again, and that chapter may now count as edited.
             }
         }
+    }
+
+    // Every chapter as the new template makes it, with the GM's edits where their entries are now; the GM's own chapters stay behind what they
+    // stood behind, and what found no place becomes one of them.
+    private static async Task<BookDraftFollowed> SwitchAsync(Raven.Client.Documents.Session.IAsyncDocumentSession session, CampaignAccess now, BookDraft draft,
+        IReadOnlyList<BookDraftGenerated> generated, string template, DateTime at)
+    {
+        var document = draft.Document;
+        var stored = draft.Chapters.ToDictionary(c => c.Section, StringComparer.Ordinal);
+        var carried = BookDraftCarry.Into(draft.Chapters.Where(c => !BookDraftDocument.IsOwn(c.Section) && !Untouched(c)), generated);
+        int updated = 0, added = 0, removed = 0;
+        foreach (var kept in carried.Kept)
+        {
+            var section = BookDraftDocument.NewOwn();
+            var title = Clip(kept.Title, BookDraftDocument.MaxTitleChars);
+            var own = new BookDraftChapter
+            {
+                Id = BookDraftDocument.ChapterIdFor(now.CampaignId, document.Edition, document.Language, section), CampaignId = now.CampaignId, Section = section,
+                Title = title, Markdown = Fit(OwnText(section, title) + "\n" + kept.Text.Trim('\n') + "\n"), UpdatedBy = now.UserId
+            };
+            await session.StoreAsync(own, string.Empty, own.Id);
+            document.Chapters.Insert(document.Chapters.IndexOf(kept.From) + 1, section);
+        }
+
+        for (var i = 0; i < generated.Count; i++)
+        {
+            var g = generated[i];
+            if (!stored.TryGetValue(g.Section, out var chapter))
+            {
+                chapter = NewChapter(now, document.Edition, document.Language, g);
+                await session.StoreAsync(chapter, string.Empty, chapter.Id);
+                var before = generated.Take(i).Select(p => document.Chapters.IndexOf(p.Section)).Where(x => x >= 0).DefaultIfEmpty(-1).Max();
+                document.Chapters.Insert(before + 1, g.Section);
+                added++;
+            }
+            else
+            {
+                chapter.Base = Fit(g.Markdown);
+                chapter.BaseKey = g.Key;
+                chapter.Title = Clip(g.Title, 200);
+                // The version before belongs to the other layout: undoing to it would bring back entries that are now in other chapters.
+                (chapter.KeptKey, chapter.PreviousMarkdown, chapter.PreviousBase, chapter.PreviousBaseKey, chapter.PreviousAt) = (null, null, null, null, null);
+                updated++;
+            }
+
+            chapter.Markdown = Fit(carried.Texts.GetValueOrDefault(g.Section) ?? g.Markdown);
+            chapter.Version++;
+            chapter.UpdatedAt = at;
+            chapter.UpdatedBy = now.UserId;
+        }
+
+        var wanted = generated.Select(g => g.Section).ToHashSet(StringComparer.Ordinal);
+        document.Chapters = Ordered(document.Chapters, generated);
+        foreach (var chapter in draft.Chapters.Where(c => !wanted.Contains(c.Section) && !BookDraftDocument.IsOwn(c.Section)))
+        {
+            session.Delete(chapter);
+            document.Chapters.Remove(chapter.Section);
+            removed++;
+        }
+
+        document.Template = template;
+        document.Version++;
+        document.UpdatedAt = at;
+        return new BookDraftFollowed(updated, added, removed, true, carried.Kept.Count);
     }
 
     /// <summary>The draft's chapters with the generated ones in the generator's order; each of the others follows the generated chapter it

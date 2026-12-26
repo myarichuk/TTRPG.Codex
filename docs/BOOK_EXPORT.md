@@ -2764,7 +2764,7 @@ after a marker, at any level.
 A new one holds the chapter block around its title and nothing else. It has no generated text (`Base` and `BaseKey` empty), so it never follows,
 is never Stale, Edited or Gone (`BookDraftChapterView.Own`), and Regenerate and Keep are refused for it. It is a chapter of the draft like any
 other, so the Markdown file, the PDF, Fit pages, a player's copy and the leak check have it with no code of their own. Only the campaign's GM, as
-the store reads the campaign now; a generated chapter is never renamed, moved or deleted this way; the draft holds 40 chapters at most.
+the store reads the campaign now; a generated chapter is never renamed, moved or deleted this way; the draft holds 80 chapters at most (40 until 57).
 - **The contents list it** where it stands: `BookDraftWriter.Generate(..., own)` takes the own chapters' ids, titles and the chapter each follows
   (`BookDraftOwn`). This is the one input of the generator that is not the campaign's, so adding, renaming, moving or deleting one moves the front
   pages' key: unedited front pages follow, edited ones show Stale. **The leak check generates without them** (`GenerateAsync(withOwn: false)`): a
@@ -3064,3 +3064,63 @@ off with `.page { --book-flow: pages; }`.
 instead of leaving a hole. In Ashen Vellum a chapter without a picture has its title on a ragged iron band (a clip path, so it prints as a shape).
 
 **Tests.** `BookSourceTests.V5`; `BookDraftPdfTests.ShortChapters_ShareAPage_UnlessTheyHaveAPictureOrTheGmSaysNo`.
+
+## 57. Templates, and the World book (2026-12-26)
+
+The user: books for a railroad, a sandbox, a one-shot and an investigation want different layouts; today's default is "iffy", so a different one;
+lore should feed the book; a template per campaign that the book can override. The first of them is the **World book**, which is now the default.
+(Planned next: "seems thin" marks and AI writing; chapters and an Adventure path; the others.)
+
+**Templates** (`BookTemplates`): `world`, and `classic`, the shape of 51 and 56, shown as "Reference book". A template says which chapters there are
+and what stands beside what; the theme (41.10) says how it looks. `BookSource.Template` carries it, set by `BookSourceReader`, so everything that
+compiles a source (the draft, the slots, the art director, the leak check, a player's copy) lays it out alike.
+
+**The setting.** `CampaignDocument.BookTemplate` (Settings, `settings-book-template`; null is Automatic, today the World book) and one override for
+each edition, `BookTemplateGm` and `BookTemplateParty` (the book's toolbar, `book-draft-template`; null is "Same as campaign"). The override is
+the edition's, so its three languages share it.
+
+**The World book** (`BookCompiler.World.cs`), in this order:
+
+- **Introduction**: the campaign's own words, then one paragraph written by code from what the book holds (`BookComposer.Introduction`). A part the
+  campaign has nothing of is not mentioned. The story so far and the lore of the world at large join it when they are under 400 characters.
+- **A chapter for each region** (`region-` and the region's slot key): its lore, its map, What is going on (its quests, then its factions), its
+  places, each with its lore, map, people, pages and prepared encounters, and the places inside it one level down; then the people met in several
+  of its places. A region with under 400 characters shares the chapter Elsewhere (`gazetteer`), as do the smallest beyond 24 regions.
+- **Compendium**, **Lore**, **The story so far**, **Appendix: Cast**, **Appendix: Homebrew**: what belongs to no one region.
+
+**Where a thing stands** (`WorldPlan`). A place whose text mentions someone, or an encounter there with them in it, settles it. Only when no place
+does is it read from their own text and the facts about them, because a life story names places its owner is not in. One place: there. A room and
+the house around it: the room. Several places of a region: the region. Several regions, or none: the back. In a book of one region its quests and
+factions are always there. A fact stands with the place it mentions, or else with the one person or page it is about. Only links count
+(`[[place:…]]`, `[[actor:…]]`, `[[Page]]`), never a name in plain text.
+
+**Party edition.** Placement is read from the party's own texts, never from `RelatedEntityIds` or `WikiPageDocument.Links`: those were collected
+from the whole text, secret blocks included, so placing by them would tell what a secret says. A page about someone the party has not met stays in
+the Compendium. Prepared encounters are read for the GM edition only. Maps come through the map repository as the reader's own access, so the
+party's has only those shown to players.
+
+**Maps** are entries of a kind of their own: the picture whole (`{{place,map`), up to the size a map may have, read last so that they never cost
+another picture its place, and no slot, so nothing is drawn or put over them.
+
+**Changing template** (`FollowAsync` with another template, `BookDraftCarry`). Entry keys are the same in every template, so an entry the GM
+rewrote replaces the generated one wherever it is now, its headings moved to that level; one they deleted stays deleted; a chapter's opening goes to
+the chapter of the same id, and a region's between its chapter and its entry; the front pages keep the GM's words around the new contents. What has
+no place becomes a chapter of the GM's own. The versions kept for Undo are dropped, because they belong to the other layout. A line in the book
+(`book-draft-template-note`) says it happened.
+
+**Books from before.** A draft with no edits follows into the World book. One the GM edited, or added a chapter to, keeps its shape: the first time
+it is opened its edition is set to `classic` (`BookDrafts.KeepShapeAsync`), where the toolbar shows it. That happens once: such a draft has no
+`Template`, opening it writes one, and after that "Same as campaign" is the GM's own choice, also for an edited book. The classic output did not change, so
+`BookDraftWriter.Version` stays `book-draft/v5` and no edited chapter turns stale.
+
+**Also.** A draft may hold 80 chapters. An entry with nothing said of it keeps its heading when something stands under it, and "Also mentioned" is
+written at the end of the place the names belong to. A player's copy (45) finds an entry wherever the party's book has it. In `pack` (56), an
+entry with a portrait is held together before the page is measured, not after: together it can take more room, and a chapter that had just fitted
+under it was cut off.
+
+**Known limits.** An entry whose place changes because the campaign did (someone is now met in two places) moves chapters: the edited chapter shows
+the usual notice, and until it is brought up to date the entry is in both. Names in plain text place nothing. The Russian and Hebrew words are
+model-written.
+
+**Tests.** `BookWorldTests` (order, placement, the party, maps, 120 regions, the introduction in three languages, edits there and back),
+`BookTemplateStoreTests` (setting, override, a book from before, the GM's own chapters), `BookDraftE2ETests.AnEditedBook_…` (the picker, there and back), `BookDraftPdfTests.APortraitOnAFullPage_CutsNothingOff`.

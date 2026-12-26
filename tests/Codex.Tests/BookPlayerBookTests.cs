@@ -48,7 +48,7 @@ public class BookPlayerBookTests : IClassFixture<RavenDbFixture>
         var id = "pb-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
         {
-            Id = id, Name = "Saltmere", SystemId = "srd5e", OwnerId = DmUser, Description = "PUBLIC_DESCRIPTION\n\n:::for [[actor:a-mira-" + id + "]]\nA_ONLY_OVERVIEW\n:::\n\nPUBLIC_DESCRIPTION_END",
+            Id = id, BookTemplate = "classic", Name = "Saltmere", SystemId = "srd5e", OwnerId = DmUser, Description = "PUBLIC_DESCRIPTION\n\n:::for [[actor:a-mira-" + id + "]]\nA_ONLY_OVERVIEW\n:::\n\nPUBLIC_DESCRIPTION_END",
             Members =
             {
                 new CampaignMember { UserId = DmUser, Role = CampaignRole.DM }, new CampaignMember { UserId = PlayerA, Role = CampaignRole.Player },

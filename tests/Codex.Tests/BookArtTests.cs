@@ -383,7 +383,7 @@ public partial class BookArtTests : IClassFixture<RavenDbFixture>
         var id = "art-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
         {
-            Id = id, Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, HasCover = true, CoverVersion = 1,
+            Id = id, BookTemplate = "classic", Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, HasCover = true, CoverVersion = 1,
             Members = { new CampaignMember { UserId = DmUser, Role = CampaignRole.DM }, new CampaignMember { UserId = PlayerUser, Role = CampaignRole.Player } },
             ActivePacks = { "srd5e" }
         });

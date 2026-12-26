@@ -69,7 +69,7 @@ public partial class BookSourceTests
         var id = "book-app-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
         {
-            Id = id, Name = "Lone", SystemId = "srd5e", OwnerId = DmUser, Members = { new CampaignMember { UserId = DmUser, Role = CampaignRole.DM } }, ActivePacks = { "srd5e" }
+            Id = id, BookTemplate = "classic", Name = "Lone", SystemId = "srd5e", OwnerId = DmUser, Members = { new CampaignMember { UserId = DmUser, Role = CampaignRole.DM } }, ActivePacks = { "srd5e" }
         });
         var dm = new CampaignAccess(id, DmUser, CampaignRole.DM);
         await _actors.SaveAsync(new ActorDocument { Id = "a-only-pc-" + id, CampaignId = id, Name = "PUBLIC_OnlyPc", Kind = ActorKind.PlayerCharacter, OwnerUserId = PlayerUser });

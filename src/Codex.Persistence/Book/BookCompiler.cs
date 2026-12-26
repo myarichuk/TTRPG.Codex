@@ -13,175 +13,226 @@ namespace Codex.Persistence;
 /// escaped, so a character called <c>**Bob** [[actor:x]]</c> is a name, not markup. Free text (a biography, a recap) is already
 /// the campaign's Markdown and goes in as written.
 /// </summary>
-public static class BookCompiler
+public static partial class BookCompiler
 {
     public static BookDocument Compile(BookSource source, string language, BookLabels? labels = null) =>
         Compile(source, language, labels, out _);
 
     /// <summary>As <see cref="Compile(BookSource, string, BookLabels?)"/>, and says where each entry that can carry a picture has its heading:
     /// the line, counted in the chapter's own Markdown, written at the moment the heading is written. A picture is placed from this and
-    /// not by looking for the heading's text again, because a body line that reads like the heading would be found first.</summary>
+    /// not by looking for the heading's text again, because a body line that reads like the heading would be found first.
+    /// <para>The chapters are laid out as <see cref="BookSource.Template"/> says (docs/BOOK_EXPORT.md 57). An entry's key is the same in every
+    /// template, so its picture and the GM's edits find it wherever it is printed.</para></summary>
     public static BookDocument Compile(BookSource source, string language, BookLabels? labels, out IReadOnlyList<BookEntryPosition> entries)
     {
-        labels ??= new BookLabels();
-        var links = PageLinks(source);
-        var about = PagesOfEntries(source);
-        var told = about.Values.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        var chapters = new List<BookSection>();
-        var positions = new List<BookEntryPosition>();
-        var current = string.Empty;
+        var book = new Draft(source, labels ?? new BookLabels());
+        if (source.Template == BookTemplates.World) World(book);
+        else Classic(book);
+        entries = book.Positions;
+        return new BookDocument(source.Campaign.Name, source.Campaign.Tagline, language, book.Chapters, book.Labels);
+    }
+
+    // The book being written: its chapters so far, where each entry's heading is, and what every template asks of the source.
+    private sealed class Draft(BookSource source, BookLabels labels)
+    {
+        private string current = string.Empty;
         // How far into the chapter's text its lines are counted, and how many there are: text is only ever added, and counting from the top
         // at every heading made the work grow with the square of the campaign.
-        var (counted, lines) = (0, 0);
+        private int counted;
+        private int lines;
+        private int appendix;
+
+        public BookSource Source { get; } = source;
+        public BookLabels Labels { get; } = labels;
+        public Func<string, string> Links { get; } = PageLinks(source);
+        public Dictionary<string, WikiPageDocument> About { get; } = PagesOfEntries(source);
+        public List<BookSection> Chapters { get; } = [];
+        public List<BookEntryPosition> Positions { get; } = [];
 
         // The heading of an entry, and its position. The chapter is "# title", a blank line, then this builder's text: two lines in.
-        void Head(StringBuilder sb, string prefix, string name, string? kind = null, string owner = "", string sub = "", bool hasArt = false, string placement = "", string subject = "",
+        public void Head(StringBuilder sb, int level, string name, string kind, string owner, string sub = "", bool hasArt = false, string placement = "", string subject = "",
             IReadOnlyList<BookMergedEntry>? merged = null)
         {
             lines += sb.ToString(counted, sb.Length - counted).Count(c => c == '\n');
             counted = sb.Length;
             var line = 2 + lines;
-            var heading = prefix + Escape(name);
+            var heading = new string('#', level) + " " + Escape(name);
             sb.Append(heading).Append("\n\n");
-            if (kind != null) positions.Add(new BookEntryPosition(current, heading, line, kind, owner, sub, name, placement, hasArt, subject, source.Audience) { Merged = merged ?? [] });
+            Positions.Add(new BookEntryPosition(current, heading, line, kind, owner, sub, name, placement, hasArt, subject, Source.Audience) { Merged = merged ?? [] });
         }
 
-        bool Add(string id, Func<string> title, Action<StringBuilder> body)
+        // A group of entries inside a chapter (a region, a kind of page, a type of homebrew): a heading with a marker and an anchor of its
+        // own, so a merge or an AI edit takes it as a unit and the contents can point at it, but no picture's place (BookSlots.For).
+        public void Group(StringBuilder sb, int level, string label, string kind, string owner, string subject) =>
+            Head(sb, level, label, kind, owner, subject: subject);
+
+        public void Text(StringBuilder sb, string? markdown) => Paragraph(sb, Links, markdown);
+
+        public bool Add(string id, Func<string> title, Action<StringBuilder> body)
         {
             var sb = new StringBuilder();
             current = id;
             (counted, lines) = (0, 0);
             body(sb);
             if (sb.Length == 0) return false;
-            chapters.Add(new BookSection(id, "# " + Escape(title()) + "\n\n" + sb));
+            Chapters.Add(new BookSection(id, "# " + Escape(title()) + "\n\n" + sb));
             return true;
         }
 
-        // A group of entries inside a chapter (a region, a kind of page, a type of homebrew): a heading with a marker and an anchor of its
-        // own, so a merge or an AI edit takes it as a unit and the contents can point at it, but no picture's place (BookSlots.For).
-        void Group(StringBuilder sb, string label, string kind, string owner, string subject) =>
-            Head(sb, "## ", label, kind, owner, subject: subject);
-
-        // The shape of a published adventure (docs/BOOK_EXPORT.md 51): what the book is, what has happened, the world, and the people and
-        // the homebrew as appendices at the back.
-        Add("overview", () => labels.Overview, sb =>
+        // What a part of a chapter would come to, with nothing written.
+        public T Try<T>(Action<StringBuilder> body, Func<StringBuilder, IReadOnlyList<BookEntryPosition>, T> measure)
         {
-            // The tagline is on the cover: here it only stands in for a description nobody wrote.
-            Paragraph(sb, links, !string.IsNullOrWhiteSpace(source.Campaign.Description) ? source.Campaign.Description
-                : source.Campaign.Tagline.Length > 0 ? "*" + Escape(source.Campaign.Tagline) + "*" : null);
-        });
+            var sb = new StringBuilder();
+            var before = Positions.Count;
+            (counted, lines) = (0, 0);
+            body(sb);
+            var result = measure(sb, Positions.GetRange(before, Positions.Count - before));
+            Positions.RemoveRange(before, Positions.Count - before);
+            return result;
+        }
 
-        Add("chronicle", () => labels.Chronicle, sb =>
+        // The appendices are lettered in the order they are in the book: a campaign with no cast to print has its homebrew as the first.
+        public void Appendix(string id, string title, Action<StringBuilder> body)
         {
-            foreach (var session in source.Sessions)
+            if (Add(id, () => appendix < Labels.AppendixLetters.Length
+                    ? string.Format(CultureInfo.InvariantCulture, Labels.Appendix, Labels.AppendixLetters[appendix], title) : title, body))
             {
-                // Each session is an entry, so it has a scene picture's place (28.3, step 7) and is a unit of its own for AI edits.
-                Head(sb, "## ", session.Title, "scene", session.Id, placement: BookArtPlacement.Place, subject: BookSlots.SessionSubject(session.Id));
-                Paragraph(sb, links, session.Recap);
-                if (source.Audience == BookAudience.Dm && !string.IsNullOrWhiteSpace(session.DmSummary))
-                {
-                    sb.Append(":::dm\n").Append(session.DmSummary.Trim()).Append("\n:::\n\n");
-                }
+                appendix++;
             }
-        });
+        }
+    }
 
-        Add("gazetteer", () => labels.Gazetteer, sb =>
+    // The first shape (docs/BOOK_EXPORT.md 51), one chapter for each kind of thing: what the book is, what has happened, the world, and the
+    // people and the homebrew as appendices at the back.
+    private static void Classic(Draft book)
+    {
+        var (source, labels) = (book.Source, book.Labels);
+        book.Add("overview", () => labels.Overview, sb => Opening(book, sb));
+        book.Add("chronicle", () => labels.Chronicle, sb => Sessions(book, sb));
+        book.Add("gazetteer", () => labels.Gazetteer, sb =>
         {
             foreach (var region in source.Regions.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
             {
-                Group(sb, region.Name, BookEntryPosition.Region, region.Id, BookSlots.RegionSubject(region.Id));
-                foreach (var place in region.Locations)
-                {
-                    Head(sb, "### ", place.Name, "location", region.Id, place.Id, place.HasArt, BookArtPlacement.Place, BookSlots.LocationSubject(region.Id, place.Id), Merged(about.GetValueOrDefault(place.Id)));
-                    foreach (var text in Texts(place.Name, place.Description, about.GetValueOrDefault(place.Id)?.Body)) Paragraph(sb, links, text);
-                }
+                book.Group(sb, 2, region.Name, BookEntryPosition.Region, region.Id, BookSlots.RegionSubject(region.Id));
+                foreach (var place in region.Locations) Place(book, sb, 3, region, place);
             }
         });
 
-        Add("lore", () => labels.Lore, sb =>
+        book.Add("lore", () => labels.Lore, sb => Lore(book, sb, source.Facts));
+        book.Add("pages", () => labels.Pages, sb => Pages(book, sb, 2, "pages", source.Wiki));
+        book.Appendix("cast", labels.Cast, sb =>
         {
-            // Each fact is a paragraph and its details follow as they were written: a secret block inside them must keep its own
-            // lines, or its marker stops being a marker and prints.
-            // A fact with no details is a sentence, not a heading: one of many is a line of a list, a lone one the chapter's text.
-            foreach (var fact in source.Facts)
-            {
-                if (string.IsNullOrWhiteSpace(fact.Details))
-                {
-                    Paragraph(sb, links, (source.Facts.Count > 1 ? "- " : string.Empty) + Escape(fact.Summary));
-                    continue;
-                }
-
-                Paragraph(sb, links, "**" + Escape(fact.Summary) + "**");
-                Paragraph(sb, links, fact.Details);
-            }
+            foreach (var one in Cast(source)) Person(book, sb, 2, one);
         });
-
-        Add("pages", () => labels.Pages, sb =>
-        {
-            // By the wiki's kinds, what the party is to do first: quests, who is behind them, who and where, and the rest.
-            (WikiPageKind Kind, string Label)[] kinds =
-            [
-                (WikiPageKind.Quest, labels.Quests), (WikiPageKind.Faction, labels.Factions), (WikiPageKind.Person, labels.People),
-                (WikiPageKind.Place, labels.Places), (WikiPageKind.General, labels.OtherPages)
-            ];
-            foreach (var (kind, label) in kinds)
-            {
-                var pages = source.Wiki.Where(p => p.Kind == kind && !told.Contains(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
-                if (pages.Count == 0) continue;
-                Group(sb, label, BookEntryPosition.Group, "pages/" + kind, BookSlots.GroupSubject("pages", kind.ToString()));
-                foreach (var page in pages)
-                {
-                    Head(sb, "### ", page.Title, "wiki", page.Id, hasArt: page.HasArt, placement: BookArtPlacement.Place, subject: BookSlots.WikiSubject(page.Id));
-                    foreach (var text in Texts(page.Title, page.Body)) Paragraph(sb, links, text);
-                }
-            }
-        });
-
-        // The appendices are lettered in the order they are in the book: a campaign with no cast to print has its homebrew as the first.
-        var appendix = 0;
-        string Lettered(string title) =>
-            appendix < labels.AppendixLetters.Length ? string.Format(CultureInfo.InvariantCulture, labels.Appendix, labels.AppendixLetters[appendix], title) : title;
-
-        if (Add("cast", () => Lettered(labels.Cast), sb =>
-            {
-                foreach (var (actor, name, copies) in Cast(source))
-                {
-                    var page = about.GetValueOrDefault(actor.Id);
-                    Head(sb, "## ", name, "portrait", actor.Id, hasArt: actor.HasPortrait, placement: BookArtPlacement.Portrait, subject: BookSlots.ActorSubject(source.Audience, actor),
-                        merged: [.. copies.Select(c => new BookMergedEntry("portrait", c.Id, BookSlots.ActorSubject(source.Audience, c))), .. Merged(page)]);
-                    // What players see of them, said to the GM as such (the draft boxes it); the party's own book just says it.
-                    var seen = actor.PublicDescription?.Trim();
-                    var texts = Texts(name, seen, actor.Biography, page?.Body);
-                    foreach (var text in texts)
-                    {
-                        Paragraph(sb, links, source.Audience == BookAudience.Dm && text == seen && !text.Contains(":::", StringComparison.Ordinal) ? ":::players\n" + text + "\n:::" : text);
-                    }
-                }
-            }))
-        {
-            appendix++;
-        }
-
-        Add("homebrew", () => Lettered(labels.Homebrew), sb =>
-        {
-            // By the system's types (its creatures, its items), each under the name the system gives it.
-            var types = source.Homebrew.GroupBy(e => e.Type.Trim(), StringComparer.OrdinalIgnoreCase)
-                .Select(g => (Type: g.Key, Label: TypeLabel(labels, g.Key), Entries: g.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList()))
-                .OrderBy(g => g.Label, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.Type, StringComparer.Ordinal);
-            foreach (var (type, label, list) in types)
-            {
-                Group(sb, label, BookEntryPosition.Group, "homebrew/" + type, BookSlots.GroupSubject("homebrew", type.ToLowerInvariant()));
-                foreach (var entry in list)
-                {
-                    Head(sb, "### ", entry.Name, "homebrew", entry.Id, hasArt: entry.HasArt, placement: BookArtPlacement.Portrait, subject: BookSlots.HomebrewSubject(entry.Id));
-                    Paragraph(sb, links, entry.Description);
-                }
-            }
-        });
-
-        entries = positions;
-        return new BookDocument(source.Campaign.Name, source.Campaign.Tagline, language, chapters, labels);
+        Homebrew(book);
     }
+
+    // What the campaign says of itself. The tagline is on the cover: here it only stands in for a description nobody wrote.
+    private static void Opening(Draft book, StringBuilder sb)
+    {
+        var campaign = book.Source.Campaign;
+        book.Text(sb, !string.IsNullOrWhiteSpace(campaign.Description) ? campaign.Description : campaign.Tagline.Length > 0 ? "*" + Escape(campaign.Tagline) + "*" : null);
+    }
+
+    // Each session is an entry, so it has a scene picture's place (28.3, step 7) and is a unit of its own for AI edits.
+    private static void Sessions(Draft book, StringBuilder sb, int level = 2)
+    {
+        foreach (var session in book.Source.Sessions)
+        {
+            book.Head(sb, level, session.Title, "scene", session.Id, placement: BookArtPlacement.Place, subject: BookSlots.SessionSubject(session.Id));
+            book.Text(sb, session.Recap);
+            if (book.Source.Audience == BookAudience.Dm && !string.IsNullOrWhiteSpace(session.DmSummary))
+            {
+                sb.Append(":::dm\n").Append(session.DmSummary.Trim()).Append("\n:::\n\n");
+            }
+        }
+    }
+
+    private static void Place(Draft book, StringBuilder sb, int level, RegionDocument region, LocationDocument place)
+    {
+        var page = book.About.GetValueOrDefault(place.Id);
+        book.Head(sb, level, place.Name, "location", region.Id, place.Id, place.HasArt, BookArtPlacement.Place, BookSlots.LocationSubject(region.Id, place.Id), Merged(page));
+        foreach (var text in Texts(place.Name, place.Description, page?.Body)) book.Text(sb, text);
+    }
+
+    // Each fact is a paragraph and its details follow as they were written: a secret block inside them must keep its own lines, or its marker
+    // stops being a marker and prints. A fact with no details is a sentence, not a heading: one of many is a line of a list, a lone one is text.
+    private static void Lore(Draft book, StringBuilder sb, IReadOnlyCollection<FactDocument> facts)
+    {
+        foreach (var fact in facts)
+        {
+            if (string.IsNullOrWhiteSpace(fact.Details))
+            {
+                book.Text(sb, (facts.Count > 1 ? "- " : string.Empty) + Escape(fact.Summary));
+                continue;
+            }
+
+            book.Text(sb, "**" + Escape(fact.Summary) + "**");
+            book.Text(sb, fact.Details);
+        }
+    }
+
+    // Wiki pages by the wiki's kinds, what the party is to do first: quests, who is behind them, who and where, and the rest.
+    private static void Pages(Draft book, StringBuilder sb, int level, string group, IEnumerable<WikiPageDocument> among, Action<WikiPageDocument>? after = null)
+    {
+        var labels = book.Labels;
+        (WikiPageKind Kind, string Label)[] kinds =
+        [
+            (WikiPageKind.Quest, labels.Quests), (WikiPageKind.Faction, labels.Factions), (WikiPageKind.Person, labels.People),
+            (WikiPageKind.Place, labels.Places), (WikiPageKind.General, labels.OtherPages)
+        ];
+        var told = book.About.Values.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var given = among.Where(p => !told.Contains(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+        foreach (var (kind, label) in kinds)
+        {
+            var pages = given.Where(p => p.Kind == kind).ToList();
+            if (pages.Count == 0) continue;
+            book.Group(sb, level, label, BookEntryPosition.Group, group + "/" + kind, BookSlots.GroupSubject(group, kind.ToString()));
+            foreach (var page in pages)
+            {
+                Page(book, sb, level + 1, page);
+                after?.Invoke(page);
+            }
+        }
+    }
+
+    private static void Page(Draft book, StringBuilder sb, int level, WikiPageDocument page)
+    {
+        book.Head(sb, level, page.Title, "wiki", page.Id, hasArt: page.HasArt, placement: BookArtPlacement.Place, subject: BookSlots.WikiSubject(page.Id));
+        foreach (var text in Texts(page.Title, page.Body)) book.Text(sb, text);
+    }
+
+    private static void Person(Draft book, StringBuilder sb, int level, (ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies) one)
+    {
+        var (actor, name, copies) = one;
+        var source = book.Source;
+        var page = book.About.GetValueOrDefault(actor.Id);
+        book.Head(sb, level, name, "portrait", actor.Id, hasArt: actor.HasPortrait, placement: BookArtPlacement.Portrait, subject: BookSlots.ActorSubject(source.Audience, actor),
+            merged: [.. copies.Select(c => new BookMergedEntry("portrait", c.Id, BookSlots.ActorSubject(source.Audience, c))), .. Merged(page)]);
+        // What players see of them, said to the GM as such (the draft boxes it); the party's own book just says it.
+        var seen = actor.PublicDescription?.Trim();
+        foreach (var text in Texts(name, seen, actor.Biography, page?.Body))
+        {
+            book.Text(sb, source.Audience == BookAudience.Dm && text == seen && !text.Contains(":::", StringComparison.Ordinal) ? ":::players\n" + text + "\n:::" : text);
+        }
+    }
+
+    // By the system's types (its creatures, its items), each under the name the system gives it.
+    private static void Homebrew(Draft book) => book.Appendix("homebrew", book.Labels.Homebrew, sb =>
+    {
+        var types = book.Source.Homebrew.GroupBy(e => e.Type.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(g => (Type: g.Key, Label: TypeLabel(book.Labels, g.Key), Entries: g.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList()))
+            .OrderBy(g => g.Label, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.Type, StringComparer.Ordinal);
+        foreach (var (type, label, list) in types)
+        {
+            book.Group(sb, 2, label, BookEntryPosition.Group, "homebrew/" + type, BookSlots.GroupSubject("homebrew", type.ToLowerInvariant()));
+            foreach (var entry in list)
+            {
+                book.Head(sb, 3, entry.Name, "homebrew", entry.Id, hasArt: entry.HasArt, placement: BookArtPlacement.Portrait, subject: BookSlots.HomebrewSubject(entry.Id));
+                book.Text(sb, entry.Description);
+            }
+        }
+    });
 
     /// <summary>
     /// The pictures this audience has, matched to the entries <see cref="Compile(BookSource, string, BookLabels?, out IReadOnlyList{BookEntryPosition})"/>
@@ -201,6 +252,7 @@ public static class BookCompiler
                 "location" => art.Location(entry.Owner, entry.Sub),
                 "wiki" => art.Wiki(entry.Owner),
                 "homebrew" => art.Homebrew(entry.Owner),
+                BookEntryPosition.Map => art.Map(entry.Owner),
                 _ => null
             });
             if (asset != null) anchors.Add(new BookArtAnchor(entry, asset));
@@ -403,11 +455,20 @@ public sealed record BookEntryPosition(string Section, string Heading, int Line,
     /// <summary>The kind of any other group (a kind of page, a type of homebrew).</summary>
     public const string Group = "group";
 
+    /// <summary>The kind of a map: its picture is the map itself, so nothing else may be put there.</summary>
+    public const string Map = "map";
+
+    /// <summary>The kind of a prepared encounter, in the GM edition only.</summary>
+    public const string Encounter = "encounter";
+
     /// <summary>The entry's key: its picture slot's, and the anchor of its marker in the draft (<c>#e-KEY</c>).</summary>
     public string SlotKey => BookSlots.KeyFor(Subject);
 
     /// <summary>A heading that groups entries (docs/BOOK_EXPORT.md 51): it has a marker and an anchor, and no picture's place.</summary>
     public bool IsGroup => Kind is Region or Group;
+
+    /// <summary>Whether a picture may be suggested, drawn or uploaded for it: not for a group, a map or an encounter.</summary>
+    public bool TakesPicture => !IsGroup && Kind is not (Map or Encounter);
 
     /// <summary>The level of its heading: 2 for <c>##</c>.</summary>
     public int Level => Heading.TakeWhile(c => c == '#').Count();
@@ -416,9 +477,9 @@ public sealed record BookEntryPosition(string Section, string Heading, int Line,
     /// one of them leads here, and so does a picture the GM put in its place in the book before they were one entry.</summary>
     public IReadOnlyList<BookMergedEntry> Merged { get; init; } = [];
 
-    /// <summary>Listed in the contents: every entry and every region (a place one level under its region), but not a group of pages or
-    /// homebrew (its entries are listed).</summary>
-    public bool InContents => Kind == Region || !IsGroup;
+    /// <summary>Listed in the contents: every entry and every region (what is in it one level under it), but not a group of pages or
+    /// homebrew (its entries are listed), nor a map or an encounter.</summary>
+    public bool InContents => Kind == Region || TakesPicture;
 }
 
 /// <summary>Something an entry of another subject was made to speak for (<see cref="BookEntryPosition.Merged"/>).</summary>

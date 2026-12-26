@@ -267,7 +267,7 @@ public class BookArtDirectionTests : IClassFixture<RavenDbFixture>
         var id = "dir-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
         {
-            Id = id, Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, Description = "The coast burns.\n\n:::dm\nCANARY_CampaignSecret\n:::",
+            Id = id, BookTemplate = "classic", Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, Description = "The coast burns.\n\n:::dm\nCANARY_CampaignSecret\n:::",
             Members = { new CampaignMember { UserId = DmUser, Role = CampaignRole.DM }, new CampaignMember { UserId = PlayerUser, Role = CampaignRole.Player } },
             ActivePacks = { "srd5e" }
         });

@@ -1482,4 +1482,27 @@
   <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>Когда игроки создадут персонажей, здесь можно будет прочитать их истории и строить мир вокруг них.</value></data>
   <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>К списку персонажей</value></data>
   <data name="Campaign.Book.Page.DockGrip" xml:space="preserve"><value>Высота панели</value></data>
+  <data name="Campaign.Book.Label.GoingOn" xml:space="preserve"><value>Что здесь происходит</value></data>
+  <data name="Campaign.Book.Label.Encounters" xml:space="preserve"><value>Столкновения</value></data>
+  <data name="Campaign.Book.Label.Elsewhere" xml:space="preserve"><value>В других краях</value></data>
+  <data name="Campaign.Book.Label.Map" xml:space="preserve"><value>Карта: {0}</value></data>
+  <data name="Campaign.Book.Intro.And" xml:space="preserve"><value>{0} и {1}</value></data>
+  <data name="Campaign.Book.Intro.Covers" xml:space="preserve"><value>Эта книга описывает следующие края: {0}.</value></data>
+  <data name="Campaign.Book.Intro.Holds" xml:space="preserve"><value>В ней {0}.</value></data>
+  <data name="Campaign.Book.Intro.Regions" xml:space="preserve"><value>{0, plural, one{# край} few{# края} many{# краёв} other{# края}}</value></data>
+  <data name="Campaign.Book.Intro.Places" xml:space="preserve"><value>{0, plural, one{# место} few{# места} many{# мест} other{# места}}</value></data>
+  <data name="Campaign.Book.Intro.People" xml:space="preserve"><value>{0, plural, one{# персонаж} few{# персонажа} many{# персонажей} other{# персонажа}}</value></data>
+  <data name="Campaign.Book.Intro.Quests" xml:space="preserve"><value>{0, plural, one{# задание} few{# задания} many{# заданий} other{# задания}}</value></data>
+  <data name="Campaign.Book.Intro.QuestNames" xml:space="preserve"><value>{0, plural, one{Задание: {1}.} few{Задания: {1}.} many{Задания: {1}.} other{Задания: {1}.}}</value></data>
+  <data name="Campaign.Book.Template" xml:space="preserve"><value>Структура</value></data>
+  <data name="Campaign.Book.Template.Hint" xml:space="preserve"><value>Как книга поделена на главы. Ваши правки переходят вместе со статьями.</value></data>
+  <data name="Campaign.Book.Template.Campaign" xml:space="preserve"><value>Как в кампании ({0})</value></data>
+  <data name="Campaign.Book.Template.Automatic" xml:space="preserve"><value>Автоматически ({0})</value></data>
+  <data name="Campaign.Book.Template.world" xml:space="preserve"><value>Книга мира</value></data>
+  <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>Справочник</value></data>
+  <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>Структура книги</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>В книге мира у каждого региона своя глава: задания, люди и сведения стоят рядом со своими местами. В справочнике у каждого вида статей своя глава. Для каждого издания структуру можно выбрать отдельно в самой книге.</value></data>
+  <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Структура книги сохранена.</value></data>
+  <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>Книга перестроена.</value></data>
+  <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>Книга перестроена. То, чему в этой структуре нет места, сохранено: {0, plural, one{# отдельная глава} few{# отдельные главы} many{# отдельных глав} other{# отдельной главы}}.</value></data>
 </root>

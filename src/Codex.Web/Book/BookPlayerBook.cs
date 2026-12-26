@@ -19,8 +19,15 @@ namespace Codex.Web.Book;
 /// </summary>
 public static class BookPlayerBook
 {
-    // A section's part before its first entry.
-    private const string Before = "";
+    // A section's part before its first entry: the section's id, or for a region's own chapter the key the region has where it is an entry.
+    private static string Before(string section) =>
+        section.StartsWith(BookSlots.RegionSectionPrefix, StringComparison.Ordinal) ? section[BookSlots.RegionSectionPrefix.Length..] : BeforeMark + section;
+
+    private const char BeforeMark = '<';
+
+    private static bool IsBefore(string unit) => unit.StartsWith(BeforeMark);
+
+    private static string MarkerOf(string unit) => "{{entry,#e-" + unit + "}}";
 
     /// <summary>The draft's chapters with the player's notes in place. <paramref name="heading"/> titles each note ("Only for Mira").</summary>
     public static IReadOnlyList<BookDraftPageChapter> Overlay(IReadOnlyList<BookDraftPageChapter> chapters, BookSource party, BookSource player, string language,
@@ -28,18 +35,24 @@ public static class BookPlayerBook
     {
         var partyBook = BookComposer.Compose(party, language, out var partyEntries);
         var playerBook = BookComposer.Compose(player, language, out var playerEntries);
-        var partySections = partyBook.Sections.ToDictionary(s => s.Id, StringComparer.Ordinal);
+        // The party's paragraphs by what they are under, in whichever chapter: what only this player may read can put an entry in another one
+        // (a person the party has met in one place and this player in two), and it is the same entry there.
+        var shared = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var section in partyBook.Sections)
+        {
+            foreach (var (unit, paragraphs) in Units(section, partyEntries)) shared.TryAdd(unit, paragraphs);
+        }
+
         var mention = BookCompiler.Mentions(player);
         var result = chapters.ToList();
 
         foreach (var section in playerBook.Sections)
         {
             var mine = Units(section, playerEntries);
-            var theirs = partySections.TryGetValue(section.Id, out var shared) ? Units(shared, partyEntries) : new Dictionary<string, List<string>>();
             var notes = new List<(string Unit, string Text)>();
             foreach (var (unit, paragraphs) in mine)
             {
-                var extra = Extra(paragraphs, theirs.GetValueOrDefault(unit) ?? []);
+                var extra = Extra(paragraphs, shared.GetValueOrDefault(unit) ?? []);
                 if (extra.Count == 0) continue;
                 // Under the note's own title (a fifth-level heading): a heading in the text is the smallest there is.
                 var text = BookDraftWriter.Text(string.Join("\n\n", extra) + "\n", mention, dm: false, level: 5).Trim('\n');
@@ -48,6 +61,16 @@ public static class BookPlayerBook
 
             if (notes.Count == 0) continue;
             var at = result.FindIndex(c => c.Section == section.Id);
+            // An entry the draft has in another chapter gets its note there.
+            foreach (var note in notes.ToList())
+            {
+                var there = result.FindIndex(c => c.Markdown.Contains(MarkerOf(note.Unit), StringComparison.Ordinal));
+                if (there < 0 || there == at) continue;
+                result[there] = result[there] with { Markdown = Insert(result[there].Markdown, note.Unit, Note(heading, note.Text)) };
+                notes.Remove(note);
+            }
+
+            if (notes.Count == 0) continue;
             if (at < 0)
             {
                 var title = section.Markdown.ReplaceLineEndings("\n").Split('\n')[0];
@@ -61,7 +84,7 @@ public static class BookPlayerBook
             foreach (var note in notes)
             {
                 // An entry the draft has no heading for (it had nothing to say to the party, or the GM deleted it): the note says who it is about.
-                var name = note.Unit != Before && !note.Text.StartsWith('#') && !markdown.Contains("{{entry,#e-" + note.Unit + "}}", StringComparison.Ordinal)
+                var name = !IsBefore(note.Unit) && !note.Text.StartsWith('#') && !markdown.Contains(MarkerOf(note.Unit), StringComparison.Ordinal)
                     ? playerEntries.FirstOrDefault(e => e.Section == section.Id && e.SlotKey == note.Unit)?.Alt : null;
                 markdown = Insert(markdown, note.Unit, Note(heading, (name == null ? string.Empty : "**" + BookCompiler.Escape(name) + "**\n\n") + note.Text));
             }
@@ -80,8 +103,8 @@ public static class BookPlayerBook
     {
         var starts = entries.Where(e => e.Section == section.Id).ToDictionary(e => e.Line);
         var lines = section.Markdown.ReplaceLineEndings("\n").Split('\n');
-        var units = new Dictionary<string, List<string>>(StringComparer.Ordinal) { [Before] = [] };
-        var unit = Before;
+        var units = new Dictionary<string, List<string>>(StringComparer.Ordinal) { [Before(section.Id)] = [] };
+        var unit = Before(section.Id);
         var paragraph = new StringBuilder();
         void Flush()
         {
@@ -150,11 +173,14 @@ public static class BookPlayerBook
     private static string Insert(string markdown, string unit, string note)
     {
         var lines = markdown.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n').ToList();
-        var start = unit == Before ? 0 : lines.FindIndex(l => l.Trim() == "{{entry,#e-" + unit + "}}");
+        var marked = lines.FindIndex(l => l.Trim() == MarkerOf(unit));
+        // A region that is the chapter itself has no marker: its text is the chapter's, before the first entry.
+        var before = IsBefore(unit) || marked < 0 && markdown.Contains("{{chapter,#ch-" + BookSlots.RegionSectionPrefix + unit, StringComparison.Ordinal);
+        var start = before ? 0 : marked;
         var at = lines.Count;
         if (start >= 0)
         {
-            var next = lines.FindIndex(unit == Before ? 0 : start + 1, l => l.TrimStart().StartsWith("{{entry,", StringComparison.Ordinal));
+            var next = lines.FindIndex(before ? 0 : start + 1, l => l.TrimStart().StartsWith("{{entry,", StringComparison.Ordinal));
             if (next >= 0)
             {
                 at = next;

@@ -53,6 +53,13 @@ else
                     <CodexButton Small="true" OnClick="() => confirmMarkdown = false">@L["Common.Cancel"]</CodexButton>
                 </div>
             }
+            @if (templateNote != null)
+            {
+                <div class="book-draft-notice book-draft-infobar" role="status" data-testid="book-draft-template-note">
+                    <span>@templateNote</span>
+                    <CodexButton Small="true" OnClick="() => templateNote = null">@L["Common.Close"]</CodexButton>
+                </div>
+            }
             @if (confirmStartOver)
             {
                 <div class="book-draft-notice book-draft-infobar" role="alertdialog" aria-labelledby="book-draft-start-over-q">

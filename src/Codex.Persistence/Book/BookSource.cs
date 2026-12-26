@@ -1,3 +1,4 @@
+using Codex.Core.Book;
 using Codex.Runtime;
 namespace Codex.Persistence;
 
@@ -69,6 +70,21 @@ public sealed class BookSource
 
     /// <summary>Always empty in the party edition: encounters have no player-scoped read, and are the DM's.</summary>
     public IReadOnlyList<EncounterDocument> Encounters { get; }
+
+    /// <summary>The fights and challenges the GM prepared, for the GM edition only; always empty in the party edition.</summary>
+    public IReadOnlyList<PreparedEncounterDocument> Prepared { get; init; } = [];
+
+    /// <summary>The map each place or region has now, with a picture: every one for the GM, those shown to players for the party.</summary>
+    public IReadOnlyList<MapDocument> Maps { get; init; } = [];
+
+    /// <summary>How the chapters are laid out (<see cref="BookTemplates"/>): the campaign's choice, or this edition's own.</summary>
+    public string Template { get; init; } = BookTemplates.Classic;
+
+    /// <summary>The edition's own choice of template; null when it follows the campaign.</summary>
+    public string? TemplateOverride { get; init; }
+
+    /// <summary>The template the campaign asks for, whatever this edition chose.</summary>
+    public string CampaignTemplate { get; init; } = BookTemplates.Classic;
 }
 
 /// <summary>A player who has a book of their own: their account and the names of the characters they own, which is how the GM picks them and

@@ -23,12 +23,35 @@ public static class BookComposer
             Appendix: words["Campaign.Book.Label.Appendix"], AppendixLetters: words["Campaign.Book.Label.AppendixLetters"],
             Quests: words["Campaign.Book.Label.Quests"], Factions: words["Campaign.Book.Label.Factions"], People: words["Campaign.Book.Label.People"],
             Places: words["Campaign.Book.Label.Places"], OtherPages: words["Campaign.Book.Label.OtherPages"],
-            Mentioned: words["Campaign.Book.Label.Mentioned"])
+            Mentioned: words["Campaign.Book.Label.Mentioned"], GoingOn: words["Campaign.Book.Label.GoingOn"], Encounters: words["Campaign.Book.Label.Encounters"],
+            Elsewhere: words["Campaign.Book.Label.Elsewhere"], Map: words["Campaign.Book.Label.Map"])
         {
+            Introduction = contents => Introduction(words, contents),
             HomebrewType = type => types?.FirstOrDefault(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase)) is { } found
                 ? string.IsNullOrWhiteSpace(found.PluralLabel) ? found.Label : found.PluralLabel
                 : null
         };
+    }
+
+    /// <summary>The most regions, and the most quests, the opening paragraph names one by one; more are counted.</summary>
+    private const int Named = 4;
+
+    /// <summary>What the book holds, said plainly (docs/BOOK_EXPORT.md 57): the regions by name, how many places and people, and the quests. A part
+    /// the campaign has nothing of is not mentioned.</summary>
+    private static string Introduction(Localizer words, BookContents book)
+    {
+        string All(IReadOnlyList<string> parts) =>
+            parts.Count == 1 ? parts[0] : words["Campaign.Book.Intro.And", string.Join(", ", parts.Take(parts.Count - 1)), parts[^1]];
+        var counts = new List<string>();
+        if (book.Regions.Count > Named) counts.Add(words["Campaign.Book.Intro.Regions", book.Regions.Count]);
+        if (book.Places > 0) counts.Add(words["Campaign.Book.Intro.Places", book.Places]);
+        if (book.People > 0) counts.Add(words["Campaign.Book.Intro.People", book.People]);
+        if (book.Quests.Count > Named) counts.Add(words["Campaign.Book.Intro.Quests", book.Quests.Count]);
+        var sentences = new List<string>();
+        if (book.Regions.Count is > 0 and <= Named) sentences.Add(words["Campaign.Book.Intro.Covers", All(book.Regions)]);
+        if (counts.Count > 0) sentences.Add(words["Campaign.Book.Intro.Holds", All(counts)]);
+        if (book.Quests.Count is > 0 and <= Named) sentences.Add(words["Campaign.Book.Intro.QuestNames", book.Quests.Count, All(book.Quests)]);
+        return string.Join(' ', sentences);
     }
 
     public static BookDocument Compose(BookSource source, string language) => BookCompiler.Compile(source, language, Labels(language));

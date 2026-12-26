@@ -1482,4 +1482,27 @@
   <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>אחרי שהשחקנים ייצרו דמויות, אפשר יהיה לקרוא כאן את ההיסטוריות שלהן ולבנות סביבן את העולם.</value></data>
   <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>אל הדמויות</value></data>
   <data name="Campaign.Book.Page.DockGrip" xml:space="preserve"><value>גובה החלונית</value></data>
+  <data name="Campaign.Book.Label.GoingOn" xml:space="preserve"><value>מה קורה כאן</value></data>
+  <data name="Campaign.Book.Label.Encounters" xml:space="preserve"><value>היתקלויות</value></data>
+  <data name="Campaign.Book.Label.Elsewhere" xml:space="preserve"><value>במקומות אחרים</value></data>
+  <data name="Campaign.Book.Label.Map" xml:space="preserve"><value>מפה: {0}</value></data>
+  <data name="Campaign.Book.Intro.And" xml:space="preserve"><value>{0} ו{1}</value></data>
+  <data name="Campaign.Book.Intro.Covers" xml:space="preserve"><value>הספר הזה מתאר את {0}.</value></data>
+  <data name="Campaign.Book.Intro.Holds" xml:space="preserve"><value>יש בו {0}.</value></data>
+  <data name="Campaign.Book.Intro.Regions" xml:space="preserve"><value>{0, plural, one{אזור אחד} two{שני אזורים} other{# אזורים}}</value></data>
+  <data name="Campaign.Book.Intro.Places" xml:space="preserve"><value>{0, plural, one{מקום אחד} two{שני מקומות} other{# מקומות}}</value></data>
+  <data name="Campaign.Book.Intro.People" xml:space="preserve"><value>{0, plural, one{דמות אחת} two{שתי דמויות} other{# דמויות}}</value></data>
+  <data name="Campaign.Book.Intro.Quests" xml:space="preserve"><value>{0, plural, one{משימה אחת} two{שתי משימות} other{# משימות}}</value></data>
+  <data name="Campaign.Book.Intro.QuestNames" xml:space="preserve"><value>{0, plural, one{המשימה: {1}.} other{המשימות: {1}.}}</value></data>
+  <data name="Campaign.Book.Template" xml:space="preserve"><value>מבנה</value></data>
+  <data name="Campaign.Book.Template.Hint" xml:space="preserve"><value>כך הספר מחולק לפרקים. העריכות שלך עוברות יחד עם הערכים.</value></data>
+  <data name="Campaign.Book.Template.Campaign" xml:space="preserve"><value>כמו בקמפיין ({0})</value></data>
+  <data name="Campaign.Book.Template.Automatic" xml:space="preserve"><value>אוטומטי ({0})</value></data>
+  <data name="Campaign.Book.Template.world" xml:space="preserve"><value>ספר עולם</value></data>
+  <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>ספר עיון</value></data>
+  <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>מבנה הספר</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>בספר עולם יש פרק לכל אזור, והמשימות, הדמויות והידע מופיעים ליד המקומות שלהם. בספר עיון יש פרק לכל סוג של ערך. אפשר לבחור מבנה נפרד לכל מהדורה בתוך הספר.</value></data>
+  <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>מבנה הספר נשמר.</value></data>
+  <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>הספר סודר מחדש.</value></data>
+  <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>הספר סודר מחדש. מה שכתבת ואין לו מקום במבנה הזה נשמר {0, plural, one{בפרק נפרד} two{בשני פרקים נפרדים} other{ב-# פרקים נפרדים}}.</value></data>
 </root>

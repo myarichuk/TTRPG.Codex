@@ -94,7 +94,7 @@ public partial class BookArtDrawingTests : IClassFixture<RavenDbFixture>
         var id = "draw-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
         {
-            Id = id, Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, Description = "The coast burns.",
+            Id = id, BookTemplate = "classic", Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, Description = "The coast burns.",
             Members = { new CampaignMember { UserId = DmUser, Role = CampaignRole.DM } }, ActivePacks = { "srd5e" }
         });
         await _actors.SaveAsync(new ActorDocument { Id = "a-vera-" + id, CampaignId = id, Name = "Vera", Visibility = ActorVisibility.Known, Biography = "Keeps the ledgers." });
@@ -176,7 +176,7 @@ public partial class BookArtDrawingTests : IClassFixture<RavenDbFixture>
         var id = "spot-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
         {
-            Id = id, Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, Description = "The coast burns.",
+            Id = id, BookTemplate = "classic", Name = "Ashfall", SystemId = "srd5e", OwnerId = DmUser, Description = "The coast burns.",
             Members = { new CampaignMember { UserId = DmUser, Role = CampaignRole.DM } }, ActivePacks = { "srd5e" }
         });
         await _actors.SaveAsync(new ActorDocument { Id = "a-vera-" + id, CampaignId = id, Name = "Vera", Visibility = ActorVisibility.Known, Biography = "Keeps the ledgers." });

@@ -1,3 +1,4 @@
+@using Codex.Core.Book
 @using System.Text
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
@@ -295,6 +296,17 @@
 
             <section class="panel book-panel" aria-labelledby="book-heading" data-testid="book-settings-line">
                 <div class="panel-title"><h3 id="book-heading">@L["Campaign.Book.Title"]</h3></div>
+                <div class="mb-3">
+                    <label for="cs-book-template" class="field-label">@L["Campaign.Book.Template.Setting"]</label>
+                    <select id="cs-book-template" class="field-select" value="@(BookTemplates.Known(Ctx.Campaign.BookTemplate) ?? "")" @onchange="SaveBookTemplateAsync" aria-describedby="cs-book-template-hint" data-testid="settings-book-template">
+                        <option value="">@L["Campaign.Book.Template.Automatic", L["Campaign.Book.Template." + BookTemplates.Resolve(null)]]</option>
+                        @foreach (var id in BookTemplates.All)
+                        {
+                            <option value="@id">@L["Campaign.Book.Template." + id]</option>
+                        }
+                    </select>
+                    <div id="cs-book-template-hint" class="field-hint">@L["Campaign.Book.Template.SettingHint"]</div>
+                </div>
                 <p class="small-muted mb-0">@L["Campaign.Book.Page.SettingsLine"] <a href="@(Ctx.BasePath + "/book/gm")" data-testid="book-settings-link">@L["Campaign.Book.Page.SettingsLink"]</a></p>
             </section>
 
@@ -555,6 +567,13 @@
             Ctx.Notify(Flash.Error(L["Campaign.OwnerOnly"]));
             await Ctx.ReloadAsync();
         }
+    }
+
+    // Saved as it is chosen: nothing is lost by it, the books only lay themselves out anew when they are next opened.
+    private Task SaveBookTemplateAsync(ChangeEventArgs e)
+    {
+        var chosen = BookTemplates.Known(e.Value as string);
+        return saveGate.RunAsync(() => ChangeAsync(campaign => campaign.BookTemplate = chosen, L["Campaign.Book.Template.Saved"]));
     }
 
     private Task SavePacksAsync() => saveGate.RunAsync(SavePacksNowAsync);

@@ -470,6 +470,8 @@
 	mask         : var(--gd-torn-sm) bottom / 100% 100% no-repeat;
 }
 
+/* a map is shown whole: no torn foot, no crop */
+.page .place.map img { max-height : 120mm; object-fit : contain; -webkit-mask : none; mask : none; }
 
 /* a spot: a small square vignette closing an entry, in the portrait's ragged frame */
 .page .spot {
