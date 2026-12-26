@@ -244,6 +244,8 @@ When the game system has a rule for rating a fight, the [[ui:Encounters.Difficul
 
 The party is the campaign's player characters, at the level on each sheet (companions do not count). To try another party without changing anything, press [[ui:Encounters.Difficulty.Different]] and set a number of characters and a level; it is only for looking and is not saved. A creature with no XP value, as a homebrew one may be, is named and left out of the total. The list and the table's picker show the band as a small tag, but only when the campaign has characters to rate for. A system with no rule for it shows no readout at all.
 
+[[ui:Encounters.Numbers.Edit]] opens every number behind the readout, in any system that has one. What you save counts for the whole campaign; a number you leave as it is follows the system. [[ui:Encounters.Numbers.Fill]] brings the system's back. Some systems come with an estimate because their book's numbers are not imported yet: the readout then says [[ui:Encounters.Numbers.Estimate]], and pressing that tells you more.
+
 ### Hazards at the encounter's place {#encounters-hazards}
 
 The [[ui:Encounters.Hazards]] panel of the editor lists the hazards placed at the encounter's place or inside it, with their state. A complex hazard, one that takes its own turn, has a tick, [[ui:Encounters.Hazards.JoinsOrder]], on by default: untick it to leave that hazard out of this encounter. A hazard that is disabled or already set off cannot join, and the editor says so. A simple hazard never joins the order.

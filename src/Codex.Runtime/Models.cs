@@ -91,6 +91,10 @@ public class CampaignDocument
     /// Empty (the default, and every campaign stored before this existed): everything is on.</summary>
     public List<string> RulesOff { get; set; } = new();
 
+    /// <summary>House rules: this campaign's own numbers for the system's encounter difficulty readout, by the keys of <c>Codex.Rules.DifficultyNumbers</c>. Only the ones that differ
+    /// from the system's; empty (the default): all are the system's. Cleared when the campaign changes to another system.</summary>
+    public Dictionary<string, int> DifficultyNumbers { get; set; } = new();
+
     /// <summary>Every user with access to this campaign, and what they can do here (1.4).</summary>
     public List<CampaignMember> Members { get; set; } = new();
 

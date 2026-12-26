@@ -8099,6 +8099,14 @@
             }
           },
           "description": "`sum` only: the budgets, one row per character level in increasing level order, each `{ level: 3, low: 20, moderate: 40, high: 60 }`: a whole number per band key, per character, never smaller than the band before it. (Under `byLevel` each band carries its own budget.)"
+        },
+        "note": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Where the numbers come from, when the GM should know: a sentence or two shown beside the readout, such as that they are an estimate until the book's own are imported. Translated. None: nothing is said. A campaign can hold its own numbers for any system with this block, note or not."
         }
       },
       "additionalProperties": false

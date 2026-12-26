@@ -755,3 +755,11 @@ sheetRules:
   boostsLabel: הגברות
   skillsLabel: מיומנויות
   inventoryLabel: ציוד
+encounters:
+  difficulty:
+    note: "המספרים האלה הם הערכה של האפליקציה עצמה. המספרים מספר השליט ייובאו בהמשך. עד אז אפשר לשנות אותם, אם הקרבות אצלכם יוצאים קלים או קשים יותר."
+    bands:
+      easy: קלה
+      moderate: בינונית
+      hard: קשה
+      deadly: קטלנית

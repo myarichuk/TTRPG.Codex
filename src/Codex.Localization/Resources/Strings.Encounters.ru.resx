@@ -162,4 +162,26 @@
   <data name="Encounters.Difficulty.HazardsJoin" xml:space="preserve"><value>Вступают в порядок: {0}</value></data>
   <data name="Encounters.Field.Conditions" xml:space="preserve"><value>Состояния (только для Мастера)</value></data>
   <data name="Encounters.ConditionsHint" xml:space="preserve"><value>Предлагаются кнопками быстрого добавления за столом, пока идёт это столкновение. Игрокам не показываются.</value></data>
+  <data name="Encounters.Numbers.Edit" xml:space="preserve"><value>Изменить числа</value></data>
+  <data name="Encounters.Numbers.Estimate" xml:space="preserve"><value>Приблизительные числа</value></data>
+  <data name="Encounters.Numbers.Own" xml:space="preserve"><value>По собственным числам этой кампании.</value></data>
+  <data name="Encounters.Numbers.Hint" xml:space="preserve"><value>Эти числа действуют для всей кампании. Число, которое вы не меняли, берётся из системы, в том числе после обновления.</value></data>
+  <data name="Encounters.Numbers.Budget" xml:space="preserve"><value>Бюджет на каждого персонажа</value></data>
+  <data name="Encounters.Numbers.BudgetUnit" xml:space="preserve"><value>Бюджет на каждого персонажа ({0})</value></data>
+  <data name="Encounters.Numbers.Worth" xml:space="preserve"><value>Сколько стоит существо</value></data>
+  <data name="Encounters.Numbers.CreatureLevel" xml:space="preserve"><value>Уровень существа</value></data>
+  <data name="Encounters.Numbers.Value" xml:space="preserve"><value>Стоимость</value></data>
+  <data name="Encounters.Numbers.Same" xml:space="preserve"><value>Как у отряда</value></data>
+  <data name="Encounters.Numbers.Above" xml:space="preserve"><value>На {0} выше отряда</value></data>
+  <data name="Encounters.Numbers.Below" xml:space="preserve"><value>На {0} ниже отряда</value></data>
+  <data name="Encounters.Numbers.Bands" xml:space="preserve"><value>Сколько допускает каждая сложность</value></data>
+  <data name="Encounters.Numbers.ForParty" xml:space="preserve"><value>{0, plural, one{На # персонажа} few{На # персонажей} many{На # персонажей} other{На # персонажа}}</value></data>
+  <data name="Encounters.Numbers.Each" xml:space="preserve"><value>Каждый сверх или меньше</value></data>
+  <data name="Encounters.Numbers.Save" xml:space="preserve"><value>Сохранить числа</value></data>
+  <data name="Encounters.Numbers.Fill" xml:space="preserve"><value>Вернуть числа системы</value></data>
+  <data name="Encounters.Numbers.Filled" xml:space="preserve"><value>Числа системы подставлены. Сохраните, чтобы оставить их.</value></data>
+  <data name="Encounters.Numbers.Saved" xml:space="preserve"><value>Числа сложности сохранены.</value></data>
+  <data name="Encounters.Numbers.NotWhole" xml:space="preserve"><value>{0}: нужно целое число от 0 до {1}.</value></data>
+  <data name="Encounters.Numbers.CrossLevel" xml:space="preserve"><value>Уровень {2}: «{0}» не может быть меньше, чем «{1}».</value></data>
+  <data name="Encounters.Numbers.Cross" xml:space="preserve"><value>«{0}» не может быть меньше, чем «{1}».</value></data>
 </root>

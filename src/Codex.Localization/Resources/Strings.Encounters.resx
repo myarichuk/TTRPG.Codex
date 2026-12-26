@@ -162,4 +162,26 @@
   <data name="Encounters.Difficulty.HazardsJoin" xml:space="preserve"><value>Joining the order: {0}</value></data>
   <data name="Encounters.Field.Conditions" xml:space="preserve"><value>Conditions (game master only)</value></data>
   <data name="Encounters.ConditionsHint" xml:space="preserve"><value>Offered as quick adds at the table while this encounter runs. Never shown to players.</value></data>
+  <data name="Encounters.Numbers.Edit" xml:space="preserve"><value>Change the numbers</value></data>
+  <data name="Encounters.Numbers.Estimate" xml:space="preserve"><value>Estimated numbers</value></data>
+  <data name="Encounters.Numbers.Own" xml:space="preserve"><value>With this campaign's own numbers.</value></data>
+  <data name="Encounters.Numbers.Hint" xml:space="preserve"><value>These numbers are for the whole campaign. A number you leave as it is follows the system, also after an update.</value></data>
+  <data name="Encounters.Numbers.Budget" xml:space="preserve"><value>Budget for each character</value></data>
+  <data name="Encounters.Numbers.BudgetUnit" xml:space="preserve"><value>Budget for each character ({0})</value></data>
+  <data name="Encounters.Numbers.Worth" xml:space="preserve"><value>What a creature is worth</value></data>
+  <data name="Encounters.Numbers.CreatureLevel" xml:space="preserve"><value>Creature's level</value></data>
+  <data name="Encounters.Numbers.Value" xml:space="preserve"><value>Worth</value></data>
+  <data name="Encounters.Numbers.Same" xml:space="preserve"><value>Same as the party</value></data>
+  <data name="Encounters.Numbers.Above" xml:space="preserve"><value>{0} above the party</value></data>
+  <data name="Encounters.Numbers.Below" xml:space="preserve"><value>{0} below the party</value></data>
+  <data name="Encounters.Numbers.Bands" xml:space="preserve"><value>How much each difficulty allows</value></data>
+  <data name="Encounters.Numbers.ForParty" xml:space="preserve"><value>{0, plural, one{For # character} other{For # characters}}</value></data>
+  <data name="Encounters.Numbers.Each" xml:space="preserve"><value>Each one more or fewer</value></data>
+  <data name="Encounters.Numbers.Save" xml:space="preserve"><value>Save the numbers</value></data>
+  <data name="Encounters.Numbers.Fill" xml:space="preserve"><value>Fill in the system's numbers</value></data>
+  <data name="Encounters.Numbers.Filled" xml:space="preserve"><value>The system's numbers are filled in. Save to keep them.</value></data>
+  <data name="Encounters.Numbers.Saved" xml:space="preserve"><value>The difficulty numbers are saved.</value></data>
+  <data name="Encounters.Numbers.NotWhole" xml:space="preserve"><value>{0}: use a whole number from 0 to {1}.</value></data>
+  <data name="Encounters.Numbers.CrossLevel" xml:space="preserve"><value>Level {2}: {0} may not be lower than {1}.</value></data>
+  <data name="Encounters.Numbers.Cross" xml:space="preserve"><value>{0} may not be lower than {1}.</value></data>
 </root>

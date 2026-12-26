@@ -1202,6 +1202,7 @@ public class SystemDefinition
         var copy = Copy(rules);
         copy.Bands = rules.Bands.Select(b => { var band = Copy(b); band.Label = Pick(t.Bands, b.Key, b.Label); return band; }).ToList();
         copy.Unit = string.IsNullOrWhiteSpace(t.Unit) ? rules.Unit : t.Unit;
+        copy.Note = string.IsNullOrWhiteSpace(t.Note) ? rules.Note : t.Note;
         return copy;
     }
 

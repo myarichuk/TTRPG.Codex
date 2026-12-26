@@ -141,6 +141,14 @@ public class SettingsHouseRulesTests : SettingsTestBase
         mutate!(stored);
         Assert.Equal(new[] { "somethingElse", HouseRules.CoinBulk }, stored.RulesOff);
 
+        // The campaign's own difficulty numbers stay with their system.
+        stored.DifficultyNumbers["band/low"] = 5;
+        mutate(stored);
+        Assert.Single(stored.DifficultyNumbers);
+        stored.SystemId = "another";
+        mutate(stored);
+        Assert.Empty(stored.DifficultyNumbers);
+
         cut.Find(Id("settings-carried-weight")).Change(false);
         mutate = null;
         cut.Find(Id("settings-save")).Click();

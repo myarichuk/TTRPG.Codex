@@ -310,6 +310,15 @@ else
                         }
                     }
 
+                    @if (Ctx.Campaign.DifficultyNumbers.Count > 0)
+                    {
+                        <p class="small-muted mb-2" data-testid="encounter-difficulty-own">@L["Encounters.Numbers.Own"]</p>
+                    }
+                    else if (rated.Note is { Length: > 0 } note)
+                    {
+                        <p class="small-muted mb-2"><NumberTip Why="@note" data-testid="encounter-difficulty-note">@L["Encounters.Numbers.Estimate"] <LucideIcon IconName="info" Size="14" /></NumberTip></p>
+                    }
+
                     <button type="button" id="encounter-difficulty-toggle" class="cx-btn cx-etched" aria-expanded="@(differentOpen ? "true" : "false")" aria-controls="encounter-difficulty-different" @onclick="ToggleDifferent"
                             data-testid="encounter-difficulty-toggle">@L["Encounters.Difficulty.Different"]</button>
                     @if (differentOpen)
@@ -335,6 +344,8 @@ else
                             }
                         </div>
                     }
+
+                    <DifficultyNumbersForm OnSaved="NumbersSavedAsync" />
                 </section>
             }
 
@@ -942,6 +953,9 @@ else
         if (!parsed || number != (which == "size" ? differentSize : differentLevel)) differentRedraws++;
         await RateAsync();
     }
+
+    // The campaign's numbers are stored apart from the plan, so an unsaved plan stays as it is: only the readout is worked out again.
+    private Task NumbersSavedAsync() => RateAsync();
 
     private async Task UseCampaignPartyAsync()
     {

@@ -453,6 +453,8 @@
                 campaign.Description = newDescription;
                 campaign.CharacterNote = newCharacterNote;
                 campaign.Tagline = newTagline;
+                // The numbers are the old system's: another system's levels and bands may have the same keys.
+                if (campaign.SystemId != newSystemId) campaign.DifficultyNumbers.Clear();
                 campaign.SystemId = newSystemId;
                 campaign.RulesEnforcement = newEnforcement;
                 // The coin choice is kept while the whole weight is off (it has no effect then, and comes back when the weight does).

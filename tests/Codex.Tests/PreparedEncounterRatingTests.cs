@@ -51,6 +51,17 @@ public class PreparedEncounterRatingTests
     }
 
     [Fact]
+    public async Task TheCampaignsOwnNumbers_TakeThePlaceOfTheSystems()
+    {
+        _w.Campaign.DifficultyNumbers["budget/2/low"] = 5;
+
+        var rated = await RateAsync(_w.Plan("Ambush", "cellar", Goblins(2)));
+
+        Assert.Equal(new long[] { 10, 60, 90 }, rated.Rating.Budgets.Select(b => b.Budget));
+        Assert.Equal("moderate", rated.Rating.Band!.Key);
+    }
+
+    [Fact]
     public async Task ACreatureLine_IsWorthItsEntrysNumberTimesItsCount_AndAnEntryWithoutOneIsNamed()
     {
         var bandit = EncounterWorld.Bandits(2);
