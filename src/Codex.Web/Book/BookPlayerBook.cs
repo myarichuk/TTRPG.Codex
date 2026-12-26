@@ -52,7 +52,10 @@ public static class BookPlayerBook
             var notes = new List<(string Unit, string Text)>();
             foreach (var (unit, paragraphs) in mine)
             {
-                var extra = Extra(paragraphs, shared.GetValueOrDefault(unit) ?? []);
+                var theirs = shared.GetValueOrDefault(unit) ?? [];
+                // The same entry may stand at another level there, or be a chapter: its heading is not something only this player may read.
+                var head = theirs.Count > 0 && paragraphs.Count > 0 && playerEntries.Any(e => e.SlotKey == unit && e.Heading == paragraphs[0]) ? 1 : 0;
+                var extra = Extra([.. paragraphs.Skip(head)], theirs);
                 if (extra.Count == 0) continue;
                 // Under the note's own title (a fifth-level heading): a heading in the text is the smallest there is.
                 var text = BookDraftWriter.Text(string.Join("\n\n", extra) + "\n", mention, dm: false, level: 5).Trim('\n');

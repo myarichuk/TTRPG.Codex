@@ -50,13 +50,14 @@ public static partial class BookCompiler
         public List<BookEntryPosition> Positions { get; } = [];
 
         // The heading of an entry, and its position. The chapter is "# title", a blank line, then this builder's text: two lines in.
+        // Level 0 is the entry its chapter is about: the chapter's title is its heading, so only its place is noted, on an empty line.
         public void Head(StringBuilder sb, int level, string name, string kind, string owner, string sub = "", bool hasArt = false, string placement = "", string subject = "",
             IReadOnlyList<BookMergedEntry>? merged = null)
         {
             lines += sb.ToString(counted, sb.Length - counted).Count(c => c == '\n');
             counted = sb.Length;
             var line = 2 + lines;
-            var heading = new string('#', level) + " " + Escape(name);
+            var heading = level == 0 ? string.Empty : new string('#', level) + " " + Escape(name);
             sb.Append(heading).Append("\n\n");
             Positions.Add(new BookEntryPosition(current, heading, line, kind, owner, sub, name, placement, hasArt, subject, Source.Audience) { Merged = merged ?? [] });
         }
@@ -470,8 +471,11 @@ public sealed record BookEntryPosition(string Section, string Heading, int Line,
     /// <summary>Whether a picture may be suggested, drawn or uploaded for it: not for a group, a map or an encounter.</summary>
     public bool TakesPicture => !IsGroup && Kind is not (Map or Encounter);
 
-    /// <summary>The level of its heading: 2 for <c>##</c>.</summary>
-    public int Level => Heading.TakeWhile(c => c == '#').Count();
+    /// <summary>The entry its chapter is about: the chapter's title is its heading (docs/BOOK_EXPORT.md 59).</summary>
+    public bool OpensChapter => Heading.Length == 0;
+
+    /// <summary>The level of its heading: 2 for <c>##</c>, 1 when that is the chapter's title.</summary>
+    public int Level => OpensChapter ? 1 : Heading.TakeWhile(c => c == '#').Count();
 
     /// <summary>What this entry stands for besides its owner: the page whose text it prints, the copies of a creature it is one of. A link to
     /// one of them leads here, and so does a picture the GM put in its place in the book before they were one entry.</summary>

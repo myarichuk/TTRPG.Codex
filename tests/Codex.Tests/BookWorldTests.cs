@@ -184,6 +184,71 @@ public class BookWorldTests
         Assert.Single(book, c => c.Markdown.Contains(Entry(BookSlots.WikiSubject("w1")), StringComparison.Ordinal));
     }
 
+    private static readonly string Large = Long + "\n\n" + Long + "\n\n" + Long;
+
+    private static RegionDocument Town(string bell = "") => Coast(
+        new LocationDocument { Id = "l1", Name = "The Bell", Description = Large + " [[actor:a1]] pours." + bell },
+        new LocationDocument { Id = "l2", Name = "The Cellar", ParentId = "l1", Description = "Barrels, under [[place:l1]]." },
+        new LocationDocument { Id = "l3", Name = "The Light", Description = Large },
+        new LocationDocument { Id = "l4", Name = "A Hut", Description = "Empty since spring." });
+
+    private static BookSource OneRegion(params RegionDocument[] more) => Source(regions: [Town(), .. more], actors: [Npc("a1", "Mara", "Runs the inn.\n\n# Habits\n\nSleeps late.")],
+        wiki: [new WikiPageDocument { Id = "w1", Slug = "q", Title = "Silence it", Kind = WikiPageKind.Quest, Body = "Something rings at [[place:l1]]." },
+            new WikiPageDocument { Id = "w2", Slug = "p", Title = "Pay the guild", Kind = WikiPageKind.Quest, Body = "By spring." }]);
+
+    private static string Place(string id) => BookSlots.PlaceSection("r1", id);
+
+    [Fact]
+    public void WithOneRegion_ItsLargePlacesAreTheChapters_AndTheRegionKeepsItsQuestsAndSmallPlaces()
+    {
+        var source = OneRegion();
+        var book = BookDraftWriter.Generate(source, "en", null);
+
+        Assert.Equal(["front", "overview", Region("r1"), Place("l1"), Place("l3")], book.Select(c => c.Section));
+        InOrder(Chapter(book, Region("r1")), "# Saltmere Coast", "### Silence it", "[The Bell](#e-" + BookSlots.KeyFor(BookSlots.LocationSubject("r1", "l1")) + ")", "## A Hut");
+        var bell = Chapter(book, Place("l1"));
+        InOrder(bell, "{{chapter,#ch-" + Place("l1"), "# The Bell\n}}\n\n" + Entry(BookSlots.LocationSubject("r1", "l1")) + "\n\nThe tide", "## Mara", "### Habits", "## The Cellar");
+        Assert.DoesNotContain("## The Bell", bell);
+        // Its name is in the contents once, as the chapter.
+        Assert.Single(Chapter(book, "front").Split('\n'), l => l.Contains("[The Bell]", StringComparison.Ordinal));
+
+        // Several regions: each is one chapter, however large its places are.
+        Assert.DoesNotContain(BookDraftWriter.Generate(OneRegion(new RegionDocument { Id = "r2", Name = "The Fens", Locations = [new LocationDocument { Id = "l9", Name = "Mire", Description = Long }] }), "en", null),
+            c => c.Section.StartsWith(BookSlots.PlaceSectionPrefix, StringComparison.Ordinal));
+        // A region with nothing in it yet is no second one: nothing moves, the quests neither.
+        Assert.Equal(book.Select(c => c.Markdown), BookDraftWriter.Generate(OneRegion(new RegionDocument { Id = "r2", Name = "The Fens" }), "en", null).Select(c => c.Markdown));
+        // Nor is one with a name or two: it is under Elsewhere, and the chapters stay.
+        Assert.Equal([.. book.Select(c => c.Section), "gazetteer"],
+            BookDraftWriter.Generate(OneRegion(new RegionDocument { Id = "r2", Name = "The Fens", Locations = [new LocationDocument { Id = "l9", Name = "Mire", Description = "Wet." }] }), "en", null).Select(c => c.Section));
+        // One large place alone would only split a chapter in two.
+        var one = Town();
+        one.Locations.RemoveAll(l => l.Id == "l3");
+        Assert.Equal(["front", "overview", Region("r1")], BookDraftWriter.Generate(Source(regions: [one]), "en", null).Select(c => c.Section));
+    }
+
+    [Fact]
+    public void ASecondRegion_TakesTheEditsOfAPlacesChapterAlong_AndBack()
+    {
+        var apart = BookDraftWriter.Generate(OneRegion(), "en", null);
+        var together = BookDraftWriter.Generate(OneRegion(new RegionDocument { Id = "r2", Name = "The Fens", Locations = [new LocationDocument { Id = "l9", Name = "Mire", Description = Long }] }), "en", null);
+        var book = Stored(apart);
+        var bell = book.Single(c => c.Section == Place("l1"));
+        bell.Markdown = bell.Markdown.Replace("\n\nThe tide", "\n\nGM_BELL\n\n## Rumours\n\nThe tide", StringComparison.Ordinal);
+        Edit(book, Place("l1"), "Runs the inn.", "GM_MARA");
+
+        var carried = Carry(book, together);
+        Assert.Empty(carried.Kept);
+        // Links lead elsewhere now, which is no change of the campaign's.
+        Assert.Empty(carried.Bases);
+        InOrder(carried.Texts[Region("r1")], Entry(BookSlots.LocationSubject("r1", "l1")) + "\n## The Bell\n\nGM_BELL", "### Rumours", "### Mara", "GM_MARA", "#### Habits", "### The Cellar", "## The Light");
+
+        var there = Stored(together);
+        there.Single(c => c.Section == Region("r1")).Markdown = carried.Texts[Region("r1")];
+        var back = Carry(there, apart);
+        Assert.Empty(back.Kept);
+        Assert.Equal(BookDraftMerge.Normal(bell.Markdown), BookDraftMerge.Normal(back.Texts[Place("l1")]));
+    }
+
     [Fact]
     public void ACampaignOfManyRegions_StillFitsADraft()
     {
@@ -374,6 +439,7 @@ public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
     private readonly RavenBookDraftRepository _store;
     private readonly BookDrafts _drafts;
     private readonly RavenDbService _db;
+    private readonly RegionRepository _regions;
 
     public BookTemplateStoreTests(RavenDbFixture fixture)
     {
@@ -382,6 +448,7 @@ public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
         var (sessions, notes, regions, facts, encounters, homebrew, wiki) = (new RavenSessionRepository(db), new RavenNoteRepository(db), new RegionRepository(db), new FactRepository(db),
             new RavenEncounterRepository(db), new RavenHomebrewRepository(db), new RavenWikiRepository(db));
         _store = new RavenBookDraftRepository(db);
+        _regions = regions;
         _campaigns = new CampaignRepository(db, new NoOpSystemCatalog(), _actors, sessions, notes, regions, facts, homebrew, encounters, wiki, bookDraftRepository: _store);
         var reader = new BookSourceReader(_campaigns, _actors, sessions, encounters, facts, notes, regions, homebrew, wiki);
         _drafts = new BookDrafts(reader, _store, new RavenBookArtRepository(db), new BookArtReader(new RavenMediaStore(db)), new CampaignAccessResolver(_campaigns), campaigns: _campaigns);
@@ -426,6 +493,55 @@ public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
             Assert.Equal((own, laidOut), (view.Template!.Own, await TemplateOf(dm, "party")));
             Assert.Contains(view.Chapters, c => c.Markdown.Contains("GM_WORDS", StringComparison.Ordinal));
         }
+    }
+
+    [Fact]
+    public async Task ASecondRegion_MovesTheChapters_TheEditsGoAlong_AndTheCampaignsOwnChangeStillGetsItsNotice()
+    {
+        var dm = await SeedAsync();
+        var large = string.Join("\n\n", Enumerable.Repeat("The tide comes in over the causeway twice a day, and nobody crosses it after dark.", 25));
+        var region = new RegionDocument
+        {
+            Id = "r-" + dm.CampaignId, CampaignId = dm.CampaignId, Name = "The Coast",
+            Locations = [new LocationDocument { Id = "l1", Name = "The Bell", Description = "An inn.\n\n" + large }, new LocationDocument { Id = "l2", Name = "The Light", Description = "A tower.\n\n" + large }]
+        };
+        await _regions.SaveAsync(region, dm);
+        var view = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+        async Task EditAsync(string words, string with)
+        {
+            var chapter = view.Chapters.Single(c => c.Markdown.Contains(words, StringComparison.Ordinal) && c.Section != "front");
+            Assert.Equal(BookDraftSave.Saved, (await _drafts.SaveChapterAsync(dm, "dm", "en", chapter.Section, chapter.Markdown.Replace(words, with), chapter.Version)).Result);
+        }
+
+        Assert.Equal(2, view.Chapters.Count(c => c.Section.StartsWith(BookSlots.PlaceSectionPrefix, StringComparison.Ordinal)));
+        await EditAsync("An inn.", "GM_INN");
+        await EditAsync("A tower.", "GM_TOWER");
+        await EditAsync("ledgers", "GM_LEDGERS");
+
+        // The campaign gets a second region, and says something new of the place the GM rewrote.
+        region.Locations[1].Description = "A tower, burnt.\n\n" + large;
+        await _regions.SaveAsync(region, dm);
+        await _regions.SaveAsync(new RegionDocument { Id = "s-" + dm.CampaignId, CampaignId = dm.CampaignId, Name = "The Fens", Locations = [new LocationDocument { Id = "l9", Name = "Mire", Description = large }] }, dm);
+        view = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+
+        Assert.True(view.Followed!.Reshaped);
+        Assert.Equal(0, view.Followed.Kept);
+        var coast = view.Chapters.Single(c => c.Section == BookSlots.RegionSection(region.Id));
+        Assert.Contains("GM_INN", coast.Markdown);
+        Assert.Contains("GM_TOWER", coast.Markdown);
+        Assert.True(coast.Edited && coast.Stale);
+        Assert.Equal(["The Light"], coast.Changed);
+        // Nothing moved in or out of this one: it is as the GM left it.
+        var cast = view.Chapters.Single(c => c.Section == "cast");
+        Assert.True(cast is { Edited: true, Stale: false } && cast.Markdown.Contains("GM_LEDGERS", StringComparison.Ordinal));
+
+        // Once is enough, and with the region gone the places are chapters again.
+        Assert.False((await _drafts.OpenAsync(dm, "dm", "en"))!.Followed!.Reshaped);
+        await _regions.DeleteAsync("s-" + dm.CampaignId, dm);
+        view = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+        Assert.True(view.Followed!.Reshaped);
+        Assert.Contains("GM_INN", view.Chapters.Single(c => c.Section == BookSlots.PlaceSection(region.Id, "l1")).Markdown);
+        Assert.True(view.Chapters.Single(c => c.Section == BookSlots.PlaceSection(region.Id, "l2")).Stale);
     }
 
     [Fact]

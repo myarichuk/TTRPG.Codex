@@ -147,9 +147,12 @@ public static partial class BookThin
         _ => null
     };
 
-    private static string? HeadingOf(string unit) => BookChecks.Headings(BookDraftEdits.Bare(unit)).FirstOrDefault();
+    // The heading right under its marker. An entry that opens its chapter has none: the chapter's title is its name.
+    private static string? HeadingOf(string unit) =>
+        unit.Split('\n').Skip(1).FirstOrDefault(l => l.Trim().Length > 0)?.StartsWith('#') == true ? BookChecks.Headings(BookDraftEdits.Bare(unit)).FirstOrDefault() : null;
 
-    private static int Level(string unit) => unit.Split('\n').FirstOrDefault(l => l.StartsWith('#'))?.TakeWhile(c => c == '#').Count() ?? 0;
+    private static int Level(string unit) => unit.StartsWith("{{entry", StringComparison.Ordinal) && HeadingOf(unit) == null ? 1
+        : unit.Split('\n').FirstOrDefault(l => l.StartsWith('#'))?.TakeWhile(c => c == '#').Count() ?? 0;
 
     private static string KeyOf(string about, string text) =>
         about + ":" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(BookDraftMerge.Normal(text))), 0, 6).ToLowerInvariant();

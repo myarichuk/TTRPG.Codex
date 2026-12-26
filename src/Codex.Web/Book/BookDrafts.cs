@@ -251,6 +251,9 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
         var result = new Dictionary<string, (string, string)>(StringComparer.Ordinal);
         string? id = null;
         var heading = string.Empty;
+        // An entry with no heading under its marker is the one its chapter is about: the chapter's title names it.
+        var title = string.Empty;
+        var first = false;
         var text = new System.Text.StringBuilder();
         void Close()
         {
@@ -264,6 +267,7 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
                 Close();
                 id = line[11..^2];
                 heading = string.Empty;
+                first = true;
                 text.Clear();
                 continue;
             }
@@ -275,8 +279,18 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
                 id = null;
             }
 
-            if (id == null) continue;
-            if (heading.Length == 0 && line.StartsWith('#')) heading = Unescape(line.TrimStart('#').Trim());
+            if (id == null)
+            {
+                if (title.Length == 0 && line.StartsWith('#')) title = Unescape(line.TrimStart('#').Trim());
+                continue;
+            }
+
+            if (first && line.Trim().Length > 0)
+            {
+                heading = line.StartsWith('#') ? Unescape(line.TrimStart('#').Trim()) : title;
+                first = false;
+            }
+
             text.Append(line).Append('\n');
         }
 

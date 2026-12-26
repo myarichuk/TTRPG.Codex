@@ -179,7 +179,11 @@ public enum BookDraftSave
 /// <summary>What the follow pass did: chapters made to follow the campaign without asking (they were never edited), added and removed.</summary>
 /// <param name="Switched">The book was laid out by another template: the GM's edits went with their entries (<see cref="BookDraftCarry"/>).</param>
 /// <param name="Kept">How many chapters of the GM's own were made for what had no place in it.</param>
-public sealed record BookDraftFollowed(int Updated, int Added, int Removed, bool Switched = false, int Kept = 0);
+public sealed record BookDraftFollowed(int Updated, int Added, int Removed, bool Switched = false, int Kept = 0)
+{
+    /// <summary>Not another template: the campaign grew or shrank so that places are chapters now, or are not any more (59).</summary>
+    public bool Reshaped { get; init; }
+}
 
 public partial interface IBookDraftRepository
 {
@@ -456,6 +460,27 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
                 }
             }
 
+            // Places became chapters of their own, or stopped being (a second region, a place that grew): where that moves something in a chapter
+            // the GM edited, the edits go after their entries, as between templates. A chapter nothing moves in or out of is left as it is.
+            if (Places(draft.Document.Chapters).SetEquals(Places(wanted.Keys)) is false)
+            {
+                var affected = BookDraftCarry.Moved(draft.Chapters.Where(c => !BookDraftDocument.IsOwn(c.Section)), generated).Append("front").ToHashSet(StringComparer.Ordinal);
+                bool Left(BookDraftChapter c) => !Untouched(c) && wanted.ContainsKey(c.Section) && !affected.Contains(c.Section);
+                if (draft.Chapters.Any(c => !BookDraftDocument.IsOwn(c.Section) && c.Section != "front" && !Untouched(c) && !Left(c)))
+                {
+                    var moved = await SwitchAsync(session, now, draft, generated, template, at, Left);
+                    try
+                    {
+                        await session.SaveChangesAsync();
+                        return moved with { Reshaped = true };
+                    }
+                    catch (ConcurrencyException) when (attempt < MaxAttempts)
+                    {
+                        continue;
+                    }
+                }
+            }
+
             var recorded = draft.Document.Template != null;
             draft.Document.Template = template;
             foreach (var chapter in draft.Chapters)
@@ -530,14 +555,17 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         }
     }
 
+    private static HashSet<string> Places(IEnumerable<string> sections) =>
+        sections.Where(s => s.StartsWith(BookSlots.PlaceSectionPrefix, StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+
     // Every chapter as the new template makes it, with the GM's edits where their entries are now; the GM's own chapters stay behind what they
     // stood behind, and what found no place becomes one of them.
     private static async Task<BookDraftFollowed> SwitchAsync(Raven.Client.Documents.Session.IAsyncDocumentSession session, CampaignAccess now, BookDraft draft,
-        IReadOnlyList<BookDraftGenerated> generated, string template, DateTime at)
+        IReadOnlyList<BookDraftGenerated> generated, string template, DateTime at, Func<BookDraftChapter, bool>? left = null)
     {
         var document = draft.Document;
         var stored = draft.Chapters.ToDictionary(c => c.Section, StringComparer.Ordinal);
-        var carried = BookDraftCarry.Into(draft.Chapters.Where(c => !BookDraftDocument.IsOwn(c.Section) && !Untouched(c)), generated);
+        var carried = BookDraftCarry.Into(draft.Chapters.Where(c => !BookDraftDocument.IsOwn(c.Section) && !Untouched(c) && left?.Invoke(c) != true), generated);
         int updated = 0, added = 0, removed = 0;
         foreach (var kept in carried.Kept)
         {
@@ -565,6 +593,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             }
             else
             {
+                if (left?.Invoke(chapter) == true) continue;
                 chapter.Base = Fit(g.Markdown);
                 chapter.BaseKey = g.Key;
                 chapter.Title = Clip(g.Title, 200);
@@ -573,6 +602,8 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
                 updated++;
             }
 
+            // The same template: the campaign's own change to an entry the GM rewrote still gets its notice.
+            if (left != null && carried.Bases.TryGetValue(g.Section, out var then)) (chapter.Base, chapter.BaseKey) = (Fit(then), string.Empty);
             chapter.Markdown = Fit(carried.Texts.GetValueOrDefault(g.Section) ?? g.Markdown);
             chapter.Version++;
             chapter.UpdatedAt = at;

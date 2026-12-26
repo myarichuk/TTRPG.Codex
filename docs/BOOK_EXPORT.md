@@ -3085,7 +3085,7 @@ the edition's, so its three languages share it.
   campaign has nothing of is not mentioned. The story so far and the lore of the world at large join it when they are under 400 characters.
 - **A chapter for each region** (`region-` and the region's slot key): its lore, its map, What is going on (its quests, then its factions), its
   places, each with its lore, map, people, pages and prepared encounters, and the places inside it one level down; then the people met in several
-  of its places. A region with under 400 characters shares the chapter Elsewhere (`gazetteer`), as do the smallest beyond 24 regions.
+  of its places. In a book of one region its large places are chapters instead (59). A region with under 400 characters shares the chapter Elsewhere (`gazetteer`), as do the smallest beyond 24 regions.
 - **Compendium**, **Lore**, **The story so far**, **Appendix: Cast**, **Appendix: Homebrew**: what belongs to no one region.
 
 **Where a thing stands** (`WorldPlan`). A place whose text mentions someone, or an encounter there with them in it, settles it. Only when no place
@@ -3157,3 +3157,35 @@ named otherwise ("What came before") is not recognised as the background; "It's 
 
 **Tests.** `BookWorldTests` (what is marked and what is not, fine, the words), `BookDraftTests.WhatSeemsThin_…` (no secret is sent in either edition,
 who may say it is fine), `BookDraftE2ETests.WhatSeemsTooShort_…` (the three buttons).
+
+## 59. One region: chapters by place (2026-12-26)
+
+The user: if there is only one region, the book should behave differently. A chapter for each region then makes a book of one long chapter, so in the
+World book one step moves down.
+
+**The rule** (`BookCompiler.World`). The book is about one region (`WorldPlan.Only`) when the campaign has one, or when only one has 400 characters of
+places: a second region with a name or two in it stands under Elsewhere and changes nothing. In that region each large place is a chapter (`place-`
+and the place's key): a place straight in the region that comes to 1,500 characters with everything in it (a picture counts as 400), at most 24.
+Fewer than two such places leave the region one chapter. The region's own chapter comes before them with its lore, its map, What is going on (all its
+quests and factions, wherever they are) and its smaller places. It is not there when nothing is left for it. The party edition is measured by its own
+text.
+
+**The place opens its chapter.** It is still an entry with its key, so its picture, its links, its mark in 58 and its edits work as before, but it has
+no heading: the chapter's title is its heading (`BookEntryPosition.OpensChapter`, level 1). `draw` puts its anchor inside the title, so a theme
+styles the first paragraph as any chapter's opening. The contents name it once.
+
+**When the shape changes** (`FollowAsync`, `BookDraftCarry`). A second region, or a place that grows or shrinks across the line, moves entries between
+chapters. When it touches a chapter the GM edited, the edits go with their entries as between templates (57), and a line in the book says so. Two
+things differ from a change of template, because the GM did not ask for this one:
+
+- an edited chapter that nothing moves in or out of is left as it is;
+- where the campaign also changed an entry the GM rewrote, the chapter still gets its notice (`BookDraftCarried.Bases`), so the two can be merged.
+
+Undo to the version before is dropped for the chapters laid out anew.
+
+**A player's copy** (45): an entry's heading is no longer taken for something only that player may read when the entry stands at another level there.
+
+**Known limits.** A place whose size goes back and forth across the line moves each time the book is opened. A chapter title the GM changed is not
+carried when that chapter goes.
+
+**Tests.** `BookWorldTests` (`WithOneRegion_…`, `ASecondRegion_TakesTheEdits…`), `BookTemplateStoreTests.ASecondRegion_MovesTheChapters_…`.
