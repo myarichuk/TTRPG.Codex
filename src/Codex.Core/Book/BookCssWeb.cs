@@ -13,7 +13,7 @@ public enum BookCssWebKind
     /// <summary>A picture any other <c>url()</c> names (a page texture, a frame).</summary>
     Picture,
 
-    /// <summary>A picture the book's text names, <c>![](https://…)</c> (docs/BOOK_EXPORT.md 61). Kept apart from the stylesheet's copies.</summary>
+    /// <summary>A picture the book's text names, <c>![](https://…)</c> (docs/BOOK_EXPORT.md 62). Kept apart from the stylesheet's copies.</summary>
     Art
 }
 

@@ -61,7 +61,7 @@ public sealed class BookImageScaler(IBookImageDecoder? decoder = null)
         "spot" => new(34, 34, true),
         // A map is shown whole: a cropped one has lost a coast (.place.map).
         "map" => new(columns == 2 ? 88 : 172, 120, false),
-        // A picture of a pasted brew is as large as its text makes it: at most a page, which it covers (docs/BOOK_EXPORT.md 61).
+        // A picture of a pasted brew is as large as its text makes it: at most a page, which it covers (docs/BOOK_EXPORT.md 62).
         "page" => new(216, 297, true),
         // A place picture is as wide as its column: 88 mm in two columns, the text width (172 mm) in one.
         _ => new(columns == 2 ? 88 : 172, 48, true)

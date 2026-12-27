@@ -131,7 +131,7 @@ public partial class BookPage : IAsyncDisposable
     internal BookWebReport? webReport;
     internal int fetching;
 
-    // The same for the pictures the text names (61); the preview reports their addresses.
+    // The same for the pictures the text names (62); the preview reports their addresses.
     internal BookWebReport? pictureReport;
     internal string savedCss = string.Empty;
     internal readonly CancellationTokenSource closing = new();
@@ -431,7 +431,7 @@ public partial class BookPage : IAsyncDisposable
     }
 
     /// <summary>The web addresses of the pictures the book's text names now, as the preview's renderer read them: those with no copy are fetched, the
-    /// copies of the others are let go, and the preview is drawn with what changed (docs/BOOK_EXPORT.md 61).</summary>
+    /// copies of the others are let go, and the preview is drawn with what changed (docs/BOOK_EXPORT.md 62).</summary>
     [JSInvokable]
     public async Task WebPictures(List<string>? addresses)
     {

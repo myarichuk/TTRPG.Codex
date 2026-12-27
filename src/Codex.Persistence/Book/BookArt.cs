@@ -83,7 +83,7 @@ public sealed class BookArtReader(IMediaStore media, BookImageScaler? scaler = n
     public const long MaxTotalBytes = 64L * 1024 * 1024;
 
     /// <summary>
-    /// The server's copy of a picture the book's text names by web address (docs/BOOK_EXPORT.md 61), as a data image no larger than a page can
+    /// The server's copy of a picture the book's text names by web address (docs/BOOK_EXPORT.md 62), as a data image no larger than a page can
     /// show. One made smaller says how wide it was (<c>;width=</c>): a picture the text gives no size prints at its own, as in Homebrewery. A
     /// picture this does not read (a GIF, an AVIF) goes as it came.
     /// </summary>

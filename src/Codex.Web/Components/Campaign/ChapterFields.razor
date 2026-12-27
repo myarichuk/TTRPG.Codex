@@ -1,0 +1,154 @@
+@using Codex.Persistence
+
+@* What makes a page a chapter: where it stands, its levels, what belongs to it and where it leads. Part of the page's editor, saved with it. *@
+<section class="panel" aria-labelledby="chapter-heading" data-testid="chapter-panel">
+    <div class="panel-title"><h3 id="chapter-heading" class="h6"><LucideIcon IconName="bookmark" Size="14" Class="title-icon" /> @L["Campaign.Wiki.Chapter.Panel"]</h3></div>
+    <p class="field-hint">@L["Campaign.Wiki.Chapter.Hint"]</p>
+
+    <label for="chapter-order" class="field-label">@L["Campaign.Wiki.Chapter.Position"]</label>
+    <select id="chapter-order" class="field-select field-sm mb-3" @bind="Position" data-testid="chapter-order">
+        <option value="0">@L["Campaign.Wiki.Chapter.First"]</option>
+        @for (var i = 0; i < Others.Count; i++)
+        {
+            <option value="@(i + 1)">@L["Campaign.Wiki.Chapter.After", i + 1, Others[i].Title]</option>
+        }
+    </select>
+
+    <div class="chapter-levels mb-3">
+        <div>
+            <label for="chapter-level-from" class="field-label">@L["Campaign.Wiki.Chapter.LevelFrom"]</label>
+            <input id="chapter-level-from" type="number" min="1" max="99" class="field-input field-sm" value="@Chapter.LevelFrom" @onchange="e => SetAsync(() => Chapter.LevelFrom = Level(e))" data-testid="chapter-level-from" />
+        </div>
+        <div>
+            <label for="chapter-level-to" class="field-label">@L["Campaign.Wiki.Chapter.LevelTo"]</label>
+            <input id="chapter-level-to" type="number" min="1" max="99" class="field-input field-sm" value="@Chapter.LevelTo" @onchange="e => SetAsync(() => Chapter.LevelTo = Level(e))" data-testid="chapter-level-to" />
+        </div>
+    </div>
+
+    <h4 id="chapter-contents" class="field-label">@L["Campaign.Wiki.Chapter.Contents"]</h4>
+    @if (Listed.Count == 0)
+    {
+        <p class="small-muted">@L["Campaign.Wiki.Chapter.Empty"]</p>
+    }
+    else
+    {
+        <ul class="chapter-things" aria-labelledby="chapter-contents" data-testid="chapter-contents">
+            @foreach (var thing in Listed)
+            {
+                <li @key="thing.Key">
+                    <LucideIcon IconName="@thing.Icon" Size="14" />
+                    <span class="chapter-thing-name">@thing.Name@if (Elsewhere(thing.Key) is { } number) { <span class="small-muted"> · @L["Campaign.Wiki.Chapter.Also", number]</span> }</span>
+                    <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Campaign.Wiki.Chapter.Remove", thing.Name]" OnClick="() => RemoveAsync(thing.Key)" />
+                </li>
+            }
+        </ul>
+    }
+    <label for="chapter-add" class="field-label">@L["Campaign.Wiki.Chapter.Add"]</label>
+    <div class="chapter-add">
+        <select id="chapter-add" class="field-select field-sm" @ref="picker" @bind="chosen" aria-describedby="chapter-add-hint" data-testid="chapter-add">
+            <option value="">@L["Campaign.Wiki.Chapter.AddPlaceholder"]</option>
+            @foreach (var (label, things) in Things.Groups)
+            {
+                var left = things.Where(t => !Chapter.Contents.Contains(t.Thing.Key)).ToList();
+                if (left.Count == 0) continue;
+                <optgroup label="@label">
+                    @foreach (var (thing, shown) in left)
+                    {
+                        <option value="@thing.Key">@shown</option>
+                    }
+                </optgroup>
+            }
+        </select>
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="plus" OnClick="AddAsync" Disabled="@(chosen.Length == 0)" data-testid="chapter-add-button">@L["Campaign.Wiki.Chapter.AddButton"]</CodexButton>
+    </div>
+    <p id="chapter-add-hint" class="field-hint mb-3">@L["Campaign.Wiki.Chapter.ContentsHint"]</p>
+
+    <fieldset class="chapter-leads" data-testid="chapter-leads">
+        <legend class="field-label">@L["Campaign.Wiki.Chapter.LeadsTo"]</legend>
+        @if (Others.Count == 0)
+        {
+            <p class="small-muted mb-0">@L["Campaign.Wiki.Chapter.NoOthers"]</p>
+        }
+        else
+        {
+            @foreach (var other in Others)
+            {
+                <label><input type="checkbox" class="field-box" checked="@Chapter.LeadsTo.Contains(other.Id)" @onchange="e => SetAsync(() => Lead(other.Id, e.Value is true))" /> <span>@other.Title</span></label>
+            }
+            <p class="field-hint mb-0">@L["Campaign.Wiki.Chapter.LeadsToHint"]</p>
+        }
+    </fieldset>
+</section>
+
+@code {
+    /// <summary>What is edited, in place.</summary>
+    [Parameter, EditorRequired] public WikiChapter Chapter { get; set; } = null!;
+
+    /// <summary>The campaign's other chapters, in their order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<WikiPageDocument> Others { get; set; } = [];
+    [Parameter, EditorRequired] public ChapterThings Things { get; set; } = null!;
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private ElementReference picker;
+    private string chosen = string.Empty;
+
+    private IReadOnlyList<ChapterThing> Listed => Things.Of(Chapter.Contents);
+
+    /// <summary>How many chapters stand before this one. Choosing another gives it a number between its new neighbours', so no other page changes.</summary>
+    private int Position
+    {
+        get => Others.Count(o => (o.Chapter?.Order ?? 0) <= Chapter.Order);
+        set
+        {
+            Chapter.Order = OrderAt(Others, value);
+            _ = Changed.InvokeAsync();
+        }
+    }
+
+    /// <summary>The order of a chapter that stands after <paramref name="before"/> of the others.</summary>
+    public static double OrderAt(IReadOnlyList<WikiPageDocument> others, int before)
+    {
+        double Of(int i) => others[i].Chapter?.Order ?? 0;
+        before = Math.Clamp(before, 0, others.Count);
+        return others.Count == 0 ? 1 : before == 0 ? Of(0) - 1 : before == others.Count ? Of(before - 1) + 1 : (Of(before - 1) + Of(before)) / 2;
+    }
+
+    // The first other chapter that lists it too: the book prints a thing once and links to it from the rest.
+    private int? Elsewhere(string key)
+    {
+        for (var i = 0; i < Others.Count; i++)
+        {
+            if (Others[i].Chapter?.Contents.Contains(key) == true) return i + 1 + (i >= Position ? 1 : 0);
+        }
+
+        return null;
+    }
+
+    private static int? Level(ChangeEventArgs e) => int.TryParse(e.Value as string, out var level) && level is > 0 and < 100 ? level : null;
+
+    private void Lead(string id, bool on)
+    {
+        Chapter.LeadsTo.Remove(id);
+        if (on) Chapter.LeadsTo.Add(id);
+    }
+
+    private Task AddAsync()
+    {
+        var key = chosen;
+        chosen = string.Empty;
+        return key.Length == 0 ? Task.CompletedTask : SetAsync(() => Chapter.Contents.Add(key));
+    }
+
+    // The button that was pressed is gone with its row: the next thing to do is in the list to choose from.
+    private async Task RemoveAsync(string key)
+    {
+        await SetAsync(() => Chapter.Contents.Remove(key));
+        await picker.FocusAsync();
+    }
+
+    private Task SetAsync(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

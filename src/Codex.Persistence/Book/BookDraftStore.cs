@@ -138,7 +138,7 @@ public class BookDraftWeb
 
     public static string IdFor(string campaignId, string edition, string language) => BookDraftDocument.IdFor(campaignId, edition, language) + "/web";
 
-    /// <summary>The copies of the pictures the draft's text names (docs/BOOK_EXPORT.md 61): a document of their own, so drawing the stylesheet
+    /// <summary>The copies of the pictures the draft's text names (docs/BOOK_EXPORT.md 62): a document of their own, so drawing the stylesheet
     /// does not read them.</summary>
     public static string ArtIdFor(string campaignId, string edition, string language) => IdFor(campaignId, edition, language) + "-art";
 
@@ -259,7 +259,7 @@ public partial interface IBookDraftRepository
     /// a web address, not a type a copy is stored as, or too large, and a set that would grow past the draft's bounds, are refused whole.</summary>
     Task<BookDraftSave> SaveWebAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added, IReadOnlySet<string> keep);
 
-    /// <summary>As <see cref="WebAsync"/>, for the pictures the draft's text names (docs/BOOK_EXPORT.md 61).</summary>
+    /// <summary>As <see cref="WebAsync"/>, for the pictures the draft's text names (docs/BOOK_EXPORT.md 62).</summary>
     Task<Codex.Core.Book.BookCssWeb> WebArtAsync(CampaignAccess dm, string edition, string language);
 
     /// <summary>As <see cref="SaveWebAsync"/>, for the pictures the draft's text names. Their addresses are kept as the preview's renderer writes
@@ -473,11 +473,13 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
 
             // Places became chapters of their own, or stopped being (a second region, a place that grew): where that moves something in a chapter
             // the GM edited, the edits go after their entries, as between templates. A chapter nothing moves in or out of is left as it is.
-            if (Places(draft.Document.Chapters).SetEquals(Places(wanted.Keys)) is false)
+            // So where the campaign's own chapters changed, or what one of them lists.
+            var places = !Places(draft.Document.Chapters).SetEquals(Places(wanted.Keys));
+            if (places || template == Codex.Core.Book.BookTemplates.Adventure)
             {
                 var affected = BookDraftCarry.Moved(draft.Chapters.Where(c => !BookDraftDocument.IsOwn(c.Section)), generated).Append("front").ToHashSet(StringComparer.Ordinal);
                 bool Left(BookDraftChapter c) => !Untouched(c) && wanted.ContainsKey(c.Section) && !affected.Contains(c.Section);
-                if (draft.Chapters.Any(c => !BookDraftDocument.IsOwn(c.Section) && c.Section != "front" && !Untouched(c) && !Left(c)))
+                if ((places || affected.Count > 1) && draft.Chapters.Any(c => !BookDraftDocument.IsOwn(c.Section) && c.Section != "front" && !Untouched(c) && !Left(c)))
                 {
                     var moved = await SwitchAsync(session, now, draft, generated, template, at, Left);
                     try
@@ -567,7 +569,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
     }
 
     private static HashSet<string> Places(IEnumerable<string> sections) =>
-        sections.Where(s => s.StartsWith(BookSlots.PlaceSectionPrefix, StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        sections.Where(s => s.StartsWith(BookSlots.PlaceSectionPrefix, StringComparison.Ordinal) || s.StartsWith(BookSlots.ChapterSectionPrefix, StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
 
     // Every chapter as the new template makes it, with the GM's edits where their entries are now; the GM's own chapters stay behind what they
     // stood behind, and what found no place becomes one of them.

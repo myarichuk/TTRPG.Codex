@@ -522,7 +522,7 @@ export function pack(doc, root) {
   }
 
   // An opening line too short for a big first letter to stand in, which would leave a hole under it.
-  for (const p of root.querySelectorAll('.page[data-level] .chapter + p')) {
+  for (const p of root.querySelectorAll('.page[data-level] .chapter + p, .page[data-level] .chapter + .entry + p')) {
     // Measured without the letter, which is part of the paragraph's height.
     p.classList.add('brief');
     if (p.offsetHeight > 1.5 * parseFloat(win.getComputedStyle(p).lineHeight)) p.classList.remove('brief');

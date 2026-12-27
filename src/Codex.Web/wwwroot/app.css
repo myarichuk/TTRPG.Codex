@@ -1321,6 +1321,17 @@ a.user-chip:active { transform: scale(0.97); }
 .link-list a { font-weight: 500; text-decoration: none; }
 .link-list a::before { content: "→ "; color: var(--text-3); }
 .link-list a:hover { text-decoration: underline; }
+/* What a chapter holds (its editor and its page): an icon, a name that wraps, and what can be done with it. */
+.chapter-things { list-style: none; padding: 0; margin: 0 0 var(--space-5); }
+.chapter-things li { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-1); }
+.chapter-things li > svg { flex: none; color: var(--text-3); }
+.chapter-thing-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.chapter-levels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+.chapter-add { display: flex; gap: var(--space-3); align-items: stretch; }
+.chapter-add select { flex: 1 1 auto; min-width: 0; }
+.chapter-add .cx-btn { flex: none; }
+.chapter-leads { border: 0; padding: 0; margin: 0; min-width: 0; }
+.chapter-leads label { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
 .feature-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); }
 .feature-grid li { display: flex; gap: var(--space-6); align-items: flex-start; }
 .feature-grid .lucide-icon { color: var(--accent); flex: 0 0 auto; margin-top: 2px; }

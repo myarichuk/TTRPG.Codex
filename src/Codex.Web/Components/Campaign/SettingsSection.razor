@@ -299,7 +299,7 @@
                 <div class="mb-3">
                     <label for="cs-book-template" class="field-label">@L["Campaign.Book.Template.Setting"]</label>
                     <select id="cs-book-template" class="field-select" value="@(BookTemplates.Known(Ctx.Campaign.BookTemplate) ?? "")" @onchange="SaveBookTemplateAsync" aria-describedby="cs-book-template-hint" data-testid="settings-book-template">
-                        <option value="">@L["Campaign.Book.Template.Automatic", L["Campaign.Book.Template." + BookTemplates.Resolve(null)]]</option>
+                        <option value="">@L["Campaign.Book.Template.Automatic", L["Campaign.Book.Template." + BookTemplates.World], L["Campaign.Book.Template." + BookTemplates.Adventure]]</option>
                         @foreach (var id in BookTemplates.All)
                         {
                             <option value="@id">@L["Campaign.Book.Template." + id]</option>

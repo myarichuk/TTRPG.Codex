@@ -460,7 +460,7 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
     /// <summary>The edition's pictures by slot key, as data images: the cover, each chapter's header, and each entry's (the GM's book picture for
     /// the slot, or the entry's own picture as this source flags it); and the pictures left out, each by its chapter and the label this edition
     /// gives its entry. The preview and the print leave out the same ones (<see cref="BookArtReader"/>). With them, by address, the copies of
-    /// the web pictures the draft's text names (docs/BOOK_EXPORT.md 61).</summary>
+    /// the web pictures the draft's text names (docs/BOOK_EXPORT.md 62).</summary>
     public async Task<BookDraftArt> ArtAsync(CampaignAccess asked, string edition, string language, BookArtQuality quality, CancellationToken cancel)
     {
         if (Audience(edition) is not { } audience) return BookDraftArt.None;

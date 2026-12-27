@@ -1,0 +1,40 @@
+@using Codex.Persistence
+
+@* A chapter on its page, for the GM: its levels, what belongs to it, and the chapters before and after it. *@
+<section class="panel" aria-labelledby="chapter-view-heading" data-testid="chapter-view">
+    <div class="panel-title"><h3 id="chapter-view-heading" class="h6"><LucideIcon IconName="bookmark" Size="14" Class="title-icon" /> @L["Campaign.Wiki.Chapter.Panel"]</h3></div>
+    @if (Page.Chapter?.Levels is { } levels)
+    {
+        <p class="mb-2" data-testid="chapter-view-levels"><strong>@L["Campaign.Wiki.Chapter.Levels"]</strong> <bdi>@levels</bdi></p>
+    }
+    <h4 class="field-label">@L["Campaign.Wiki.Chapter.Contents"]</h4>
+    @if (Listed.Count == 0)
+    {
+        <p class="small-muted">@L["Campaign.Wiki.Chapter.Empty"]</p>
+    }
+    else
+    {
+        <ul class="chapter-things">
+            @foreach (var thing in Listed)
+            {
+                <li><LucideIcon IconName="@thing.Icon" Size="14" /> <a class="chapter-thing-name" href="@thing.Href">@thing.Name</a></li>
+            }
+        </ul>
+    }
+    @Chapters(L["Campaign.Wiki.Chapter.ComesAfter"], InOrder.Where(p => p.Chapter?.LeadsTo.Contains(Page.Id) == true))
+    @Chapters(L["Campaign.Wiki.Chapter.LeadsTo"], InOrder.Where(p => Page.Chapter?.LeadsTo.Contains(p.Id) == true))
+</section>
+
+@code {
+    [Parameter, EditorRequired] public WikiPageDocument Page { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyList<WikiPageDocument> Pages { get; set; } = [];
+    [Parameter, EditorRequired] public ChapterThings Things { get; set; } = null!;
+    [Parameter, EditorRequired] public string BasePath { get; set; } = string.Empty;
+
+    private IReadOnlyList<ChapterThing> Listed => Things.Of(Page.Chapter?.Contents ?? []);
+    private IEnumerable<WikiPageDocument> InOrder => WikiChapter.InOrder(Pages).Where(p => p.Id != Page.Id);
+
+    private RenderFragment Chapters(string title, IEnumerable<WikiPageDocument> chapters) => chapters.ToList() is { Count: > 0 } list
+        ? @<text><h4 class="field-label">@title</h4><ul class="chapter-things">@foreach (var one in list) { <li><LucideIcon IconName="bookmark" Size="14" /> <a class="chapter-thing-name" href="@BasePath/wiki/@one.Slug">@one.Title</a></li> }</ul></text>
+        : @<text></text>;
+}

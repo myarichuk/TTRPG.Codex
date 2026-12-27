@@ -28,7 +28,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         return (dm, campaignId, errors);
     }
 
-    /// <summary>A brew typed into a chapter (docs/BOOK_EXPORT.md 61): a stain gets its shape in the preview, and a picture's web address goes to the server,
+    /// <summary>A brew typed into a chapter (docs/BOOK_EXPORT.md 62): a stain gets its shape in the preview, and a picture's web address goes to the server,
     /// which refuses one that is not public and says so among the problems.</summary>
     [Fact]
     public async Task APastedStain_IsDrawn_AndAPicturesAddressTheServerWillNotFetch_IsAProblem()

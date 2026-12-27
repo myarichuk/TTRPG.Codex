@@ -214,7 +214,7 @@ const fp = drawn('A\n\n\\page {reliquary,fitted}\n\nB');
 assert.equal(fp.querySelectorAll('.page')[1].className, 'page reliquary');
 assert.equal(FIT_CLASS, 'fitted');
 
-// ---- A pasted Homebrewery brew (docs/BOOK_EXPORT.md 61) ----
+// ---- A pasted Homebrewery brew (docs/BOOK_EXPORT.md 62) ----
 {
   const png = 'data:image/png;base64,AAAA';
   const { outlineOf, webAddress, placeShapes, shapeFor } = globalThis.CodexBook;

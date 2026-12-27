@@ -1,4 +1,4 @@
-# Draws the book's stains and picture masks (docs/BOOK_EXPORT.md 61) and writes them, as data URLs by Homebrewery's names, to
+# Draws the book's stains and picture masks (docs/BOOK_EXPORT.md 62) and writes them, as data URLs by Homebrewery's names, to
 # src/Codex.Web/wwwroot/lib/book/shapes.json (committed). Run it only to change them: python3 tools/book-editor/shapes/draw.py [sheet.png]
 # (needs numpy and Pillow; with a file name it also draws all of them on one sheet, to look at).
 # Every shape is noise and arithmetic from a fixed seed: nothing is traced or taken from anyone's art, Homebrewery's included, whose pictures

@@ -803,9 +803,12 @@
 .page .chapter.chapter.chapter.run-on { margin-top : .6cm; }
 
 /* a chapter that opens with words, on a page with room: the first paragraph runs across both columns, a size larger */
-.page[data-level] .chapter + p { column-span : all; font-size : .43cm; margin-bottom : .3cm; }
+.page[data-level] .chapter + p,
+.page[data-level] .chapter + .entry + p { column-span : all; font-size : .43cm; margin-bottom : .3cm; }
 .page .chapter + p.brief::first-letter,
-.page .chapter + p.brief::first-line { all : unset; }
+.page .chapter + p.brief::first-line,
+.page .chapter + .entry + p.brief::first-letter,
+.page .chapter + .entry + p.brief::first-line { all : unset; }
 /* the contents have no rule at their foot, unless a chapter starts under them */
 .page:has(.toc):has(.chapter)::after { display : block; }
 /* the first heading under a chapter's band, and an entry's right under its group's, need no room above them */
@@ -815,6 +818,7 @@
 
 /* body copy after a chapter heading: big blackletter initial */
 .page .chapter + p::first-letter,
+.page .chapter + .entry + p::first-letter,
 .page .chapter + .chapter-art + p::first-letter,
 .page .chapter + .quote::first-letter {
 	float         : left;
@@ -829,11 +833,21 @@
 }
 .page .chapter + .quote::first-letter { font-size : 88px; margin-left : -4px; }
 .page .chapter + p::first-line,
+.page .chapter + .entry + p::first-line,
 .page .chapter + .chapter-art + p::first-line,
 .page .chapter + .quote::first-line {
 	font-variant   : small-caps;
 	letter-spacing : .04em;
 }
+
+/* a chapter at a glance: what the GM needs before running it, ruled off across both columns */
+.page .glance {
+	padding       : .2cm .3cm .25cm;
+	border-top    : 2px solid var(--gd-rule);
+	border-bottom : 2px solid var(--gd-rule);
+	background    : var(--gd-panel);
+}
+.page .glance > p { margin : 0 0 .1cm; font-family : 'IM Fell English', serif; font-style : italic; text-indent : 0; color : var(--gd-head); }
 
 
 /* "TOMES"  ·  boxed lore ________________________________________ */
