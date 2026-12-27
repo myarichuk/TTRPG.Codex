@@ -3200,10 +3200,18 @@ a.hover-card-title:hover { text-decoration: underline; }
 .book-theme-languages th { width: 10rem; vertical-align: top; }
 .book-draft-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .4rem .6rem; border-bottom: 1px solid var(--border); }
 .book-draft-tools { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+/* Download and More stay together when the bar wraps; the unsaved mark (the editor's script shows it) stands in for the save state. */
+.book-draft-tools-end { display: inline-flex; align-items: center; gap: .4rem; }
+.book-save-unsaved:not([hidden]) + [data-testid="book-draft-save-state"] { display: none; }
+.book-save-conflict { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+[data-page-status] { white-space: nowrap; }
+/* Fit pages is not there while reading, so its hint is not either. */
+.book-body.reading [data-run-on] { display: none; }
 .book-draft-close { order: 2; }
 .book-draft-sep { width: 1px; align-self: stretch; margin: .15rem .15rem; background: var(--border); }
 .book-draft-theme { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; }
-.book-draft-theme select { width: auto; }
+/* Sized by the name it shows rather than the longest one in the list, so the bar stays in one row in Russian. */
+.book-draft-theme select { width: auto; max-width: 15rem; text-overflow: ellipsis; }
 
 /* A check box and its label side by side, in the reading direction (Bootstrap's .form-check pads and floats on the left, which breaks in right-to-left). */
 .line-check { display: inline-flex; align-items: center; gap: 0.4rem; }
@@ -3385,6 +3393,12 @@ body.book-splitting.rows { cursor: row-resize; }
 .book-thin-text { flex: 1 1 18rem; min-width: 0; }
 .book-thin-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 
+@media (max-width: 600px) {
+    /* A phone has no room for the bar, the chapters, the text and the panel in one screen (the text was left a single line): while editing, the
+       page scrolls as a whole and the text and the pages have a height of their own. */
+    .book-page:not(:has(.book-body.reading)) { height: auto; min-height: calc(100dvh - var(--header-h)); }
+    .book-body:not(.reading) .book-draft-edit, .book-body:not(.reading)[data-pane="preview"] .book-draft-preview { height: max(20rem, 62dvh); }
+}
 @media (max-width: 899px) {
     /* One pane at a time: the Source or the Preview (the outline stays above them). */
     .cx-tabs.book-mobile-toggle { display: flex; padding: 0 .5rem; border-bottom: 1px solid var(--border); }
@@ -3400,12 +3414,19 @@ body.book-splitting.rows { cursor: row-resize; }
     /* The preview's strip goes (the tabs above choose it); the chapters' stays, and is what opens them again. */
     .book-draft-edit ~ .book-draft-strip { display: none; }
     .book-draft-edit, .book-draft-preview { grid-row: 2; }
+    /* The finished pages are the only pane: in the one row there is, not in a second one under an empty first. */
+    .book-body.reading .book-draft-preview { grid-row: 1; }
+    /* Room to write: the snippets and the panel's tabs are one row each that scrolls sideways. */
+    .book-snippets, .book-draft-panel-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+    .book-snippets > *, .book-draft-panel-tabs > *, .book-draft-panel-tabs .cx-tab { flex: none; }
+    .book-draft-panel-tabs .cx-tabs { flex-wrap: nowrap; }
+    .book-credit { white-space: nowrap; }
+
     /* The toolbar wraps, the title and the edition switch first. */
     .book-draft-tools { flex-basis: 100%; min-width: 0; }
     /* The theme list is as wide as its longest theme's name, and the credit is one line: in Russian both are wider than a phone. */
     .book-draft-theme { max-width: 100%; }
     .book-draft-theme select { min-width: 0; flex: 1; }
-    .book-credit { white-space: normal; }
 }
 .book-preview { display: block; width: 100%; height: min(70vh, 640px); margin-top: .75rem; border: 1px solid var(--border-strong); border-radius: 4px; background: #fff; }
 

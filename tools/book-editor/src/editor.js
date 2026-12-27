@@ -4,7 +4,7 @@
 // chapter never has to fit in one message.
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Compartment, StateField, StateEffect } from '@codemirror/state';
-import { keymap, gutter, GutterMarker } from '@codemirror/view';
+import { keymap, gutter, GutterMarker, Decoration, Direction, MatchDecorator, ViewPlugin } from '@codemirror/view';
 import { startCompletion } from '@codemirror/autocomplete';
 import { indentWithTab } from '@codemirror/commands';
 import { markdown } from '@codemirror/lang-markdown';
@@ -112,19 +112,27 @@ export async function open(host, frame, book, dotnet, labels) {
   // ({{frontCover}}, \page, an entry's marker) reads as written instead of mirrored around its punctuation.
   // (plaintext bidi sets each line's direction; perLineTextDirection makes CodeMirror read it back for the cursor and selection.)
   const direction = book.rtl
-    ? [EditorView.contentAttributes.of({ dir: 'rtl' }), EditorView.perLineTextDirection.of(true), EditorView.theme({ '.cm-line': { unicodeBidi: 'plaintext' } })]
+    ? [EditorView.contentAttributes.of({ dir: 'rtl' }), EditorView.perLineTextDirection.of(true), EditorView.theme({ '.cm-line': { unicodeBidi: 'plaintext' } }), markupIsolates]
     : [];
   // What was typed and not yet handed to the server: chapters by section, and the stylesheet.
+  // A chapter stays in the list until the server says it saved the very text that is here now (`saved`): a call that never arrives (the connection
+  // dropped) or a save that failed is sent again, so the text is not left unsaved under a header that says Saved.
   state.pending = new Set();
   state.cssPending = false;
+  state.revs = new Map();
+  state.readRevs = new Map();
+  state.bookKey = KEPT + (book.artUrl || location.pathname) + '#';
+  // A call can be refused at once (no connection), fail later, or vanish with a connection that died unnoticed: each time, it is sent again.
+  const tell = (...call) => { try { dotnet.invokeMethodAsync(...call).catch(() => {}); } catch { /* sent again */ } };
   const changed = debounce(() => {
-    const sections = [...state.pending];
-    const sheet = state.cssPending;
-    state.pending.clear();
-    state.cssPending = false;
-    for (const section of sections) dotnet.invokeMethodAsync('Changed', section);
-    if (sheet) dotnet.invokeMethodAsync('CssChanged');
+    if (state.stopped) return;
+    state.resend();
+    for (const section of state.pending) tell('Changed', section);
+    if (state.cssPending) tell('CssChanged');
   }, 900);
+  state.resend = debounce(() => { if (!state.stopped && (state.pending.size || state.cssPending)) changed.now(); }, 5000);
+  // The text itself is copied to this tab's storage while it is unsaved, so a page that has to load again can offer it back (`kept`).
+  state.keep = debounce(() => keepUnsaved(state), 400);
   const repaint = debounce(() => preview(id), 350);
   // The pictures at web addresses the text names: the server keeps copies of these and of no others. Told once typing rests, so an address is
   // not fetched half written.
@@ -132,7 +140,8 @@ export async function open(host, frame, book, dotnet, labels) {
   state.webSoon = debounce(web => {
     if (!editors.has(id) || state.web === web.join('\n')) return;
     state.web = web.join('\n');
-    dotnet.invokeMethodAsync('WebPictures', web);
+    // (With whether anything was typed yet: what failed before the book opened is listed, but opens no panel.)
+    dotnet.invokeMethodAsync('WebPictures', web, state.revs.size > 0);
   }, 1500);
   state.closed = new AbortController();
   state.arrange = arranger(frame, {
@@ -150,7 +159,18 @@ export async function open(host, frame, book, dotnet, labels) {
     shapes: name => shapes?.[name]?.length || 1
   });
   // A wider or narrower frame (the window resized) scales the pages again; nothing is drawn again.
-  new ResizeObserver(() => { const r = frame.contentDocument?.getElementById('brew'); if (r) { fitWidth(frame, r, state.zoom); state.arrange.refresh(); } }).observe(frame);
+  state.resized = new ResizeObserver(() => { const r = frame.contentDocument?.getElementById('brew'); if (r) { fitWidth(frame, r, state.zoom); state.arrange.refresh(); } });
+  state.resized.observe(frame);
+  // Leaving the tab sends what is waiting at once; closing it with text the server has not got asks first.
+  const leaving = () => { if (state.pending.size || state.cssPending) { keepUnsaved(state); changed.now(); } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leaving(); }, { signal: state.closed.signal });
+  window.addEventListener('pagehide', leaving, { signal: state.closed.signal });
+  // (Not after a conflict: nothing here will be saved, the text is kept in this tab, and the way out is to load the page again.)
+  window.addEventListener('beforeunload', ev => {
+    if (!state.pending.size && !state.cssPending) return;
+    keepUnsaved(state);
+    if (!state.stopped) { ev.preventDefault(); ev.returnValue = ''; }
+  }, { signal: state.closed.signal });
   state.changed = changed;
   const outlineSoon = debounce(() => reportOutline(state, state.current), 300);
   const cursorMoved = debounce(() => { state.arrange.refresh(); if (!state.arrange.reveal()) followCursor(state); }, 200);
@@ -167,7 +187,7 @@ export async function open(host, frame, book, dotnet, labels) {
           const value = u.state.doc.toString();
           // The theme's sheet is read-only; nothing typed there (there is no way to) is ever written to a chapter or the GM's sheet.
           if (state.mode === 'theme') return;
-          if (state.mode === 'css') { state.css = value; state.cssPending = true; } else { chapter(state).markdown = value; state.pending.add(state.current); outlineSoon(); }
+          if (state.mode === 'css') { state.css = value; state.cssPending = true; touch(state, null); } else { chapter(state).markdown = value; state.pending.add(state.current); touch(state, state.current); outlineSoon(); }
           changed();
           repaint();
         })]
@@ -261,6 +281,7 @@ export function copyTheme(id) {
   const note = state.labels.copied || 'Copied from the theme';
   state.css = (state.css.replace(/\s+$/, '') + `\n\n/* ${note} */\n` + themeText(state)).replace(/^\s+/, '');
   state.cssPending = true;
+  touch(state, null);
   state.changed();
   preview(id);
   return true;
@@ -317,6 +338,7 @@ export function placeArt(id, section, key, block) {
   if (state.review?.section === section) return 'busy';
   c.markdown = c.markdown.slice(0, edit.at) + edit.insert + c.markdown.slice(edit.at);
   state.pending.add(section);
+  touch(state, section);
   state.changed();
   reportOutline(state, section);
   preview(id);
@@ -388,6 +410,16 @@ function ghosts(state) {
   }
 }
 
+// In a right-to-left book a link's address and a block's opening are read left to right as one piece each: without that, "[words](#ch-...)" in a
+// Hebrew sentence is drawn with its address cut up and put around the words.
+const isolate = Decoration.mark({ attributes: { style: 'unicode-bidi: isolate', dir: 'ltr' }, bidiIsolate: Direction.LTR });
+const isolated = new MatchDecorator({ regexp: /\]\((?:[^()\n]|\([^()\n]*\))*\)|\{\{[^\s{}]+|\}\}/g,
+  decorate: (add, from, to, m) => m[0][0] === ']' ? add(from + 1, to, isolate) : add(from, to, isolate) });
+const markupIsolates = ViewPlugin.fromClass(class {
+  constructor(view) { this.decorations = isolated.createDeco(view); }
+  update(u) { this.decorations = isolated.updateDeco(u, this.decorations); }
+}, { decorations: v => v.decorations, provide: p => EditorView.bidiIsolatedRanges.of(view => view.plugin(p)?.decorations || Decoration.none) });
+
 // The hover help's box: the editor's own colours, a readable width.
 const helpTheme = EditorView.theme({ '.cm-book-help': { padding: '4px 8px', maxWidth: '22rem', fontSize: '.85em', lineHeight: '1.35' } });
 
@@ -397,11 +429,119 @@ export function flush(id) {
   const state = editors.get(id);
   if (!state) return { sections: [], css: false };
   state.changed.cancel();
-  const result = { sections: [...state.pending], css: state.cssPending };
-  state.pending.clear();
-  state.cssPending = false;
-  return result;
+  // They stay in the list until each is saved (`saved`); one the server could not save is sent again.
+  state.resend();
+  return { sections: [...state.pending], css: state.cssPending };
 }
+
+// ---- What is unsaved: the server's word that it is saved, the copy kept meanwhile, and a draft changed elsewhere ----
+
+const KEPT = 'codex.book.unsaved:';
+const SHEET = '~style';
+const store = fn => { try { return fn(window.sessionStorage); } catch { return null; } };
+
+// A chapter (or the stylesheet, null) changed: counted, so a save of older text does not pass for a save of this one.
+function touch(state, section) {
+  const key = section ?? SHEET;
+  state.revs.set(key, (state.revs.get(key) || 0) + 1);
+  unsavedMark(state);
+  state.keep();
+}
+
+function unsavedMark(state) {
+  const mark = state.host.closest('[data-book-editor]')?.querySelector('[data-unsaved]');
+  if (mark) mark.hidden = !(state.pending.size || state.cssPending) || !!state.stopped;
+}
+
+function keepUnsaved(state) {
+  store(s => {
+    for (const section of state.pending) s.setItem(state.bookKey + section, textOf(state.id, section));
+    if (state.cssPending) s.setItem(state.bookKey + SHEET, state.css);
+  });
+}
+
+/** The server saved a chapter (or the stylesheet, `section` null) as it last read it: when nothing was typed since, it is no longer waiting. */
+export function saved(id, section) {
+  const state = editors.get(id);
+  if (!state) return;
+  const key = section ?? SHEET;
+  if ((state.readRevs.get(key) || 0) !== (state.revs.get(key) || 0)) return;
+  if (section == null) state.cssPending = false; else state.pending.delete(section);
+  store(s => s.removeItem(state.bookKey + key));
+  unsavedMark(state);
+}
+
+/** The chapters (and "~style") this tab holds unsaved text of from before the page was loaded again, where it differs from what the server has. */
+export function kept(id) {
+  const state = editors.get(id);
+  if (!state) return [];
+  const out = [];
+  store(s => {
+    for (let i = s.length - 1; i >= 0; i--) {
+      const key = s.key(i);
+      if (!key?.startsWith(state.bookKey)) continue;
+      const section = key.slice(state.bookKey.length);
+      const now = section === SHEET ? state.css : state.chapters.find(c => c.section === section)?.markdown;
+      if (now == null || now === s.getItem(key)) s.removeItem(key); else out.push(section);
+    }
+  });
+  return out;
+}
+
+/** Puts the kept text back (`back`), as typing that is saved like any other, or lets go of it. */
+export function restoreKept(id, back) {
+  const state = editors.get(id);
+  if (!state) return;
+  for (const section of kept(id)) {
+    const text = store(s => s.getItem(state.bookKey + section));
+    store(s => s.removeItem(state.bookKey + section));
+    if (!back || text == null) continue;
+    const sheet = section === SHEET;
+    const shown = sheet ? state.mode === 'css' : state.mode === 'md' && state.current === section;
+    if (shown) { state.view.dispatch({ changes: { from: 0, to: state.view.state.doc.length, insert: text }, userEvent: 'input.restore' }); continue; }
+    if (sheet) { state.css = text; state.cssPending = true; } else { state.chapters.find(c => c.section === section).markdown = text; state.pending.add(section); reportOutline(state, section); }
+    touch(state, sheet ? null : section);
+    state.changed();
+  }
+  preview(id);
+}
+
+/** The draft was changed in another tab: nothing more is saved from this one, so it takes no more typing and stops asking the server to save. */
+export function conflict(id) {
+  const state = editors.get(id);
+  if (!state) return;
+  state.stopped = true;
+  state.changed.cancel();
+  state.resend.cancel();
+  keepUnsaved(state);
+  unsavedMark(state);
+  lock(id, true);
+}
+
+/** The More menu's keys (bound once): the first item takes the focus when it opens, Up, Down, Home and End move through the items, Escape gives the
+ * focus back to the button, and a click anywhere else closes it. */
+export function menuKeys() {
+  if (menuBound) return;
+  menuBound = true;
+  const button = () => document.getElementById('book-draft-more');
+  const items = () => [...document.querySelectorAll('.book-draft-menu [role^=menuitem]:not(:disabled)')];
+  const first = (tries = 20) => { const all = items(); if (all.length) all[0].focus(); else if (tries > 0) setTimeout(() => first(tries - 1), 25); };
+  document.addEventListener('click', ev => {
+    const b = button();
+    if (!b) return;
+    const open = b.getAttribute('aria-expanded') === 'true';
+    if (b.contains(ev.target)) { if (!open) first(); } else if (open && !ev.target.closest?.('.book-draft-more')) b.click();
+  }, true);
+  document.addEventListener('keydown', ev => {
+    if (!ev.target.closest?.('.book-draft-more') || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    const all = items();
+    if (!all.length) return;
+    const at = all.indexOf(document.activeElement);
+    const to = { ArrowDown: all[(at + 1) % all.length], ArrowUp: all[(at + all.length - 1) % all.length] ?? all[all.length - 1], Home: all[0], End: all[all.length - 1] }[ev.key];
+    if (to) { ev.preventDefault(); to.focus(); } else if (ev.key === 'Escape') button()?.focus();
+  }, true);
+}
+let menuBound = false;
 
 /** The edition's pictures read again (one was put in or taken out in the dock), and the preview drawn with them. */
 export async function refreshArt(id, artUrl) {
@@ -451,6 +591,8 @@ export async function replace(id, section, markdown) {
   if (c) c.markdown = markdown; else state.chapters.push({ section, markdown });
   // What the server sent is now the text: nothing of this chapter is waiting to be saved.
   state.pending.delete(section);
+  store(s => s.removeItem(state.bookKey + section));
+  unsavedMark(state);
   if (state.mode === 'md' && state.current === section) load(state, markdown);
   reportOutline(state, section);
   await preview(id);
@@ -480,6 +622,9 @@ function textOf(id, section) {
 
 /** How long the text is: Blazor takes no stream of no bytes, so empty text (the GM deleted it all) is read as this, not as a stream. */
 export function length(id, section) {
+  const state = editors.get(id);
+  // The server reads the text next, to save it: `saved` then knows which text that was.
+  if (state) state.readRevs.set(section ?? SHEET, state.revs.get(section ?? SHEET) || 0);
   return textOf(id, section).length;
 }
 
@@ -912,7 +1057,9 @@ export function snippet(id, markup) {
   // The picture's key is the editor's to suggest (after "art:"), so the slot is chosen from this edition's own.
   const art = insert.indexOf('(art:)');
   view.dispatch({ changes: { from, to: range.to, insert }, userEvent: 'input.snippet', scrollIntoView: true,
-    selection: art >= 0 ? { anchor: from + art + 5 } : own && !picked ? { anchor: start, head: start + body.length } : { anchor: from + insert.length } });
+    // A stain goes in selected, so it can be dragged at once: what is selected on the page is what the cursor is in.
+    selection: art >= 0 ? { anchor: from + art + 5 } : own && !picked ? { anchor: start, head: start + body.length }
+      : { anchor: /^\{\{watercolor/.test(markup) ? from + lead.length + 3 : from + insert.length } });
   view.focus();
   if (art >= 0 && state.assistOn) startCompletion(view);
   return true;
@@ -1028,6 +1175,8 @@ export function selection(id) {
 export function lock(id, on) {
   const state = editors.get(id);
   if (!state) return;
+  // A draft changed elsewhere stays locked, whatever ends meanwhile.
+  on = on || !!state.stopped;
   state.lockedOn = !!on;
   state.view.dispatch({ effects: [state.locked.reconfigure(on ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []), setChips.of(null)] });
 }
@@ -1132,6 +1281,9 @@ export function close(id) {
   if (!state) return;
   if (state.review) { state.review.view.destroy(); state.review.holder.remove(); state.review = null; }
   state.changed.cancel();
+  state.resend.cancel();
+  state.keep.cancel();
+  state.resized.disconnect();
   state.closed.abort();
   state.view.destroy();
   editors.delete(id);

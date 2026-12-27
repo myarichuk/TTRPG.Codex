@@ -118,7 +118,17 @@ public partial class BookPage : IAsyncDisposable
         moreOpen = false;
         await DownloadAsync(false, player: player.UserId);
     }
-    internal string? message;
+    // A new message is never followed by the detail of the one before it.
+    internal string? message
+    {
+        get;
+        set
+        {
+            field = value;
+            messageDetail = null;
+        }
+    }
+
     internal string? messageDetail;
     internal SaveState state = SaveState.Saved;
     internal readonly SemaphoreSlim saving = new(1, 1);
@@ -139,6 +149,13 @@ public partial class BookPage : IAsyncDisposable
     /// <summary>The addresses of the stylesheet and of the text that the server has no copy of, and why.</summary>
     internal IReadOnlyList<BookWebFailure> WebFailed => [.. webReport?.Failed ?? [], .. pictureReport?.Failed ?? []];
 
+    // The Problems tab opens by itself once for an address that failed, not each time it fails again: the GM who closed it has seen it, and
+    // the tab's count still says so.
+    private readonly HashSet<string> failuresShown = new(StringComparer.Ordinal);
+
+    private bool NewFailure(BookWebReport report, bool quiet = false) => report.Failed.Count(f => failuresShown.Add(f.Url)) > 0 && !quiet;
+
+
     internal string Megabytes(long bytes) => (bytes / 1048576.0).ToString(bytes < 1048576 ? "0.00" : "0.0", System.Globalization.CultureInfo.CurrentCulture);
 
     internal string Problem(BookWebFailure failure) => failure.Problem switch
@@ -155,6 +172,37 @@ public partial class BookPage : IAsyncDisposable
     };
 
     internal enum SaveState { Saved, Saving, Conflict, Failed }
+
+    private bool conflictShown;
+
+    /// <summary>The page loaded again, on the saved text: what this tab still holds unsaved is offered back once the editor is up.</summary>
+    internal async Task ReloadAsync()
+    {
+        // Not asked whether to leave: the unsaved text is in this tab's storage, and the page that loads offers it.
+        leaveConfirmed = true;
+        StateHasChanged();
+        await Task.Delay(100);
+        Nav.NavigateTo(Nav.Uri, forceLoad: true);
+    }
+
+    /// <summary>The chapters ("~style" is the stylesheet) this tab kept unsaved text of from before the page loaded again.</summary>
+    internal string[] keptSections = [];
+
+    internal string KeptNames => string.Join(", ", keptSections.Select(k => k == "~style" ? L["Campaign.Book.Source.Style"].ToString() : TitleOf(k)));
+
+    internal async Task KeptAsync(bool back)
+    {
+        keptSections = [];
+        if (module == null || editorId == null) return;
+        try
+        {
+            await module.InvokeVoidAsync("restoreKept", editorId, back);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+            Logger.LogWarning(ex, "Putting back the book's unsaved text failed");
+        }
+    }
 
     internal BookDraftChapterView? Current => current == null ? null : view?.Chapters.FirstOrDefault(c => c.Section == current);
 
@@ -276,6 +324,19 @@ public partial class BookPage : IAsyncDisposable
             }
         }
 
+        // A draft changed in another tab: this one's editor takes no more typing, since none of it would be saved.
+        if (state == SaveState.Conflict && !conflictShown && module != null && editorId != null)
+        {
+            conflictShown = true;
+            try
+            {
+                await module.InvokeVoidAsync("conflict", editorId);
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+            {
+            }
+        }
+
         if (!openRequested || view == null) return;
         openRequested = false;
         if (!layoutRead)
@@ -334,6 +395,10 @@ public partial class BookPage : IAsyncDisposable
             });
             if (opening != openings) return;
             editorId = opened;
+            conflictShown = false;
+            await module.InvokeVoidAsync("menuKeys");
+            // Text typed before the page had to load again and never saved (the connection dropped, the draft changed elsewhere) is offered back.
+            keptSections = await module.InvokeAsync<string[]>("kept", editorId);
             StateHasChanged();
             // The draft was read again while the editor was opening (Regenerate pressed before it was up, RefreshAsync then had no editor to push to):
             // the editor takes the text it missed.
@@ -351,7 +416,7 @@ public partial class BookPage : IAsyncDisposable
             ChipWatch();
             await ChipPushAsync();
             // An address the last fetch could not reach is tried again.
-            _ = FetchWebAsync();
+            _ = FetchWebAsync(quiet: true);
             if (!downloadAsked && DownloadQuery == "1")
             {
                 downloadAsked = true;
@@ -434,7 +499,7 @@ public partial class BookPage : IAsyncDisposable
     /// <summary>The web addresses of the pictures the book's text names now, as the preview's renderer read them: those with no copy are fetched, the
     /// copies of the others are let go, and the preview is drawn with what changed (docs/BOOK_EXPORT.md 63).</summary>
     [JSInvokable]
-    public async Task WebPictures(List<string>? addresses)
+    public async Task WebPictures(List<string>? addresses, bool typed = true)
     {
         if (view == null) return;
         try
@@ -442,7 +507,8 @@ public partial class BookPage : IAsyncDisposable
             var report = await Webs.RefreshPicturesAsync(Access, edition, language, (addresses ?? []).Take(1000), closing.Token);
             if (report == null || view == null) return;
             pictureReport = report;
-            if (report.Failed.Count > 0) (panelOpen, panelTab) = (true, "problems");
+            // What failed before the book opened is listed among the problems, but does not open the panel the GM closed.
+            if (NewFailure(report, quiet: !typed)) (panelOpen, panelTab) = (true, "problems");
             if (report.Changed) await ArtChangedAsync(read: false);
         }
         catch (Exception ex) when (ex is JSException or InvalidOperationException or IOException)
@@ -462,11 +528,14 @@ public partial class BookPage : IAsyncDisposable
         await SaveCssAsync();
     }
 
+    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(20);
+
     internal async Task<string?> ReadAsync(string? section)
     {
         if (module == null || editorId == null) return null;
-        if (await module.InvokeAsync<int>("length", editorId, section) == 0) return string.Empty;
-        var stream = await module.InvokeAsync<IJSStreamReference>("read", editorId, section);
+        // Not the default minute: a connection that died unnoticed never answers, and every later save would wait behind this one.
+        if (await module.InvokeAsync<int>("length", ReadTimeout, editorId, section) == 0) return string.Empty;
+        var stream = await module.InvokeAsync<IJSStreamReference>("read", ReadTimeout, editorId, section);
         await using var read = await stream.OpenReadStreamAsync(BookDraftDocument.MaxChapterChars * 4L + 16);
         using var reader = new StreamReader(read, System.Text.Encoding.UTF8);
         return await reader.ReadToEndAsync();
@@ -489,6 +558,8 @@ public partial class BookPage : IAsyncDisposable
                 case BookDraftSave.Saved:
                     dirty.Remove(section);
                     state = SaveState.Saved;
+                    // The editor keeps a chapter as unsaved until it hears this; typed in since, it stays so.
+                    if (module != null && editorId != null) await module.InvokeVoidAsync("saved", editorId, section);
                     await RefreshAsync(push: false);
                     break;
                 case BookDraftSave.Conflict:
@@ -504,8 +575,9 @@ public partial class BookPage : IAsyncDisposable
                     break;
             }
         }
-        catch (Exception ex) when (ex is JSException or IOException or InvalidOperationException)
+        catch (Exception ex) when (ex is JSException or IOException or InvalidOperationException or OperationCanceledException)
         {
+            // The editor did not answer (the connection is down): the chapter stays unsaved, and the editor sends it again.
             Logger.LogWarning(ex, "Saving a book chapter failed");
             state = SaveState.Failed;
         }
@@ -533,6 +605,7 @@ public partial class BookPage : IAsyncDisposable
                 state = SaveState.Saved;
                 savedCss = css;
                 saved = true;
+                if (module != null && editorId != null) await module.InvokeVoidAsync("saved", editorId, (string?)null);
                 await RefreshAsync(push: false);
                 if (module != null && editorId != null) await module.InvokeVoidAsync("style", editorId, BookCss.Clean(css, out _, web));
             }
@@ -542,7 +615,7 @@ public partial class BookPage : IAsyncDisposable
                 if (result == BookDraftSave.TooLarge) message = L["Campaign.Book.Draft.TooLarge"];
             }
         }
-        catch (Exception ex) when (ex is JSException or IOException or InvalidOperationException)
+        catch (Exception ex) when (ex is JSException or IOException or InvalidOperationException or OperationCanceledException)
         {
             Logger.LogWarning(ex, "Saving the book's stylesheet failed");
             state = SaveState.Failed;
@@ -559,7 +632,7 @@ public partial class BookPage : IAsyncDisposable
 
     /// <summary>Fetches the web addresses the saved stylesheet names and has no copy of, lets go of copies it no longer names, and restyles the
     /// preview with the copies. A newer save's fetch takes over from this one.</summary>
-    internal async Task FetchWebAsync()
+    internal async Task FetchWebAsync(bool quiet = false)
     {
         if (view == null) return;
         var css = savedCss;
@@ -576,8 +649,8 @@ public partial class BookPage : IAsyncDisposable
             var report = await Webs.RefreshAsync(Access, edition, language, css, closing.Token);
             if (report == null || view == null) return;
             webReport = report;
-            // Tried on its own when the book opens, so it does not take the GM away from the finished pages.
-            if (report.Failed.Count > 0) (panelOpen, panelTab) = (true, "problems");
+            // Tried on its own when the book opens: that neither takes the GM away from the finished pages nor opens the panel they closed.
+            if (NewFailure(report, quiet)) (panelOpen, panelTab) = (true, "problems");
             // Nothing fetched or let go: the preview already has these copies (the save restyled it with them).
             if (!report.Changed) return;
             web = await Drafts.WebAsync(Access, edition, language);
@@ -1229,7 +1302,7 @@ public partial class BookPage : IAsyncDisposable
                 chaptersOpen = chapters != "0";
                 previewOpen = preview != "0";
                 panelOpen = panel != "0";
-                if (tab is "ai" or "art" or "problems") panelTab = tab;
+                if (PanelTabs.Any(t => t.Tab == tab)) panelTab = tab;
             }
         }
         catch (JSException)
@@ -1853,7 +1926,7 @@ public partial class BookPage : IAsyncDisposable
     // Leaving the page (a link, Back, the other edition): what was typed is saved first. Text that could not be saved (the draft changed in
     // another tab) is not thrown away without a word: the GM is asked, and stays or leaves.
     internal string? leaveAsked;
-    private bool leaveConfirmed;
+    internal bool leaveConfirmed;
 
     /// <summary>Text the server has not got: typed and not yet saved, or refused.</summary>
     internal bool Unsaved => view != null && (dirty.Count > 0 || cssDirty || state is SaveState.Conflict or SaveState.Failed);
