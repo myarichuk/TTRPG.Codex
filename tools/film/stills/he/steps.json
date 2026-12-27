@@ -10,7 +10,7 @@
   "name": "for-me",
   "target": [
    763,
-   455,
+   467,
    434,
    52
   ],
@@ -21,15 +21,162 @@
   "name": "language",
   "target": [
    756,
-   497,
+   509,
    487,
    33
   ],
   "click": false
  },
  {
-  "file": "03-failed.jpg",
-  "name": "failed",
+  "file": "03-language-ok.jpg",
+  "name": "language-ok",
+  "target": [
+   984,
+   596,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "04-accept.jpg",
+  "name": "accept",
+  "target": [
+   529,
+   740,
+   861,
+   28
+  ],
+  "click": true
+ },
+ {
+  "file": "05-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   622,
+   838,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "06-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   622,
+   838,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "07-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   622,
+   838,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "08-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   622,
+   838,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "09-installing.jpg",
+  "name": "installing",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "10-wizard-finish.jpg",
+  "name": "wizard-finish",
+  "target": [
+   622,
+   838,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "11-launcher.jpg",
+  "name": "launcher",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "12-launcher-language.jpg",
+  "name": "launcher-language",
+  "target": [
+   1125,
+   300,
+   180,
+   48
+  ],
+  "click": true
+ },
+ {
+  "file": "13-launcher-languages.jpg",
+  "name": "launcher-languages",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "14-launcher-translated.jpg",
+  "name": "launcher-translated",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "15-host.jpg",
+  "name": "host",
+  "target": [
+   615,
+   429,
+   690,
+   140
+  ],
+  "click": true
+ },
+ {
+  "file": "16-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "17-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "18-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "19-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "20-started.jpg",
+  "name": "started",
   "target": null,
   "click": false
  }
