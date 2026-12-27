@@ -34,9 +34,9 @@ public class BookDraftPdfTests
         new(Options.Create(new BookPdfOptions { TimeoutSeconds = 90, NoSandbox = BookPdfTests.NoSandbox }), NullLogger<BookPdf>.Instance);
 
     private static async Task<BookPdfResult> PrintAsync(string markdown, IReadOnlyDictionary<string, string>? art = null, string? css = null, BookTheme? theme = null,
-        string pageSize = "Letter", bool homebrewery = true, BookCssWeb? web = null, bool edge = false)
+        string pageSize = "Letter", bool homebrewery = true, BookCssWeb? web = null, bool edge = false, string language = "en")
     {
-        var shell = BookDraftHtml.Shell("Saltmere", "en", theme ?? BookDraftThemes.Plain, pageSize, css, homebrewery, Font, web, edge);
+        var shell = BookDraftHtml.Shell("Saltmere", language, theme ?? BookDraftThemes.Plain, pageSize, css, homebrewery, Font, web, edge);
         Assert.NotNull(shell.Html);
         var printer = Printer();
         using var slot = printer.TryReserve("dm")!;
@@ -536,6 +536,18 @@ public class BookDraftPdfTests
         Assert.Equal(["1 - 1", "1 - -", "2 dungeon 1", "2 dungeon -", "3 - 1"], seen[..5]);
         Assert.Matches(@"^-?[1-3]\.\d+deg$", seen[5]);
         Assert.Equal("9deg", seen[6]);
+    }
+
+    /// <summary>Russian and Hebrew chapters open with their own painted letters, which are also text.</summary>
+    [ChromiumTheory]
+    [InlineData("ru", "Паром", "Вера", "В")]
+    [InlineData("he", "המעבורת", "שלוש", "ש")]
+    public async Task Folio_HasInitialsForEveryLanguage(string language, string title, string opening, string initial)
+    {
+        var md = $"{{{{chapter,#ch-one\n# {title}\n}}}}\n\n{opening} {string.Join(' ', Enumerable.Repeat(opening, 40))}\n";
+        using var doc = PdfDocument.Open((await PrintAsync(md, theme: BookDraftThemes.Folio, language: language)).Pdf);
+        // As in English, four ems tall at a small font size.
+        Assert.Contains(doc.GetPage(1).Letters, l => l.Value == initial && l.PointSize is > 10 and < 20 && l.Width > 25 && l.FontName == "Type3");
     }
 
     /// <summary>The Homebrewery layer writes a cover's words in white, for its picture; a theme with a white cover has to set its own colour, or the

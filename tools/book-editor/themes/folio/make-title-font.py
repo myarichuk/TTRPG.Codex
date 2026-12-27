@@ -4,7 +4,8 @@
   python3 make-title-font.py SHEETS
 
 SHEETS holds four JPEGs made in Gemini for this theme (not in the repository): title-swash1 (A to M) and title-swash2 (N to Z), the capitals;
-title-small, the plain letters, which are the small capitals; title-marks, the figures and marks. Writes
+title-small, the plain letters, which are the small capitals; title-marks, the figures and marks. The Russian letters are the shapes under the
+paint of the two sheets of Russian initials, caps-ru1 and caps-ru2; caps-he has the Hebrew ones. Writes
 wwwroot/fonts/folio/folio-title.woff2. Needs numpy, opencv-python-headless, potracer, fonttools and brotli.
 """
 import itertools
@@ -36,7 +37,31 @@ def letters(sheet, rows, names, scale, bold=0., join=1):
     side by side are one letter."""
     im = cv2.imread(str(SHEETS / f'title-{sheet}.jpg'), 0)
     big = cv2.GaussianBlur(cv2.resize(im, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC), (0, 0), 1.1 * UP)
-    dark = big < 128
+    return trace(big < 128, rows, names, scale, bold, join)
+
+
+def painted(sheet, top, bottom, base, high, names, size, bold):
+    """The same for a sheet of painted initials: what is red, with the gold drawn on it, and without the scrolls and washes round it."""
+    im = cv2.imread(str(SHEETS / f'{sheet}.jpg')).astype(np.int16)
+    b, g, r = im[..., 0], im[..., 1], im[..., 2]
+    red = ((g < 95) & (r - g > 28) & (r - b > 8)).astype(np.uint8)
+    red = cv2.morphologyEx(cv2.morphologyEx(red, cv2.MORPH_OPEN, np.ones((3, 3))), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    for keep, least in ((1, 300), (0, 900)):  # specks go, then the gems on the stems
+        _, label, stats, _ = cv2.connectedComponentsWithStats((red == keep).astype(np.uint8))
+        red[np.isin(label, [n for n in range(1, len(stats)) if stats[n][4] < least])] = 1 - keep
+    big = cv2.GaussianBlur(cv2.resize(red * 255., None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC), (0, 0), 1.8 * UP)
+    dark = np.zeros(big.shape, np.uint8)
+    dark[top * UP:bottom * UP] = big[top * UP:bottom * UP] > 128
+    _, label, stats, _ = cv2.connectedComponentsWithStats(dark)
+    parts, out = iter(sorted((n for n in range(1, len(stats)) if stats[n][4] > 900 * UP), key=lambda n: stats[n][0])), {}
+    for c in names:  # one piece each, but for the letter of two
+        mine = np.isin(label, [next(parts) for _ in range(1 + (c in 'Ыהק'))])
+        out |= trace(mine, [(top - 10, bottom + 10, base)], c, size / high, bold, join=60)
+    assert next(parts, None) is None, 'more letters than names'
+    return out
+
+
+def trace(dark, rows, names, scale, bold=0., join=1):
     if bold:  # the sheets are drawn lighter than the titles on the sample pages, and a letter made smaller loses weight too
         dark = cv2.distanceTransform((~dark).astype(np.uint8), cv2.DIST_L2, 5) <= bold * UP
     out, names = {}, iter(names)
@@ -58,7 +83,7 @@ def letters(sheet, rows, names, scale, bold=0., join=1):
                         pen.lineTo(at(s.end_point))
                 pen.closePath()
             out[next(names)] = pen
-    assert next(names, None) is None, f'{sheet}: fewer letters than names'
+    assert next(names, None) is None, 'fewer letters than names'
     return out
 
 
@@ -106,6 +131,18 @@ glyphs.update(letters('small', [(400, 720, 661), (800, 1130, 1068)], 'abcdefghij
 figure = CAP / 233
 glyphs.update(letters('marks', [(380, 700, 660), (790, 1140, 1072)], '0123456789|&.,:;’”!?()-', figure, bold=1.6, join=15))
 
+# Russian: the capitals from the painted sheets; of the small ones only the letters that English has no shape for.
+rows = (('caps-ru1', 625, 900, 856, 213, 'АБВГДЕ1ЖЗИ2КЛМ'), ('caps-ru2', 395, 700, 658, 241, 'НОПРСТУФ'), ('caps-ru2', 830, 1130, 1076, 227, 'ХЦЧШЩЪЫЬЭЮЯ'))
+glyphs.update({c: g for row in rows for c, g in painted(*row, CAP, 5.5).items() if c.isalpha()})
+same = dict(zip('авекмнорстх', 'abekmhopctx'))
+glyphs.update({c: glyphs[l] for c, l in same.items()})
+glyphs.update({c.lower(): g for row in rows for c, g in painted(*row, SMALL, 7).items() if c.isalpha() and c.lower() not in same})
+glyphs.update({c: placed((glyphs[l], Transform(-1, 0, 0, 1, bounds(glyphs[l])[2], 0))) for c, l in (('и', 'n'), ('я', 'r'))})
+
+# Hebrew, for the outlines under its initials (make-art.py): without the five final letters, which are not drawn yet, it cannot set a title.
+HE = (('caps-he', 405, 690, 660, 240, 'כיטחזוהדגבא'), ('caps-he', 740, 1175, 1082, 230, 'תשרקצפעסנמל'))
+glyphs.update({c: g for row in HE for c, g in painted(*row, CAP, 5.5).items()})
+
 # Marks made from the ones that were drawn.
 turn = lambda c: placed((glyphs[c], Transform(-1, 0, 0, -1, bounds(glyphs[c])[2], bounds(glyphs[c])[1] + bounds(glyphs[c])[3])))
 glyphs['‘'], glyphs['“'] = turn('’'), turn('”')
@@ -123,6 +160,12 @@ def bar(length):
     return pen
 
 
+for c, turned in (('»', 1), ('«', -1)):
+    glyphs[c] = RecordingPen()
+    for x in (0, 150) if turned > 0 else (0, -150):
+        for i, (px, py) in enumerate(((0, 95), (92, 262), (0, 430), (70, 430), (190, 262), (70, 95))):
+            (glyphs[c].lineTo if i else glyphs[c].moveTo)(((x + px) * turned, py))
+        glyphs[c].closePath()
 glyphs['–'], glyphs['—'] = bar(200), bar(480)
 glyphs['/'] = placed((glyphs['|'], Transform(1, 0, .34, 1, 60, 0)))
 
@@ -144,9 +187,13 @@ marks = {
     '\u0308': placed((dot, Transform()), (dot, Transform(1, 0, 0, 1, 170, 0))),
     '\u0327': placed((glyphs[','], Transform(.8, 0, 0, .8, 0, -128))),
 }
+breve = RecordingPen()
+breve.moveTo((0, 110)); breve.curveTo((8, 30), (55, -6), (110, -6)); breve.curveTo((165, -6), (212, 30), (220, 110)); breve.curveTo((205, 135), (172, 130), (166, 104))
+breve.curveTo((158, 66), (140, 48), (110, 48)); breve.curveTo((80, 48), (62, 66), (54, 104)); breve.curveTo((48, 130), (15, 135), (0, 110)); breve.closePath()
+marks['\u0306'] = breve
 # The circumflex: two drops meeting at the top.
 marks['\u0302'] = placed((drop, Transform(.8, 0, 0, .8, 0, 0)), (drop, Transform(-.8, 0, 0, .8, 236, 0)))
-for code in range(0xC0, 0x180):
+for code in (*range(0xC0, 0x180), *map(ord, 'ЁёЙй')):
     parts = unicodedata.normalize('NFD', chr(code))
     if len(parts) == 2 and parts[0] in glyphs and parts[1] in marks:
         base, mark = glyphs[parts[0]], marks[parts[1]]
@@ -188,9 +235,10 @@ def kern(a, b):
     return round(max(k, NEAR - clear[330:].min(), -30 - clear.min()))
 
 
-alphabet = [c for c in glyphs if c.isalnum()]
+alphabet = [c for c in glyphs if c.isalnum() and c < 'א']
 closing = '.,:;’”!?)-'
-pairs = {(a, b): kern(a, b) for a, b in itertools.product(alphabet, alphabet) if not (a.isdigit() and b.isdigit()) and not (a.islower() and b.isupper())}
+pairs = {(a, b): kern(a, b) for a, b in itertools.product(alphabet, alphabet) if not (a.isdigit() and b.isdigit()) and not (a.islower() and b.isupper())
+         and (a.isdigit() or b.isdigit() or (a < 'Ѐ') == (b < 'Ѐ'))}
 # After a letter with a tail a mark comes close as well; nothing is pushed further off.
 pairs |= {(a, b): min(0, kern(a, b)) for a, b in itertools.product(alphabet, closing)}
 

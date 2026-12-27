@@ -99,18 +99,20 @@ public static class BookDraftThemes
             new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-latin-700-normal.woff2", BookThemes.Latin),
             // Exactly the signs it has: any other in a title comes from the text face.
             new("Folio Title", 400, "normal", "folio/folio-title.woff2",
-                "U+0020-0022, U+0026-0029, U+002C-003B, U+003F, U+0041-005A, U+0061-007A, U+007C, U+00A0, U+00B7, U+00C0-00C5, U+00C7-00CF, U+00D1-00D6, U+00D9-00DD, U+00E0-00E5, U+00E7-00EF, U+00F1-00F6, U+00F9-00FD, U+00FF, U+0106-0109, U+011C-011D, U+0122-0125, U+0128-0129, U+0134-0137, U+0139-013C, U+0143-0146, U+0154-0157, U+015A-015F, U+0162-0163, U+0168-0169, U+016E-016F, U+0174-017A, U+2013-2014, U+2018-201A, U+201C-201E, U+2026"),
+                "U+0020-0022, U+0026-0029, U+002C-003B, U+003F, U+0041-005A, U+0061-007A, U+007C, U+00A0, U+00AB, U+00B7, U+00BB, U+00C0-00C5, U+00C7-00CF, U+00D1-00D6, U+00D9-00DD, U+00E0-00E5, U+00E7-00EF, U+00F1-00F6, U+00F9-00FD, U+00FF, U+0102-0103, U+0106-0109, U+0114-0115, U+011C-011F, U+0122-0125, U+0128-0129, U+012C-012D, U+0134-0137, U+0139-013C, U+0143-0146, U+014E-014F, U+0154-0157, U+015A-015F, U+0162-0163, U+0168-0169, U+016C-016F, U+0174-017A, U+0401, U+0410-044F, U+0451, U+2013-2014, U+2018-201A, U+201C-201E, U+2026"),
             new("Folio Hand", 400, "normal", "patrick-hand/patrick-hand-latin-400-normal.woff2", BookThemes.Latin),
-            // The letters of a chapter's first word, as pictures: English only, which is what they were drawn for. The space is there because the
+            // A chapter's first letter, as a picture; the ones a book's language does not use stay out of it. The space is there because the
             // browser takes a line's height and foot from the first face that has one.
             new("Folio Initials", 400, "normal", "folio/folio-initials.woff2", "U+0020, U+0041-005A, U+0061-007A", "en", SizeAdjust: 25),
+            new("Folio Initials", 400, "normal", "folio/folio-initials-ru.woff2", "U+0020, U+0401, U+0410-044F, U+0451", "ru", SizeAdjust: 25),
+            new("Folio Initials", 400, "normal", "folio/folio-initials-he.woff2",
+                "U+0020, U+05D0-05D9, U+05DB-05DC, U+05DE, U+05E0-05E2, U+05E4, U+05E6-05EA", "he", SizeAdjust: 25),
             new("Crimson Text", 400, "normal", "alegreya/alegreya-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
             new("Crimson Text", 400, "italic", "alegreya/alegreya-cyrillic-400-italic.woff2", BookThemes.Cyrillic, "ru"),
             new("Crimson Text", 700, "normal", "alegreya/alegreya-cyrillic-700-normal.woff2", BookThemes.Cyrillic, "ru"),
             new("Alegreya Sans", 400, "normal", "alegreya-sans/alegreya-sans-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
             new("Alegreya Sans", 400, "italic", "alegreya-sans/alegreya-sans-cyrillic-400-italic.woff2", BookThemes.Cyrillic, "ru"),
             new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-cyrillic-700-normal.woff2", BookThemes.Cyrillic, "ru"),
-            new("Folio Title", 400, "normal", "kurale/kurale-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
             new("Folio Hand", 400, "normal", "caveat/caveat-cyrillic-500-normal.woff2", BookThemes.Cyrillic, "ru"),
             new("Crimson Text", 400, "normal", "david-libre/david-libre-hebrew-400-normal.woff2", BookThemes.Hebrew, "he"),
             new("Crimson Text", 400, "italic", "david-libre/david-libre-hebrew-400-normal.woff2", BookThemes.Hebrew, "he"),

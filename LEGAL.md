@@ -90,7 +90,6 @@ The Folio book theme's typefaces, unmodified Fontsource subsets (6.0.x), all und
 
 - Crimson Text (Latin regular, italic, bold), Copyright 2010 The Crimson Text Project Authors (https://github.com/googlefonts/Crimson) -
   `src/Codex.Web/wwwroot/fonts/crimson-text/OFL.txt`; in Russian books Alegreya (Cyrillic), by Huerta Tipografica - `fonts/alegreya/OFL.txt`
-- Kurale (Cyrillic), Copyright 2013 The Kurale Project Authors - `fonts/kurale/OFL.txt`; the titles of Russian books
 - Patrick Hand (Latin), Copyright (c) 2010-2012 Patrick Wagesreiter - `fonts/patrick-hand/OFL.txt`; in Russian books Caveat (Cyrillic),
   Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) - `fonts/caveat/OFL.txt`; in Hebrew books Gveret Levin
   (Hebrew), Copyright 2024 The Gveret Levin Project Authors (https://github.com/AlefAlefAlef/gveret-levin) - `fonts/gveret-levin/OFL.txt`

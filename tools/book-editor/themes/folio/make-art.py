@@ -4,7 +4,7 @@
   python3 make-art.py SHEETS
 
 SHEETS holds the pictures the project's owner made in Gemini for this theme (JPEGs, not in the repository): chA, p1, p2, p3 and p4 (whole
-pages), caps1 and caps2 (the initials), notes and dungeon. Writes src/Codex.Core/Book/Themes/folio/* and wwwroot/fonts/folio/folio-initials.woff2.
+pages), caps1, caps2, caps-ru1, caps-ru2 and caps-he (the initials), notes and dungeon. Writes src/Codex.Core/Book/Themes/folio/* and wwwroot/fonts/folio/folio-initials*.woff2.
 Needs numpy, opencv-python-headless, Pillow, fonttools and brotli.
 """
 import io
@@ -23,7 +23,7 @@ SHEETS = pathlib.Path(sys.argv[1])
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 ART = ROOT / 'src/Codex.Core/Book/Themes/folio'
 FONTS = ROOT / 'src/Codex.Web/wwwroot/fonts/folio'
-SHEET = {n: cv2.imread(str(SHEETS / f'{n}.jpg')).astype(np.float32) for n in ('chA', 'p1', 'p2', 'p3', 'p4', 'caps1', 'caps2', 'notes', 'dungeon')}
+SHEET = {n: cv2.imread(str(SHEETS / f'{n}.jpg')).astype(np.float32) for n in ('chA', 'p1', 'p2', 'p3', 'p4', 'caps1', 'caps2', 'caps-ru1', 'caps-ru2', 'caps-he', 'notes', 'dungeon')}
 H, W = SHEET['p1'].shape[:2]
 
 
@@ -92,6 +92,16 @@ def corners():
     save('fern-foot', lift('p4', (20, 1650, 640, 2290), [(178, 1650, 640, 2085)], sepia=True))
     save('dungeon-top', lift('dungeon', (20, 20, 900, 980), width=45, full=.3), .72)
     save('dungeon-foot', lift('dungeon', (830, 1410, 1720, 2290), width=45, full=.3)[:, ::-1], .72)
+
+
+def flourish():
+    """The rule's ornament under a section title: the scroll beside the initial I, lying down."""
+    out = lift('caps1', (1680, 640, 1840, 860), width=60, full=.3)
+    _, label, stats, middle = cv2.connectedComponentsWithStats((out[..., 3] > 40).astype(np.uint8))
+    own = np.isin(label, [n for n in range(1, len(stats)) if 20 < stats[n][4] < 4000 and middle[n][0] < 45]).astype(np.uint8)
+    out[..., 3] *= cv2.dilate(own, np.ones((3, 3), np.uint8))
+    ys, xs = np.where(own)
+    save('flourish', np.rot90(out[ys.min() - 1:ys.max() + 2, xs.min() - 1:xs.max() + 2], -1).copy(), quality=85)
 
 
 def frames():
@@ -174,37 +184,52 @@ def washes():
         save('wash-' + name, np.dstack([np.zeros(a.shape + (3,)), a.clip(0, 1) * 255]).astype(np.uint8), .8, 40)
 
 
+# The sheets of initials. Of each row: its part of the sheet, the letters' own top and foot there, and where one letter ends and the next begins, near
+# enough: each stroke and wash goes to the letter its middle is in, for tails reach across.
+INITIALS = {
+    'en': [('caps1', 526, 990, 626, 860, 'ABCDEFGHIJKLM', (50, 274, 466, 654, 884, 1059, 1267, 1470, 1678, 1822, 2005, 2221, 2413, 2640)),
+           ('caps2', 526, 990, 626, 860, 'NOPQRSTUVWXYZ', (60, 256, 462, 653, 860, 1080, 1252, 1425, 1622, 1820, 2077, 2268, 2453, 2640))],
+    'ru': [('caps-ru1', 490, 1000, 630, 860, 'АБВГДЕЁЖЗИЙКЛМ', (50, 269, 443, 626, 774, 950, 1117, 1273, 1539, 1687, 1873, 2063, 2239, 2421, 2640)),
+           ('caps-ru2', 300, 760, 408, 661, 'НОПРСТУФ', (300, 569, 835, 1101, 1341, 1586, 1837, 2092, 2400)),
+           ('caps-ru2', 760, 1220, 841, 1079, 'ХЦЧШЩЪЫЬЭЮЯ', (80, 301, 514, 713, 991, 1268, 1487, 1739, 1939, 2129, 2395, 2610))],
+    'he': [('caps-he', 300, 720, 419, 663, 'כיטחזוהדגבא', (150, 402, 543, 798, 1052, 1221, 1391, 1626, 1847, 2048, 2267, 2530)),
+           ('caps-he', 720, 1240, 843, 1084, 'תשרקצפעסנמל', (80, 330, 605, 812, 1035, 1265, 1506, 1727, 1981, 2148, 2392, 2610))],
+}
+
+
 def initials():
-    """The drop caps as a font of pictures, so a chapter's first letter is still a letter: found, copied and read aloud."""
-    top, foot, bottom = 626, 860, 890  # of the letters, and of their tails
-    # Where one letter ends and the next begins, near enough: each stroke and wash goes to the letter its middle is in, for tails reach across.
-    cuts = {'caps1': ('ABCDEFGHIJKLM', (50, 274, 466, 654, 884, 1059, 1267, 1470, 1678, 1822, 2005, 2221, 2413, 2640)),
-            'caps2': ('NOPQRSTUVWXYZ', (60, 256, 462, 653, 860, 1080, 1252, 1425, 1622, 1820, 2077, 2268, 2453, 2640))}
+    """The drop caps as fonts of pictures, one for each script, so a chapter's first letter is still a letter: found, copied and read aloud."""
+    for language, rows in INITIALS.items():
+        initials_font(rows, 'folio-initials' + ('' if language == 'en' else '-' + language))
+
+
+def initials_font(sheets, file):
     em, ppem, tall = 1000, 64, 4  # Chrome prints a picture font at 64 pixels an em, however large the letter: so a letter is four ems tall
     height = ppem * tall
     glyphs, widths = {}, {'.notdef': (500, 0)}
-    for sheet, (letters, at) in cuts.items():
-        row = lift(sheet, (0, top - 100, SHEET[sheet].shape[1], bottom + 100), width=60, full=.3)[100:-100]
+    for sheet, y0, y1, top, foot, letters, at in sheets:
+        row = lift(sheet, (0, y0, SHEET[sheet].shape[1], y1), width=60, full=.3)
         _, label, stats, middle = cv2.connectedComponentsWithStats((row[..., 3] > 40).astype(np.uint8))
         for c, x0, x1 in zip(letters, at, at[1:]):
             own = np.isin(label, [n for n in range(1, len(stats)) if stats[n][4] > 30 and x0 <= middle[n][0] < x1]).astype(np.uint8)
             out = row.copy()
             out[..., 3] *= cv2.dilate(own, np.ones((7, 7), np.uint8))
             cols, rows = np.where(own.any(0))[0], np.where(own.any(1))[0]
-            im = Image.fromarray(cv2.cvtColor(out[:rows[-1] + 1, cols[0]:cols[-1] + 1], cv2.COLOR_BGRA2RGBA))
+            first, last = min(top - y0, rows[0]), max(foot - y0, rows[-1] + 1)
+            im = Image.fromarray(cv2.cvtColor(out[first:last, cols[0]:cols[-1] + 1], cv2.COLOR_BGRA2RGBA))
             # A letter stands on the foot of its box; one with a tail is drawn a little smaller, for the tail not to reach into the next line of text.
-            fit = height / max(foot - top, rows[-1] + 1)
+            # What stands up from a letter (lamed, the breve) may rise a little out of the box.
+            fit = height / max(foot - top, last - (top - y0), (last - first) / 1.15)
             im = im.resize((round(im.width * fit), round(im.height * fit)), Image.LANCZOS)
-            im = im.crop((0, 0, im.width, height))
             png = io.BytesIO()
             im.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(png, 'png', optimize=True)
-            glyphs[c] = png.getvalue()
-            widths[c] = (round(im.width * em / ppem), 0)
+            glyphs[f'uni{ord(c):04X}'] = png.getvalue()
+            widths[f'uni{ord(c):04X}'] = (round(im.width * em / ppem), 0)
     widths['space'] = (em, 0)
     order = ['.notdef', 'space', *glyphs]
     fb = FontBuilder(em, isTTF=True)
     fb.setupGlyphOrder(order)
-    fb.setupCharacterMap({32: 'space', **{ord(c): c for c in glyphs}, **{ord(c.lower()): c for c in glyphs}})
+    fb.setupCharacterMap({32: 'space', **{ord(form(chr(int(g[3:], 16)))): g for g in glyphs for form in (str.upper, str.lower)}})
     # Under each picture, for a program that draws none, the letter's outline from the title face (make-title-font.py, which runs first).
     from fontTools.pens.transformPen import TransformPen
     from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -212,10 +237,10 @@ def initials():
     plain = TTFont(ROOT / 'src/Codex.Web/wwwroot/fonts/folio/folio-title.woff2')
     letters, names = plain.getGlyphSet(), plain.getBestCmap()
 
-    def outline(c):
-        pen, letter = TTGlyphPen(None), letters[names[ord(c)]]
+    def outline(g):
+        pen, letter = TTGlyphPen(None), letters[names[int(g[3:], 16)]]
         size = tall * em * .9 / plain['OS/2'].sCapHeight
-        letter.draw(TransformPen(pen, (size, 0, 0, size, (widths[c][0] - letter.width * size) / 2, tall * em * .02)))
+        letter.draw(TransformPen(pen, (size, 0, 0, size, (widths[g][0] - letter.width * size) / 2, tall * em * .02)))
         return pen.glyph()
     fb.setupGlyf({g: outline(g) if g in glyphs else TTGlyphPen(None).glyph() for g in order})
     fb.setupHorizontalMetrics(widths)
@@ -231,11 +256,11 @@ def initials():
     fb.font['sbix'] = sbix
     fb.font.flavor = 'woff2'
     FONTS.mkdir(parents=True, exist_ok=True)
-    fb.save(FONTS / 'folio-initials.woff2')
+    fb.save(FONTS / f'{file}.woff2')
 
 
 ART.mkdir(parents=True, exist_ok=True)
-for step in (corners, frames, papers, scraps, washes, initials):
+for step in (corners, flourish, frames, papers, scraps, washes, initials):
     step()
 for f in sorted([*ART.iterdir(), *FONTS.glob('*.woff2')]):
     print(f'{f.stat().st_size / 1024:7.0f} KB  {f.name}')
