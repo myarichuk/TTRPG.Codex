@@ -202,6 +202,53 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         Assert.Empty(errors);
     }
 
+    /// <summary>Arranging on the page (docs/BOOK_EXPORT.md 67): a click selects a stain, a drag writes its new place as one undo step, and a click on plain
+    /// text goes to its own line, in another chapter too. Undo never brings back another chapter's text.</summary>
+    [Fact]
+    public async Task AThingOnThePage_IsDraggedIntoItsMarkup_AndAClickOnTextGoesToItsLineInItsChapter()
+    {
+        var (dm, _, errors) = await StartAsync("Arrange", "party");
+        var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
+        var code = dm.Locator(".cm-content");
+        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await code.ClickAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+End");
+        await dm.Keyboard.InsertTextAsync("\n\n\\page\n\n## Marker\n\nalpha words\n\nbeta words\n\n{{watercolor3,top:300px,left:90px,width:200px}}\n");
+        await Assertions.Expect(preview.Locator(".watercolor3")).ToHaveCSSAsync("mask-image", new Regex("^url\\(\"data:image/webp"), new() { Timeout = 30_000 });
+
+        // A paragraph's own line, not the heading over it.
+        await E2EHelpers.ClickInPagesAsync(preview.Locator("p", new() { HasText = "beta words" }));
+        await Assertions.Expect(dm.Locator(".cm-activeLine")).ToHaveTextAsync("beta words");
+
+        // The stain: selected, dragged to the right and down, and undone in one step. Its box reaches far below the page, so the click is near its top.
+        await E2EHelpers.ClickInPagesAsync(preview.Locator(".watercolor3"), new() { X = 60, Y = 60 });
+        await Assertions.Expect(dm.GetByTestId("book-arrange")).ToBeVisibleAsync();
+        await Assertions.Expect(dm.Locator(".cm-activeLine")).ToContainTextAsync("watercolor3");
+        var box = (await preview.Locator("#book-arrange").BoundingBoxAsync())!;
+        await dm.Mouse.MoveAsync(box.X + box.Width / 2, box.Y + 40);
+        await dm.Mouse.DownAsync();
+        await dm.Mouse.MoveAsync(box.X + box.Width / 2 + 40, box.Y + 40 + 20, new() { Steps = 5 });
+        await dm.Mouse.UpAsync();
+        await Assertions.Expect(code).Not.ToContainTextAsync("top:300px,left:90px");
+        await Assertions.Expect(code).ToContainTextAsync(new Regex(@"\{\{watercolor3,top:3\d\dpx,left:1\d\dpx,width:200px\}\}"));
+        await code.FocusAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+z");
+        await Assertions.Expect(code).ToContainTextAsync("{{watercolor3,top:300px,left:90px,width:200px}}");
+
+        // The keyboard moves it too, from the toolbar.
+        await dm.GetByTestId("book-arrange-move").FocusAsync();
+        await dm.Keyboard.PressAsync("ArrowRight");
+        await Assertions.Expect(code).ToContainTextAsync("left:91px");
+
+        // The cover is another chapter's: its title opens that chapter, whose undo has nothing of the last one.
+        await E2EHelpers.ClickInPagesAsync(preview.Locator(".page h1").First);
+        await Assertions.Expect(dm.Locator(".cm-activeLine")).ToContainTextAsync("# Arrange");
+        await Assertions.Expect(dm.GetByTestId("book-arrange")).ToBeHiddenAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+z");
+        await Assertions.Expect(code).Not.ToContainTextAsync("watercolor3,top");
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task TheCursorMovesThePages_ToTheHeadingAboveIt_UnlessFollowIsOff()
     {

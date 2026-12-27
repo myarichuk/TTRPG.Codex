@@ -1267,6 +1267,28 @@
   <data name="Campaign.Book.Cheats.Name.page" xml:space="preserve"><value>Page break</value></data>
   <data name="Campaign.Book.Cheats.Name.scrap" xml:space="preserve"><value>Handwritten note</value></data>
   <data name="Campaign.Book.Cheats.Name.page-border" xml:space="preserve"><value>Page border</value></data>
+  <data name="Campaign.Book.Arrange.Title" xml:space="preserve"><value>Arrange on the page</value></data>
+  <data name="Campaign.Book.Arrange.Move" xml:space="preserve"><value>Move with the arrow keys</value></data>
+  <data name="Campaign.Book.Arrange.Keys" xml:space="preserve"><value>Arrow keys move it, in bigger steps with Shift. Alt with Up or Down changes the size, Alt with Left or Right turns it. Escape goes back to the text.</value></data>
+  <data name="Campaign.Book.Arrange.What" xml:space="preserve"><value>What to move</value></data>
+  <data name="Campaign.Book.Arrange.Picture" xml:space="preserve"><value>Picture</value></data>
+  <data name="Campaign.Book.Arrange.Edge" xml:space="preserve"><value>Edge</value></data>
+  <data name="Campaign.Book.Arrange.Shape" xml:space="preserve"><value>Next shape</value></data>
+  <data name="Campaign.Book.Arrange.Colour" xml:space="preserve"><value>Colour</value></data>
+  <data name="Campaign.Book.Arrange.Strength" xml:space="preserve"><value>Strength</value></data>
+  <data name="Campaign.Book.Arrange.Back" xml:space="preserve"><value>Back into the text</value></data>
+  <data name="Campaign.Book.Arrange.BackHint" xml:space="preserve"><value>Takes its place on the page away, so it stands where it is written.</value></data>
+  <data name="Campaign.Book.Arrange.Copy" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Campaign.Book.Arrange.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Stain" xml:space="preserve"><value>Stain</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Mask" xml:space="preserve"><value>Picture with a painted edge</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Picture" xml:space="preserve"><value>Picture</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Box" xml:space="preserve"><value>Box</value></data>
+  <data name="Campaign.Book.Cheats.Name.stain" xml:space="preserve"><value>Stain</value></data>
+  <data name="Campaign.Book.Cheats.Name.mask" xml:space="preserve"><value>Picture with a painted edge</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.watercolor1" xml:space="preserve"><value>A watercolour stain under the text. Click it on the page to drag it, size it, turn it and colour it.</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.imageMaskEdge1" xml:space="preserve"><value>A picture placed on the page, with one painted edge. Click it on the page to move the picture or the edge.</value></data>
   <data name="Campaign.Book.Tab.Art" xml:space="preserve"><value>Pictures</value></data>
   <data name="Campaign.Book.Draft.Ai.InPane" xml:space="preserve"><value>The AI request is open on the chapter above: send or cancel it, or finish the review, there.</value></data>
   <data name="Campaign.Book.Draft.Ai.Parts" xml:space="preserve"><value>Entry by entry: {0} requests, one for the chapter's opening and one for each entry.</value></data>

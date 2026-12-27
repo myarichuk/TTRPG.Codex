@@ -394,6 +394,20 @@ async function captureLanguage(browser, lang) {
     await settle(dm, 1000);
     await shoot(dm, lang, 'book-cheats');
 
+    // A stain on the page, selected; it is taken out again, so the shots after it have the book as it was.
+    await openBook(900, 'cast');
+    await dm.locator('.cm-content').click();
+    await dm.keyboard.press('ControlOrMeta+End');
+    await dm.keyboard.insertText('\n\n{{watercolor7,top:560px,left:430px,width:300px,height:260px,rotate:12deg,opacity:60%,background-color:#7a4a9a}}');
+    await dm.keyboard.press(lang === 'he' ? 'ArrowRight' : 'ArrowLeft'); // into the stain's braces: what the cursor is in is selected
+    await settle(dm, 2500);
+    await dm.getByTestId('book-arrange').waitFor();
+    await dm.mouse.move(5, 5);
+    await settle(dm, 1000);
+    await shoot(dm, lang, 'book-arrange');
+    await dm.getByTestId('book-arrange-delete').click();
+    await settle(dm, 2500);
+
     // What seems too short, in the GM's edition; the panel goes back to the tab the shots after it were taken with.
     await dm.setViewportSize({ width: 1100, height: 900 });
     await dm.goto(`/campaigns/${campaignId}/book/gm/overview`); await interactive(dm);

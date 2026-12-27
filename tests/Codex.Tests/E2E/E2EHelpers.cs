@@ -86,13 +86,13 @@ public static class E2EHelpers
     /// <summary>Clicks something in the book's pages. Use this, not ClickAsync, there: when the pages move under a click (they follow the cursor),
     /// Playwright tries again after a wait it runs inside the frame, and that frame runs no scripts, so from the second retry on the wait never ends.
     /// Each try here is a new click, which starts without that wait.</summary>
-    public static async Task ClickInPagesAsync(ILocator target)
+    public static async Task ClickInPagesAsync(ILocator target, Position? at = null)
     {
         for (var tries = 10; ; tries--)
         {
             try
             {
-                await target.ClickAsync(new() { Timeout = 3_000 });
+                await target.ClickAsync(new() { Timeout = 3_000, Position = at });
                 return;
             }
             catch (TimeoutException) when (tries > 1)

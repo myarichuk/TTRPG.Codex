@@ -404,6 +404,20 @@ The [[ui:Campaign.Book.Cheats.Title]] tab under the panes lists every block: box
 
 ![The Cheat sheet tab: the list of blocks, the Markdown of a handwritten note, and the note drawn on the page.](shot:book-cheats)
 
+### Arrange things on the page {#book-arrange}
+
+Click a stain, a picture, a note or any other box, even one from a brew you pasted, in the pages beside the text. It gets a frame, and the cursor goes to its line.
+
+1. Drag it to move it. The square handle changes its size and the round one turns it (hold Shift for steps of 15 degrees).
+2. The bar under it has more: **[[ui:Campaign.Book.Arrange.Shape]]**, colour and strength for a stain, a copy, and delete. For a picture with a painted edge, choose whether you move the picture or its edge.
+3. **[[ui:Campaign.Book.Arrange.Back]]** puts a picture or a note back where it is written.
+
+Every change is written into the text as Homebrewery markup, and one undo takes it back. With the keyboard, go to the bar's move button: the arrows move, Alt with up and down changes the size, and Alt with left and right turns.
+
+A click on any other paragraph, list or table goes to the line where it is written, in whichever chapter that is. To stop that, turn off **[[ui:Campaign.Book.Preview.Follow]]** over the pages.
+
+![A stain selected on the page: a frame with handles, the bar under it, and its line in the text.](shot:book-arrange)
+
 ### Handwritten notes and page borders {#book-folio}
 
 The [[ui:Campaign.Book.Draft.Theme.folio]] theme has two blocks of its own. Typing `{{` in the chapter's text offers both, and the [[[ui:Campaign.Book.Cheats.Title]]](#book-cheats) tab draws them. A book in this theme also opens with a short list of the same: a comment at the top of the first page's text. It never prints, and you can delete it.

@@ -45,4 +45,21 @@
             <div class="field-error small px-2" data-overflow hidden data-testid="book-draft-overflow"></div>
             <div class="small-muted small px-2" data-run-on hidden data-testid="book-draft-run-on"></div>
             <iframe class="book-draft-frame" @ref="frame" sandbox="allow-same-origin" title="@L["Campaign.Book.PreviewTitle"]" data-testid="book-draft-preview"></iframe>
+            @* What is selected on the page (docs/BOOK_EXPORT.md 67). The editor's script shows it, says what it is and does the work: a round trip to the
+               server for each step of a drag would lag. *@
+            <div class="book-arrange" data-arrange hidden role="toolbar" aria-label="@L["Campaign.Book.Arrange.Title"]" data-testid="book-arrange">
+                <strong data-arrange-name aria-live="polite" data-testid="book-arrange-name"></strong>
+                <button type="button" class="book-draft-pane-btn" data-do="move" aria-describedby="book-arrange-keys" title="@L["Campaign.Book.Arrange.Move"]" aria-label="@L["Campaign.Book.Arrange.Move"]" data-testid="book-arrange-move"><LucideIcon IconName="move" Size="14" /></button>
+                <span id="book-arrange-keys" class="visually-hidden">@L["Campaign.Book.Arrange.Keys"]</span>
+                <span class="book-zoom" role="group" aria-label="@L["Campaign.Book.Arrange.What"]" data-for="mask">
+                    <button type="button" class="book-draft-pane-btn book-draft-pane-btn-text book-zoom-btn" data-do="picture" aria-pressed="true" data-testid="book-arrange-picture">@L["Campaign.Book.Arrange.Picture"]</button>
+                    <button type="button" class="book-draft-pane-btn book-draft-pane-btn-text book-zoom-btn" data-do="edge" aria-pressed="false" data-testid="book-arrange-edge">@L["Campaign.Book.Arrange.Edge"]</button>
+                </span>
+                <button type="button" class="book-draft-pane-btn book-draft-pane-btn-text" data-do="shape" data-for="stain mask" data-testid="book-arrange-shape"><LucideIcon IconName="refresh-cw" Size="14" /> @L["Campaign.Book.Arrange.Shape"]</button>
+                <label data-for="stain">@L["Campaign.Book.Arrange.Colour"] <input type="color" data-do="colour" data-testid="book-arrange-colour" /></label>
+                <label data-for="stain">@L["Campaign.Book.Arrange.Strength"] <input type="range" min="5" max="100" data-do="strength" data-testid="book-arrange-strength" /></label>
+                <button type="button" class="book-draft-pane-btn book-draft-pane-btn-text" data-do="back" data-for="lifted" title="@L["Campaign.Book.Arrange.BackHint"]" data-testid="book-arrange-back"><LucideIcon IconName="undo-2" Size="14" /> @L["Campaign.Book.Arrange.Back"]</button>
+                <button type="button" class="book-draft-pane-btn" data-do="copy" title="@L["Campaign.Book.Arrange.Copy"]" aria-label="@L["Campaign.Book.Arrange.Copy"]" data-testid="book-arrange-copy"><LucideIcon IconName="copy" Size="14" /></button>
+                <button type="button" class="book-draft-pane-btn" data-do="delete" title="@L["Campaign.Book.Arrange.Delete"]" aria-label="@L["Campaign.Book.Arrange.Delete"]" data-testid="book-arrange-delete"><LucideIcon IconName="trash-2" Size="14" /></button>
+            </div>
         </section>

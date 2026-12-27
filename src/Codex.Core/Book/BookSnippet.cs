@@ -36,6 +36,8 @@ public sealed partial record BookSnippet(string Id, string Markup)
         new("portrait", "{{portrait,{word}\n![{caption}](art:)\n}}") { Words = Shapes },
         new("place", "{{place,{word}\n![{caption}](art:)\n}}") { Words = Shapes },
         new("spot", "{{spot,{word}\n![{caption}](art:)\n}}") { Words = Shapes },
+        new("stain", "{{watercolor1,top:120px,left:90px,width:300px,opacity:50%}}") { Page = true, Example = "{{watercolor1,top:120px,left:90px,width:300px,opacity:50%}}\n\n{prose}\n\n\\column\n\n{prose}" },
+        new("mask", "{{imageMaskEdge1,--offset:20%,--rotation:180\n![{caption}](art:){position:absolute,top:0px,left:0px,width:100%}\n}}") { Page = true },
         new("column", "\\column"),
         new("page", "\\page")
     ];
@@ -45,7 +47,7 @@ public sealed partial record BookSnippet(string Id, string Markup)
     /// <summary>What may be written in an edition under a theme: the theme's own first.</summary>
     public static IEnumerable<BookSnippet> For(BookTheme? theme, bool dm) => (theme?.Snippets ?? []).Concat(Common).Where(s => dm || s.Id != "secret");
 
-    /// <summary>The block it writes and the words that may follow its name, for the editor's suggestions; null for a table or a break.</summary>
+    /// <summary>The block it writes and the words that may follow its name (a property such as <c>top:120px</c> is not one), for the editor's suggestions; null for a table or a break.</summary>
     public (string Name, IReadOnlyList<string> Words)? Block =>
         Head().Match(Markup) is { Success: true } m ? (m.Groups[1].Value, Words.Count > 0 ? Words : m.Groups[2].Success ? [m.Groups[2].Value] : []) : null;
 
@@ -68,7 +70,7 @@ public sealed partial record BookSnippet(string Id, string Markup)
 
     private string Word(string? word) => word != null && Words.Contains(word) ? word : Words.Count > 0 ? Words[0] : string.Empty;
 
-    [GeneratedRegex(@"\A\{\{([\w-]+)(?:,([\w-]+))?", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A\{\{([\w-]+)(?:,([\w-]+)(?![\w:-]))?", RegexOptions.CultureInvariant)]
     private static partial Regex Head();
 
     [GeneratedRegex(@"\{(\w+)\}", RegexOptions.CultureInvariant)]

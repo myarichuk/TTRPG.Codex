@@ -3225,6 +3225,11 @@ a.hover-card-title:hover { text-decoration: underline; }
 .book-body.sized { grid-template-columns: var(--o) minmax(360px, min(var(--book-src), calc(100% - var(--o) - 6px - 240px))) 6px minmax(0, 1fr); }
 .book-body.preview-closed, .book-body.preview-closed.sized { grid-template-columns: var(--o) minmax(0, 1fr) 32px; }
 .book-splitter { cursor: col-resize; background: var(--border); border-inline: 1px solid var(--surface-2); touch-action: none; }
+/* Three dots in its middle say that it can be dragged. */
+.book-splitter { position: relative; }
+.book-splitter::before { content: ""; position: absolute; inset-block: 0; inset-inline: -4px; z-index: 3; }
+.book-splitter::after { content: ""; position: absolute; z-index: 4; top: 50%; left: 50%; width: 12px; height: 44px; transform: translate(-50%, -50%); border: 1px solid var(--border-strong); border-radius: 6px; background: radial-gradient(circle, var(--text-2) 1.5px, transparent 2px) center / 100% 10px, var(--surface-2); }
+.book-splitter:hover::after, .book-splitter:focus-visible::after { border-color: var(--accent); }
 .book-splitter:hover, .book-splitter:focus-visible { background: var(--accent); outline: none; }
 body.book-splitting { user-select: none; cursor: col-resize; }
 body.book-splitting .book-draft-frame { pointer-events: none; }
@@ -3309,6 +3314,13 @@ body.book-splitting .book-draft-frame { pointer-events: none; }
 /* It only says what was done: no alarm colour. */
 .book-draft-infobar[role="status"] { border-inline-start-color: var(--border-strong); background: var(--surface); }
 .book-draft-preview { position: relative; }
+/* What is selected on the page: over the pages' foot, so that showing it moves nothing. */
+.book-arrange { position: absolute; z-index: 2; bottom: .5rem; inset-inline: .5rem; margin-inline: auto; width: fit-content; max-width: calc(100% - 1rem); display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .3rem .6rem; font-size: .8rem; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.book-arrange[hidden], .book-arrange [hidden], .book-body.reading .book-arrange { display: none; }
+.book-arrange .book-draft-pane-btn { margin: 0; }
+.book-arrange label { display: inline-flex; align-items: center; gap: .3rem; margin: 0; }
+.book-arrange input[type="color"] { width: 1.8rem; height: 1.4rem; padding: 0; border: 1px solid var(--border); background: none; }
+.book-arrange input[type="range"] { width: 5.5rem; accent-color: var(--accent); }
 .book-draft-frame { flex: 1; width: 100%; border: 0; background: #5b5b5b; }
 /* A collapsed preview is still drawn, off the screen: the run-on and cut-off reports measure it. */
 .book-draft-preview.offstage { position: absolute; top: 0; inset-inline-start: -200vw; width: 60vw; height: 100%; visibility: hidden; }
@@ -3385,7 +3397,9 @@ body.book-splitting.rows { cursor: row-resize; }
     .book-draft-chapters { max-height: 9rem; }
     .book-draft-strip { flex-direction: row; justify-content: center; padding: .35rem; }
     .book-draft-strip span { writing-mode: horizontal-tb; }
-    .book-body > .book-draft-strip:last-of-type { display: none; }
+    /* The preview's strip goes (the tabs above choose it); the chapters' stays, and is what opens them again. */
+    .book-draft-edit ~ .book-draft-strip { display: none; }
+    .book-draft-edit, .book-draft-preview { grid-row: 2; }
     /* The toolbar wraps, the title and the edition switch first. */
     .book-draft-tools { flex-basis: 100%; min-width: 0; }
     /* The theme list is as wide as its longest theme's name, and the credit is one line: in Russian both are wider than a phone. */
