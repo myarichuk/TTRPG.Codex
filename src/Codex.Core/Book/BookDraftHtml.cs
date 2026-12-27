@@ -236,6 +236,8 @@ public static class BookDraftThemes
             .page :is(h1, h2, h3, h4, h5, h6, .monster h3, .artist h5),
             .page:is(:has(.frontCover), :has(.insideCover), :has(.backCover), :has(.partCover)) h1,
             .page :is(p.first-letter, p.drop-cap, h1 + p)::first-letter { font-family: "Cinzel", serif; }
+            /* A drop cap stays upright over italic or bold text: Cinzel has no italic, and the browser would slant it into the next letter. */
+            .page :is(p.first-letter, p.drop-cap, h1 + p)::first-letter { font-style: normal; font-weight: normal; }
 
             .page:has(.frontCover) { columns: 1; }
             .page:has(.frontCover) .columnWrapper { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
