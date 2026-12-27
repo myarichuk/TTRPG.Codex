@@ -26,7 +26,7 @@ public static partial class BookCompiler
     public static BookDocument Compile(BookSource source, string language, BookLabels? labels, out IReadOnlyList<BookEntryPosition> entries)
     {
         var book = new Draft(source, labels ?? new BookLabels(), language);
-        if (source.Template is BookTemplates.World or BookTemplates.Adventure) World(book);
+        if (source.Template is BookTemplates.World or BookTemplates.Adventure or BookTemplates.Investigation) World(book);
         else if (source.Template == BookTemplates.OneShot) OneShot(book);
         else Classic(book);
         entries = book.Positions;
@@ -53,6 +53,10 @@ public static partial class BookCompiler
 
         // The creatures and hazards whose numbers stand beside a fight already (a one-shot prints each once, by its key).
         public HashSet<string> Printed { get; private set; } = new(StringComparer.Ordinal);
+
+        /// <summary>The clues of every mystery by the key of where they are (<see cref="MysteryClue.Where"/>), with what each points to. The GM's only.</summary>
+        public ILookup<string, (MysteryClue Clue, MysteryConclusion Conclusion, WikiPageDocument Page)> Clues { get; } = source.Wiki.Where(p => IsMystery(source, p))
+            .SelectMany(p => p.Mystery!.Conclusions.SelectMany(c => c.Clues.Select(k => (k, c, p)))).Where(x => x.k.Where.Length > 0).ToLookup(x => x.k.Where, StringComparer.Ordinal);
 
         // The heading of an entry, and its position. The chapter is "# title", a blank line, then this builder's text: two lines in.
         // Level 0 is the entry its chapter is about: the chapter's title is its heading, so only its place is noted, on an empty line.
@@ -161,6 +165,7 @@ public static partial class BookCompiler
         var page = book.About.GetValueOrDefault(place.Id);
         book.Head(sb, level, place.Name, "location", region.Id, place.Id, place.HasArt, BookArtPlacement.Place, BookSlots.LocationSubject(region.Id, place.Id), Merged(page));
         foreach (var text in Texts(place.Name, place.Description, page?.Body)) book.Text(sb, text);
+        CluesHere(book, sb, [WikiChapter.Place(place.Id), .. Keys(page)]);
     }
 
     // Each fact is a paragraph and its details follow as they were written: a secret block inside them must keep its own lines, or its marker
@@ -207,8 +212,10 @@ public static partial class BookCompiler
     private static void Page(Draft book, StringBuilder sb, int level, WikiPageDocument page)
     {
         book.Head(sb, level, page.Title, "wiki", page.Id, hasArt: page.HasArt, placement: BookArtPlacement.Place, subject: BookSlots.WikiSubject(page.Id));
-        foreach (var text in Texts(page.Title, page.Body)) book.Text(sb, text);
+        PageText(book, sb, page);
     }
+
+    private static IEnumerable<string> Keys(WikiPageDocument? page) => page == null ? [] : [WikiChapter.Page(page.Id)];
 
     private static void Person(Draft book, StringBuilder sb, int level, (ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies) one)
     {
@@ -223,6 +230,8 @@ public static partial class BookCompiler
         {
             book.Text(sb, source.Audience == BookAudience.Dm && text == seen && !text.Contains(":::", StringComparison.Ordinal) ? ":::players\n" + text + "\n:::" : text);
         }
+
+        CluesHere(book, sb, [WikiMystery.Person(actor.Id), .. copies.Select(c => WikiMystery.Person(c.Id)), .. Keys(page)]);
     }
 
     // By the system's types (its creatures, its items), each under the name the system gives it.

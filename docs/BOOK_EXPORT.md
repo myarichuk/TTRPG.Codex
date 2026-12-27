@@ -3265,3 +3265,36 @@ first paragraph other chapters have.
 listed: they stand where their place is, or in the cast. The app does not know which chapter the party is in. The Russian and Hebrew words are model-written.
 
 **Tests.** `BookAdventureTests`, `BookAdventureStoreTests`, `BookDraftE2ETests.AChapterWrittenInTheWiki_IsAChapterOfTheBook`.
+
+## 62. Clues and the Investigation (2026-12-27)
+
+The user chose this as the next template: a book built around the mystery, with what really happened, the clues and where each is found, and the
+suspects before the places.
+
+**A mystery is a quest with clues**, not a kind of page of its own: quests have the hook, the truth in a secret, sharing and a template already, and one
+that turns out to be a mystery need not be written again. `WikiPageDocument.Mystery` (`WikiMystery`) holds:
+
+- *Conclusions*, what the party must work out. Each has its clues and, optionally, where knowing it leads.
+- *Clues*, a line each, and where it is found: a place, a region, a character, an encounter or a page, or anywhere. The keys are those of 61, with
+  `actor:` added.
+- *Suspects*, a character or a page about a person, with what they say and what is true.
+
+Lines nothing was written in are not stored, and a quest with none left is a quest again. While a conclusion has fewer than three clues, the editor says
+so ("Clues so far: 2. Players miss clues, so 3 for each conclusion is safer."). It is advice, and is not in the book.
+
+*The players get none of it*, nor that it exists: `RedactForPlayer` clears it, and the compiler prints it for the GM's audience only.
+
+**In every template** a mystery prints two tables with its text, **What the party must work out** and **Suspects** (`{{glance,clues,wide`), after its first
+`:::dm` block, where a quest says what is really going on, or after the opening paragraph when it has none. A column nothing is written in is left out.
+The entry a clue is found at lists it too, in a **Clues here** note, each with the conclusion it points to and a link to the mystery.
+
+**The template `investigation`** (`BookCompiler.Investigation.cs`) is the World book with the mysteries in front, by title, each a chapter that its page
+opens (`chapter-` and its key, as in 61, so the GM's edits follow a quest that becomes a mystery). Without a mystery, and so always for the party, it is
+the World book. *Automatic never picks it*: one quest with clues does not make a campaign about solving it.
+
+**Known limits.** Clues and conclusions are plain text, with no mentions or pictures, so there are no handouts; a picture on the page a clue is found at is
+printed there. There is no timeline: a table in the quest's text is one. The app does not track which clues the party has found. The AI does not write
+clues. The Russian and Hebrew words are model-written.
+
+**Tests.** `BookInvestigationTests`, `BookAdventureStoreTests.APlayer_IsNotGivenAQuestsClues_…` and `…AQuestThatBecomesAMystery_…`,
+`BookDraftE2ETests.AQuestGivenClues_IsAMysteryInTheBook`.

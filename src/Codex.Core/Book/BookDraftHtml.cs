@@ -177,6 +177,12 @@ public static class BookDraftThemes
             .page .block.glance thead { display: none; }
             .page .block.glance td { text-align: start; vertical-align: top; }
             .page .block.glance td:first-child { width: 25%; padding-inline-end: 3mm; }
+            /* A mystery's clues and suspects (62): the same panel with its columns named. */
+            .page .block.glance.clues { break-inside: auto; }
+            .page .block.secret:has(+ .glance.clues) { column-span: all; }
+            .page .block.glance.clues thead { display: table-header-group; }
+            .page .block.glance.clues tr { break-inside: avoid; }
+            .page .block.glance.clues :is(th, td) { text-align: start; padding-inline-end: 3mm; }
             /* Licence notices, in every theme (60): there because they must be, and mostly in English, so each paragraph runs its own way. */
             .page .block.small-print { display: block; width: auto; font-size: 6.8pt; line-height: 1.3; }
             .page .block.small-print p { margin: 0 0 1.5mm; text-indent: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }

@@ -1501,7 +1501,7 @@
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>ספר עולם</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>ספר עיון</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>מבנה הספר</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>בספר עולם יש פרק לכל אזור (או לכל מקום גדול, כשיש אזור אחד בלבד), והמשימות, הדמויות והידע מופיעים ליד המקומות שלהם. הרפתקה בפרקים הולכת לפי הפרקים שכתבת בוויקי, וכל פרק מביא את המקומות, מפגשי הקרב והמשימות שלו; כל עוד אין פרקים זהו ספר עולם. בספר עיון יש פרק לכל סוג של ערך. הרפתקה לערב אחד היא ספר קצר: מה קורה, טבלת סצנות, ואחריה כל סצנה עם הדמויות, ההיתקלויות ולוחות הנתונים שלה. אפשר לבחור מבנה נפרד לכל מהדורה בתוך הספר.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>בספר עולם יש פרק לכל אזור (או לכל מקום גדול, כשיש אזור אחד בלבד), והמשימות, הדמויות והידע מופיעים ליד המקומות שלהם. הרפתקה בפרקים הולכת לפי הפרקים שכתבת בוויקי, וכל פרק מביא את המקומות, מפגשי הקרב והמשימות שלו; כל עוד אין פרקים זהו ספר עולם. חקירה נפתחת בתעלומות, כלומר במשימות שרשמת להן רמזים: מה קרה, טבלת רמזים וחשודים; אחריהן בא ספר העולם. בספר עיון יש פרק לכל סוג של ערך. הרפתקה לערב אחד היא ספר קצר: מה קורה, טבלת סצנות, ואחריה כל סצנה עם הדמויות, ההיתקלויות ולוחות הנתונים שלה. אפשר לבחור מבנה נפרד לכל מהדורה בתוך הספר.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>מבנה הספר נשמר.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>הספר סודר מחדש.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>הספר סודר מחדש. מה שכתבת ואין לו מקום במבנה הזה נשמר {0, plural, one{בפרק נפרד} two{בשני פרקים נפרדים} other{ב-# פרקים נפרדים}}.</value></data>
@@ -1561,4 +1561,38 @@
   <data name="Campaign.Book.Label.Chapters" xml:space="preserve"><value>פרקים</value></data>
   <data name="Campaign.Book.Label.ChapterGlance" xml:space="preserve"><value>הפרק במבט אחד</value></data>
   <data name="Campaign.Book.Template.adventure" xml:space="preserve"><value>הרפתקה בפרקים</value></data>
+  <data name="Campaign.Book.Template.investigation" xml:space="preserve"><value>חקירה</value></data>
+  <data name="Campaign.Book.Label.CluesHere" xml:space="preserve"><value>רמזים כאן</value></data>
+  <data name="Campaign.Wiki.Mystery.Title" xml:space="preserve"><value>רמזים וחשודים</value></data>
+  <data name="Campaign.Wiki.Mystery.Hint" xml:space="preserve"><value>למשימה שיש בה תעלומה: מה על החבורה להבין, ואילו רמזים מובילים לכך. השחקנים לא רואים דבר מזה. בספר זה הופך לטבלה, וליד כל מקום רשומים הרמזים שנמצאים בו.</value></data>
+  <data name="Campaign.Wiki.Mystery.OnlyYou" xml:space="preserve"><value>רק אתם רואים את זה, גם אחרי ששיתפתם את הדף.</value></data>
+  <data name="Campaign.Wiki.Mystery.Conclusions" xml:space="preserve"><value>מה על החבורה להבין</value></data>
+  <data name="Campaign.Wiki.Mystery.Conclusion" xml:space="preserve"><value>מסקנה</value></data>
+  <data name="Campaign.Wiki.Mystery.ConclusionNumber" xml:space="preserve"><value>מסקנה {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.ConclusionPlaceholder" xml:space="preserve"><value>למשל: מפקחת הנמל מכרה את הפעמון</value></data>
+  <data name="Campaign.Wiki.Mystery.AddConclusion" xml:space="preserve"><value>הוספת מסקנה</value></data>
+  <data name="Campaign.Wiki.Mystery.RemoveConclusion" xml:space="preserve"><value>הסרת מסקנה {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.RemoveTitle" xml:space="preserve"><value>להסיר את המסקנה?</value></data>
+  <data name="Campaign.Wiki.Mystery.RemoveBody" xml:space="preserve"><value>הרמזים שלה יוסרו איתה.</value></data>
+  <data name="Campaign.Wiki.Mystery.RemoveConfirm" xml:space="preserve"><value>הסרה</value></data>
+  <data name="Campaign.Wiki.Mystery.LeadsTo" xml:space="preserve"><value>לאן מובילה מסקנה {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.Nowhere" xml:space="preserve"><value>לשום מקום מסוים</value></data>
+  <data name="Campaign.Wiki.Mystery.Clue" xml:space="preserve"><value>רמז</value></data>
+  <data name="Campaign.Wiki.Mystery.ClueNumber" xml:space="preserve"><value>רמז {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.CluePlaceholder" xml:space="preserve"><value>מה ימצאו או ישמעו</value></data>
+  <data name="Campaign.Wiki.Mystery.ClueWhere" xml:space="preserve"><value>איפה נמצא רמז {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.Anywhere" xml:space="preserve"><value>בכל מקום</value></data>
+  <data name="Campaign.Wiki.Mystery.AddClue" xml:space="preserve"><value>הוספת רמז</value></data>
+  <data name="Campaign.Wiki.Mystery.RemoveClue" xml:space="preserve"><value>הסרת רמז {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.Few" xml:space="preserve"><value>{0, plural, one{בינתיים רמז אחד.} two{בינתיים שני רמזים.} other{רמזים בינתיים: #.}} שחקנים מפספסים רמזים, ולכן בטוח יותר שיהיו {1} לכל מסקנה.</value></data>
+  <data name="Campaign.Wiki.Mystery.Gone" xml:space="preserve"><value>כבר לא בקמפיין</value></data>
+  <data name="Campaign.Wiki.Mystery.Suspects" xml:space="preserve"><value>חשודים</value></data>
+  <data name="Campaign.Wiki.Mystery.NoPeople" xml:space="preserve"><value>חשודים יכולים להיות דמויות מהקמפיין ואנשים שיש עליהם דף בוויקי.</value></data>
+  <data name="Campaign.Wiki.Mystery.SuspectNumber" xml:space="preserve"><value>חשוד {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.AddSuspect" xml:space="preserve"><value>הוספת חשוד</value></data>
+  <data name="Campaign.Wiki.Mystery.RemoveSuspect" xml:space="preserve"><value>הסרת חשוד {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.Says" xml:space="preserve"><value>אומר</value></data>
+  <data name="Campaign.Wiki.Mystery.SuspectSays" xml:space="preserve"><value>מה אומר חשוד {0}</value></data>
+  <data name="Campaign.Wiki.Mystery.Truth" xml:space="preserve"><value>האמת</value></data>
+  <data name="Campaign.Wiki.Mystery.SuspectTruth" xml:space="preserve"><value>האמת על חשוד {0}</value></data>
 </root>
