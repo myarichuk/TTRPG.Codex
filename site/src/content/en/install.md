@@ -82,7 +82,7 @@ Both ways below use [Tailscale](https://tailscale.com), which is free for person
 2. In the launcher, turn on [[ui:Launcher.Funnel.Toggle]] and press [[ui:Launcher.Funnel.Confirm]]. The first time, a page opens where you approve it.
 3. Copy the **invite link** from your campaign's Overview and send it. It now works from any network.
 
-While this is on, anyone who finds the address can reach your sign-in page, but a new account needs an invite to a campaign. It switches itself off when the launcher closes, so turn it on again next time.
+While this is on, anyone who finds the address can reach your sign-in page, but a new account needs an invite to a campaign. It switches itself off when you press [[ui:Launcher.Quit]] in the launcher, so turn it on again next time.
 
 **A private link.** Only people you share your computer with can reach it.
 

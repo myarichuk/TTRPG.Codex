@@ -39,6 +39,12 @@ public partial class HelpWindow : Window
 
         Add("head", L["Launcher.Help.Head.Away"]);
         Add("body", L["Launcher.Help.AwayIntro"]);
+        Add("sub", L["Launcher.Help.AwayLink"]);
+        Add("body", Step(1, L["Launcher.Help.AwayLink1"]));
+        Add("body", Step(2, L["Launcher.Help.AwayLink2", L["Launcher.Funnel.Toggle"], L["Launcher.Funnel.Confirm"]]));
+        Add("body", Step(3, L["Launcher.Help.AwayLink3"]));
+        Add("body", Step(4, L["Launcher.Help.AwayLink4", L["Launcher.Quit"]]));
+        Add("sub", L["Launcher.Help.AwayPrivate"]);
         Add("body", Step(1, L["Launcher.Help.Away1"]));
         Add("body", Step(2, L["Launcher.Help.Away2"]));
         Add("body", Step(3, L["Launcher.Help.Away3", lan, tailscale]));

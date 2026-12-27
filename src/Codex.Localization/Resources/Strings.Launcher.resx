@@ -83,8 +83,14 @@
   <data name="Launcher.Help.Room3" xml:space="preserve"><value>They open the link in a browser on their phone, tablet or laptop. It must be on the same Wi-Fi as you.</value></data>
   <data name="Launcher.Help.Room4" xml:space="preserve"><value>In your campaign, copy the invite link from the Overview page and send it too. They make an account and they are in.</value></data>
   <data name="Launcher.Help.Head.Away" xml:space="preserve"><value>Players somewhere else</value></data>
-  <data name="Launcher.Help.AwayIntro" xml:space="preserve"><value>Your computer is not on the internet, so players elsewhere need a private link to it. The easiest free way is Tailscale (tailscale.com):</value></data>
-  <data name="Launcher.Help.Away1" xml:space="preserve"><value>You and each player install Tailscale and sign in (a few minutes, free for small groups).</value></data>
+  <data name="Launcher.Help.AwayIntro" xml:space="preserve"><value>Both ways below use Tailscale (tailscale.com), which is free for personal use. Install it on this computer and sign in first.</value></data>
+  <data name="Launcher.Help.AwayLink" xml:space="preserve"><value>One link for everyone: easiest, your players install nothing</value></data>
+  <data name="Launcher.Help.AwayLink1" xml:space="preserve"><value>Create your own account in the app first, if you have not yet.</value></data>
+  <data name="Launcher.Help.AwayLink2" xml:space="preserve"><value>Turn on “{0}” and press “{1}”. The first time, a page may open in your browser where you approve it.</value></data>
+  <data name="Launcher.Help.AwayLink3" xml:space="preserve"><value>In your campaign, copy the invite link from the Overview page and send it. It works from any network.</value></data>
+  <data name="Launcher.Help.AwayLink4" xml:space="preserve"><value>The link stays open until you press “{0}”. Turn it on again next time you play.</value></data>
+  <data name="Launcher.Help.AwayPrivate" xml:space="preserve"><value>A private link: only for people you share this computer with</value></data>
+  <data name="Launcher.Help.Away1" xml:space="preserve"><value>Each player installs Tailscale too, and signs in.</value></data>
   <data name="Launcher.Help.Away2" xml:space="preserve"><value>In Tailscale, share this computer with each player.</value></data>
   <data name="Launcher.Help.Away3" xml:space="preserve"><value>Turn on “{0}”. A “{1}” link appears: copy it and send it to them. They open it in their browser while Tailscale is on.</value></data>
   <data name="Launcher.Help.Head.Trouble" xml:space="preserve"><value>If a player cannot connect</value></data>

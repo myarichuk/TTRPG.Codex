@@ -83,8 +83,14 @@
   <data name="Launcher.Help.Room3" xml:space="preserve"><value>הם פותחים את הקישור בדפדפן בטלפון, בטאבלט או במחשב נייד. המכשיר חייב להיות באותה רשת Wi-Fi כמוכם.</value></data>
   <data name="Launcher.Help.Room4" xml:space="preserve"><value>בקמפיין שלכם, העתיקו את קישור ההזמנה מעמוד הסקירה ושלחו גם אותו. הם פותחים חשבון והם בפנים.</value></data>
   <data name="Launcher.Help.Head.Away" xml:space="preserve"><value>שחקנים במקום אחר</value></data>
-  <data name="Launcher.Help.AwayIntro" xml:space="preserve"><value>המחשב שלכם אינו חשוף לאינטרנט, ולכן שחקנים במקום אחר צריכים קישור פרטי אליו. הדרך החינמית הקלה ביותר היא Tailscale (tailscale.com):</value></data>
-  <data name="Launcher.Help.Away1" xml:space="preserve"><value>אתם וכל שחקן מתקינים את Tailscale ומתחברים (כמה דקות, חינם לקבוצות קטנות).</value></data>
+  <data name="Launcher.Help.AwayIntro" xml:space="preserve"><value>שתי הדרכים שלהלן משתמשות ב-Tailscale (tailscale.com), שחינמי לשימוש אישי. קודם מתקינים אותו במחשב הזה ומתחברים.</value></data>
+  <data name="Launcher.Help.AwayLink" xml:space="preserve"><value>קישור אחד לכולם: הכי קל, השחקנים לא מתקינים כלום</value></data>
+  <data name="Launcher.Help.AwayLink1" xml:space="preserve"><value>קודם פותחים לעצמכם חשבון באפליקציה, אם עוד אין לכם.</value></data>
+  <data name="Launcher.Help.AwayLink2" xml:space="preserve"><value>הפעילו את “{0}” ולחצו על “{1}”. בפעם הראשונה ייתכן שייפתח בדפדפן דף שבו מאשרים.</value></data>
+  <data name="Launcher.Help.AwayLink3" xml:space="preserve"><value>בקמפיין, העתיקו את קישור ההזמנה מדף הסקירה ושלחו אותו. הוא עובד מכל רשת.</value></data>
+  <data name="Launcher.Help.AwayLink4" xml:space="preserve"><value>הקישור פתוח עד שלוחצים על “{0}”. הפעילו אותו שוב בפעם הבאה שתשחקו.</value></data>
+  <data name="Launcher.Help.AwayPrivate" xml:space="preserve"><value>קישור פרטי: רק למי ששיתפתם איתו את המחשב הזה</value></data>
+  <data name="Launcher.Help.Away1" xml:space="preserve"><value>גם כל שחקן מתקין את Tailscale ומתחבר.</value></data>
   <data name="Launcher.Help.Away2" xml:space="preserve"><value>ב-Tailscale, שתפו את המחשב הזה עם כל שחקן.</value></data>
   <data name="Launcher.Help.Away3" xml:space="preserve"><value>הפעילו את “{0}”. יופיע קישור “{1}”: העתיקו אותו ושלחו להם. הם פותחים אותו בדפדפן כש-Tailscale פועל.</value></data>
   <data name="Launcher.Help.Head.Trouble" xml:space="preserve"><value>אם שחקן לא מצליח להתחבר</value></data>
