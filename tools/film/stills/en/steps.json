@@ -1,0 +1,125 @@
+[
+ {
+  "file": "00-desktop.jpg",
+  "name": "desktop",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "01-for-me.jpg",
+  "name": "for-me",
+  "target": [
+   763,
+   455,
+   434,
+   52
+  ],
+  "click": true
+ },
+ {
+  "file": "02-language.jpg",
+  "name": "language",
+  "target": [
+   756,
+   497,
+   487,
+   33
+  ],
+  "click": false
+ },
+ {
+  "file": "03-language-ok.jpg",
+  "name": "language-ok",
+  "target": [
+   984,
+   584,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "04-dialog.jpg",
+  "name": "dialog",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "05-accept.jpg",
+  "name": "accept",
+  "target": [
+   530,
+   728,
+   861,
+   28
+  ],
+  "click": true
+ },
+ {
+  "file": "06-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   1173,
+   826,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "07-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   1173,
+   826,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "08-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   1173,
+   826,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "09-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   1173,
+   826,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "10-installing.jpg",
+  "name": "installing",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "11-wizard-finish.jpg",
+  "name": "wizard-finish",
+  "target": [
+   1173,
+   826,
+   125,
+   38
+  ],
+  "click": true
+ },
+ {
+  "file": "12-launcher.jpg",
+  "name": "launcher",
+  "target": null,
+  "click": false
+ }
+]
