@@ -232,7 +232,7 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
         Assert.DoesNotContain(BookDraftText.FitClass, markdown);
         Assert.DoesNotContain("CANARY", markdown);
         // Every chapter, in order, a page apart.
-        var at = view.Chapters.Select(c => markdown.IndexOf(c.Markdown.Split('\n')[0], StringComparison.Ordinal)).ToList();
+        var at = view.Chapters.Select(c => markdown.IndexOf(BookCheatSheet.Without(c.Markdown).Split('\n')[0], StringComparison.Ordinal)).ToList();
         Assert.All(at, i => Assert.True(i >= 0));
         Assert.Equal(at.Order(), at);
 
@@ -421,12 +421,12 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
     }
 
     [Fact]
-    public async Task ATheme_IsStoredWithTheDraft_AnUnknownOneIsRefused_AndTheChaptersAreNotTouched()
+    public async Task ATheme_IsStoredWithTheDraft_AnUnknownOneIsRefused_AndOnlyTheCheatSheetChangesInTheText()
     {
         var (dm, _) = await SeedAsync();
         var view = (await _drafts.OpenAsync(dm, "party", "en"))!;
         Assert.Equal("folio", view.Theme);
-        var before = view.Chapters.Select(c => (c.Section, c.Markdown, c.Version)).ToList();
+        var before = view.Chapters.Select(c => (c.Section, BookCheatSheet.Without(c.Markdown), c.Section == "front" ? c.Version + 1 : c.Version)).ToList();
 
         var (unknown, _) = await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "../phb", true, view.Version);
         Assert.Equal(BookDraftSave.NotAllowed, unknown);
@@ -441,7 +441,52 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
         Assert.Equal(BookDraftSave.Conflict, (await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "plain", true, view.Version)).Result);
     }
 
-    /// <summary>A new book starts in Ashen Vellum, which prints every language the app has; one made before that keeps the look it was made in.</summary>
+    /// <summary>A Folio book opens with a comment that names what the theme can do. It is the GM's to delete or write in: neither makes the page
+    /// edited, and the campaign's changes neither take it away nor bring it back.</summary>
+    [Fact]
+    public async Task TheCheatSheet_IsInANewBook_AndDeletingItOrWritingInIt_IsNoEdit()
+    {
+        var (dm, id) = await SeedAsync();
+        async Task<BookDraftChapterView> Front(string edition = "party") => (await _drafts.OpenAsync(dm, edition, "en"))!.Chapters.Single(c => c.Section == "front");
+        async Task AddPageAsync(string title) => await _wiki.SaveAsync(new WikiPageDocument
+        {
+            Id = "w-" + title + id, CampaignId = id, Slug = title, Title = title, Visibility = WikiVisibility.Party, AuthorUserId = DmUser, Body = "PUBLIC_BODY"
+        });
+
+        var front = await Front();
+        var sheet = BookCheatSheet.In(front.Markdown);
+        Assert.Equal(BookCheatSheet.For("folio", "en", false), sheet);
+        Assert.False(front.Edited);
+        Assert.DoesNotContain("secret", sheet);
+        Assert.Contains("secret", BookCheatSheet.In((await Front("dm")).Markdown));
+        Assert.DoesNotContain("<!--", (await _drafts.MarkdownAsync(dm, "party", "en"))!.Value.Markdown);
+
+        await _drafts.SaveChapterAsync(dm, "party", "en", "front", front.Markdown.Replace("-->", "PUBLIC_MY_NOTE\n-->"), front.Version);
+        await AddPageAsync("Lantern");
+        front = await Front();
+        Assert.False(front.Edited);
+        Assert.Contains("PUBLIC_MY_NOTE", front.Markdown);
+        Assert.Contains("Lantern", front.Markdown);
+        // What the GM wrote in it stays when the theme goes.
+        var view = (await _drafts.GetAsync(dm, "party", "en"))!;
+        await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "plain", true, view.Version);
+        front = await Front();
+        Assert.Contains("PUBLIC_MY_NOTE", front.Markdown);
+
+        await _drafts.SaveChapterAsync(dm, "party", "en", "front", BookCheatSheet.Without(front.Markdown), front.Version);
+        await AddPageAsync("Ledger");
+        front = await Front();
+        Assert.False(front.Edited);
+        Assert.StartsWith("{{frontCover}}", front.Markdown);
+        Assert.Contains("Ledger", front.Markdown);
+
+        // Back in Folio, the sheet comes with it.
+        view = (await _drafts.GetAsync(dm, "party", "en"))!;
+        await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "folio", true, view.Version);
+        Assert.Equal(sheet + front.Markdown, (await Front()).Markdown);
+    }
+
+    /// <summary>A new book starts in Folio, which prints every language the app has; one made before that keeps the look it was made in.</summary>
     [Fact]
     public async Task ANewDraft_StartsInAThemeThatPrintsItsLanguage_AndAnOlderOneKeepsItsOwn()
     {

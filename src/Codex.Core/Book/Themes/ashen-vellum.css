@@ -288,6 +288,7 @@
 	border-bottom  : 1px solid var(--gd-rule);
 }
 .page table tbody td { padding : .04cm .08cm; vertical-align : top; }
+.page table tbody tr td { padding-inline : .08cm; } /* under its heading: the Homebrewery layer has less */
 .page table tbody tr:nth-child(odd) { background-color : var(--gd-stripe); }
 
 /* QUOTE */

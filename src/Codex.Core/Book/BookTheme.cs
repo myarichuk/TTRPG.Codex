@@ -48,6 +48,10 @@ public sealed class BookTheme
     /// <summary>The theme's stylesheet for a layout. Fonts are not in it: they are added as inline faces by the builder.</summary>
     public Func<BookLayout, string> Css { get; }
 
+    /// <summary>What a GM can write in this theme and in no other, by language: the lines the cheat sheet opens with (<see cref="BookCheatSheet"/>).
+    /// Empty for a theme that only styles the common blocks.</summary>
+    public IReadOnlyDictionary<string, string> Additions { get; init; } = new Dictionary<string, string>();
+
     /// <summary>The gate: whether a book in <paramref name="language"/> (<c>ru</c>, <c>he-IL</c>) may use this theme.</summary>
     public bool Supports(string language) => Languages.Contains(BookThemes.Primary(language));
 

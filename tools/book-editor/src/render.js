@@ -765,13 +765,15 @@ export function scrap(text) {
   return { paper: 1 + ((h >>> 12) & 3), tilt: Number((h & 1024 ? tilt : -tilt).toFixed(2)) };
 }
 
-// A border named beside its chapter goes into the chapter's block: left in a paragraph of its own, it would stand between the title and the
-// first words, which take an initial only right after it.
+// A border named beside its chapter goes into the chapter's block: left on its own, it would stand between the title and the first words, which
+// take an initial only right after it, or keep the title from being the page's first block. On a page's first line it has no paragraph around it.
 function borders(root) {
-  for (const named of root.querySelectorAll('.page p > .page-border:only-child')) {
-    const p = named.parentElement;
-    const chapter = [p.previousElementSibling, p.nextElementSibling].find(el => el?.matches('.block.chapter'));
-    if (chapter && !p.textContent.trim()) { chapter.append(named); p.remove(); }
+  for (const named of root.querySelectorAll('.page :is(p > .page-border:only-child, .columnWrapper > .page-border)')) {
+    const alone = named.parentElement.matches('p') ? named.parentElement : named;
+    const chapter = [alone.previousElementSibling, alone.nextElementSibling].find(el => el?.matches('.block.chapter'));
+    if (!chapter || alone.textContent.trim()) continue;
+    chapter.append(named);
+    if (alone !== named) alone.remove();
   }
 }
 

@@ -394,10 +394,10 @@ To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle
 
 ### Handwritten notes and page borders {#book-folio}
 
-The [[ui:Campaign.Book.Draft.Theme.folio]] theme has two blocks of its own. Typing `{{` in the chapter's text offers both.
+The [[ui:Campaign.Book.Draft.Theme.folio]] theme has two blocks of its own. Typing `{{` in the chapter's text offers both. A book in this theme also opens with a cheat sheet: a comment at the top of the first page's text that lists what you can write. It never prints, and you can delete it.
 
 - `{{note,scrap` prints a few handwritten words on a scrap of paper. Each note lies at a slight angle of its own. To set the angle yourself, write it: `{{note,scrap,rotate:4deg`.
-- Chapters take turns with three page borders: vines, stars and ferns. `{{page-border,dungeon}}` under a chapter's title changes the border from that page to the chapter's end. The names are `vine`, `star`, `fern`, `dungeon` and `none`.
+- Chapters take turns with three page borders: vines, stars and ferns. `{{page-border,dungeon}}` above or under a chapter's title changes the border from that page to the chapter's end. The names are `vine`, `star`, `fern`, `dungeon` and `none`.
 
 ### Paste a Homebrewery brew {#book-paste}
 

@@ -3318,21 +3318,30 @@ choice, the same day); a book made before keeps the theme stored with it.
 - **Corners.** One picture serves both sides: the page's background draws the left corners, `::after` is the page turned over and draws the right. All
   four stand where a chapter opens a page and on the cover; other pages have one at the outer edge, and every fifth none.
 - **The renderer tells a theme where it is** (`markChapters`): `data-chapter` (counted from 1), `data-opens`, and `data-border`, the name in
-  `{{page-border,NAME}}`, which lasts to the chapter's end. It is told before the pages are fitted, because an opening page has more room at its head, and
+  `{{page-border,NAME}}` above or under the title, which lasts to the chapter's end. It is told before the pages are fitted, because an opening page has more room at its head, and
   again after chapters have been put on shared pages. Any theme may use these; the others ignore them.
+- **The cheat sheet** (`BookCheatSheet`). A book in this theme opens with an HTML comment, in the book's language: what the theme adds (the borders and the
+  note, from `BookTheme.Additions` in its definition), then the boxes, picture shapes and breaks every theme prints (the user's idea: what a GM can write
+  should be where they write). A theme that declares no additions gets no comment. It never prints. It is put in when the
+  draft is made, and comes and goes when the theme is changed; the generator knows nothing of it. `BookDraftText.Content` leaves it out, so deleting it
+  or writing in it makes no chapter "edited", and a chapter that follows the campaign keeps whatever sheet it has, or none. A sheet the GM wrote in
+  stays when the theme goes. The party's names no secret block, and the Markdown file leaves it out.
 - **`{{note,scrap}}`**: `scraps` gives each note a paper (`data-scrap`) and a tilt of 1.2 to 3.8 degrees (`--scrap-tilt`) from a hash of its words, so it
   is the same in the preview and in print, and changes only with the words. A `rotate` written on the block wins. Other themes print a plain note.
-- **Faces.** Crimson Text and Alegreya Sans, with Alegreya, David Libre and Assistant for the other scripts. The titles are "Folio Title", traced by
-  `make-title-font.py` from the user's lettering: swash capitals, plain letters as small capitals, figures and marks from four sheets, and the Russian
+- **Faces.** Crimson Text and Alegreya Sans, with Alegreya for Russian, and Frank Ruhl Libre and Alef for Hebrew. Alef
+  brings its own space: the one in Alegreya Sans is narrow, and Hebrew words ran together. The titles are "Folio Title", traced by `make-title-font.py` from the user's lettering: swash capitals, plain letters as small capitals, figures and marks from four sheets, and the Russian
   letters from under the paint of the Russian initials (red, with the gold on it filled in). Russian letters that look like Latin ones share their
   outline. Accents, dashes and opening quotes are made from the drawn parts. Letters are kerned by the white between them. The gold edge is two colour
-  layers (COLR) under each letter, because a `text-shadow` is written into the PDF as more text. Hebrew titles stay in Frank Ruhl Libre: the sheet has
-  no final letters (ך ם ן ף ץ). The other 22 are in the font already, as the outlines under the Hebrew initials.
+  layers (COLR) under each letter, because a `text-shadow` is written into the PDF as more text. The Hebrew letters come from the Hebrew
+  initials the same way. Their sheet has no final letters, so those are built from the drawn ones: ן ך and ף from ו, ר and פ with the stem let down,
+  ם from a closed ח, ץ from the Latin Y. Hebrew has no small capitals, so `h3`, `h4` and a creature's name take the title face too.
+- **Tables, in every theme.** A heading follows its column's alignment, and `:---` (or `---:`) means the side the language starts (or ends) on, so a table
+  copied from an English book reads right in Hebrew. Before, the cells of such a table stood at the far side from their headings.
 - **Section titles** (`h2`) take the title face without the gold edge (`font-palette` makes its layers transparent), over a scroll taken from beside the
-  initial I and a rule that fades out. Smaller titles (`h3`) keep the text face and a thinner fading rule. In a Hebrew book both start from the right.
+  initial I and a rule that fades out. Smaller titles (`h3`) have a thinner fading rule. In a Hebrew book both start from the right.
 
-**Known limits.** A letter that was not drawn (É, Ґ) opens a chapter in the title's face. A border or a scrap needs this theme. Hebrew titles are in a
-stand-in face. Small capitals are drawn from
+**Known limits.** A letter that was not drawn (É, Ґ) opens a chapter in the title's face. A border or a scrap needs this theme. Vowel points in a
+Hebrew title come from the text face. Small capitals are drawn from
 capitals: most readers copy them as written, some as capitals.
 
 **Tests.** `BookDraftPdfTests.Folio_…`, and the tests every theme goes through (`EveryBlock_…`, `ADropCap_…`, `AHebrewPage_…`, font coverage).

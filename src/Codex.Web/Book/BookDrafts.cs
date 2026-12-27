@@ -418,8 +418,8 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
 
     /// <summary>
     /// The draft as one Markdown file (docs/BOOK_EXPORT.md 41.24): its chapters as stored, joined by page breaks, with Fit pages' breaks written
-    /// as plain ones (<see cref="BookDraftText.Unfitted"/>: the mark is this app's, and means nothing anywhere else). Pictures stay <c>art:</c> references and the stylesheet is
-    /// not in it. Null when not allowed.
+    /// as plain ones (<see cref="BookDraftText.Unfitted"/>: the mark is this app's, and means nothing anywhere else). Pictures stay <c>art:</c> references; the stylesheet and
+    /// a theme's cheat sheet are not in it. Null when not allowed.
     /// </summary>
     /// <para><paramref name="player"/>: one player's own copy of the party draft, as for the PDF; <c>Player</c> is then their characters' names.</para>
     public async Task<(string Title, string Markdown, string? Player)?> MarkdownAsync(CampaignAccess asked, string edition, string language, string? player = null)
@@ -427,7 +427,7 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
         if (await GenerateAsync(asked, edition, language) is not { } made) return null;
         if (await store.GetAsync(made.Dm, edition, language) is not { } draft) return null;
         if (await PrintedAsync(made.Dm, made.Source, draft, edition, language, player) is not { } printed) return null;
-        var chapters = printed.Chapters.Select(c => string.Join("\n", c.Markdown.ReplaceLineEndings("\n").Split('\n')
+        var chapters = printed.Chapters.Select(c => string.Join("\n", BookCheatSheet.Without(c.Markdown).ReplaceLineEndings("\n").Split('\n')
             .Select(BookDraftText.Unfitted)).TrimEnd());
         return (made.Source.Campaign.Name, string.Join("\n\n\\page\n\n", chapters) + "\n", printed.Player);
     }

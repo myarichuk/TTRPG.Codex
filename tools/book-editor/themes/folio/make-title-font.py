@@ -40,7 +40,7 @@ def letters(sheet, rows, names, scale, bold=0., join=1):
     return trace(big < 128, rows, names, scale, bold, join)
 
 
-def painted(sheet, top, bottom, base, high, names, size, bold):
+def painted(sheet, top, bottom, base, high, names, size, bold, change=None):
     """The same for a sheet of painted initials: what is red, with the gold drawn on it, and without the scrolls and washes round it."""
     im = cv2.imread(str(SHEETS / f'{sheet}.jpg')).astype(np.int16)
     b, g, r = im[..., 0], im[..., 1], im[..., 2]
@@ -53,12 +53,13 @@ def painted(sheet, top, bottom, base, high, names, size, bold):
     dark = np.zeros(big.shape, np.uint8)
     dark[top * UP:bottom * UP] = big[top * UP:bottom * UP] > 128
     _, label, stats, _ = cv2.connectedComponentsWithStats(dark)
-    parts, out = iter(sorted((n for n in range(1, len(stats)) if stats[n][4] > 900 * UP), key=lambda n: stats[n][0])), {}
-    for c in names:  # one piece each, but for the letter of two
-        mine = np.isin(label, [next(parts) for _ in range(1 + (c in 'Ыהק'))])
-        out |= trace(mine, [(top - 10, bottom + 10, base)], c, size / high, bold, join=60)
+    parts = iter(sorted((n for n in range(1, len(stats)) if stats[n][4] > 900 * UP), key=lambda n: stats[n][0]))
+    # One piece each, but for the letters of two.
+    each = {c: np.isin(label, [next(parts) for _ in range(1 + (c in 'Ыהק'))]) for c in names}
     assert next(parts, None) is None, 'more letters than names'
-    return out
+    if change:
+        change(each)
+    return {c: trace(mine, [(top - 10, bottom + 10, base)], c, size / high, bold, join=60)[c] for c, mine in each.items()}
 
 
 def trace(dark, rows, names, scale, bold=0., join=1):
@@ -139,9 +140,29 @@ glyphs.update({c: glyphs[l] for c, l in same.items()})
 glyphs.update({c.lower(): g for row in rows for c, g in painted(*row, SMALL, 7).items() if c.isalpha() and c.lower() not in same})
 glyphs.update({c: placed((glyphs[l], Transform(-1, 0, 0, 1, bounds(glyphs[l])[2], 0))) for c, l in (('и', 'n'), ('я', 'r'))})
 
-# Hebrew, for the outlines under its initials (make-art.py): without the five final letters, which are not drawn yet, it cannot set a title.
-HE = (('caps-he', 405, 690, 660, 240, 'כיטחזוהדגבא'), ('caps-he', 740, 1175, 1082, 230, 'תשרקצפעסנמל'))
-glyphs.update({c: g for row in HE for c, g in painted(*row, CAP, 5.5).items()})
+# Hebrew. The sheet has no final letters, so they are made of the others: a stem let down, a head on another's stem, a foot to close a letter.
+def final_pe(each):
+    head, stem, cut = each['פ'], each['ר'], 958 * UP
+    edge = [np.where(m[cut])[0][-1] for m in (head, stem)]
+    each['ף'] = head.copy()
+    each['ף'][cut:] = np.roll(stem[cut:], edge[0] - edge[1], 1)
+
+
+def let_down(outline, by, below=150):
+    pen = RecordingPen()
+    for op, args in outline.value:
+        getattr(pen, op)(*((x, y - (by if y < below else 0)) for x, y in args))
+    return pen
+
+
+glyphs.update(painted('caps-he', 405, 690, 660, 240, 'כיטחזוהדגבא', CAP, 7))
+glyphs.update(painted('caps-he', 740, 1175, 1082, 230, 'תשרקצפעסנמל', CAP, 7, final_pe))
+for c, l in (('ן', 'ו'), ('ך', 'ר'), ('ף', 'ף'), ('ץ', 'Y')):
+    glyphs[c] = let_down(glyphs[l], 190)
+x0, _, x1, _ = bounds(glyphs['ח'])
+foot = RecordingPen()
+foot.moveTo((x0 + 60, 0)); foot.lineTo((x0 + 60, 88)); foot.lineTo((x1 - 60, 88)); foot.lineTo((x1 - 60, 0)); foot.closePath()
+glyphs['ם'] = placed((glyphs['ח'], Transform()), (foot, Transform()))
 
 # Marks made from the ones that were drawn.
 turn = lambda c: placed((glyphs[c], Transform(-1, 0, 0, -1, bounds(glyphs[c])[2], bounds(glyphs[c])[1] + bounds(glyphs[c])[3])))
@@ -167,6 +188,7 @@ for c, turned in (('»', 1), ('«', -1)):
             (glyphs[c].lineTo if i else glyphs[c].moveTo)(((x + px) * turned, py))
         glyphs[c].closePath()
 glyphs['–'], glyphs['—'] = bar(200), bar(480)
+glyphs['־'], glyphs['׳'], glyphs['״'] = placed((glyphs['-'], Transform(1, 0, 0, 1, 0, 330))), glyphs['’'], glyphs['”']
 glyphs['/'] = placed((glyphs['|'], Transform(1, 0, .34, 1, 60, 0)))
 
 # Accents: a drop for the acute and the grave, the full stop for the dots, the comma for the cedilla.
@@ -225,17 +247,18 @@ lefts = {c: spread(e[0], np.fmin) for c, e in edges.items()}
 
 
 def kern(a, b):
-    height = min(CAP if a.isupper() or a.isdigit() else SMALL, CAP if b.isupper() or b.isdigit() else SMALL)
+    height = min(SMALL if c.islower() else CAP for c in (a, b))
     rows = slice(300, 300 + height)
     after = np.where(np.isnan(edges[a][1][rows]), DEPTH, np.minimum(width[a] - edges[a][1][rows], DEPTH))
     before = np.where(np.isnan(edges[b][0][rows]), DEPTH, np.minimum(edges[b][0][rows], DEPTH))
-    k = WHITE - (after + before).mean()
+    k = WHITE + (14 if a >= 'א' else 0) - (after + before).mean()  # square letters want a little more air
     clear = width[a] - rights[a] + lefts[b]
     # A tail may reach under the next letter's foot, but not through it.
     return round(max(k, NEAR - clear[330:].min(), -30 - clear.min()))
 
 
 alphabet = [c for c in glyphs if c.isalnum() and c < 'א']
+hebrew = [c for c in glyphs if c.isalpha() and c >= 'א']
 closing = '.,:;’”!?)-'
 pairs = {(a, b): kern(a, b) for a, b in itertools.product(alphabet, alphabet) if not (a.isdigit() and b.isdigit()) and not (a.islower() and b.isupper())
          and (a.isdigit() or b.isdigit() or (a < 'Ѐ') == (b < 'Ѐ'))}
@@ -271,6 +294,8 @@ fb.setupNameTable({'familyName': 'Folio Title', 'styleName': 'Regular'})
 fb.setupOS2(sTypoAscender=850, sTypoDescender=-200, usWinAscent=1000, usWinDescent=250, sCapHeight=CAP, sxHeight=SMALL)
 fb.setupPost()
 rules = '\n'.join(f'pos {name[a]} {name[b]} {k};' for (a, b), k in pairs.items() if abs(k) > 4)
+# Written from the right: the first letter of a pair stands on the right, and moves with its width.
+rules += ''.join(f'\npos {name[a]} {name[b]} <{k} 0 {k} 0>;' for a, b in itertools.product(hebrew, hebrew) if abs(k := kern(b, a)) > 4)
 addOpenTypeFeaturesFromString(fb.font, f'feature kern {{\n{rules}\n}} kern;')
 # The gold edge is a pair of colour layers under the letter, so that the words are in the page once: a text-shadow is written into a PDF as more text.
 fb.setupCOLR({n: [*((n + e, i) for i, e in enumerate(EDGES)), (n, 0xFFFF)] for n in name.values()})

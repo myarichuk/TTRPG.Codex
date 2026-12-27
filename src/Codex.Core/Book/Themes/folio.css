@@ -231,7 +231,7 @@
 	border-bottom              : 1.6px solid var(--fo-gold);
 }
 .page table thead th           { padding : .06cm .12cm; text-align : left; font-weight : 700; color : var(--fo-ink); border-bottom : 1px solid var(--fo-gold); }
-.page table tbody td           { padding : .05cm .12cm; vertical-align : top; }
+.page table tbody tr td        { padding : .05cm .12cm; vertical-align : top; } /* (tr: the Homebrewery layer names it too) */
 .page table tbody tr:nth-child(odd) { background-color : var(--fo-stripe); }
 
 
@@ -266,6 +266,8 @@
 .page .monster                      { margin : .3cm 0; font-family : 'Alegreya Sans', sans-serif; font-size : .375cm; font-variant-numeric : lining-nums; break-inside : avoid; }
 .page .monster :is(h2, h3:first-child) { margin : 0; padding : 0; background : none; border : 0; font-family : 'Crimson Text', Georgia, serif; font-size : .72cm; font-variant : small-caps; }
 .page .monster h3                   { margin-top : .2cm; background : none; border-bottom : 1.3px solid var(--fo-head); font-size : .5cm; }
+/* Hebrew has no small capitals to tell a small title by, so it takes the title's letters. */
+[lang="he"] .page :is(h3, h4, .monster h2) { font-family : 'Folio Title', 'Crimson Text', serif; font-palette : --fo-plain; font-weight : 400; }
 .page .monster p                    { margin : 0 0 .13cm; text-indent : 0; }
 .page .monster strong               { color : var(--fo-head); }
 .page .monster em strong,

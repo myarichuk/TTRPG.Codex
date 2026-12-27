@@ -511,7 +511,7 @@ public class BookDraftPdfTests
     {
         const string md = "{{chapter,#ch-one\n# One\n}}\n\nNavigation is hard, and the harbour at night is harder still for those who row it.\n\n"
             + "{{note,scrap\nThree rings.\n}}\n\n{{note,scrap,rotate:9deg\nFour rings.\n}}\n\n\\page\n\nMore of one.\n\n"
-            + "\\page\n\n{{chapter,#ch-two\n# Two\n}}\n\n{{page-border,dungeon}}\n\nStones.\n\n\\page\n\nMore of two.\n\n\\page\n\n{{chapter,#ch-three\n# Three\n}}\n\nFerns.\n";
+            + "\\page\n\n{{chapter,#ch-two\n# Two\n}}\n\n{{page-border,dungeon}}\n\nStones.\n\n\\page\n\nMore of two.\n\n\\page\n\n{{page-border,dungeon}}\n\n{{chapter,#ch-three\n# Three\n}}\n\nFerns.\n";
         using (var doc = PdfDocument.Open((await PrintAsync(md, theme: BookDraftThemes.Folio, css: ".page { --book-flow: pages; }")).Pdf))
         {
             // The letter itself is in the file though what is seen is a picture (Chrome writes such a font as Type 3): four ems tall, for Chrome keeps
@@ -533,9 +533,50 @@ public class BookDraftPdfTests
             const notes = [...document.querySelectorAll('.note.scrap')].map(n => getComputedStyle(n).rotate);
             return [...pages, ...notes];
         }", md);
-        Assert.Equal(["1 - 1", "1 - -", "2 dungeon 1", "2 dungeon -", "3 - 1"], seen[..5]);
+        Assert.Equal(["1 - 1", "1 - -", "2 dungeon 1", "2 dungeon -", "3 dungeon 1"], seen[..5]);
         Assert.Matches(@"^-?[1-3]\.\d+deg$", seen[5]);
         Assert.Equal("9deg", seen[6]);
+    }
+
+    /// <summary>A Hebrew table's cells stand under their headings, whichever side the alignment row names, and in every theme.</summary>
+    [ChromiumTheory]
+    [InlineData("plain")]
+    [InlineData("folio")]
+    [InlineData("ashen-vellum")]
+    public async Task AHebrewTablesCells_StandUnderTheirHeadings(string themeId)
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync();
+        var page = await browser.NewPageAsync();
+        await page.SetContentAsync(BookDraftHtml.Shell("Saltmere", "he", BookDraftThemes.Find(themeId), "Letter", null, true, Font).Html!);
+        await page.EvaluateAsync(Script);
+        var off = await page.EvaluateAsync<double[]>(@"async md => {
+            await CodexBook.layout(document, document.getElementById('brew'), md, {});
+            const box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+            const [head, cells] = ['th', 'td'].map(t => [...document.querySelectorAll(t)].map(box));
+            const middle = b => (b.left + b.right) / 2;
+            return [head[0].right - cells[0].right, middle(head[1]) - middle(cells[1]), head[2].left - cells[2].left].map(Math.abs);
+        }", "| מה השאירה הגאות | כוח | זרז |\n|:---|:---:|---:|\n| תיבה | 10 (+0) | 16 (+3) |\n");
+        Assert.All(off, x => Assert.InRange(x, 0, 2));
+    }
+
+    /// <summary>The cheat sheet at the head of a Folio book names every border the theme has, and prints nothing: the cover is still a cover.</summary>
+    [ChromiumTheory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    [InlineData("he")]
+    public async Task TheCheatSheet_NamesEveryBorder_AndPrintsNothing(string language)
+    {
+        const string cover = "{{frontCover}}\n\n# X\n\n\\page\n\nY\n";
+        var sheet = BookCheatSheet.For("folio", language, true);
+        var borders = System.Text.RegularExpressions.Regex.Matches(BookDraftThemes.Folio.Css(BookLayout.For(language, "Letter")), @"data-border=.?(\w+)").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.Equal(5, borders.Count);
+        Assert.All(borders, b => Assert.Contains(b, sheet));
+
+        using var with = PdfDocument.Open((await PrintAsync(sheet + cover, theme: BookDraftThemes.Folio, language: language)).Pdf);
+        using var without = PdfDocument.Open((await PrintAsync(cover, theme: BookDraftThemes.Folio, language: language)).Pdf);
+        Assert.Equal(without.GetPages().Select(p => p.Text), with.GetPages().Select(p => p.Text));
+        Assert.Equal(without.GetPage(1).Letters.Select(l => l.Location), with.GetPage(1).Letters.Select(l => l.Location));
     }
 
     /// <summary>Russian and Hebrew chapters open with their own painted letters, which are also text.</summary>
