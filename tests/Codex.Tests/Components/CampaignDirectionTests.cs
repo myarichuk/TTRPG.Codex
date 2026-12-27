@@ -46,6 +46,14 @@ public class CampaignDirectionTests : SettingsTestBase
     }
 
     [Fact]
+    public void AnInvestigation_IsToldOfItsLayout()
+    {
+        var campaign = Campaign();
+        campaign.Directions = [CampaignDirections.Investigation];
+        Assert.Contains("Investigation", Show(CampaignRole.DM, campaign).Find(Id("settings-book-template-fits")).TextContent);
+    }
+
+    [Fact]
     public void APlayer_SeesNeitherTheNotesNorTheDirections()
     {
         var cut = Show(CampaignRole.Player, Campaign());

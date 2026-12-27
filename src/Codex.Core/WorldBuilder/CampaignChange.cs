@@ -20,11 +20,13 @@ public static class CampaignDirections
     /// <summary>The known ones of <paramref name="directions"/>, each once, in the order of <see cref="All"/>.</summary>
     public static List<string> Clean(IEnumerable<string>? directions) => All.Where(d => directions?.Contains(d, StringComparer.OrdinalIgnoreCase) == true).ToList();
 
-    /// <summary>The book layout that fits, or null when none does. The Adventure path also prints the world after its chapters, so it wins in a mix.</summary>
+    /// <summary>The book layout that fits, or null when none does. The Adventure path also prints the world after its chapters, so it wins in a mix.
+    /// So does the Investigation after its mysteries, except in a one-shot, whose book has the clues beside its scenes already.</summary>
     public static string? BookTemplate(IEnumerable<string>? directions)
     {
         var known = Clean(directions);
         return known.Contains(Adventure) ? BookTemplates.Adventure
+            : known.Contains(Investigation) && !known.Contains(OneShot) ? BookTemplates.Investigation
             : known.Contains(Sandbox) ? BookTemplates.World
             : known.Contains(OneShot) ? BookTemplates.OneShot
             : null;

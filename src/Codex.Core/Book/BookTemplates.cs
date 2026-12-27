@@ -18,13 +18,17 @@ public static class BookTemplates
     /// <summary>The campaign's own chapters in their order, each with the places, fights and quests it lists; then the world as the World book has it.</summary>
     public const string Adventure = "adventure";
 
-    public static readonly IReadOnlyList<string> All = [World, Adventure, OneShot, Classic];
+    /// <summary>The campaign's mysteries first, each a chapter with its clues and suspects in tables; then the world as the World book has it.</summary>
+    public const string Investigation = "investigation";
+
+    public static readonly IReadOnlyList<string> All = [World, Adventure, Investigation, OneShot, Classic];
 
     /// <summary>A stored or posted name as one of <see cref="All"/>, or null for anything else (nothing chosen, or a template of a newer version).</summary>
     public static string? Known(string? template) => All.FirstOrDefault(t => t == template);
 
     /// <summary>What a setting comes to: the template it names, or, left automatic, the Adventure path for a campaign with chapters and the World
-    /// book for one without. An Adventure path with no chapters is the World book.</summary>
+    /// book for one without. An Adventure path with no chapters is the World book.
+    /// An Investigation is only ever chosen: one quest with clues does not make a campaign about solving it.</summary>
     /// <param name="chapters">Whether the edition has a chapter to print: one the party may not read is none in theirs.</param>
     public static string Resolve(string? setting, bool chapters) => Known(setting) switch
     {

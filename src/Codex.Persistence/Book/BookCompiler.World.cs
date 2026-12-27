@@ -30,7 +30,8 @@ public static partial class BookCompiler
     {
         var (source, labels) = (book.Source, book.Labels);
         var adventure = source.Template == BookTemplates.Adventure;
-        var world = new WorldPlan(book, adventure ? new ChapterPlan(book) : null);
+        var investigation = source.Template == BookTemplates.Investigation;
+        var world = new WorldPlan(book, adventure ? new ChapterPlan(book) : null, investigation ? Mysteries(book) : []);
         var regions = source.Regions.Where(r => !world.Listed(r)).OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(r => (Region: r, Size: Size(book, sb => Region(book, world, sb, 2, r))))
             .Where(r => r.Size > 0).ToList();
@@ -64,6 +65,7 @@ public static partial class BookCompiler
         });
 
         if (world.Chapters is { } plan) Adventure(book, world, plan);
+        Investigation(book, world);
         foreach (var (region, _) in regions.Where(r => own.Contains(r.Region.Id)))
         {
             book.Add(BookSlots.RegionSection(region.Id), () => region.Name, sb => Region(book, world, sb, 2, region, chapters));
@@ -116,6 +118,7 @@ public static partial class BookCompiler
     private static void Region(Draft book, WorldPlan world, StringBuilder sb, int level, RegionDocument region, IReadOnlySet<string>? elsewhere = null, bool goingOn = true)
     {
         var labels = book.Labels;
+        CluesHere(book, sb, [WikiChapter.Place(region.Id)]);
         Lore(book, sb, world.FactsOf(region.Id));
         Map(book, sb, level, region, null);
 
@@ -207,6 +210,7 @@ public static partial class BookCompiler
         }).Concat(plan.Challenges.Where(c => !string.IsNullOrWhiteSpace(c.Name)).Select(c => "- " + Escape(c.Name)));
         book.Text(sb, string.Join('\n', lines));
         book.Text(sb, plan.Notes);
+        CluesHere(book, sb, [WikiChapter.Encounter(plan.Id)]);
         if (source.Template == BookTemplates.OneShot) Numbers(book, sb, Math.Min(Deepest, level + 1), plan);
     }
 
@@ -244,13 +248,17 @@ public static partial class BookCompiler
         /// <summary>The campaign's chapters and what each lists, in an Adventure path; what is listed stands there and nowhere else.</summary>
         public ChapterPlan? Chapters { get; }
 
+        /// <summary>The mysteries an Investigation opens with, each a chapter of its own and printed nowhere else.</summary>
+        public IReadOnlyList<WikiPageDocument> Mysteries { get; }
+
         /// <summary>The one region of a one-shot, which everything with no place of its own stands in (docs/BOOK_EXPORT.md 60).</summary>
         public RegionDocument? Scene { get; }
 
-        public WorldPlan(Draft book, ChapterPlan? chapters = null)
+        public WorldPlan(Draft book, ChapterPlan? chapters = null, IReadOnlyList<WikiPageDocument>? mysteries = null)
         {
             _source = book.Source;
             Chapters = chapters;
+            Mysteries = mysteries ?? [];
             foreach (var region in _source.Regions)
             {
                 _places[region.Id] = (region, null);
@@ -350,10 +358,10 @@ public static partial class BookCompiler
         /// <summary>The places inside one, or at the top of a region: not those a chapter of an Adventure path lists.</summary>
         public IEnumerable<LocationDocument> PlacesUnder(RegionDocument region, LocationDocument? place) => _under[(region.Id, place?.Id ?? Nowhere)].Where(p => Chapters?.Holds(WikiChapter.Place(p.Id)) != true);
 
-        /// <summary>Whether it is printed in a chapter of an Adventure path, and so nowhere else.</summary>
+        /// <summary>Whether it is printed in a chapter of an Adventure path or is one of an Investigation, and so nowhere else.</summary>
         public bool Listed(RegionDocument region) => Chapters?.Holds(WikiChapter.Place(region.Id)) == true;
 
-        public bool Listed(WikiPageDocument page) => Chapters != null && (Chapters.Pages.Contains(page) || Chapters.Holds(WikiChapter.Page(page.Id)));
+        public bool Listed(WikiPageDocument page) => Mysteries.Contains(page) || Chapters != null && (Chapters.Pages.Contains(page) || Chapters.Holds(WikiChapter.Page(page.Id)));
 
         public bool Listed(PreparedEncounterDocument plan) => Chapters?.Holds(WikiChapter.Encounter(plan.Id)) == true;
 

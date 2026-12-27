@@ -28,7 +28,9 @@ public static class BookComposer
             Scenes: words["Campaign.Book.Label.Scenes"], Glance: words["Campaign.Book.Label.Glance"], Where: words["Campaign.Book.Label.Where"], Who: words["Campaign.Book.Label.Who"],
             Credits: words["Campaign.Book.Label.Credits"], Chapter: words["Campaign.Book.Label.Chapter"], Chapters: words["Campaign.Book.Label.Chapters"],
             ChapterGlance: words["Campaign.Book.Label.ChapterGlance"], Levels: words["Campaign.Wiki.Chapter.Levels"],
-            ComesAfter: words["Campaign.Wiki.Chapter.ComesAfter"], LeadsTo: words["Campaign.Wiki.Chapter.LeadsTo"])
+            ComesAfter: words["Campaign.Wiki.Chapter.ComesAfter"], LeadsTo: words["Campaign.Wiki.Chapter.LeadsTo"],
+            Conclusions: words["Campaign.Wiki.Mystery.Conclusions"], Conclusion: words["Campaign.Wiki.Mystery.Conclusion"], Clue: words["Campaign.Wiki.Mystery.Clue"],
+            Suspects: words["Campaign.Wiki.Mystery.Suspects"], Says: words["Campaign.Wiki.Mystery.Says"], InTruth: words["Campaign.Wiki.Mystery.Truth"], CluesHere: words["Campaign.Book.Label.CluesHere"])
         {
             Introduction = contents => Introduction(words, contents),
             HomebrewType = type => types?.FirstOrDefault(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase)) is { } found

@@ -114,6 +114,8 @@ public class CampaignChangeTests
     [InlineData(BookTemplates.OneShot, CampaignDirections.OneShot, CampaignDirections.Intrigue)]
     [InlineData(BookTemplates.World, CampaignDirections.OneShot, CampaignDirections.Sandbox)]
     [InlineData(BookTemplates.Adventure, CampaignDirections.Sandbox, CampaignDirections.Adventure)]
-    [InlineData(null, CampaignDirections.Investigation)]
+    [InlineData(BookTemplates.Investigation, CampaignDirections.Sandbox, CampaignDirections.Investigation)]
+    [InlineData(BookTemplates.OneShot, CampaignDirections.OneShot, CampaignDirections.Investigation)]
+    [InlineData(null, CampaignDirections.Intrigue)]
     public void ADirection_SuggestsABookLayout(string? layout, params string[] directions) => Assert.Equal(layout, CampaignDirections.BookTemplate(directions));
 }

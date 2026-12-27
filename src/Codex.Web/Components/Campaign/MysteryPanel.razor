@@ -1,0 +1,45 @@
+@using Codex.Persistence
+
+@* A mystery on its quest's page, for the GM: what the party must work out, the clues to it with where each is, and the suspects. *@
+<section class="panel" aria-labelledby="mystery-view-heading" data-testid="mystery-view">
+    <div class="panel-title"><h3 id="mystery-view-heading" class="h6"><LucideIcon IconName="search" Size="14" Class="title-icon" /> @L["Campaign.Wiki.Mystery.Title"]</h3></div>
+    <p class="small-muted">@L["Campaign.Wiki.Mystery.OnlyYou"]</p>
+    @foreach (var conclusion in Mystery.Conclusions)
+    {
+        <h4 class="field-label mystery-view-title">@conclusion.Text</h4>
+        @if (conclusion.Clues.Count > 0)
+        {
+            <ul class="mystery-view-clues">
+                @foreach (var clue in conclusion.Clues)
+                {
+                    <li>@clue.Text@Where(clue.Where)</li>
+                }
+            </ul>
+        }
+        @if (Things.Of(conclusion.LeadsTo) is { } next)
+        {
+            <p class="small-muted">@L["Campaign.Wiki.Chapter.LeadsTo"] <a href="@next.Href">@next.Name</a></p>
+        }
+    }
+    @if (Mystery.Suspects.Where(s => Things.Of(s.Who) != null).ToList() is { Count: > 0 } suspects)
+    {
+        <h4 class="field-label">@L["Campaign.Wiki.Mystery.Suspects"]</h4>
+        <ul class="mystery-view-clues mb-0">
+            @foreach (var suspect in suspects)
+            {
+                <li>
+                    <a href="@Things.Of(suspect.Who)!.Href">@Things.Of(suspect.Who)!.Name</a>
+                    @if (suspect.Says.Length > 0) { <div><span class="small-muted">@L["Campaign.Wiki.Mystery.Says"]:</span> @suspect.Says</div> }
+                    @if (suspect.Truth.Length > 0) { <div><span class="small-muted">@L["Campaign.Wiki.Mystery.Truth"]:</span> @suspect.Truth</div> }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public WikiMystery Mystery { get; set; } = null!;
+    [Parameter, EditorRequired] public ChapterThings Things { get; set; } = null!;
+
+    private RenderFragment Where(string key) => Things.Of(key) is { } place ? @<span class="small-muted"> · <a href="@place.Href">@place.Name</a></span> : @<text></text>;
+}

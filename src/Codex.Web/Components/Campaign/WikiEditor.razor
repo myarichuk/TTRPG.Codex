@@ -90,6 +90,10 @@
                                 Busy="expanding" BusyText="@L["Campaign.Wiki.Writing"]" OnStop="aiCall.Stop">
                     <div id="wiki-body-hint" class="field-hint mb-3">@Rich(L["Campaign.Wiki.SyntaxHint"]) @L["Campaign.Wiki.MentionHint"] @Rich(L["Campaign.Wiki.SecretHint"]) @Rich(L["Campaign.Wiki.TemplateHint"])</div>
                 </MarkdownEditor>
+                @if (IsQuest && things != null)
+                {
+                    <MysteryFields Mystery="Mystery" Things="things" Changed="StateHasChanged" />
+                }
                 <SaveBar Dirty="IsDirty()" TestId="wiki-save-bar">
                     <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="wiki-save" data-save-shortcut="" title="@L["Common.SaveShortcut"]"><LucideIcon IconName="check" Size="18" /> @L["Campaign.Wiki.SavePage"]</CodexButton>
                     <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-arcane" Icon="sparkles" OnClick="ExpandAsync" Busy="@expanding" data-testid="wiki-expand">@L["Campaign.Wiki.ExpandWithAi"]</CodexButton>
@@ -237,6 +241,10 @@
     // The pages the editor offers after "[[": every other page.
     private List<WikiPageDocument> linkTargets = new();
     private string aiInstruction = string.Empty;
+
+    // What a quest's party must work out, and by which clues.
+    private bool IsQuest => draft.Kind == WikiPageKind.Quest;
+    private WikiMystery Mystery => draft.Mystery ??= new WikiMystery();
     private bool expanding;
     private readonly AiCall aiCall = new();
 
@@ -245,7 +253,8 @@
 
     private bool IsDirty() => DraftSnapshot() != savedDraft;
 
-    private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, Readers, draft.Kind, string.Join(",", draft.Tags), IsChapter ? System.Text.Json.JsonSerializer.Serialize(Chapter) : null, placeParentId, placeKind, pendingArt != null, removeArt);
+    private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, Readers, draft.Kind, string.Join(",", draft.Tags), IsChapter ? System.Text.Json.JsonSerializer.Serialize(Chapter) : null,
+        IsQuest ? System.Text.Json.JsonSerializer.Serialize(Mystery.Tidied()) : null, placeParentId, placeKind, pendingArt != null, removeArt);
 
     protected override async Task OnInitializedAsync()
     {
@@ -270,7 +279,7 @@
             {
                 Id = current.Id, CampaignId = current.CampaignId, Slug = current.Slug, Title = current.Title,
                 Body = Mentions.ForEditing(current.Body), Visibility = current.Visibility, KnownTo = new List<string>(current.KnownTo), Tags = new List<string>(current.Tags), AuthorUserId = current.AuthorUserId,
-                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId, Chapter = current.Chapter?.Copy()
+                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId, Chapter = current.Chapter?.Copy(), Mystery = current.Mystery?.Copy()
             }, current);
             if (Linked is { } on)
             {
@@ -283,7 +292,7 @@
         }
 
         templates = await TemplateRepo.GetAsync(Ctx.Access, L);
-        things = new ChapterThings(L, Ctx.BasePath, Regions, await Prepared.ListAsync(Ctx.Access), Pages);
+        things = new ChapterThings(L, Ctx.BasePath, Regions, await Prepared.ListAsync(Ctx.Access), Pages.Where(p => p.Id != current?.Id), Ctx.AllActors);
     }
 
     /// <summary>A character's mention as the text box holds it, with room to type on.</summary>
