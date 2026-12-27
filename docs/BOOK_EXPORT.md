@@ -820,7 +820,8 @@ stat blocks. Without them even good chapters read as a tidied wiki in a nicer fo
 A chapter's text now runs in two balanced columns (`BookLayout.Columns`, `BookHtmlOptions.Columns`, `?cols=2`, a "Columns" select in the panel, default two).
 The chapter title (`.chapter > h1`) and anything marked `.wide` span both; the title page and the contents stay one column. Anything other than `2` is one,
 so a hand-typed `cols=7` cannot produce a third. Boxes, tables and pictures keep `break-inside: avoid`. Parchment gains a three-line drop cap on the first
-paragraph after a chapter title (`::first-letter`, floated to the start side, so it follows the writing direction); Plain stays plain.
+paragraph after a chapter title (`::first-letter`, floated to the start side, so it follows the writing direction); Plain stays plain. The letter is always
+upright and of normal weight, also when the paragraph opens in italic or bold: its face has one cut, and a slant the browser makes up ran into the text beside it.
 
 Rendered in the real Chromium (two chapters, a table, a quote, headings) and looked at: the title spans, text flows in two columns across the page break,
 the last page balances, the table stays inside its column. The drop cap first spanned two lines and sat badly; it was tuned until it spans three.
