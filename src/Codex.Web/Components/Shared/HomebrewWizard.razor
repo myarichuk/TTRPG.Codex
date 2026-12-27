@@ -715,7 +715,7 @@
         var visual = draft!.Properties.TryGetValue("imagePrompt", out var prompt) && !string.IsNullOrWhiteSpace(prompt?.ToString())
             ? prompt.ToString()
             : TextFormatting.Summary(draft.Description, 300);
-        return Art.GenerateAsync(Ctx.UserId, Ctx.Campaign.Id, draft.Name, KindLabel(TypeDef), visual, IsCreature ? ArtShape.Tall : ArtShape.Wide, ct);
+        return Art.GenerateAsync(Ctx.UserId, Ctx.Campaign, draft.Name, KindLabel(TypeDef), visual, IsCreature ? ArtShape.Tall : ArtShape.Wide, ct);
     }
 
     /// <summary>"homebrew creature (Large dragon)": the type label plus the size and kind when the entry has them.</summary>

@@ -38,6 +38,27 @@ attributes:
   - { key: wis, label: Wisdom,       abbreviation: WIS, save: Will, default: 0, min: -5, max: 10, modifier: value }
   - { key: cha, label: Charisma,     abbreviation: CHA, default: 0, min: -5, max: 10, modifier: value }
 
+# The kind of world the rules assume, for the AI features and for a GM homebrewing. A campaign's own description wins where it differs.
+setting:
+  summary: >-
+    Capable adventurers take on ruins, wilds and city intrigue in a world full of magic, where tactics and preparation decide a fight and
+    every success or failure may turn out better or worse than hoped.
+  genres: [high fantasy, adventure]
+  tone: [heroic, tactical, colorful]
+  themes: [skill and teamwork, faith and its demands, the pull of the unknown]
+  technology: "medieval to renaissance: steel, sail, alchemy and the first clever machines"
+  supernatural: "common and studied: four traditions of magic, active faiths, spirits and other planes"
+  factions: [city governments and merchant leagues, churches, schools of magic, thieves' guilds and hidden cults]
+  places: [busy trading cities, frontier settlements, monster lairs and ruins many floors deep, wild lands with old secrets]
+  enemies: [brigands and mercenaries, cultists and rogue spellcasters, beasts and strange monsters, undead, fiends and constructs]
+  play: [the party explores, investigates and fights with careful tactics, growing from local heroes into legends]
+  notes: The rules name no world of their own. A campaign may be set anywhere, and what it says about itself comes first.
+
+# What AI prompts call this system's things.
+ai:
+  creature: creature
+  creatureExamples: [a guard, a cultist, a sailor, a bandit]
+
 resources:
   - { key: HP, label: Hit Points, abbreviation: HP, maxKey: HP_Max, default: 10, isPrimary: true }
 

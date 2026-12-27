@@ -173,7 +173,7 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
         string? outline = null)
     {
         var assistant = await providers.AssistantForAsync(userId);
-        var setting = WithSetting(campaign, $"{catalog.GetDisplayName(campaign.SystemId)} campaign “{campaign.Name}”{(campaign.Blurb(400) is { Length: > 0 } blurb ? ": " + blurb : "")}");
+        var setting = WithSetting(campaign, $"{catalog.GetDisplayName(campaign.SystemId)} campaign “{campaign.Name}”{(campaign.Blurb(400) is { Length: > 0 } blurb ? ": " + blurb : "")}") + AiPrompts.WorldNotesBrief(campaign.WorldNotes);
         return await assistant.WriteWikiPageAsync(new WikiPageRequest(
             title,
             kind == WikiPageKind.General ? "lore" : kind.ToString().ToLowerInvariant(),

@@ -294,6 +294,7 @@
   <data name="Page.About.Setting.Supernatural" xml:space="preserve"><value>Beyond the ordinary</value></data>
   <data name="Page.About.Setting.Factions" xml:space="preserve"><value>Kinds of factions</value></data>
   <data name="Page.About.Setting.Places" xml:space="preserve"><value>Kinds of places</value></data>
+  <data name="Page.About.Setting.Enemies" xml:space="preserve"><value>Kinds of enemies</value></data>
   <data name="Page.About.Setting.Play" xml:space="preserve"><value>What play looks like</value></data>
   <data name="Page.About.Setting.Avoid" xml:space="preserve"><value>Doesn't belong</value></data>
   <data name="Page.About.Setting.Notes" xml:space="preserve"><value>Also</value></data>

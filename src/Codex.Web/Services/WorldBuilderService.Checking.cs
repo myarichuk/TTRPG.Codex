@@ -82,13 +82,20 @@ public sealed partial class WorldBuilderService
         warnings.AddRange(hazardWarnings);
         warnings.AddRange(sheetWarnings);
         warnings.AddRange(encounterWarnings);
-        foreach (var draft in check.Bundle.Drafts.Where(d => d is { Kind: DraftKinds.Npc, Stats: null } && d.SuggestedStats != null))
+        foreach (var draft in check.Bundle.Drafts.Where(d => d is { Kind: DraftKinds.Npc, Stats: null } && d.SuggestedStats != null && ProposedCreature(check.Bundle, d, system) == null))
         {
             warnings.Add($"{draft.Ref} (npc '{draft.Name}'): stats '{draft.SuggestedStats}' are not in the Library, so the sheet starts blank; use a name search_library finds.");
         }
 
         return check with { Warnings = warnings, Errors = check.Errors.Concat(editErrors).ToList() };
     }
+
+    /// <summary>What the campaign says of itself now, beside what an edit of it sets.</summary>
+    private static CampaignChange Now(CampaignDocument campaign) => new()
+    {
+        Tagline = campaign.Tagline, Description = campaign.Description, WorldNotes = campaign.WorldNotes,
+        Directions = CampaignDirections.Clean(campaign.Directions), BookLayout = Codex.Core.Book.BookTemplates.Known(campaign.BookTemplate) ?? string.Empty
+    };
 
     /// <summary>
     /// What a sheet edit does to the character's sheet as it is now: names the entry after the character, keeps the values it replaces for the
@@ -510,6 +517,17 @@ public sealed partial class WorldBuilderService
                     break; // named, stamped and checked by SheetsAsync
                 case EditTarget.Encounter:
                     break; // named, stamped and checked by EncountersAsync
+                case EditTarget.Campaign:
+                    if (draft.Campaign is { } change && await campaigns.GetAsync(access.CampaignId) is { } stored)
+                    {
+                        draft.Name = stored.Name;
+                        draft.BeforeCampaign = Now(stored);
+                        draft.SharedWithPlayers = change.PlayersRead();
+                        if (change.Tagline?.Length > CampaignDocument.MaxTagline) errors.Add($"{draft.Ref} (the campaign): the tagline is {change.Tagline.Length} characters; it holds at most {CampaignDocument.MaxTagline}.");
+                        if (change.WorldNotes?.Length > CampaignDocument.MaxWorldNotes) errors.Add($"{draft.Ref} (the campaign): worldNotes is {change.WorldNotes.Length} characters; it holds at most {CampaignDocument.MaxWorldNotes}.");
+                    }
+
+                    break;
                 case EditTarget.Actor:
                     if (actors.FirstOrDefault(a => a.Id == id) is { } actor)
                     {
@@ -779,6 +797,15 @@ public sealed partial class WorldBuilderService
 
         static bool Names(LibraryItem item, string name) =>
             string.Equals(item.Entry.Name.Trim(), name, StringComparison.OrdinalIgnoreCase) || string.Equals(item.Entry.Id, name, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The homebrew creature of the same proposal a person's stats name, by its ref or its name; null when they name none. It has no Library entry until
+    /// the proposal is applied, which stores homebrew before the cast.</summary>
+    public static WorldDraft? ProposedCreature(WorldBundle bundle, WorldDraft person, SystemDefinition? system)
+    {
+        if (person.Stats != null || person.SuggestedStats?.Trim().Trim('[', ']') is not { Length: > 0 } named) return null;
+        var creatures = bundle.Drafts.Where(d => d is { Kind: DraftKinds.Homebrew, Type: { } type } && system?.FindType(type)?.ActorBlueprint == true).ToList();
+        return creatures.FirstOrDefault(d => d.Ref == named) ?? creatures.FirstOrDefault(d => string.Equals(d.Name.Trim(), named, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>A Library creature as a draft records it: the pack's own name, which the model reads, and the one the DM reads.</summary>

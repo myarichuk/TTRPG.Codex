@@ -12,6 +12,13 @@ license:
   url: https://creativecommons.org/publicdomain/zero/1.0/
   attribution: Example content released to the public domain by the TTRPG.Codex project.
 
+# What kind of world the game is for: read by the GM on the About page and by the AI features. Kinds of things, never a published world's names.
+setting:
+  summary: Ordinary people with one odd talent each get into trouble far too big for them.
+  genres: [light adventure]
+  tone: [quick, warm, a little absurd]
+  enemies: [a bully with a grudge, a stray beast, a minor villain with a grand plan]
+
 attributes:
   - { key: body, label: Body, default: 2, min: 1, max: 6 }
   - { key: mind, label: Mind, default: 2, min: 1, max: 6 }

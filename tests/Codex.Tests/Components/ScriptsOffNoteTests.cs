@@ -84,7 +84,7 @@ public sealed class ScriptsOffNoteTests : ComponentTestBase, IDisposable
         {
             foreach (var (name, text) in new[]
                      {
-                         ("system.yaml", "id: street\nname: Street\nversion: 1.0.0\nentityTypes:\n  - { type: calling, label: Calling, folder: callings }\nfunctions:\n  twice: { script: rules.js#twice }\n"),
+                         ("system.yaml", "id: street\nname: Street\nversion: 1.0.0\nsetting: { summary: A test world., enemies: [a rival] }\nentityTypes:\n  - { type: calling, label: Calling, folder: callings }\nfunctions:\n  twice: { script: rules.js#twice }\n"),
                          ("rules.js", "export function twice(x) { return 2 * x; }\n")
                      })
             {

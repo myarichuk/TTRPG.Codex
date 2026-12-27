@@ -20,6 +20,8 @@ public sealed partial class WorldBuilderService
     public async Task<WorldChatRequest> ChatRequestAsync(CampaignDocument campaign, CampaignAccess access)
     {
         DmOnly(access);
+        // A chat stays open while the settings change on another page or in another tab: what it is told is what is stored now.
+        campaign = await campaigns.GetAsync(campaign.Id) ?? campaign;
         var system = await SystemOfAsync(campaign);
         var types = await HomebrewTypesAsync(campaign, access, system);
         return new WorldChatRequest(
@@ -31,7 +33,11 @@ public sealed partial class WorldBuilderService
             system?.Canonical.Ai.CreatureExamples,
             await OutlinesAsync(access),
             HazardsOf(system),
-            await PartyOfAsync(system, access));
+            await PartyOfAsync(system, access),
+            types.FirstOrDefault(t => t.ActorBlueprint)?.Type,
+            campaign.WorldNotes,
+            CampaignDirections.Clean(campaign.Directions),
+            string.IsNullOrWhiteSpace(campaign.Tagline) && string.IsNullOrWhiteSpace(campaign.Description));
     }
 
     // The party as the prompt tells it: how many characters, and their levels where the sheets give a whole one. Null with no party members, so a campaign with none says nothing.
@@ -195,6 +201,7 @@ public sealed partial class WorldBuilderService
                 case EditTarget.Region: return await RegionTextAsync(targetId, access);
                 case EditTarget.Sheet: return await SheetTextAsync(targetId, campaign, access);
                 case EditTarget.Encounter: return campaign == null ? null : await EncounterAsync(campaign, access, key);
+                case EditTarget.Campaign: return CampaignText(await campaigns.GetAsync(access.CampaignId) ?? campaign);
             }
 
             key = key[WorldBundle.ExistingPrefix.Length..];
@@ -208,6 +215,16 @@ public sealed partial class WorldBuilderService
         var names = Names((await actorRepository.GetVisibleForCampaignAsync(access)).ToList(), (await regions.GetVisibleForCampaignAsync(access)).ToList());
         var text = Cap(Editable(page.Body, names));
         return $"# {page.Title}\nkey: existing:{page.Slug}; kind: {page.Kind.ToString().ToLowerInvariant()}; {(page.Visibility == WikiVisibility.Party ? "shared with the party" : "GM only")}\n\n{text}";
+    }
+
+    /// <summary>The campaign's own settings as an edit of them (<c>existing:campaign:settings</c>) replaces them.</summary>
+    private static string? CampaignText(CampaignDocument? campaign)
+    {
+        if (campaign == null) return null;
+        static string Or(string? text) => string.IsNullOrWhiteSpace(text) ? "(none)" : text.Trim();
+        return $"# {campaign.Name}\nkey: {WorldBundle.ExistingPrefix}{WorldBundle.CampaignKey}\ntagline (players read it): {Or(campaign.Tagline)}\n" +
+               $"directions: {Or(string.Join(", ", CampaignDirections.Clean(campaign.Directions)))}\nbookLayout: {Codex.Core.Book.BookTemplates.Known(campaign.BookTemplate) ?? "(automatic)"}\n\n" +
+               $"description (players read it):\n{Or(campaign.Description)}\n\nworldNotes (game master only):\n{Or(campaign.WorldNotes)}";
     }
 
     /// <summary>The conditions a place or an encounter lists, as one line for the model: an edit that gives <c>conditions</c> replaces the list, so the model must see what is stored to keep it.</summary>
