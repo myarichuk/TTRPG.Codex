@@ -94,6 +94,10 @@
                 {
                     <MysteryFields Mystery="Mystery" Things="things" Changed="StateHasChanged" />
                 }
+                @if (IsFaction && things != null)
+                {
+                    <FactionFields Faction="Faction" Things="things" Changed="StateHasChanged" />
+                }
                 <SaveBar Dirty="IsDirty()" TestId="wiki-save-bar">
                     <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="wiki-save" data-save-shortcut="" title="@L["Common.SaveShortcut"]"><LucideIcon IconName="check" Size="18" /> @L["Campaign.Wiki.SavePage"]</CodexButton>
                     <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-arcane" Icon="sparkles" OnClick="ExpandAsync" Busy="@expanding" data-testid="wiki-expand">@L["Campaign.Wiki.ExpandWithAi"]</CodexButton>
@@ -245,6 +249,10 @@
     // What a quest's party must work out, and by which clues.
     private bool IsQuest => draft.Kind == WikiPageKind.Quest;
     private WikiMystery Mystery => draft.Mystery ??= new WikiMystery();
+
+    // What a faction wants and hides, its people, and how it stands with the others.
+    private bool IsFaction => draft.Kind == WikiPageKind.Faction;
+    private WikiFaction Faction => draft.Faction ??= new WikiFaction();
     private bool expanding;
     private readonly AiCall aiCall = new();
 
@@ -254,7 +262,7 @@
     private bool IsDirty() => DraftSnapshot() != savedDraft;
 
     private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, Readers, draft.Kind, string.Join(",", draft.Tags), IsChapter ? System.Text.Json.JsonSerializer.Serialize(Chapter) : null,
-        IsQuest ? System.Text.Json.JsonSerializer.Serialize(Mystery.Tidied()) : null, placeParentId, placeKind, pendingArt != null, removeArt);
+        IsQuest ? System.Text.Json.JsonSerializer.Serialize(Mystery.Tidied()) : null, IsFaction ? System.Text.Json.JsonSerializer.Serialize(Faction.Tidied()) : null, placeParentId, placeKind, pendingArt != null, removeArt);
 
     protected override async Task OnInitializedAsync()
     {
@@ -279,7 +287,7 @@
             {
                 Id = current.Id, CampaignId = current.CampaignId, Slug = current.Slug, Title = current.Title,
                 Body = Mentions.ForEditing(current.Body), Visibility = current.Visibility, KnownTo = new List<string>(current.KnownTo), Tags = new List<string>(current.Tags), AuthorUserId = current.AuthorUserId,
-                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId, Chapter = current.Chapter?.Copy(), Mystery = current.Mystery?.Copy()
+                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId, Chapter = current.Chapter?.Copy(), Mystery = current.Mystery?.Copy(), Faction = current.Faction?.Copy()
             }, current);
             if (Linked is { } on)
             {

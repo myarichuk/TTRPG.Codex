@@ -183,6 +183,8 @@ public static class BookDraftThemes
             .page .block.glance.clues thead { display: table-header-group; }
             .page .block.glance.clues tr { break-inside: avoid; }
             .page .block.glance.clues :is(th, td) { text-align: start; padding-inline-end: 3mm; }
+            /* A note's title stays with what it is the title of (64). */
+            .page .block.note > p:first-child:has(+ ul) { break-after: avoid; }
             /* Licence notices, in every theme (60): there because they must be, and mostly in English, so each paragraph runs its own way. */
             .page .block.small-print { display: block; width: auto; font-size: 6.8pt; line-height: 1.3; }
             .page .block.small-print p { margin: 0 0 1.5mm; text-indent: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }

@@ -135,6 +135,54 @@ public class MysterySuspect
 }
 
 /// <summary>
+/// What a faction has beside its text: what it is after and hides, who is in it, and how it stands with the others. The GM's plan, as
+/// <see cref="WikiMystery"/> is: a player is given none of it.
+/// </summary>
+public class WikiFaction
+{
+    public string Wants { get; set; } = string.Empty;
+    public string Hides { get; set; } = string.Empty;
+    public List<FactionMember> People { get; set; } = new();
+    public List<FactionTie> Ties { get; set; } = new();
+
+    public WikiFaction Copy() => new()
+    {
+        Wants = Wants, Hides = Hides,
+        People = [.. People.Select(p => new FactionMember { Who = p.Who, Role = p.Role, Wants = p.Wants, Hides = p.Hides })],
+        Ties = [.. Ties.Select(t => new FactionTie { With = t.With, Stands = t.Stands, Holds = t.Holds })]
+    };
+
+    /// <summary>A copy without the lines that name nobody, or null when nothing is left.</summary>
+    public WikiFaction? Tidied()
+    {
+        var kept = Copy();
+        (kept.Wants, kept.Hides) = (kept.Wants.Trim(), kept.Hides.Trim());
+        kept.People.ForEach(p => (p.Role, p.Wants, p.Hides) = (p.Role.Trim(), p.Wants.Trim(), p.Hides.Trim()));
+        kept.Ties.ForEach(t => (t.Stands, t.Holds) = (t.Stands.Trim(), t.Holds.Trim()));
+        kept.People.RemoveAll(p => p.Who.Length == 0);
+        kept.Ties.RemoveAll(t => t.With.Length == 0);
+        return kept.Wants.Length + kept.Hides.Length + kept.People.Count + kept.Ties.Count == 0 ? null : kept;
+    }
+}
+
+/// <summary>Someone in a faction: the key of a character or a page (<see cref="WikiMystery.Person"/>), what they are in it, and what they want and hide themselves.</summary>
+public class FactionMember
+{
+    public string Who { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public string Wants { get; set; } = string.Empty;
+    public string Hides { get; set; } = string.Empty;
+}
+
+/// <summary>How a faction stands with another or with a person, and what it holds over them.</summary>
+public class FactionTie
+{
+    public string With { get; set; } = string.Empty;
+    public string Stands { get; set; } = string.Empty;
+    public string Holds { get; set; } = string.Empty;
+}
+
+/// <summary>
 /// One page of a campaign's world wiki. Pages link to each other with <c>[[Page title]]</c>;
 /// <see cref="Links"/> is the normalised list of slugs the body points at, kept up to date on
 /// save so backlinks are one query. The DM writes pages; players comment with notes
@@ -185,6 +233,9 @@ public class WikiPageDocument
 
     /// <summary>On a page of kind <see cref="WikiPageKind.Quest"/> that is a mystery, its conclusions, clues and suspects; null on every other.</summary>
     public WikiMystery? Mystery { get; set; }
+
+    /// <summary>On a page of kind <see cref="WikiPageKind.Faction"/>, its aims, people and ties, once any are written; null on every other.</summary>
+    public WikiFaction? Faction { get; set; }
 
     /// <summary>The slugs of this page's <c>[[Title]]</c> links, as written; <see cref="WikiLinks"/> says which page each reaches.</summary>
     public List<string> Links { get; set; } = new();
@@ -325,6 +376,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
         if (page.Chapter is { } chapter) page.Chapter = new WikiChapter { Order = chapter.Order, LevelFrom = chapter.LevelFrom, LevelTo = chapter.LevelTo };
         // Not even that it is a mystery: a player who knows there are clues looks for them.
         page.Mystery = null;
+        page.Faction = null;
         Redacted.AddOrUpdate(page, page);
     }
 
@@ -399,6 +451,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
         page.UpdatedAt = DateTime.UtcNow;
         page.Chapter = page.Kind == WikiPageKind.Chapter ? page.Chapter ?? new WikiChapter() : null;
         page.Mystery = page.Kind == WikiPageKind.Quest ? page.Mystery?.Tidied() : null;
+        page.Faction = page.Kind == WikiPageKind.Faction ? page.Faction?.Tidied() : null;
 
         if (existing == null)
         {
@@ -424,6 +477,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
             existing.PlaceId = page.PlaceId;
             existing.Chapter = page.Chapter;
             existing.Mystery = page.Mystery;
+            existing.Faction = page.Faction;
             existing.Links = page.Links;
             existing.UpdatedAt = page.UpdatedAt;
             page.Slug = existing.Slug;

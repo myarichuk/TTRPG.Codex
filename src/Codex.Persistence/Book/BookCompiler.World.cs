@@ -31,7 +31,8 @@ public static partial class BookCompiler
         var (source, labels) = (book.Source, book.Labels);
         var adventure = source.Template == BookTemplates.Adventure;
         var investigation = source.Template == BookTemplates.Investigation;
-        var world = new WorldPlan(book, adventure ? new ChapterPlan(book) : null, investigation ? Mysteries(book) : []);
+        var world = book.World = new WorldPlan(book, adventure ? new ChapterPlan(book) : null, investigation ? Mysteries(book) : [],
+            source.Template == BookTemplates.Intrigue ? Factions(book) : []);
         var regions = source.Regions.Where(r => !world.Listed(r)).OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(r => (Region: r, Size: Size(book, sb => Region(book, world, sb, 2, r))))
             .Where(r => r.Size > 0).ToList();
@@ -66,6 +67,7 @@ public static partial class BookCompiler
 
         if (world.Chapters is { } plan) Adventure(book, world, plan);
         Investigation(book, world);
+        Intrigue(book, world);
         foreach (var (region, _) in regions.Where(r => own.Contains(r.Region.Id)))
         {
             book.Add(BookSlots.RegionSection(region.Id), () => region.Name, sb => Region(book, world, sb, 2, region, chapters));
@@ -121,6 +123,7 @@ public static partial class BookCompiler
         CluesHere(book, sb, [WikiChapter.Place(region.Id)]);
         Lore(book, sb, world.FactsOf(region.Id));
         Map(book, sb, level, region, null);
+        FoundHere(book, sb, world, region.Id);
 
         // What the party can take up here, then who is behind it, wherever in the region each of them is.
         var afoot = world.PagesIn(region).Where(p => goingOn && p.Kind is WikiPageKind.Quest or WikiPageKind.Faction).OrderBy(p => p.Kind == WikiPageKind.Quest ? 0 : 1).ToList();
@@ -162,6 +165,7 @@ public static partial class BookCompiler
         Place(book, sb, level == 1 ? 0 : level, region, place);
         Lore(book, sb, world.FactsOf(place.Id));
         Map(book, sb, inner, region, place);
+        FoundHere(book, sb, world, place.Id);
         foreach (var one in world.PeopleAt(place.Id)) PersonAndLore(book, world, sb, inner, one);
         foreach (var page in world.PagesAt(place.Id)) PageAndLore(book, world, sb, inner, page);
         foreach (var plan in world.EncountersAt(place.Id)) Encounter(book, sb, inner, plan);
@@ -251,14 +255,21 @@ public static partial class BookCompiler
         /// <summary>The mysteries an Investigation opens with, each a chapter of its own and printed nowhere else.</summary>
         public IReadOnlyList<WikiPageDocument> Mysteries { get; }
 
+        /// <summary>The factions an Intrigue opens with, printed nowhere else, each with its people.</summary>
+        public IReadOnlyList<WikiPageDocument> Factions { get; }
+
+        // Who is printed with a faction, by their key: the first of the factions that names them.
+        private readonly Dictionary<string, string> _factionOf = new(StringComparer.Ordinal);
+
         /// <summary>The one region of a one-shot, which everything with no place of its own stands in (docs/BOOK_EXPORT.md 60).</summary>
         public RegionDocument? Scene { get; }
 
-        public WorldPlan(Draft book, ChapterPlan? chapters = null, IReadOnlyList<WikiPageDocument>? mysteries = null)
+        public WorldPlan(Draft book, ChapterPlan? chapters = null, IReadOnlyList<WikiPageDocument>? mysteries = null, IReadOnlyList<WikiPageDocument>? factions = null)
         {
             _source = book.Source;
             Chapters = chapters;
             Mysteries = mysteries ?? [];
+            Factions = factions ?? [];
             foreach (var region in _source.Regions)
             {
                 _places[region.Id] = (region, null);
@@ -331,6 +342,11 @@ public static partial class BookCompiler
             }
 
             _pages = _source.Wiki.Where(p => _pageHomes.ContainsKey(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToLookup(p => _pageHomes[p.Id]);
+            foreach (var faction in Factions.Where(f => HasPlans(_source, f)))
+            {
+                foreach (var member in faction.Faction!.People.Select(m => Same(m.Who)).Where(printed.Contains)) _factionOf.TryAdd(member, faction.Id);
+            }
+
             _facts = facts.ToLookup(f => f.Home, f => f.Fact);
             _encounters = _source.Prepared.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToLookup(p => PlaceOf(p) is { Length: > 0 } home ? home : rest);
         }
@@ -344,7 +360,30 @@ public static partial class BookCompiler
 
         public IReadOnlyList<FactDocument> FactsOf(string home) => [.. _facts[home]];
 
-        public IReadOnlyList<(ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies)> PeopleAt(string home) => [.. _people[home]];
+        public IReadOnlyList<(ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies)> PeopleAt(string home) => [.. _people[home].Where(p => !_factionOf.ContainsKey(Key(p.Actor)))];
+
+        /// <summary>The faction someone is printed with, by their key; null when they stand where they are found.</summary>
+        public string? FactionOf(string key) => _factionOf.GetValueOrDefault(Same(key));
+
+        /// <summary>Who is printed with a faction, in the GM's order: characters, and pages about a person.</summary>
+        public IEnumerable<((ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies)? Person, WikiPageDocument? Page)> MembersOf(WikiPageDocument faction)
+        {
+            foreach (var key in _factionOf.Where(m => m.Value == faction.Id).Select(m => m.Key))
+            {
+                if (_source.Wiki.FirstOrDefault(p => Key(p) == key) is { } page) yield return (null, page);
+                else yield return (_people.SelectMany(g => g).First(p => Key(p.Actor) == key), null);
+            }
+        }
+
+        /// <summary>The place or region someone is found at, by their key; empty when nothing says.</summary>
+        public string FoundAt(string key)
+        {
+            key = Same(key);
+            return _people.FirstOrDefault(g => g.Any(p => Key(p.Actor) == key))?.Key ?? _pageHomes.FirstOrDefault(p => "page:" + p.Key == key).Value ?? Nowhere;
+        }
+
+        /// <summary>The keys of those found at a place or a region who are printed with their faction.</summary>
+        public IEnumerable<string> ElsewhereFrom(string home) => _factionOf.Keys.Where(k => FoundAt(k) == home);
 
         /// <summary>The pages printed at a place or a region's end; its quests and factions are printed first (<see cref="PagesIn"/>).</summary>
         public IReadOnlyList<WikiPageDocument> PagesAt(string home) => [.. _pages[home].Where(p => p.Kind is not (WikiPageKind.Quest or WikiPageKind.Faction) && !Listed(p))];
@@ -358,10 +397,10 @@ public static partial class BookCompiler
         /// <summary>The places inside one, or at the top of a region: not those a chapter of an Adventure path lists.</summary>
         public IEnumerable<LocationDocument> PlacesUnder(RegionDocument region, LocationDocument? place) => _under[(region.Id, place?.Id ?? Nowhere)].Where(p => Chapters?.Holds(WikiChapter.Place(p.Id)) != true);
 
-        /// <summary>Whether it is printed in a chapter of an Adventure path or is one of an Investigation, and so nowhere else.</summary>
+        /// <summary>Whether it is printed in a chapter of an Adventure path or by an Investigation or an Intrigue in front, and so nowhere else.</summary>
         public bool Listed(RegionDocument region) => Chapters?.Holds(WikiChapter.Place(region.Id)) == true;
 
-        public bool Listed(WikiPageDocument page) => Mysteries.Contains(page) || Chapters != null && (Chapters.Pages.Contains(page) || Chapters.Holds(WikiChapter.Page(page.Id)));
+        public bool Listed(WikiPageDocument page) => Mysteries.Contains(page) || Factions.Contains(page) || _factionOf.ContainsKey(Key(page)) || Chapters != null && (Chapters.Pages.Contains(page) || Chapters.Holds(WikiChapter.Page(page.Id)));
 
         public bool Listed(PreparedEncounterDocument plan) => Chapters?.Holds(WikiChapter.Encounter(plan.Id)) == true;
 

@@ -1610,4 +1610,35 @@
   <data name="Campaign.Direction.investigation.Hint" xml:space="preserve"><value>A truth to uncover, clue by clue.</value></data>
   <data name="Campaign.Direction.intrigue.Hint" xml:space="preserve"><value>Factions, secrets and favours.</value></data>
   <data name="Campaign.Book.Template.Fits" xml:space="preserve"><value>For the direction of this campaign, “{0}” fits.</value></data>
+  <data name="Campaign.Book.Template.intrigue" xml:space="preserve"><value>Intrigue</value></data>
+  <data name="Campaign.Book.Label.WhoWants" xml:space="preserve"><value>Who wants what</value></data>
+  <data name="Campaign.Book.Label.Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Campaign.Book.Label.Stands" xml:space="preserve"><value>How they stand</value></data>
+  <data name="Campaign.Book.Label.FoundHere" xml:space="preserve"><value>Found here</value></data>
+  <data name="Campaign.Wiki.Faction.Title" xml:space="preserve"><value>Aims, people and ties</value></data>
+  <data name="Campaign.Wiki.Faction.Hint" xml:space="preserve"><value>What this faction is after, who is in it, and what it holds over the others. Players never see any of this. In the book it becomes tables, and each person’s entry says where they stand.</value></data>
+  <data name="Campaign.Wiki.Faction.Wants" xml:space="preserve"><value>Wants</value></data>
+  <data name="Campaign.Wiki.Faction.WantsPlaceholder" xml:space="preserve"><value>Such as: the harbour tolls for itself</value></data>
+  <data name="Campaign.Wiki.Faction.Hides" xml:space="preserve"><value>Hides</value></data>
+  <data name="Campaign.Wiki.Faction.HidesPlaceholder" xml:space="preserve"><value>Such as: it sank the ferry</value></data>
+  <data name="Campaign.Wiki.Faction.NoPeople" xml:space="preserve"><value>Characters in your cast and wiki pages about people can belong to a faction.</value></data>
+  <data name="Campaign.Wiki.Faction.PersonNumber" xml:space="preserve"><value>Person {0}</value></data>
+  <data name="Campaign.Wiki.Faction.RolePlaceholder" xml:space="preserve"><value>Role in it</value></data>
+  <data name="Campaign.Wiki.Faction.PersonRole" xml:space="preserve"><value>Role of person {0}</value></data>
+  <data name="Campaign.Wiki.Faction.PersonWantsPlaceholder" xml:space="preserve"><value>What they want</value></data>
+  <data name="Campaign.Wiki.Faction.PersonWants" xml:space="preserve"><value>What person {0} wants</value></data>
+  <data name="Campaign.Wiki.Faction.PersonHidesPlaceholder" xml:space="preserve"><value>What they hide</value></data>
+  <data name="Campaign.Wiki.Faction.PersonHides" xml:space="preserve"><value>What person {0} hides</value></data>
+  <data name="Campaign.Wiki.Faction.AddPerson" xml:space="preserve"><value>Add a person</value></data>
+  <data name="Campaign.Wiki.Faction.RemovePerson" xml:space="preserve"><value>Remove person {0}</value></data>
+  <data name="Campaign.Wiki.Faction.Ties" xml:space="preserve"><value>Ties and leverage</value></data>
+  <data name="Campaign.Wiki.Faction.NoParties" xml:space="preserve"><value>Once the campaign has other factions or people, say here how this one stands with them.</value></data>
+  <data name="Campaign.Wiki.Faction.TieNumber" xml:space="preserve"><value>Tie {0}: with whom</value></data>
+  <data name="Campaign.Wiki.Faction.StandsPlaceholder" xml:space="preserve"><value>How they stand: allies, rivals, in debt</value></data>
+  <data name="Campaign.Wiki.Faction.TieStands" xml:space="preserve"><value>Tie {0}: how they stand</value></data>
+  <data name="Campaign.Wiki.Faction.HoldsPlaceholder" xml:space="preserve"><value>What it holds over them</value></data>
+  <data name="Campaign.Wiki.Faction.TieHolds" xml:space="preserve"><value>Tie {0}: what it holds over them</value></data>
+  <data name="Campaign.Wiki.Faction.Holds" xml:space="preserve"><value>Holds over them</value></data>
+  <data name="Campaign.Wiki.Faction.AddTie" xml:space="preserve"><value>Add a tie</value></data>
+  <data name="Campaign.Wiki.Faction.RemoveTie" xml:space="preserve"><value>Remove tie {0}</value></data>
 </root>

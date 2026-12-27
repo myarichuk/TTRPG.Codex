@@ -250,6 +250,29 @@ public class BookAdventureStoreTests : IClassFixture<RavenDbFixture>
     }
 
     [Fact]
+    public async Task APlayer_IsNotGivenAFactionsPlans_AndTheyGoWithTheKind()
+    {
+        var (dm, _) = await SeedAsync();
+        var page = new WikiPageDocument
+        {
+            Title = "Harbour Guild", Body = "Runs the docks.", Kind = WikiPageKind.Faction, Visibility = WikiVisibility.Party,
+            Faction = new WikiFaction { Hides = "Sank the ferry", People = [new FactionMember { Who = "actor:a1", Role = "Treasurer" }, new FactionMember { Wants = "Nobody" }] }
+        };
+        Assert.Equal(SaveOutcome.Saved, await _wiki.TrySaveAsync(page, dm));
+        page = (await _wiki.GetVisibleByIdAsync(page.Id, dm))!;
+        // A row that names nobody is not stored.
+        Assert.Equal("Treasurer", Assert.Single(page.Faction!.People).Role);
+
+        var player = new CampaignAccess(dm.CampaignId, "player", CampaignRole.Player);
+        foreach (var seen in new[] { (await _wiki.GetVisibleForCampaignAsync(player)).Single(), await _wiki.GetVisibleBySlugAsync(page.Slug, player), await _wiki.GetVisibleByIdAsync(page.Id, player) }) Assert.Null(seen!.Faction);
+        Assert.Null((await _reader.ReadAsync(dm, BookAudience.Party))!.Wiki.Single().Faction);
+
+        page.Kind = WikiPageKind.General;
+        await _wiki.TrySaveAsync(page, dm);
+        Assert.Null((await _wiki.GetVisibleByIdAsync(page.Id, dm))!.Faction);
+    }
+
+    [Fact]
     public async Task AQuestThatBecomesAMystery_TakesTheGmsEditsToItsChapter()
     {
         var (dm, region) = await SeedAsync();

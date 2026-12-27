@@ -238,6 +238,10 @@ else if (Slug != null)
                 {
                     <MysteryPanel Mystery="mystery" Things="things" />
                 }
+                @if (Ctx.IsDm && !asParty && current.Faction is { } faction && things != null)
+                {
+                    <FactionPanel Faction="faction" Things="things" />
+                }
                 @if (Ctx.IsDm && !asParty && Revealable(current) is { Count: > 0 } secrets)
                 {
                     <WikiSecretsPanel Page="current" Secrets="secrets" KnowerNames="KnowerNames" Preview="SecretPreview" AiReady="aiReady"
@@ -278,7 +282,7 @@ else
     private List<RegionDocument> regions = new();
     // The place the open page is about, if it has one the viewer can see.
     private (RegionDocument Region, LocationDocument Place)? linked;
-    // What the open chapter's list or mystery's clues name, for the GM.
+    // What the open chapter's list or a mystery's clues or a faction's plans name, for the GM.
     private ChapterThings? things;
     private readonly Dictionary<string, string> usernames = new();
     private string newNote = string.Empty;
@@ -349,7 +353,7 @@ else
             if (current != null)
             {
                 linked = PlaceOf(current);
-                things = Ctx.IsDm && (current.Kind == WikiPageKind.Chapter || current.Mystery != null) ? new ChapterThings(L, Ctx.BasePath, regions, await Prepared.ListAsync(Ctx.Access), pages, Ctx.AllActors) : null;
+                things = Ctx.IsDm && (current.Kind == WikiPageKind.Chapter || current.Mystery != null || current.Faction != null) ? new ChapterThings(L, Ctx.BasePath, regions, await Prepared.ListAsync(Ctx.Access), pages, Ctx.AllActors) : null;
                 notes = (await NoteRepo.GetNotesForTargetAsync(NotesTarget(current), Ctx.Access)).ToList();
                 foreach (var authorId in notes.Select(n => n.AuthorId).Distinct())
                 {

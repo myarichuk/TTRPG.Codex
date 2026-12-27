@@ -45,12 +45,14 @@ public class CampaignDirectionTests : SettingsTestBase
         Assert.Equal([CampaignDirections.OneShot, CampaignDirections.Intrigue], stored.Directions);
     }
 
-    [Fact]
-    public void AnInvestigation_IsToldOfItsLayout()
+    [Theory]
+    [InlineData(CampaignDirections.Investigation, "Investigation")]
+    [InlineData(CampaignDirections.Intrigue, "Intrigue")]
+    public void ADirectionAutomaticDoesNotComeTo_IsToldOfItsLayout(string direction, string layout)
     {
         var campaign = Campaign();
-        campaign.Directions = [CampaignDirections.Investigation];
-        Assert.Contains("Investigation", Show(CampaignRole.DM, campaign).Find(Id("settings-book-template-fits")).TextContent);
+        campaign.Directions = [direction];
+        Assert.Contains(layout, Show(CampaignRole.DM, campaign).Find(Id("settings-book-template-fits")).TextContent);
     }
 
     [Fact]
