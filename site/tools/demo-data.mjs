@@ -55,6 +55,12 @@ export const languages = {
     fact2: 'No one has seen the bell-ringer eat, sleep or leave the chapel.',
     newPage: { title: 'The Bell Fund', kind: 'Faction', body: 'Villagers who pay a penny a week to keep the chapel bell in repair, and who now ask what they are paying for.' },
     session: { title: 'Session 3: The bell tolls', recap: 'The party rowed out at low tide and found the chapel door already open. Inside, three drowned sailors rose from the pews. Aria held the nave while Bram slipped behind the altar and found a ledger with Captain Marrow\'s seal.' },
+    // what the GM writes in the session notebook: a clue, a short talk, and a note left half written
+    notes: {
+      clue: 'The ferry ledger has a page torn out, dated the night of the storm.',
+      dialogue: [['Odessa Vale', 'I never tore that page out. Ask who had the key.'], ['Aria Stonehelm', 'Then who had it?']],
+      draft: 'She looked at the bell tower before she answered',
+    },
     conditions: { aria: ['Poisoned', 3], bram: ['Prone', 1] },
   },
 
@@ -98,6 +104,11 @@ export const languages = {
     fact2: 'Никто не видел, чтобы звонарь ел, спал или выходил из часовни.',
     newPage: { title: 'Колокольный фонд', kind: 'Faction', body: 'Жители, которые платят по монетке в неделю на ремонт колокола и теперь спрашивают, за что платили.' },
     session: { title: 'Сессия 3: Колокол звонит', recap: 'Отряд добрался до часовни на лодке в отлив и нашёл дверь уже открытой. Внутри из скамей поднялись три утонувших моряка. Ария удерживала неф, а Брам проскользнул за алтарь и нашёл книгу с печатью капитана Морроу.' },
+    notes: {
+      clue: 'Из паромной книги вырвана страница с датой той самой штормовой ночи.',
+      dialogue: [['Одесса Вейл', 'Я не вырывала эту страницу. Спросите, у кого был ключ.'], ['Ария Каменный Шлем', 'И у кого же?']],
+      draft: 'Прежде чем ответить, она посмотрела на колокольню',
+    },
     conditions: { aria: ['Poisoned', 3], bram: ['Prone', 1] },
   },
 
@@ -141,6 +152,11 @@ export const languages = {
     fact2: 'איש לא ראה את המצלצל אוכל, ישן או יוצא מהקפלה.',
     newPage: { title: 'קרן הפעמון', kind: 'Faction', body: 'תושבים שמשלמים פרוטה בשבוע לתיקון פעמון הקפלה, ועכשיו שואלים על מה שילמו.' },
     session: { title: 'מפגש 3: הפעמון מצלצל', recap: 'החבורה חתרה החוצה בשפל ומצאה את דלת הקפלה פתוחה. בפנים קמו שלושה מלחים טבועים מהספסלים. אריה החזיקה את האולם בעוד ברם התגנב מאחורי המזבח ומצא פנקס עם חותם הקפטן מארו.' },
+    notes: {
+      clue: 'מיומן המעבורת נתלש דף, עם התאריך של ליל הסערה.',
+      dialogue: [['אודסה וייל', 'לא אני תלשתי את הדף. תשאלו למי היה המפתח.'], ['אריה אבן-קסדה', 'אז למי הוא היה?']],
+      draft: 'לפני שענתה, היא הביטה במגדל הפעמון',
+    },
     conditions: { aria: ['Poisoned', 3], bram: ['Prone', 1] },
   },
 };

@@ -57,6 +57,11 @@
     "text": "The app keeps the turn order, the hit points and the conditions. When you deal damage, every player sees it at once.",
     "alt": "The live table in the sample campaign: Aria Stonehelm's turn, with drowned sailors and a brine wraith in the order."
   },
+  "notebook": {
+    "title": "Take notes without leaving the scene",
+    "text": "This app is made by a GM who missed having notes within reach at the table. While you play, the notebook opens beside any page of the campaign, so you can look someone up and keep writing. In a fight, each note keeps the round and whose turn it was. For a conversation, choose who is talking and write down each line as it is said.",
+    "alt": "The session notebook open beside Odessa Vale's page: a note being written, and below it a clue and a short conversation."
+  },
   "plot": {
     "title": "Prepare between sessions",
     "text": "Write down the places, people and groups of your world, and link them as you type. When a player asks about a name from three months ago, you will find it in seconds.",

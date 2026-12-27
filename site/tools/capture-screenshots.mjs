@@ -30,6 +30,8 @@ const BOOK_ONLY = 'book-only' in args || process.argv.includes('--book-only');
 // --encounters-only: the same, for the prepared-encounter screens (the Encounters list, the editor and the table's picker).
 const ENC_ONLY = 'encounters-only' in args || process.argv.includes('--encounters-only');
 const SKIP_TABLE = BOOK_ONLY || ENC_ONLY;
+// --notes-only: the same, for the session notebook open over an NPC's page.
+const NOTES_ONLY = 'notes-only' in args || process.argv.includes('--notes-only');
 
 const KIND = { pc: 0, npc: 1, monster: 2 };
 const VIS = { Hidden: 0, Unknown: 1, Known: 2 };
@@ -147,7 +149,7 @@ async function captureLanguage(browser, lang) {
   await dm.goto(`/campaigns/${campaignId}`);
   await interactive(dm);
   await dm.getByTestId('setup-checklist').waitFor();
-  if (!ENC_ONLY) await shoot(dm, lang, 'setup');
+  if (!ENC_ONLY && !NOTES_ONLY) await shoot(dm, lang, 'setup');
 
   // ---- pictures: the campaign's cover (the book's title page) and portraits ----
   const art = join(here, 'demo-art');
@@ -258,6 +260,40 @@ async function captureLanguage(browser, lang) {
   await dm.evaluate(() => window.scrollTo(0, 0));
 
 
+  // The session notebook, written in at the table and then open over an NPC's page, with a note half written.
+  const shootNotebook = async () => {
+    const noted = async (n) => { await dm.locator('[data-testid=table-note]').nth(n - 1).waitFor(); };
+    await dm.getByTestId('notes-toggle').click();
+    await dm.getByTestId('note-kind').nth(1).click(); // a clue
+    await dm.getByTestId('quick-note').fill(d.notes.clue);
+    await dm.getByTestId('add-note').click();
+    await noted(1);
+    await dm.getByTestId('notes-mode-dialogue').click();
+    for (const id of [`npc0-${run}`, `aria-${run}`]) { await dm.getByTestId('speaker-other').selectOption(id); await settle(dm, 300); }
+    for (const [i, [name, line]] of d.notes.dialogue.entries()) {
+      await dm.getByTestId('speaker-chip').filter({ hasText: name }).click();
+      await dm.getByTestId('dialogue-line').fill(line);
+      await dm.getByTestId('add-line').click();
+      await noted(i + 2);
+    }
+    await dm.getByTestId('notes-close').click();
+    await dm.setViewportSize({ width: 1280, height: 900 });
+    await dm.goto(`/campaigns/${campaignId}/actors/npc0-${run}`); await interactive(dm);
+    await dm.getByTestId('notes-toggle').click();
+    await dm.getByTestId('quick-note').pressSequentially(d.notes.draft);
+    await goTop(dm);
+    await shoot(dm, lang, 'notebook');
+    await dm.getByTestId('quick-note').fill('');
+    await dm.getByTestId('notes-close').click();
+    await dm.setViewportSize({ width: 1100, height: 820 });
+  };
+  if (NOTES_ONLY) {
+    await shootNotebook();
+    for (const { ctx } of playerPages) await ctx.close();
+    await dmCtx.close();
+    return;
+  }
+
   // ---- DM desktop shots ----
   await dm.setViewportSize({ width: 1100, height: 900 });
   await goTop(dm);
@@ -320,6 +356,7 @@ async function captureLanguage(browser, lang) {
   await visit('library', 'library/monster/goblin-boss');
   await visit('settings', 'settings');
   await visit('ai-settings', '/settings/ai');
+  await shootNotebook();
 
   }
 

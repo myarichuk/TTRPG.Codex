@@ -203,6 +203,7 @@ html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.
 .scene-head { max-width: 42rem; margin: 0 auto 2.2rem; text-align: center; }
 .scene-head p { margin: 0.9rem 0 0; }
 .art-fight { width: min(100%, 1080px); margin: 0 auto 1rem; }
+.scene-head + .shot { max-width: 60rem; margin-inline: auto; }
 .duel { display: flex; justify-content: center; align-items: center; gap: 1rem; }
 .duel .shot { flex: 1 1 44%; max-width: 700px; min-width: 0; }
 .duel .art { flex: 0 1 25%; min-width: 0; }
