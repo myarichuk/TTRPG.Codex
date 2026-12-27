@@ -44,6 +44,12 @@ const themes = join(here, '..', '..', 'src', 'Codex.Core', 'Book', 'Themes');
 mkdirSync(themes, { recursive: true });
 writeFileSync(join(themes, 'blank.css'), `/*\n${header}\n */\n${blank.css}`);
 
+// The reset Homebrewery puts under every brew: for the Homebrewery themes only, since the app's own were drawn without it.
+const resetLess = readFileSync(join(here, 'themes', 'reset.less'), 'utf8');
+const reset = await less.render(resetLess, { filename: join(here, 'themes', 'reset.less') });
+writeFileSync(join(themes, 'homebrewery-reset.css'),
+  `/* Homebrewery's reset (MIT, Copyright (c) 2016 Scott Tolksdorf; https://github.com/naturalcrit/homebrewery, commit 3e600a0). */\n${reset.css}`);
+
 // The Homebrewery compatibility layer: Homebrewery's 5e PHB theme (themes/homebrewery-5e.less, unchanged) with its look taken out and its
 // layout kept, so CSS written for a Homebrewery brew lands where it does there (docs/BOOK_EXPORT.md 41.12). Taken out, by rule, not by hand:
 //   - every picture (its asset variables compile to "none"), and what draws one: background-image, border-image, masks;
@@ -100,8 +106,13 @@ function layoutOnly(css) {
   });
   csstree.walk(ast, {
     visit: 'Rule',
-    enter(rule) {
+    enter(rule, ruleItem, rules) {
       const decls = rule.block.children;
+      // The stains' pictures: Blank gives each name its shape, and the "none" they compile to here would paint the whole square instead.
+      if (rules && decls.size === 1 && decls.first.property === '--wc') {
+        rules.remove(ruleItem);
+        return;
+      }
       // The drop cap: a transparent letter painted by a gradient. Without the gradient it takes the heading colour.
       let clipped = false;
       decls.forEach(d => { if (d.type === 'Declaration' && /background-clip/i.test(d.property) && csstree.generate(d.value).trim() === 'text') clipped = true; });
@@ -173,6 +184,6 @@ for (const name of [...packages.keys()].sort()) {
   notices += file ? readFileSync(file, 'utf8').trim() + '\n' : `No licence file is shipped in the package; its package.json declares ${pkg.license}.\n`;
 }
 // Not a package: the Blank layout every book theme sits on (themes/blank.less, compiled into Codex.Core).
-notices += `\n================================================================\nHomebrewery "Blank" theme layout (themes/V3/Blank/style.less, commit 3e600a0, trimmed) and "5e PHB" theme layout (themes/V3/5ePHB/style.less, the same commit, layout only, the Homebrewery compatibility layer) (MIT)\nhttps://github.com/naturalcrit/homebrewery\n\n${readFileSync(join(here, 'themes', 'HOMEBREWERY-LICENSE.txt'), 'utf8').trim()}\n`;
+notices += `\n================================================================\nHomebrewery "Blank" theme layout (themes/V3/Blank/style.less, commit 3e600a0, trimmed) and "5e PHB" theme layout (themes/V3/5ePHB/style.less, the same commit, layout only, the Homebrewery compatibility layer), and its reset (shared/naturalcrit/styles/reset.less) (MIT)\nhttps://github.com/naturalcrit/homebrewery\n\n${readFileSync(join(here, 'themes', 'HOMEBREWERY-LICENSE.txt'), 'utf8').trim()}\n`;
 writeFileSync(join(out, 'THIRD-PARTY-NOTICES.txt'), notices);
 console.log(`book-render.js, book-editor.js and notices for ${packages.size} packages written to ${out}`);

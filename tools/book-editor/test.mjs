@@ -214,6 +214,52 @@ const fp = drawn('A\n\n\\page {reliquary,fitted}\n\nB');
 assert.equal(fp.querySelectorAll('.page')[1].className, 'page reliquary');
 assert.equal(FIT_CLASS, 'fitted');
 
+// ---- A pasted Homebrewery brew (docs/BOOK_EXPORT.md 63) ----
+{
+  const png = 'data:image/png;base64,AAAA';
+  const { outlineOf, webAddress, placeShapes, shapeFor } = globalThis.CodexBook;
+  // A picture keeps the size and place the brew gives it: marked-hbfm writes `--HB_src:url(...)` into the same style.
+  const slot = drawn(`![x](art:${key}){position:absolute,top:20px,width:50%}`, { [key]: png }).querySelector('img');
+  assert.equal(slot.style.top, '20px');
+  assert.equal(slot.style.width, '50%');
+  assert.ok(!/url|HB_src/i.test(slot.getAttribute('style')));
+  // Only what is unsafe goes, and it goes wherever it stands in the style.
+  const mixed = drawn('<div class="m" style="color:red;background:url(https://evil.example/a;b.png);top:3px;x:u\\72l(a)">t</div>').querySelector('.m');
+  assert.equal(mixed.getAttribute('style').replace(/\s/g, ''), 'color:red;top:3px');
+
+  // A web picture shows the server's copy and nothing else, under the address in one form.
+  assert.equal(webAddress('http://i.example/a b.png#x'), 'https://i.example/a%20b.png');
+  assert.equal(webAddress('//i.example/a.png'), 'https://i.example/a.png');
+  for (const no of ['/assets/a.png', 'a.png', 'data:image/png;base64,AA', 'javascript:1', 'ftp://i.example/a', 'https://u:p@i.example/a.png', 'https://i.example/' + 'a'.repeat(2050)]) assert.equal(webAddress(no), null);
+  const box = doc.createElement('div');
+  box.append(doc.importNode(clean(doc, pagesHtml('![a](https://i.example/a.png){width:30px}\n\n![b](http://i.example/b.png)\n\n![a](https://i.example/a.png)')), true));
+  assert.deepEqual(pictures(box, { 'https://i.example/a.png': png.replace(';base64', ';width=900;base64') }), ['https://i.example/a.png', 'https://i.example/b.png']);
+  assert.equal(box.querySelectorAll('img').length, 2);
+  assert.equal(box.querySelector('img').dataset.width, '900');
+  assert.equal(box.querySelector('.art-missing').textContent, 'b');
+  assert.ok(!box.innerHTML.includes('i.example'));
+
+  // Stains and masks: only the shapes in use, ours over and over for Homebrewery's higher numbers, its first stain for one it has not.
+  const ours = { watercolor: ['data:w1', 'data:w2'], imageMaskCorner: ['data:c1', 'data:c2', 'data:c3'] };
+  assert.equal(shapeFor(ours, 'imageMaskCorner', 5), 'data:c2');
+  const stains = drawn('{{watercolor2,top:20px}}\n\n{{watercolor14}}\n\n{{imageMaskCorner37,--rotation:90\n![x](art:none)\n}}');
+  assert.equal(stains.querySelector('.watercolor2').style.top, '20px');
+  assert.equal(placeShapes(doc, stains, null), true);
+  assert.equal(doc.getElementById('book-shapes').textContent, '');
+  placeShapes(doc, stains, ours);
+  assert.equal(doc.getElementById('book-shapes').textContent, ':root{--book-watercolor2:url(data:w2);--book-watercolor1:url(data:w1);--book-imageMaskCorner37:url(data:c1);}');
+  assert.equal(placeShapes(doc, drawn('plain'), ours), false);
+  assert.equal(doc.getElementById('book-shapes').textContent, '');
+  const shipped = JSON.parse(readFileSync(new URL('../../src/Codex.Web/wwwroot/lib/book/shapes.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.entries(shipped).map(([k, v]) => [k, v.length]), [['watercolor', 12], ['imageMaskEdge', 8], ['imageMaskCorner', 12], ['imageMaskCenter', 8]]);
+
+  // Contents that write their own numbers keep them, and only them.
+  const own = drawn('{{toc,wide\n- [{{ Intro}}{{ 5}}](#p1)\n- [Plain](#p1)\n}}');
+  number(own);
+  assert.deepEqual([...own.querySelectorAll('.toc a')].map(a => a.textContent.replace(/\s+/g, ' ').trim()), ['Intro5', 'Plain1']);
+  assert.deepEqual(outlineOf('### [{{ Credits}}{{ 3}}](#p3)').map(h => h.text), ['Credits 3']);
+}
+
 console.log('book renderer: all checks passed');
 
 // ---- The outline (docs/BOOK_EXPORT.md 52): headings as the renderer reads them ----

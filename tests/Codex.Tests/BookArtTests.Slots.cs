@@ -33,7 +33,7 @@ public partial class BookArtTests
         var stored = await _bookArt.GetAsync(dm);
         var art = await new BookArtReader(_media).ReadAsync(source, book: BookSlots.Choose(slots, stored));
         var drafts = new BookDrafts(_reader, new RavenBookDraftRepository(_db), _bookArt, new BookArtReader(_media), new CampaignAccessResolver(_campaigns));
-        var map = (await drafts.ArtAsync(dm, audience == BookAudience.Dm ? "dm" : "party", BookArtQuality.Print, CancellationToken.None)).Art;
+        var map = (await drafts.ArtAsync(dm, audience == BookAudience.Dm ? "dm" : "party", "en", BookArtQuality.Print, CancellationToken.None)).Art;
         return (Resolved(BookDraftWriter.Generate(source, "en", stored), map, out _), art);
     }
 

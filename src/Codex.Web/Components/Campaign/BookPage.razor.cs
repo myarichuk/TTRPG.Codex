@@ -130,8 +130,14 @@ public partial class BookPage : IAsyncDisposable
     internal BookCssWeb web = new();
     internal BookWebReport? webReport;
     internal int fetching;
+
+    // The same for the pictures the text names (63); the preview reports their addresses.
+    internal BookWebReport? pictureReport;
     internal string savedCss = string.Empty;
     internal readonly CancellationTokenSource closing = new();
+
+    /// <summary>The addresses of the stylesheet and of the text that the server has no copy of, and why.</summary>
+    internal IReadOnlyList<BookWebFailure> WebFailed => [.. webReport?.Failed ?? [], .. pictureReport?.Failed ?? []];
 
     internal string Megabytes(long bytes) => (bytes / 1048576.0).ToString(bytes < 1048576 ? "0.00" : "0.0", System.Globalization.CultureInfo.CurrentCulture);
 
@@ -205,6 +211,7 @@ public partial class BookPage : IAsyncDisposable
         web = await Drafts.WebAsync(Access, edition, language);
         await ReadSpendAsync();
         webReport = null;
+        pictureReport = null;
         leakReport = null;
         savedCss = view.Css;
         state = SaveState.Saved;
@@ -421,6 +428,30 @@ public partial class BookPage : IAsyncDisposable
     {
         leftOut = pictures ?? [];
         return InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>The web addresses of the pictures the book's text names now, as the preview's renderer read them: those with no copy are fetched, the
+    /// copies of the others are let go, and the preview is drawn with what changed (docs/BOOK_EXPORT.md 63).</summary>
+    [JSInvokable]
+    public async Task WebPictures(List<string>? addresses)
+    {
+        if (view == null) return;
+        try
+        {
+            var report = await Webs.RefreshPicturesAsync(Access, edition, language, (addresses ?? []).Take(1000), closing.Token);
+            if (report == null || view == null) return;
+            pictureReport = report;
+            if (report.Failed.Count > 0) (panelOpen, panelTab) = (true, "problems");
+            if (report.Changed) await ArtChangedAsync(read: false);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or IOException)
+        {
+            Logger.LogWarning(ex, "Fetching the pictures the book's text names failed");
+        }
+        finally
+        {
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     [JSInvokable]
@@ -1141,7 +1172,7 @@ public partial class BookPage : IAsyncDisposable
     /// <summary>What the Problems tab lists: blocks too tall and breaks not placed (Fit pages), pages printed cut off, web addresses not fetched, and
     /// what only the GM edition should have, found in the party draft before it was printed.</summary>
     internal int ProblemCount =>
-        (fitReport?.Overflow.Count ?? 0) + (fitReport?.Unplaced.Count ?? 0) + (printReport != null ? 1 : 0) + (webReport?.Failed.Count ?? 0) + (leakReport?.Total ?? 0) + letters.Count + leftOut.Count
+        (fitReport?.Overflow.Count ?? 0) + (fitReport?.Unplaced.Count ?? 0) + (printReport != null ? 1 : 0) + WebFailed.Count + (leakReport?.Total ?? 0) + letters.Count + leftOut.Count
         + KeptCount;
 
     internal int KeptCount => aiKept.Sum(k => k.Parts.Count);

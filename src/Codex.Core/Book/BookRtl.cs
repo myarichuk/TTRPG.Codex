@@ -17,8 +17,9 @@ namespace Codex.Core.Book;
 /// </summary>
 public static class BookRtl
 {
-    // Comments, strings and url(...), kept aside so nothing inside them is read as a declaration.
-    private static readonly Regex Opaque = new(@"/\*.*?\*/|""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])*'|url\(\s*(?:""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])*'|[^)]*)\s*\)",
+    // Comments, strings and url(...), kept aside so nothing inside them is read as a declaration; and what stands between "rtl:off" and "rtl:on"
+    // comments, which is placed by hand and stays where it is put (the stains and picture masks).
+    private static readonly Regex Opaque = new(@"/\* rtl:off \*/.*?/\* rtl:on \*/|/\*.*?\*/|""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])*'|url\(\s*(?:""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])*'|[^)]*)\s*\)",
         RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5));
 
     // A declaration: after the block's opening brace or the declaration before it, a property name, its value, up to ';' or '}'.

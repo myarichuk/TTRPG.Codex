@@ -78,6 +78,7 @@ public abstract class BookPart : ComponentBase, IHandleEvent
     // The web addresses of the stylesheet.
     internal int fetching => P.fetching;
     internal BookWebReport? webReport => P.webReport;
+    internal IReadOnlyList<BookWebFailure> WebFailed => P.WebFailed;
 
     // The AI request, its review, the whole-book run and the merge.
     internal string aiText { get => P.aiText; set => P.aiText = value; }

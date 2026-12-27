@@ -24,7 +24,7 @@ public static class BookEndpoints
             if (await GmAsync(campaignId, user, resolver) is not { } access || BookDrafts.Audience(audience) == null) return Results.NotFound();
             response.Headers.CacheControl = "no-store";
             response.Headers["X-Content-Type-Options"] = "nosniff";
-            return Results.Json(await drafts.ArtAsync(access, audience, BookArtQuality.Preview, cancel));
+            return Results.Json(await drafts.ArtAsync(access, audience, lang, BookArtQuality.Preview, cancel));
         });
 
         // The draft's Markdown as one file, for Homebrewery or a text editor (docs/BOOK_EXPORT.md 41.24). The party edition's leak check and
@@ -55,7 +55,7 @@ public static class BookEndpoints
                 if (page == null) return Results.NotFound();
                 var printed = await pdf.PrintAsync(slot, new BookPrintJob(page.Shell)
                 {
-                    Layout = new BookPrintLayout(RenderScript(env), page.Markdown, page.Art) { Chapters = page.Layout }
+                    Layout = new BookPrintLayout(RenderScript(env), page.Markdown, page.Art) { Chapters = page.Layout, Shapes = Shapes(env, page.Markdown) }
                 }, cancel);
                 if (printed.Overflow.Count > 0)
                 {
@@ -107,6 +107,12 @@ public static class BookEndpoints
     /// <summary>The bundled renderer (<c>wwwroot/lib/book/book-render.js</c>), the only script the print browser ever runs.</summary>
     public static string RenderScript(IWebHostEnvironment env) =>
         _renderScript ??= File.ReadAllText(Path.Combine(env.WebRootPath, "lib", "book", "book-render.js"));
+
+    /// <summary>The stains and picture masks, for a book whose text names one; read only then (1.5 MB).</summary>
+    private static string? Shapes(IWebHostEnvironment env, string markdown) =>
+        markdown.Contains("watercolor", StringComparison.Ordinal) || markdown.Contains("imageMask", StringComparison.Ordinal)
+            ? File.ReadAllText(Path.Combine(env.WebRootPath, "lib", "book", "shapes.json"))
+            : null;
 
     private static IResult Busy(HttpResponse response, BookPdfBusyException busy)
     {

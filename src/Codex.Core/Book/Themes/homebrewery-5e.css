@@ -71,18 +71,6 @@
 .page .artist a{color:inherit;text-decoration:unset}
 .page .artist a:hover{text-decoration:underline}
 .page .watermark{color:black}
-.page .watercolor1{--wc: none}
-.page .watercolor2{--wc: none}
-.page .watercolor3{--wc: none}
-.page .watercolor4{--wc: none}
-.page .watercolor5{--wc: none}
-.page .watercolor6{--wc: none}
-.page .watercolor7{--wc: none}
-.page .watercolor8{--wc: none}
-.page .watercolor9{--wc: none}
-.page .watercolor10{--wc: none}
-.page .watercolor11{--wc: none}
-.page .watercolor12{--wc: none}
 .page .monster{font-family:"ScalySansRemake";font-size:0.318cm;position:relative;padding:0px;margin-bottom:0.325cm}
 .page .monster p,.page .monster dl,.page .monster ul,.page .monster ol{line-height:1.2em}
 .page .monster ul,.page .monster ol{padding-left:1em}

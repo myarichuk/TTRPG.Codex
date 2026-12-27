@@ -24,6 +24,7 @@ public class BookRtlTests
     [InlineData(".a{float:inline-start;padding-inline-start:1em}", ".a{float:inline-start;padding-inline-start:1em}")]
     [InlineData(".left{color:red}", ".left{color:red}")]
     [InlineData("a:hover{color:red}", "a:hover{color:red}")]
+    [InlineData(".a{left:1px}/* rtl:off */.b{left:50%}/* rtl:on */.c{left:2px}", ".a{right:1px}/* rtl:off */.b{left:50%}/* rtl:on */.c{right:2px}")]
     public void LeftAndRight_AreExchanged_AndNothingElse(string css, string mirrored)
     {
         Assert.Equal(mirrored, BookRtl.Mirror(css));

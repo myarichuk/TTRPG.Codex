@@ -1341,7 +1341,7 @@ when the campaign has changed since it was edited, with Regenerate and "Bring up
   picture, note, read-aloud, secret (GM draft only), stat block, table, cover, contents. Section 40 showed why: the same Markdown under another
   theme's rules was a mess, and grimdark's rule for every picture put a portrait over the text. A theme that styles only some blocks is not a theme.
 - **Pictures go in only as `art:` references** (`![](art:<slot>)`), resolved when the page is drawn, and only to pictures tagged for the draft's
-  edition. No outside links or `data:` pictures in a draft. The GM can still pick any of the edition's slots or upload into one.
+  edition. The generator writes no outside links or `data:` pictures; the GM may paste a picture's https address (63). The GM can still pick any of the edition's slots or upload into one.
 - Themes: Plain first (on Blank's layout CSS, without its 5e fonts and pictures), then Ashen Vellum (the grimdark sheet, fonts bundled, stains as
   a small tile, positions as variables), then Parchment. No theme copies a published book's look.
 
@@ -1484,7 +1484,7 @@ The GM asked for option 1 of the phase-1 report: themes on Homebrewery's Blank l
 
 - **Blank** (`tools/book-editor/themes/blank.less`): Homebrewery's `themes/V3/Blank/style.less` at commit `3e600a0` (MIT, notice in
   `THIRD-PARTY-NOTICES.txt` and `LEGAL.md`), with only removals: its `@import`s (the 5e and Journal fonts, Homebrewery's picture assets, icon
-  fonts) and its watercolor, image-mask and credits blocks (they draw Homebrewery's pictures from `/assets` URLs). The build compiles it with
+  fonts) and its watercolor, image-mask and credits blocks (they draw Homebrewery's pictures from `/assets` URLs; back since 63, with our own shapes). The build compiles it with
   `less` into `src/Codex.Core/Book/Themes/blank.css`, embedded. Every theme's page is Blank, then the book's page (paper size over Blank's Letter,
   every page laid out rather than only those on screen, the screen around the pages), then the theme (`BookDraftThemes.PageCss`).
 - **Homebrewery's blocks where it has them:** the generator writes `{{frontCover}}` (with our `{{cover-art` for its picture), `{{toc,wide`
@@ -1620,7 +1620,8 @@ Not done, or not verified:
 - **Parity is measured for one brew**, in Chrome, against Homebrewery's themes compiled here; not against Homebrewery's live site, and not
   for its Journal and Unearthed Arcana themes or its snippets' markup beyond what the brew uses. (DMG and a community theme: 41.13.)
 - **Pictures a brew's CSS loads from the web** (imgur, a CDN): the server fetches a copy since 41.14. Homebrewery's own `/assets/...`
-  addresses are relative to its site and still load nothing (there is no address to fetch); uploads are not built.
+  addresses are relative to its site and still load nothing (there is no address to fetch); uploads are not built. The pictures its **text**
+  names are fetched since 63.
 - **Markdown parity** beyond variables (41.13): icon shortcodes, definition-list and spacing syntax are not audited.
 - Russian and Hebrew: the layer's faces are Latin; the layout-only theme is English only (Plain and Ashen Vellum print both since 41.21).
 - The layer's greys and the layout-only theme's contrast were looked at, not measured; Plain on the layer was looked at for one chapter.
@@ -1682,7 +1683,7 @@ still fetches nothing.
   the IPv6 forms that carry an IPv4 address: IPv4-mapped, 6to4, Teredo, NAT64). Redirects are followed by hand, 4 at most, each checked
   again. It sends a browser's User-Agent (Google Fonts answers a browser with woff2) and nothing about the server or the GM.
 - **Bounds**: a sheet 3 MB, a font 4 MB, a picture 6 MB, read to the bound whatever the site says its length is; 16 MB and 120 copies a
-  draft; 20 seconds an address. The 512 KB cap stays on the GM's own text.
+  draft (24 MB since 63); 20 seconds an address. The 512 KB cap stays on the GM's own text.
 - **A copy is what its bytes say**, not what the site says (raw GitHub serves fonts as `text/plain`, imgur can answer a picture with a
   page): woff2, woff, TrueType, OpenType, a collection or EOT for a face's source; PNG, JPEG, GIF, WebP or AVIF for a picture (not SVG, as
   uploads do not take it); for a sheet, text with no control characters that is not an HTML page.
@@ -3299,6 +3300,39 @@ clues. The Russian and Hebrew words are model-written.
 
 **Tests.** `BookInvestigationTests`, `BookAdventureStoreTests.APlayer_IsNotGivenAQuestsClues_…` and `…AQuestThatBecomesAMystery_…`,
 `BookDraftE2ETests.AQuestGivenClues_IsAMysteryInTheBook`.
+
+## 63. A pasted Homebrewery brew (2026-12-27)
+
+The user: "any copy-pasted homebrewery markup and css should work". Tried with a 14-page brew of theirs (covers, contents, chapter openings, stains,
+eight masked pictures, two imported font sheets). Before this it lost every picture and stain, ran long and spilled. Now it previews and prints as 14
+pages with nothing cut off. What was in the way:
+
+- **A picture's own size and place** (`{top:20px,width:50%}`) was always dropped, `art:` pictures' too: marked-hbfm starts the style of every picture with
+  `--HB_src:url(...)`, and the cleaner refused the whole style for it. It now drops only the declarations that could load something (`safeStyle`), and
+  checks what is left again as one.
+- **Pictures at web addresses in the text.** The renderer never writes the address; it asks the art map for the server's copy under it (`data-web`,
+  `pictures`), and reports the addresses the text names (`layout().web`). The editor tells the server once typing rests (`WebPictures`), so what is
+  fetched is what the renderer read, not a second reading of the Markdown. `BookDraftWebs.RefreshPicturesAsync` fetches as 41.14 does, with the same
+  fetcher and rules, into a document of its own (`.../web-art`; 12 MB a picture, 48 MB and 120 a draft), and lets go of what the text no longer names.
+  An address that failed is tried again when the addresses change or the book is opened. `BookDrafts.ArtAsync` gives the copies with the edition's
+  pictures, made no larger than a page; one made smaller says how wide it was, so a picture with no size of its own prints as wide as in Homebrewery.
+  AI edits still may not write an address (`BookDraftEdits.Check`), so a model cannot make the server fetch.
+- **Homebrewery's reset** (`themes/reset.less`), without which paragraphs keep the browser's margins. For the Homebrewery layout and for a theme the GM
+  brought in, both on the layer only: Plain and Ashen Vellum were drawn without it. The parity test's reference lacked it as well, so it saw nothing.
+- **Stains and picture masks.** Blank's blocks are back as Homebrewery wrote them, each picture a variable (`--book-watercolor3`). The shapes are ours,
+  drawn by `tools/book-editor/shapes/draw.py` from noise with fixed seeds, because Homebrewery's have no licence: 12 stains, 8 edges, 12 corners and 8
+  centers in `wwwroot/lib/book/shapes.json`, over and over for its 37 corners and 16 centers. `placeShapes` gives the page only the ones in use; the
+  editor fetches the file for the first. A brew's CSS that sets `--wc` still wins. They are not mirrored in a right-to-left book (`rtl:off`).
+- **In the PDF the shapes are cut into the pictures** (`cutShapes`), at 150 dots per inch, a brew's own CSS masks on pictures too: Chrome prints a mask as
+  a soft mask, which leaves a hairline, and which some viewers draw wrong (46). What cannot be cut (words inside, another kind of mask) keeps its mask.
+- Smaller: a cover with a picture has Homebrewery's white words with a black edge; contents that write their own page numbers are not given a second one;
+  the credits block is back without the logo; `<caps>` and the sectioning elements are kept, since brews style them.
+
+**Known limits.** SVG pictures are refused, as uploads refuse them, and `/assets/...` addresses load nothing. The layer stays grey by design (41.12): a brew
+that relies on the PHB theme's own colours and frames gets them only from its CSS. A PDF of many full-page paintings is large (56 MB for the 14 pages).
+The Homebrewery layout prints English only. The fetch was tried with copies served from disk, because the development machine has no direct internet.
+
+**Tests.** `test.mjs`; `BookDraftTests.TheTextsWebPictures_…`; `BookDraftPdfTests.StainsAndMaskedPictures_…` and the parity test; `BookSourceE2ETests`.
 
 ## 64. Factions' plans and the Intrigue (2026-12-27)
 

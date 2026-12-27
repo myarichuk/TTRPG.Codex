@@ -55,7 +55,7 @@ public sealed class BookThemeCatalog(IBookDraftRepository store)
         var faces = homebrewery ? own.Concat(BookCustomTheme.LayerFaces(font)).ToList() : own.ToList();
         var chosen = standIns.TryGetValue(BookThemes.Primary(language), out var c) ? c : new Dictionary<string, string>();
         // The stand-ins after the theme's own faces: for their script's letters they are tried first.
-        var sheet = cleaned + "\n/* Stand-ins for this book's language (docs/BOOK_EXPORT.md 41.21). */\n" + BookCustomTheme.StandInCss(faces, language, chosen, font);
+        var sheet = (homebrewery ? BookDraftThemes.Reset : string.Empty) + cleaned + "\n/* Stand-ins for this book's language (docs/BOOK_EXPORT.md 41.21). */\n" + BookCustomTheme.StandInCss(faces, language, chosen, font);
         var maps = new Dictionary<string, IReadOnlySet<int>?>(StringComparer.Ordinal);
         var drawn = faces.Concat(BookCustomTheme.StandInFaces(faces, language, chosen,
             file => maps.TryGetValue(file, out var m) ? m : maps[file] = font(file) is { } b ? BookFontCoverage.Read(b) : null)).ToList();

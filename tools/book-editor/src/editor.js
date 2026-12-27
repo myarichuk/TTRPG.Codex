@@ -33,6 +33,15 @@ const bookHighlight = syntaxHighlighting(HighlightStyle.define([
 const editors = new Map();
 let counter = 0;
 
+// The stains and picture masks (shapes.js), fetched when a book first uses one.
+let shapes = null;
+let shapesAsked = null;
+function askShapes() {
+  shapesAsked ??= fetch(new URL('./shapes.json', import.meta.url)).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(got => { shapes = got; if (!got) shapesAsked = null; return got; });
+  return shapesAsked;
+}
+
 function debounce(fn, ms) {
   let t = 0;
   const run = (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
@@ -103,6 +112,14 @@ export async function open(host, frame, book, dotnet, labels) {
     if (sheet) dotnet.invokeMethodAsync('CssChanged');
   }, 900);
   const repaint = debounce(() => preview(id), 350);
+  // The pictures at web addresses the text names: the server keeps copies of these and of no others. Told once typing rests, so an address is
+  // not fetched half written.
+  state.web = '';
+  state.webSoon = debounce(web => {
+    if (!editors.has(id) || state.web === web.join('\n')) return;
+    state.web = web.join('\n');
+    dotnet.invokeMethodAsync('WebPictures', web);
+  }, 1500);
   // A wider or narrower frame (the window resized) scales the pages again; nothing is drawn again.
   new ResizeObserver(() => { const r = frame.contentDocument?.getElementById('brew'); if (r) fitWidth(frame, r, state.zoom); }).observe(frame);
   state.changed = changed;
@@ -470,7 +487,9 @@ async function preview(id) {
     if (!root) return;
     const scroller = doc.scrollingElement;
     const top = scroller ? scroller.scrollTop : 0;
-    const result = await layout(doc, root, shown(state), state.art);
+    const result = await layout(doc, root, shown(state), state.art, shapes);
+    if (result.shapes && !shapes) askShapes().then(got => { if (got) preview(id); });
+    state.webSoon(result.web);
     fitWidth(state.frame, root, state.zoom);
     if (scroller) scroller.scrollTop = top;
     mapDom(state, root);
@@ -507,7 +526,8 @@ export async function sample(frame, shell, markdown) {
   const doc = frame.contentDocument;
   const root = doc && doc.getElementById('brew');
   if (!root) return 0;
-  const result = await layout(doc, root, markdown, {});
+  let result = await layout(doc, root, markdown, {}, shapes);
+  if (result.shapes && !shapes && await askShapes()) result = await layout(doc, root, markdown, {}, shapes);
   fitWidth(frame, root);
   return result.pages;
 }

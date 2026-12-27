@@ -145,8 +145,8 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
         }
 
         var drafts = new BookDrafts(_reader, _store, new RavenBookArtRepository(_db), new BookArtReader(media, new BookImageScaler(), 1), new CampaignAccessResolver(_campaigns));
-        var party = await drafts.ArtAsync(dm, "party", BookArtQuality.Preview, CancellationToken.None);
-        var gm = await drafts.ArtAsync(dm, "dm", BookArtQuality.Preview, CancellationToken.None);
+        var party = await drafts.ArtAsync(dm, "party", "en", BookArtQuality.Preview, CancellationToken.None);
+        var gm = await drafts.ArtAsync(dm, "dm", "en", BookArtQuality.Preview, CancellationToken.None);
 
         Assert.Empty(party.Art);
         var vera = Assert.Single(party.LeftOut);
@@ -156,7 +156,7 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
         // The GM edition names both, the hidden one by its real name.
         Assert.Equal(["CANARY_HIDDEN_NAME", "PUBLIC_Vera"], gm.LeftOut.Select(l => l.Label).Order());
         // Not the GM of this campaign: nothing.
-        Assert.Same(BookDraftArt.None, await drafts.ArtAsync(new CampaignAccess(id, PlayerUser, CampaignRole.Player), "party", BookArtQuality.Preview, CancellationToken.None));
+        Assert.Same(BookDraftArt.None, await drafts.ArtAsync(new CampaignAccess(id, PlayerUser, CampaignRole.Player), "party", "en", BookArtQuality.Preview, CancellationToken.None));
     }
 
     [Fact]
@@ -592,6 +592,45 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
         Assert.True(await _drafts.StartOverAsync(dm, "party", "en"));
         using var session = _db.Store.OpenAsyncSession();
         Assert.Null(await session.LoadAsync<BookDraftWeb>(BookDraftWeb.IdFor(id, "party", "en")));
+    }
+
+    /// <summary>The pictures the text names by web address (docs/BOOK_EXPORT.md 63) are kept with the draft, apart from the stylesheet's copies, and
+    /// come with the edition's pictures, under the address as the renderer wrote it.</summary>
+    [Fact]
+    public async Task TheTextsWebPictures_AreKeptWithTheDraft_AndComeWithItsPictures()
+    {
+        var (dm, id) = await SeedAsync();
+        await _drafts.OpenAsync(dm, "party", "en");
+        const string a = "https://fixture.test/a.png", b = "https://fixture.test/b.gif", gone = "https://fixture.test/gone.png";
+        var site = new FixtureSite(new()
+        {
+            [a] = (200, "image/png", [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]),
+            [b] = (200, "image/gif", "GIF89a\u0001\0"u8.ToArray())
+        });
+        var webs = new BookDraftWebs(_store, BookWebFetcher.Over(new HttpClient(site), httpsOnly: true), Microsoft.Extensions.Logging.Abstractions.NullLogger<BookDraftWebs>.Instance);
+
+        var first = (await webs.RefreshPicturesAsync(dm, "party", "en", [a, b, a, gone, "http://fixture.test/plain.png", "/assets/x.png", "nonsense"], CancellationToken.None))!;
+        Assert.Equal((2, 2, true), (first.Fetched, first.Kept, first.Changed));
+        Assert.Equal(gone, Assert.Single(first.Failed).Url);
+        // Three addresses asked for: the ones that are not whole https addresses never left the server.
+        Assert.Equal(3, site.Requests);
+        Assert.Empty((await _store.WebAsync(dm, "party", "en")).Files);
+
+        var art = (await _drafts.ArtAsync(dm, "party", "en", BookArtQuality.Preview, CancellationToken.None)).Art;
+        Assert.StartsWith("data:image/png;base64,", art[a], StringComparison.Ordinal);
+        Assert.StartsWith("data:image/gif;base64,", art[b], StringComparison.Ordinal);
+        // Another edition's draft has its own.
+        Assert.DoesNotContain(a, (await _drafts.ArtAsync(dm, "dm", "en", BookArtQuality.Preview, CancellationToken.None)).Art.Keys);
+
+        var player = new CampaignAccess(id, PlayerUser, CampaignRole.Player);
+        Assert.Empty((await _store.WebArtAsync(player, "party", "en")).Files);
+        Assert.Equal(BookDraftSave.NotAllowed, await _store.SaveWebArtAsync(player, "party", "en", [], new HashSet<string>()));
+
+        var fewer = (await webs.RefreshPicturesAsync(dm, "party", "en", [b], CancellationToken.None))!;
+        Assert.Equal((0, 1, true), (fewer.Fetched, fewer.Kept, fewer.Changed));
+        Assert.True(await _drafts.StartOverAsync(dm, "party", "en"));
+        using var session = _db.Store.OpenAsyncSession();
+        Assert.Null(await session.LoadAsync<BookDraftWeb>(BookDraftWeb.ArtIdFor(id, "party", "en")));
     }
 
     // AI edits (docs/BOOK_EXPORT.md 41.4, phase 4): a scripted model, and the game system's own definition, so its book shape is what is sent.

@@ -979,7 +979,7 @@
   <data name="Campaign.Book.Draft.Web.TimedOut" xml:space="preserve"><value>сайт отвечал слишком долго</value></data>
   <data name="Campaign.Book.Draft.Web.Refused" xml:space="preserve"><value>сайт ответил ошибкой {0}</value></data>
   <data name="Campaign.Book.Draft.Web.TooLarge" xml:space="preserve"><value>слишком большой файл</value></data>
-  <data name="Campaign.Book.Draft.Web.NotWhatWasNamed" xml:space="preserve"><value>пришёл не тот шрифт, картинка или таблица стилей, которые указаны в CSS</value></data>
+  <data name="Campaign.Book.Draft.Web.NotWhatWasNamed" xml:space="preserve"><value>пришёл не тот шрифт, картинка или таблица стилей, которые нужны книге</value></data>
   <data name="Campaign.Book.Draft.Web.TooManyRedirects" xml:space="preserve"><value>слишком много перенаправлений</value></data>
   <data name="Campaign.Book.Draft.Web.Full" xml:space="preserve"><value>книга уже хранит столько файлов из интернета, сколько может</value></data>
   <data name="Campaign.Book.Draft.Badge.Stale" xml:space="preserve"><value>изменилась</value></data>

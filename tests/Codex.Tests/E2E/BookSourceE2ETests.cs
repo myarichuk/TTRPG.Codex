@@ -28,6 +28,24 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         return (dm, campaignId, errors);
     }
 
+    /// <summary>A brew typed into a chapter (docs/BOOK_EXPORT.md 63): a stain gets its shape in the preview, and a picture's web address goes to the server,
+    /// which refuses one that is not public and says so among the problems.</summary>
+    [Fact]
+    public async Task APastedStain_IsDrawn_AndAPicturesAddressTheServerWillNotFetch_IsAProblem()
+    {
+        var (dm, _, errors) = await StartAsync("Paste", "party");
+        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await dm.Locator(".cm-content").ClickAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+End");
+        await dm.Keyboard.InsertTextAsync("\n\n{{watercolor3,top:100px,left:90px,width:200px}}\n\n![A lost map](https://127.0.0.1/map.png){width:80px}\n");
+
+        var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
+        await Assertions.Expect(preview.Locator(".watercolor3")).ToHaveCSSAsync("mask-image", new Regex("^url\\(\"data:image/webp"), new() { Timeout = 30_000 });
+        await Assertions.Expect(preview.Locator(".art-missing", new() { HasText = "A lost map" })).ToHaveCountAsync(1);
+        await Assertions.Expect(dm.GetByTestId("book-draft-web-failed")).ToContainTextAsync("https://127.0.0.1/map.png", new() { Timeout = 30_000 });
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task TheSourceHasTextStyleAndTheme_TheThemeIsReadOnly_AndCopiesToStyle_AndTheSecretSnippetIsTheGmEditionsOnly()
     {

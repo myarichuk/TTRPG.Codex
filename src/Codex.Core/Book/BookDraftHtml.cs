@@ -100,6 +100,10 @@ public static class BookDraftThemes
     /// </summary>
     public static string Layer { get; } = Resource("homebrewery-5e.css");
 
+    /// <summary>The reset Homebrewery puts under every brew (docs/BOOK_EXPORT.md 63), for the themes a brew is pasted onto, on the layer: the Homebrewery
+    /// layout, and a theme the GM brought in. Plain and Ashen Vellum were drawn on the browser's own margins and keep them.</summary>
+    public static string Reset => Resource("homebrewery-reset.css");
+
     /// <summary>The faces the layer names, as Homebrewery declares them (<c>themes/fonts/5e/fonts.less</c>), from <c>wwwroot/fonts/homebrewery-5e</c>
     /// (CC BY-SA 4.0, OFL and Apache 2.0; see its README). Latin only, and not part of any theme's language gate: a theme names its own faces.</summary>
     public static IReadOnlyList<(string Family, string Weight, string Style, string File)> LayerFaces { get; } =
@@ -301,8 +305,12 @@ public static class BookDraftThemes
             .page .note { border-color: #8c8c8c; }
             /* The thick frames the layer keeps (their width is layout) are drawn as a thin line inside them, which takes no room. */
             .page .descriptive, .page .monster.frame { outline: 1px solid #8c8c8c; outline-offset: -4px; }
-            .page:has(.frontCover) :is(h1, h2, .banner, .footnote) { color: #000; }
+            /* A cover's words are white with a black edge, for the picture under them; black when the page is white (the generator's cover, or none). */
+            .page:has(.frontCover):where(:not(:has(> .columnWrapper > p > img))) :is(h1, h2, .banner, .footnote) { color: #000; }
             .page .pageNumber, .page .footnote { color: #444; }
+            .page:has(.frontCover):where(:has(> .columnWrapper > p > img)) .footnote { color: #fff; }
+            .page:has(.frontCover):where(:has(> .columnWrapper > p > img)) :is(h1, h2, .footnote) { paint-order: stroke; -webkit-text-stroke: 0.1cm #000; }
+            .page:has(.frontCover):where(:has(> .columnWrapper > p > img)) h1 { -webkit-text-stroke-width: 0.2cm; }
             .block.cover-art { margin-top: 1cm; }
             .block.cover-art img, .block.cover-art .art-missing { display: block; width: 100%; max-height: 13cm; object-fit: cover; }
             .block.chapter-art { margin: 0 0 0.325cm; }
@@ -396,7 +404,8 @@ public static class BookDraftHtml
         }
 
         // Blank, the layer and the themes are written for left-to-right pages; a right-to-left book gets them mirrored (BookRtl), the GM's CSS as written.
-        var sheets = BookDraftThemes.PageCss(layout, homebrewery) + theme.Css(layout) + (edge ? EdgeCss(layout) : string.Empty);
+        var reset = homebrewery && theme.Id == BookDraftThemes.HomebreweryLayout.Id ? BookDraftThemes.Reset : string.Empty;
+        var sheets = reset + BookDraftThemes.PageCss(layout, homebrewery) + theme.Css(layout) + (edge ? EdgeCss(layout) : string.Empty);
         css.Append(layout.Rtl ? BookRtl.Mirror(sheets) : sheets);
         IReadOnlyList<string> warnings = [];
         var custom = string.IsNullOrWhiteSpace(gmCss) ? string.Empty : BookCss.Clean(gmCss, out warnings, web);
