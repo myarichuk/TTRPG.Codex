@@ -2,7 +2,9 @@
 // its markup gets the values Homebrewery's own would have (top, left, width, rotate). Nothing is stored beside the text: what is selected is what the
 // cursor is in, and each gesture is one edit.
 
-const BOXES = new Set(['note', 'descriptive', 'secret', 'quote', 'monster']);
+// What holds the book together, or is only a sign to the theme: it is arranged only when the GM wrote a place in it. Any other block can be, whichever
+// theme or brew it comes from.
+const STRUCTURE = new Set(['chapter', 'entry', 'toc', 'index', 'wide', 'columnSplit', 'page-border', 'properties', 'frontCover', 'insideCover', 'partCover', 'backCover']);
 const PICTURES = new Set(['portrait', 'place', 'spot']);
 // The generator's own picture blocks, which the theme places.
 const FIXED = new Set(['cover-art', 'chapter-art']);
@@ -55,10 +57,13 @@ export function placed(markdown) {
       out.push({ kind: 'mask', name: mask, at, to, block, image: image ? braces(image[0], image[1], end + image.index) : null });
     } else if (stain) out.push({ kind: 'stain', name: stain, at, to, block });
     else if (names.some(n => PICTURES.has(n))) { skip = to; out.push({ kind: 'picture', at, to, block }); }
-    else if (names.some(n => BOXES.has(n)) || list.some(p => PLACE.includes(p[0]))) out.push({ kind: names.includes('note') ? 'note' : 'box', at, to, block });
+    else if (list.some(p => PLACE.includes(p[0])) || !names.some(n => STRUCTURE.has(n)) && alone(text, at, end)) out.push({ kind: names.includes('note') ? 'note' : 'box', at, to, block });
   }
   return out;
 }
+
+// A block, and not some words given a class within a line ("{{color:red so}}"): its opening has its line to itself.
+const alone = (text, at, end) => /(?:^|\n)[ \t]*$/.test(text.slice(Math.max(0, at - 40), at)) && /^(?:}})?[ \t]*(?:\n|$)/.test(text.slice(end, end + 40));
 
 // A picture's braces: where what is in them stands, or where they would be.
 function braces(all, inner, at) {
@@ -83,7 +88,8 @@ export function marked(chapters) {
       for (const item of placed(c.markdown)) {
         const n = MARK + (items.push({ ...item, section: c.section }) - 1);
         const spot = item.block ?? item.image;
-        const cut = item.block ? spot.from + (/^[^,:=\s]*/.exec(c.markdown.slice(spot.from, spot.to))[0].length) : spot.from;
+        // After the block's name; before a block's values when it has none ("{{columns:2").
+        const cut = item.block && spot.list[0]?.[1] === null ? spot.from + (/^[^,:=\s]*/.exec(c.markdown.slice(spot.from, spot.to))[0].length) : spot.from;
         out += c.markdown.slice(from, cut) + (item.block ? (cut > spot.from ? ',' + n : n + ',') : spot.none ? `{${n}}` : spot.list.length ? n + ',' : n);
         from = cut;
       }
@@ -219,7 +225,7 @@ export function arranger(frame, api) {
     const now = find();
     if (now && now.at === dropped) return hide();
     dropped = null;
-    if (!now) return hide();
+    if (!now || !now.el.getClientRects().length || !now.el.offsetWidth && !now.el.offsetHeight) return hide(); // some blocks draw nothing
     if (!sel || sel.at !== now.at || sel.kind !== now.kind) edge = false;
     sel = now;
     const at = part(sel);

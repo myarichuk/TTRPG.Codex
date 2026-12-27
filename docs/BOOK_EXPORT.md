@@ -3437,7 +3437,9 @@ anything else should go to where it is written. The page is a second way to edit
 stored beside the Markdown. What it writes is what Homebrewery reads, so a brew copied back out keeps its places.
 
 - **What can be arranged** (`placed` in `tools/book-editor/src/arrange.js`): stains (`watercolorN`), pictures in a painted edge (`imageMask…`),
-  pictures, notes and boxes. The preview draws the chapters with a class on each (`marked`, `book-at-N`), added inside its own braces and never on a
+  pictures, and any other block with an opening line of its own, whatever its name, so those of a theme or a pasted brew too. What holds the book
+  together (`STRUCTURE`: chapters, entries, contents, covers, wide sections, page borders) only when a place is written in it. Words given a class
+  inside a line are text. The preview draws the chapters with a class on each (`marked`, `book-at-N`), added inside its own braces and never on a
   line of its own, so the drawing is the same and the lines still count (`test-arrange.mjs`). Print and Fit pages never see the class.
 - **What is selected** is what the text's cursor is in; there is no second selection. A click finds the smallest thing under the pointer by its box,
   because stains and masks lie behind the text and take no clicks. The frame and its handles are in the preview's document, in a layer as large as

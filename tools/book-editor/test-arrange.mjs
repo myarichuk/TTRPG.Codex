@@ -21,6 +21,11 @@ assert.equal(value(items[1].image.list, 'height'), '100%');
 assert.equal(value(items[1].block.list, '--offset'), '7cm');
 assert.equal(value(items[6].block.list, 'font-family'), 'Some, Face');
 
+// Any block, whatever its name and theme; not what holds the book together, unless it is placed by hand, and not words given a class in a line.
+const kinds = t => placed(t).map(i => i.kind);
+for (const t of ['{{myframe,blue\nx\n}}', '{{seal}}\n', '{{\nx\n}}', '{{columns:2\nx\n}}', '{{wide,top:1cm\nx\n}}']) assert.deepEqual(kinds(t), ['box'], t);
+for (const t of ['{{wide\nx\n}}', '{{frontCover}}', '{{page-border,vine}}', 'so {{color:red words}} here', '{{footnote PART 1}}']) assert.deepEqual(kinds(t), [], t);
+
 const apply = (t, list) => [...list].sort((a, b) => b.from - a.from).reduce((s, e) => s.slice(0, e.from) + e.insert + s.slice(e.to), t);
 // A value is changed, added or taken out where it stands, and the rest is as it was written.
 let now = apply(text, edits(items[0].block, { left: '120px', rotate: '5deg', height: null }));
@@ -63,5 +68,6 @@ const same = md => {
 };
 assert.equal(same(text), 7);
 // Images and blocks where Markdown nests them.
+same('{{wide,credits\n{{columns:2\nx\n}}\n}}\n\n{{myframe\ny\n}}\n\n{{\nz\n}}');
 same('- a ![x](art:s1)\n- b\n\n| ![y](art:s2) | z |\n|:--|:--|\n| {{note a}} | b |\n\n> ![q](art:s3)\n\n{{note\n{{quote\nWords\n}}\n}}\n\n[![l](art:s4)](#one)\n\n![s](art:s5) {width:80px}\n\n![t](art:s6)\n{width:80px}\n');
 console.log('arrange: ok');

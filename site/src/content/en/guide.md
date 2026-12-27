@@ -406,7 +406,7 @@ The [[ui:Campaign.Book.Cheats.Title]] tab under the panes lists every block: box
 
 ### Arrange things on the page {#book-arrange}
 
-Click a stain, a picture, a note or a box in the pages beside the text. It gets a frame, and the cursor goes to its line.
+Click a stain, a picture, a note or any other box, even one from a brew you pasted, in the pages beside the text. It gets a frame, and the cursor goes to its line.
 
 1. Drag it to move it. The square handle changes its size and the round one turns it (hold Shift for steps of 15 degrees).
 2. The bar under it has more: **[[ui:Campaign.Book.Arrange.Shape]]**, colour and strength for a stain, a copy, and delete. For a picture with a painted edge, choose whether you move the picture or its edge.
