@@ -1,6 +1,6 @@
 """Installs the released app on a GitHub Windows machine the way a person does, and keeps a still of every step.
 windows-install.py <setup.exe> <language: en|he|ru> <out folder>   (pip install pywinauto pillow)
-Writes NN-name.png and steps.json: the still, what is clicked on it, and where."""
+Writes NN-name.jpg and steps.json: the still, what is clicked on it, and where."""
 import ctypes, json, os, re, subprocess, sys, time, traceback
 from pathlib import Path
 
@@ -17,8 +17,8 @@ FORWARD = re.compile(r"next|install|finish|הבא|התקן|התקנה|סיום|�
 
 def snap(name, target=None, click=False):
     time.sleep(0.7)
-    file = f"{len(steps):02}-{name}.png"
-    ImageGrab.grab().save(out / file)
+    file = f"{len(steps):02}-{name}.jpg"
+    ImageGrab.grab().save(out / file, quality=93, subsampling=0)
     box = None
     if target is not None:
         r = target.rectangle()
@@ -62,10 +62,16 @@ def top(cls, backend="win32"):
 
 def main():
     subprocess.run(["powershell", "-c", "(New-Object -ComObject Shell.Application).MinimizeAll()"])
+    # The machine's own message about its paging file is not part of the lesson.
+    for w in Desktop(backend="win32").windows():
+        if w.window_text() == "System Properties": w.close()
+    # 150% scaling, as on most laptops: the windows come out sharp when the video zooms in.
+    print("scaling", ctypes.windll.user32.SystemParametersInfoW(0x009F, 2, 0, 1))
+    time.sleep(4)
     snap("desktop")
     os.startfile(setup)
-    time.sleep(6)
-    snap("opened"); tree("win32"); tree("uia")
+    mode = wait_for(lambda: next((c for c in Desktop(backend="uia").window(title="Select Setup Install Mode").descendants() if c.class_name() == "CCCommandLink"), None), 90, "install mode")
+    click(mode, "for-me")
 
     dialog = wait_for(lambda: top("TSelectLanguageForm"), 60, "language dialog")
     combo = next(c for c in dialog.descendants() if "ComboBox" in c.class_name())

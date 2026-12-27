@@ -6,7 +6,7 @@ on:
     branches: [claude/project-thread-pxw1sv]
     paths: [tools/film/**, .github/workflows/film-install.yml]
 permissions:
-  contents: read
+  contents: write # the stills go back to the branch, beside the script that takes them
 jobs:
   windows:
     runs-on: windows-2025
@@ -32,6 +32,11 @@ jobs:
         shell: bash
         env: { PYTHONIOENCODING: utf-8 }
         run: python tools/film/windows-install.py film-setup/*.exe ${{ matrix.lang }} film
-      - uses: actions/upload-artifact@v4
+      - name: Keep the stills
         if: always()
-        with: { name: 'install-${{ matrix.lang }}', path: film }
+        shell: bash
+        run: |
+          rm -rf tools/film/stills/${{ matrix.lang }} && mkdir -p tools/film/stills && mv film tools/film/stills/${{ matrix.lang }}
+          git config user.name github-actions[bot] && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add tools/film/stills && git commit -m "chore(film): stills of the Windows installation (${{ matrix.lang }})"
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
