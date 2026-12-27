@@ -1497,11 +1497,11 @@
   <data name="Campaign.Book.Template" xml:space="preserve"><value>Layout</value></data>
   <data name="Campaign.Book.Template.Hint" xml:space="preserve"><value>How the chapters are laid out. Your edits move with their entries.</value></data>
   <data name="Campaign.Book.Template.Campaign" xml:space="preserve"><value>Same as campaign ({0})</value></data>
-  <data name="Campaign.Book.Template.Automatic" xml:space="preserve"><value>Automatic ({0})</value></data>
+  <data name="Campaign.Book.Template.Automatic" xml:space="preserve"><value>Automatic ({0}, or {1} once there are chapters)</value></data>
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>World book</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>Reference book</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>Book layout</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>The World book has a chapter for each region (or for each large place, when there is only one region), with its quests, people and lore beside the places they belong to. The Reference book has a chapter for each kind of entry. The One-shot is a short book for a single evening: what is going on, a table of the scenes, then each scene with its people, fights and stat blocks. Each edition can choose its own in the book.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>The World book has a chapter for each region (or for each large place, when there is only one region), with its quests, people and lore beside the places they belong to. The Adventure path follows the chapters you write in the wiki, each with its places, encounters and quests; without chapters it is the World book. The Reference book has a chapter for each kind of entry. The One-shot is a short book for a single evening: what is going on, a table of the scenes, then each scene with its people, fights and stat blocks. Each edition can choose its own in the book.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Book layout saved.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>The book is laid out anew.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>The book is laid out anew. {0, plural, one{One chapter holds} other{# chapters hold}} what you wrote that has no place in this layout.</value></data>
@@ -1527,12 +1527,38 @@
   <data name="Campaign.Book.Thin.FineNamed" xml:space="preserve"><value>It's fine: {0}</value></data>
   <data name="Campaign.Book.Thin.Text" xml:space="preserve"><value>this text</value></data>
   <data name="Campaign.Book.Thin.Reads" xml:space="preserve"><value>It also reads what the book says around it, without the secrets. You review what it writes before it goes in.</value></data>
-  <data name="Campaign.Book.Template.Reshaped" xml:space="preserve"><value>The places in your campaign changed, so the chapters are laid out anew. Your edits moved with their entries.</value></data>
-  <data name="Campaign.Book.Template.ReshapedKept" xml:space="preserve"><value>The places in your campaign changed, so the chapters are laid out anew. Your edits moved with their entries. {0, plural, one{One chapter holds} other{# chapters hold}} what has no place now.</value></data>
+  <data name="Campaign.Book.Template.Reshaped" xml:space="preserve"><value>The places or chapters in your campaign changed, so the chapters are laid out anew. Your edits moved with their entries.</value></data>
+  <data name="Campaign.Book.Template.ReshapedKept" xml:space="preserve"><value>The places or chapters in your campaign changed, so the chapters are laid out anew. Your edits moved with their entries. {0, plural, one{One chapter holds} other{# chapters hold}} what has no place now.</value></data>
   <data name="Campaign.Book.Label.Scenes" xml:space="preserve"><value>Scenes</value></data>
   <data name="Campaign.Book.Label.Glance" xml:space="preserve"><value>The evening at a glance</value></data>
   <data name="Campaign.Book.Label.Where" xml:space="preserve"><value>Where</value></data>
   <data name="Campaign.Book.Label.Who" xml:space="preserve"><value>Who</value></data>
   <data name="Campaign.Book.Label.Credits" xml:space="preserve"><value>Sources</value></data>
   <data name="Campaign.Book.Template.one-shot" xml:space="preserve"><value>One-shot</value></data>
+  <data name="Campaign.Wiki.Kind.Chapter" xml:space="preserve"><value>Chapter</value></data>
+  <data name="Campaign.Wiki.Chapter.Panel" xml:space="preserve"><value>This chapter</value></data>
+  <data name="Campaign.Wiki.Chapter.Hint" xml:space="preserve"><value>Only you see what a chapter holds and where it leads, even after you share the page.</value></data>
+  <data name="Campaign.Wiki.Chapter.Position" xml:space="preserve"><value>Order</value></data>
+  <data name="Campaign.Wiki.Chapter.First" xml:space="preserve"><value>First chapter</value></data>
+  <data name="Campaign.Wiki.Chapter.After" xml:space="preserve"><value>After {0}. {1}</value></data>
+  <data name="Campaign.Wiki.Chapter.Levels" xml:space="preserve"><value>Levels</value></data>
+  <data name="Campaign.Wiki.Chapter.LevelFrom" xml:space="preserve"><value>From level</value></data>
+  <data name="Campaign.Wiki.Chapter.LevelTo" xml:space="preserve"><value>To level</value></data>
+  <data name="Campaign.Wiki.Chapter.Contents" xml:space="preserve"><value>What belongs to it</value></data>
+  <data name="Campaign.Wiki.Chapter.ContentsHint" xml:space="preserve"><value>Places, encounters and quests are printed in this chapter of the book. A place brings what is inside it.</value></data>
+  <data name="Campaign.Wiki.Chapter.Add" xml:space="preserve"><value>Add to the chapter</value></data>
+  <data name="Campaign.Wiki.Chapter.AddPlaceholder" xml:space="preserve"><value>Choose…</value></data>
+  <data name="Campaign.Wiki.Chapter.AddButton" xml:space="preserve"><value>Add</value></data>
+  <data name="Campaign.Wiki.Chapter.Remove" xml:space="preserve"><value>Remove {0} from the chapter</value></data>
+  <data name="Campaign.Wiki.Chapter.Region" xml:space="preserve"><value>All of {0}</value></data>
+  <data name="Campaign.Wiki.Chapter.Also" xml:space="preserve"><value>also in chapter {0}</value></data>
+  <data name="Campaign.Wiki.Chapter.LeadsTo" xml:space="preserve"><value>Leads to</value></data>
+  <data name="Campaign.Wiki.Chapter.LeadsToHint" xml:space="preserve"><value>Pick more than one when the story branches.</value></data>
+  <data name="Campaign.Wiki.Chapter.ComesAfter" xml:space="preserve"><value>Comes after</value></data>
+  <data name="Campaign.Wiki.Chapter.NoOthers" xml:space="preserve"><value>Other chapters you write appear here.</value></data>
+  <data name="Campaign.Wiki.Chapter.Empty" xml:space="preserve"><value>Nothing yet.</value></data>
+  <data name="Campaign.Book.Label.Chapter" xml:space="preserve"><value>Chapter {0}: {1}</value></data>
+  <data name="Campaign.Book.Label.Chapters" xml:space="preserve"><value>Chapters</value></data>
+  <data name="Campaign.Book.Label.ChapterGlance" xml:space="preserve"><value>This chapter at a glance</value></data>
+  <data name="Campaign.Book.Template.adventure" xml:space="preserve"><value>Adventure path</value></data>
 </root>

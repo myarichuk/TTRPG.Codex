@@ -29,14 +29,16 @@ public static partial class BookCompiler
     private static void World(Draft book)
     {
         var (source, labels) = (book.Source, book.Labels);
-        var world = new WorldPlan(book);
-        var regions = source.Regions.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
+        var adventure = source.Template == BookTemplates.Adventure;
+        var world = new WorldPlan(book, adventure ? new ChapterPlan(book) : null);
+        var regions = source.Regions.Where(r => !world.Listed(r)).OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(r => (Region: r, Size: Size(book, sb => Region(book, world, sb, 2, r))))
             .Where(r => r.Size > 0).ToList();
-        var own = (regions.Count == 1 ? regions : regions.Where(r => r.Size >= Slight || r.Region == world.Only).OrderByDescending(r => r.Size).Take(MaxRegionChapters))
+        // The adventure's chapters are the campaign's own: the rest of the world is one chapter after them, to look things up in.
+        var own = (adventure ? [] : regions.Count == 1 ? regions : regions.Where(r => r.Size >= Slight || r.Region == world.Only).OrderByDescending(r => r.Size).Take(MaxRegionChapters))
             .Select(r => r.Region.Id).ToHashSet(StringComparer.Ordinal);
         // A chapter for each region would make a book of one long chapter when there is one region: its large places are the chapters then.
-        var large = (world.Only == null ? [] : world.PlacesUnder(world.Only, null))
+        var large = (adventure || world.Only == null ? [] : world.PlacesUnder(world.Only, null))
             .Select(p => (Place: p, Size: Size(book, sb => PlaceAndAll(book, world, sb, 2, world.Only!, p)))).Where(p => p.Size >= Large).ToList();
         var chapters = (large.Count < 2 ? [] : large.OrderByDescending(p => p.Size).Take(MaxRegionChapters)).Select(p => p.Place.Id).ToHashSet(StringComparer.Ordinal);
         var lore = world.FactsOf(WorldPlan.Nowhere);
@@ -46,7 +48,8 @@ public static partial class BookCompiler
         book.Add("overview", () => labels.Overview, sb =>
         {
             Opening(book, sb);
-            Introduction(book, sb, [.. regions.Select(r => r.Region)]);
+            // The regions the chapters take their places from are the book's too.
+            Introduction(book, sb, adventure ? [.. source.Regions.Where(r => r.Locations.Count > 0).OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)] : [.. regions.Select(r => r.Region)]);
             if (slightStory)
             {
                 book.Group(sb, 2, labels.Chronicle, BookEntryPosition.Group, "overview/chronicle", BookSlots.GroupSubject("overview", "chronicle"));
@@ -60,6 +63,7 @@ public static partial class BookCompiler
             }
         });
 
+        if (world.Chapters is { } plan) Adventure(book, world, plan);
         foreach (var (region, _) in regions.Where(r => own.Contains(r.Region.Id)))
         {
             book.Add(BookSlots.RegionSection(region.Id), () => region.Name, sb => Region(book, world, sb, 2, region, chapters));
@@ -80,7 +84,7 @@ public static partial class BookCompiler
 
         book.Add("pages", () => labels.Pages, sb =>
         {
-            Pages(book, sb, 2, "pages", source.Wiki.Where(p => world.HomeOf(p) == null), page => Lore(book, sb, world.FactsOf(WorldPlan.Key(page))));
+            Pages(book, sb, 2, "pages", source.Wiki.Where(p => world.HomeOf(p) == null && !world.Listed(p)), page => Lore(book, sb, world.FactsOf(WorldPlan.Key(page))));
             Encounters(book, sb, 2, "pages", world.EncountersAt(WorldPlan.Nowhere));
         });
         if (!slightLore) book.Add("lore", () => labels.Lore, sb => Lore(book, sb, lore));
@@ -237,12 +241,16 @@ public static partial class BookCompiler
         /// <summary>The region the book is about, when it is about one (docs/BOOK_EXPORT.md 59).</summary>
         public RegionDocument? Only { get; }
 
+        /// <summary>The campaign's chapters and what each lists, in an Adventure path; what is listed stands there and nowhere else.</summary>
+        public ChapterPlan? Chapters { get; }
+
         /// <summary>The one region of a one-shot, which everything with no place of its own stands in (docs/BOOK_EXPORT.md 60).</summary>
         public RegionDocument? Scene { get; }
 
-        public WorldPlan(Draft book)
+        public WorldPlan(Draft book, ChapterPlan? chapters = null)
         {
             _source = book.Source;
+            Chapters = chapters;
             foreach (var region in _source.Regions)
             {
                 _places[region.Id] = (region, null);
@@ -306,6 +314,8 @@ public static partial class BookCompiler
                 // A page about someone this edition gives another name stays among the pages: beside them it would say who they are.
                 _pageHomes[page.Id] = !string.IsNullOrEmpty(page.PlaceId) && _places.ContainsKey(page.PlaceId) ? page.PlaceId
                     : _source.Audience == BookAudience.Party && !string.IsNullOrEmpty(page.ActorId) ? Nowhere
+                    // A chapter names many places, and is about none of them.
+                    : page.Kind == WikiPageKind.Chapter ? Nowhere
                     : Settled(Key(page)) is { Length: > 0 } home ? home
                     // In a book of one region, what is going on is going on there.
                     : page.Kind is WikiPageKind.Quest or WikiPageKind.Faction && Only != null ? Only.Id
@@ -329,15 +339,23 @@ public static partial class BookCompiler
         public IReadOnlyList<(ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies)> PeopleAt(string home) => [.. _people[home]];
 
         /// <summary>The pages printed at a place or a region's end; its quests and factions are printed first (<see cref="PagesIn"/>).</summary>
-        public IReadOnlyList<WikiPageDocument> PagesAt(string home) => [.. _pages[home].Where(p => p.Kind is not (WikiPageKind.Quest or WikiPageKind.Faction))];
+        public IReadOnlyList<WikiPageDocument> PagesAt(string home) => [.. _pages[home].Where(p => p.Kind is not (WikiPageKind.Quest or WikiPageKind.Faction) && !Listed(p))];
 
         /// <summary>Every page of a region, its places' included.</summary>
         public IEnumerable<WikiPageDocument> PagesIn(RegionDocument region) =>
-            _pages.Where(g => g.Key.Length > 0 && _places[g.Key].Region.Id == region.Id).SelectMany(g => g).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase);
+            _pages.Where(g => g.Key.Length > 0 && _places[g.Key].Region.Id == region.Id).SelectMany(g => g).Where(p => !Listed(p)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase);
 
-        public IReadOnlyList<PreparedEncounterDocument> EncountersAt(string home) => [.. _encounters[home]];
+        public IReadOnlyList<PreparedEncounterDocument> EncountersAt(string home) => [.. _encounters[home].Where(p => !Listed(p))];
 
-        public IEnumerable<LocationDocument> PlacesUnder(RegionDocument region, LocationDocument? place) => _under[(region.Id, place?.Id ?? Nowhere)];
+        /// <summary>The places inside one, or at the top of a region: not those a chapter of an Adventure path lists.</summary>
+        public IEnumerable<LocationDocument> PlacesUnder(RegionDocument region, LocationDocument? place) => _under[(region.Id, place?.Id ?? Nowhere)].Where(p => Chapters?.Holds(WikiChapter.Place(p.Id)) != true);
+
+        /// <summary>Whether it is printed in a chapter of an Adventure path, and so nowhere else.</summary>
+        public bool Listed(RegionDocument region) => Chapters?.Holds(WikiChapter.Place(region.Id)) == true;
+
+        public bool Listed(WikiPageDocument page) => Chapters != null && (Chapters.Pages.Contains(page) || Chapters.Holds(WikiChapter.Page(page.Id)));
+
+        public bool Listed(PreparedEncounterDocument plan) => Chapters?.Holds(WikiChapter.Encounter(plan.Id)) == true;
 
         private string PlaceOf(PreparedEncounterDocument plan) =>
             !string.IsNullOrEmpty(plan.PlaceId) && _places.ContainsKey(plan.PlaceId) ? plan.PlaceId
@@ -385,7 +403,7 @@ public static partial class BookCompiler
 
         // The place it stands in, or null for one straight in the region: also when what it stands in is not in this edition, or when following the
         // parents leads round in a circle.
-        private static LocationDocument? ParentOf(RegionDocument region, LocationDocument place)
+        public static LocationDocument? ParentOf(RegionDocument region, LocationDocument place)
         {
             LocationDocument? Up(LocationDocument p) => string.IsNullOrEmpty(p.ParentId) ? null : region.Locations.FirstOrDefault(l => l.Id == p.ParentId);
             var parent = Up(place);

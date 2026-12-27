@@ -15,11 +15,20 @@ public static class BookTemplates
     /// <summary>A short book for one evening: what is going on, a table of the scenes, then the scenes with their people, fights and stat blocks.</summary>
     public const string OneShot = "one-shot";
 
-    public static readonly IReadOnlyList<string> All = [World, OneShot, Classic];
+    /// <summary>The campaign's own chapters in their order, each with the places, fights and quests it lists; then the world as the World book has it.</summary>
+    public const string Adventure = "adventure";
+
+    public static readonly IReadOnlyList<string> All = [World, Adventure, OneShot, Classic];
 
     /// <summary>A stored or posted name as one of <see cref="All"/>, or null for anything else (nothing chosen, or a template of a newer version).</summary>
     public static string? Known(string? template) => All.FirstOrDefault(t => t == template);
 
-    /// <summary>What a campaign's setting comes to: the template it names, or the World book when it is left automatic.</summary>
-    public static string Resolve(string? campaign) => Known(campaign) ?? World;
+    /// <summary>What a setting comes to: the template it names, or, left automatic, the Adventure path for a campaign with chapters and the World
+    /// book for one without. An Adventure path with no chapters is the World book.</summary>
+    /// <param name="chapters">Whether the edition has a chapter to print: one the party may not read is none in theirs.</param>
+    public static string Resolve(string? setting, bool chapters) => Known(setting) switch
+    {
+        null or Adventure => chapters ? Adventure : World,
+        { } named => named
+    };
 }

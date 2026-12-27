@@ -1486,6 +1486,55 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public async Task AChapterWrittenInTheWiki_IsAChapterOfTheBook()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "bch-dm-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var dm = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
+        async Task WriteAsync(string title, string kind, string body, Func<Task>? more = null)
+        {
+            await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/new");
+            await dm.GetByTestId("wiki-kind-select").SelectOptionAsync(kind);
+            await dm.GetByTestId("wiki-title").FillAsync(title);
+            await dm.Locator("#wiki-body").FillAsync(body);
+            if (more != null) await more();
+            await dm.GetByTestId("wiki-save").ClickAsync();
+            await Assertions.Expect(dm.GetByTestId("wiki-page-title")).ToHaveTextAsync(title);
+        }
+
+        var contents = dm.GetByTestId("chapter-contents").GetByRole(AriaRole.Listitem);
+        await WriteAsync("Silence the Bell", "Quest", "Find who rings it.");
+        await WriteAsync("Low Water", "Chapter", "The tide goes out.");
+        await WriteAsync("The Bell Below", "Chapter", "The bell has rung three nights running.", async () =>
+        {
+            await dm.GetByTestId("chapter-order").SelectOptionAsync("0");
+            await dm.GetByTestId("chapter-level-from").FillAsync("3");
+            await dm.GetByTestId("chapter-level-to").FillAsync("4");
+            await dm.GetByTestId("chapter-add").SelectOptionAsync(new SelectOptionValue { Label = "Silence the Bell" });
+            await dm.GetByTestId("chapter-add-button").ClickAsync();
+            await Assertions.Expect(contents).ToHaveCountAsync(1);
+            // Taken out, the list to choose from has the focus and the quest again.
+            await contents.GetByRole(AriaRole.Button).ClickAsync();
+            await Assertions.Expect(contents).ToHaveCountAsync(0);
+            await Assertions.Expect(dm.GetByTestId("chapter-add")).ToBeFocusedAsync();
+            await dm.GetByTestId("chapter-add").SelectOptionAsync(new SelectOptionValue { Label = "Silence the Bell" });
+            await dm.GetByTestId("chapter-add-button").ClickAsync();
+            await dm.GetByTestId("chapter-leads").GetByLabel("Low Water").CheckAsync();
+        });
+        var view = dm.GetByTestId("chapter-view");
+        await Assertions.Expect(view.GetByTestId("chapter-view-levels")).ToContainTextAsync("3–4");
+        await Assertions.Expect(view.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Silence the Bell", "Low Water"]);
+
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".chapter h1")).ToHaveTextAsync(["Introduction", "Chapter 1: The Bell Below", "Chapter 2: Low Water"]);
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".glance").First).ToContainTextAsync("Silence the Bell");
+    }
+
+    [Fact]
     public async Task ATabThatOnlyLooksAtAChapter_NeverSavesIt_SoAnotherTabsEditIsNotAConflict()
     {
         const string password = "Correct-Horse-1";
