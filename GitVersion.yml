@@ -1,0 +1,7 @@
+# Read by the Release workflow when its version box is empty: the newest v* tag, raised once by the commits since it.
+# feat gives a new minor version, a breaking change (feat!:, or BREAKING CHANGE:) a new major one, anything else a patch.
+calculation:
+  mode: ContinuousDeployment # 2.9.0, not 2.9.0-14, which would be released as a pre-release
+  major-version-bump-message: '^\w+(\([^)]*\))?!:|(?m:^BREAKING CHANGE:)'
+  minor-version-bump-message: '^feat(\([^)]*\))?:'
+  patch-version-bump-message: '^fix(\([^)]*\))?:'

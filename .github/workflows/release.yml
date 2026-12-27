@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g. 1.4.0). Leave empty to let GitVersion pick it.'
+        description: 'Version to release (e.g. 1.4.0). Leave empty for the next one after the newest release (GitVersion.yml).'
         required: false
         default: ''
       prerelease:
@@ -16,9 +16,9 @@ on:
         type: boolean
         default: false
       draft:
-        description: 'Create as a draft (publish it by hand later)'
+        description: 'Create as a draft: neither the release nor the website is public until you publish it by hand'
         type: boolean
-        default: true
+        default: false
   push:
     tags:
       - 'v*.*.*'
@@ -63,7 +63,7 @@ jobs:
         if: inputs.version == ''
         uses: gittools/actions/gitversion/setup@v5.0.0
         with:
-          versionSpec: '6.x'
+          versionSpec: '7.0.x' # the versions setup@v5 accepts: github.com/GitTools/actions, docs/versions.md
 
       - name: Determine version with GitVersion
         if: inputs.version == ''
@@ -73,6 +73,7 @@ jobs:
       - name: Pick the version
         id: pick
         env:
+          GH_TOKEN: ${{ github.token }}
           REQUESTED: ${{ inputs.version }}
           COMPUTED: ${{ steps.gitversion.outputs.semVer }}
         run: |
@@ -87,11 +88,21 @@ jobs:
             echo "::error::The tag '${GITHUB_REF_NAME}' is not 'v${version}', the version being released; the app would look for its systems list under v${version}"
             exit 1
           fi
+          # Publishing a draft by hand pushes its tag, which starts this workflow again for a release that is already out.
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+              echo "$version is already released, nothing to do" >> "$GITHUB_STEP_SUMMARY"
+              exit 0 # no version: the jobs below are skipped
+            fi
+            echo "::error::$version is already released. Give a higher version, or merge something first."
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Releasing $version" >> "$GITHUB_STEP_SUMMARY"
 
   package:
     needs: version
+    if: needs.version.outputs.version != ''
     strategy:
       fail-fast: false
       matrix:
@@ -156,6 +167,7 @@ jobs:
   # app's About page, so withdrawing one means removing one download (overhaul section 6).
   systems:
     needs: version
+    if: needs.version.outputs.version != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
