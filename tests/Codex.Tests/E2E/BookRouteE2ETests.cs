@@ -1535,6 +1535,108 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public async Task AQuestGivenClues_IsAMysteryInTheBook()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "bmy-dm-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var dm = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
+        async Task StartAsync(string title, string kind, string body)
+        {
+            await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/new");
+            await dm.GetByTestId("wiki-kind-select").SelectOptionAsync(kind);
+            await dm.GetByTestId("wiki-title").FillAsync(title);
+            await dm.Locator("#wiki-body").FillAsync(body);
+        }
+
+        await StartAsync("Brother Pike", "Person", "Prays for them.");
+        await dm.GetByTestId("wiki-save").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("wiki-page-title")).ToHaveTextAsync("Brother Pike");
+
+        // The focus goes to each row as it is added, and Enter in one neither saves the page nor leaves it.
+        await StartAsync("The Fifth Diver", "Quest", "Four divers are missing.");
+        await dm.GetByTestId("mystery-toggle").ClickAsync();
+        await dm.GetByTestId("mystery-add-conclusion").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("mystery-conclusion-text")).ToBeFocusedAsync();
+        await dm.Keyboard.TypeAsync("There was a fifth diver");
+        await dm.GetByTestId("mystery-clue-text").FillAsync("Five hooks, four coats");
+        await dm.Keyboard.PressAsync("Enter");
+        await dm.GetByTestId("mystery-clue-where").SelectOptionAsync(new SelectOptionValue { Label = "Brother Pike" });
+        await Assertions.Expect(dm.GetByTestId("mystery-few")).ToContainTextAsync("One clue so far.");
+        await dm.GetByTestId("mystery-add-clue").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("mystery-clue-text").Nth(1)).ToBeFocusedAsync();
+        await dm.GetByTestId("mystery-add-suspect").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("mystery-suspect-who")).ToBeFocusedAsync();
+        await dm.GetByTestId("mystery-suspect-who").SelectOptionAsync(new SelectOptionValue { Label = "Brother Pike" });
+        await dm.GetByTestId("mystery-suspect-truth").FillAsync("Wants the clapper");
+        await dm.GetByTestId("wiki-save").ClickAsync();
+        var view = dm.GetByTestId("mystery-view");
+        await Assertions.Expect(view).ToContainTextAsync("Five hooks, four coats");
+        await Assertions.Expect(view.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Brother Pike", "Brother Pike"]);
+
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");
+        await dm.GetByTestId("book-draft-template").SelectOptionAsync("investigation");
+        var book = dm.FrameLocator("[data-testid=book-draft-preview]");
+        await Assertions.Expect(book.Locator(".chapter h1")).ToHaveTextAsync(["Introduction", "The Fifth Diver", "Compendium"]);
+        await Assertions.Expect(book.Locator(".glance.clues")).ToHaveCountAsync(2);
+        await Assertions.Expect(book.Locator(".note")).ToContainTextAsync("Five hooks, four coats");
+    }
+
+    [Fact]
+    public async Task AFactionGivenPeopleAndTies_OpensTheIntrigue()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "bfa-dm-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var dm = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
+        async Task StartAsync(string title, string kind, string body)
+        {
+            await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/new");
+            await dm.GetByTestId("wiki-kind-select").SelectOptionAsync(kind);
+            await dm.GetByTestId("wiki-title").FillAsync(title);
+            await dm.Locator("#wiki-body").FillAsync(body);
+        }
+
+        foreach (var (title, kind, body) in new[] { ("Brother Pike", "Person", "Prays for them."), ("The Watch", "Faction", "Keeps the peace.") })
+        {
+            await StartAsync(title, kind, body);
+            await dm.GetByTestId("wiki-save").ClickAsync();
+            await Assertions.Expect(dm.GetByTestId("wiki-page-title")).ToHaveTextAsync(title);
+        }
+
+        // The focus goes to each row as it is added, and Enter in one neither saves the page nor leaves it.
+        await StartAsync("Harbour Guild", "Faction", "Runs the docks.");
+        await dm.GetByTestId("faction-toggle").ClickAsync();
+        await dm.GetByLabel("Wants", new PageGetByLabelOptions { Exact = true }).FillAsync("The tolls");
+        await dm.Keyboard.PressAsync("Enter");
+        await dm.GetByTestId("faction-add-person").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("faction-person-who")).ToBeFocusedAsync();
+        await dm.GetByTestId("faction-person-who").SelectOptionAsync(new SelectOptionValue { Label = "Brother Pike" });
+        await dm.GetByTestId("faction-person-role").FillAsync("Chaplain");
+        await dm.GetByTestId("faction-add-tie").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("faction-tie-with")).ToBeFocusedAsync();
+        await dm.GetByTestId("faction-tie-with").SelectOptionAsync(new SelectOptionValue { Label = "The Watch" });
+        await dm.GetByTestId("faction-tie-holds").FillAsync("The forged ledger");
+        await dm.GetByTestId("wiki-save").ClickAsync();
+        var view = dm.GetByTestId("faction-view");
+        await Assertions.Expect(view).ToContainTextAsync("The tolls");
+        await Assertions.Expect(view.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Brother Pike", "The Watch"]);
+
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");
+        await dm.GetByTestId("book-draft-template").SelectOptionAsync("intrigue");
+        var book = dm.FrameLocator("[data-testid=book-draft-preview]");
+        await Assertions.Expect(book.Locator(".chapter h1")).ToHaveTextAsync(["Factions"]);
+        await Assertions.Expect(book.Locator(".glance.clues")).ToHaveCountAsync(2);
+        await Assertions.Expect(book.Locator(".note")).ToContainTextAsync("The forged ledger");
+    }
+
+    [Fact]
     public async Task ATabThatOnlyLooksAtAChapter_NeverSavesIt_SoAnotherTabsEditIsNotAConflict()
     {
         const string password = "Correct-Horse-1";

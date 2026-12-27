@@ -390,7 +390,7 @@ public class BookDraftPdfTests
         Assert.True(off.Count == 0, $"{pageSize} {onTop}: {off.Count} of {theirs.Count} words moved:\n" + string.Join("\n", off.Take(20)));
     }
 
-    /// <summary>Homebrewery's stains and picture masks (docs/BOOK_EXPORT.md 62) print as plain pictures with transparency: cut before printing, with no
+    /// <summary>Homebrewery's stains and picture masks (docs/BOOK_EXPORT.md 63) print as plain pictures with transparency: cut before printing, with no
     /// soft mask over the page (some viewers draw those wrong). A picture at a web address prints from the server's copy, in the size the brew gives.</summary>
     [ChromiumFact]
     public async Task StainsAndMaskedPictures_AreCutIntoPictures_AndAWebPicturePrintsItsCopy()
@@ -504,7 +504,7 @@ public class BookDraftPdfTests
         Assert.DoesNotContain(plain.Fills, f => f.Length == 7 && f[1..3] == f[3..5] && f[3..5] == f[5..7] && f is not "#FFFFFF" and not "#000000" and not "#1F1F1F");
     }
 
-    /// <summary>The Folio theme (63): a chapter's initial is a picture and still a letter, chapters change the border and a page can name its own,
+    /// <summary>The Folio theme (65): a chapter's initial is a picture and still a letter, chapters change the border and a page can name its own,
     /// all four corners stand only where a chapter opens, and a handwritten note tilts by itself unless a rotate is written on it.</summary>
     [ChromiumFact]
     public async Task Folio_KeepsTheInitialAsText_ChangesTheBorder_AndTiltsItsNotes()

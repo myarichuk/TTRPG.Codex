@@ -35,13 +35,17 @@ setting:
   genres: [heist, crime, caper]
   tone: [tense, desperate, daring]
   themes: [ambition and its price, loyalty under pressure, the consequences of success]
+  technology: "left to the campaign; where it says nothing, a city of the early machine age rather than a medieval one"
+  supernatural: "left to the campaign; the rules have room for spirits, rituals and the unquiet dead, always strange and costly"
   factions: [rival criminal crews, the law, guilds and noble houses, secretive cults]
+  places: [a crowded city split into turf, "a guarded vault, manor or warehouse worth robbing", "vice dens, back alleys and docks", the crew's own lair]
+  enemies: [a constable on the take, a city watch captain, a rival crew's enforcer, a gang boss, a cult zealot, a hired killer, a noble's bodyguard, a restless spirit]
   play: [the crew plans a score, the score goes wrong, the fallout is dealt with in downtime]
   notes: Crew types, playbooks, heritages and backgrounds are for each game or campaign to define.
 
 ai:
   creature: foe
-  creatureExamples: [constable, gang boss, thug, informant]
+  creatureExamples: [a constable, a gang boss, a thug, an informant]
   advancementChoices: [an extra special ability, an extra action dot, crew upgrades]
   advancementChanges: [action dots, special abilities, crew tier]
   bookShape: >-
@@ -61,6 +65,26 @@ entityTypes:
   - { type: crew-upgrade, label: Crew upgrade, pluralLabel: Crew upgrades, folder: crew-upgrades, fields: [{ key: cost, label: Upgrade boxes, type: Number }] }
   # Items are the table's own: the SRD gives no item list, so a campaign writes the items its scoundrels carry.
   - { type: item, label: Item, pluralLabel: Items, folder: items, playerFacing: true, fields: [{ key: load, label: Load, type: Number }] }
+  # A kind of foe. The SRD has no stat blocks: what matters about an enemy is its quality and scale against the crew's (rules entries `effect-assessing-factors-*`), what gives
+  # it the upper hand, the harm it does, and a clock when one roll won't settle it. So a foe is those, in words the GM reads while setting position and effect.
+  - type: foe
+    label: Foe
+    pluralLabel: Foes
+    folder: foes
+    description: A kind of enemy, such as a constable or a cult zealot. For one particular person, add them to the cast.
+    actorBlueprint: true
+    playerFacing: false
+    summaryFields: [tier, scale]
+    filterFields: [tier]
+    fields:
+      - { key: tier, label: Tier, type: Number, min: 0, max: 6, description: "The quality of its people and gear, against the crew's Tier: 0 poor, 1 adequate, 2 good, 3 excellent, 4 superior, 5 impeccable, 6 legendary." }
+      - { key: scale, label: Scale, type: Text, description: "How many come at once: 1 or 2 people, a small gang (3-6), a medium gang (12), a large gang (20)." }
+      - { key: clockSize, label: Clock segments, type: Number, min: 0, max: 12, description: "How long it stands: 4 for a complex obstacle, 6 for a more complicated one, 8 for a daunting one. 0 when a single roll deals with it." }
+      - { key: wants, label: Wants, type: Text, description: "What it is after, and what it will not risk." }
+      - { key: edge, label: Edge, type: LongText, description: "What gives it the upper hand: worse position or less effect for the scoundrels, and why." }
+      - { key: weakness, label: Weakness, type: LongText, description: "What gives the scoundrels potency or a better position against it." }
+      - { key: deals, label: Harm it deals, type: Text, description: "A level and a few words: level 2, Cracked Ribs." }
+      - { key: moves, label: Moves, type: Collection, description: "One row for each thing it does when the scoundrels roll badly or hesitate: a name and what happens." }
 
 conditions: [Retired, Dead, Less effect, Reduced dice, Needs help]
 
@@ -251,6 +275,18 @@ sheetKinds:
       - { section: Standing, widgets: [{ widget: values, keys: [tier, turf, hold] }, { widget: track, key: rep }, { widget: track, key: coin }, { widget: members }] }
       - { section: Heat, widgets: [{ widget: track, key: heat }, { widget: track, key: wanted }] }
       - { section: Abilities, widgets: [{ widget: list, key: abilities }, { widget: list, key: upgrades }, { widget: features }] }
+
+  # A foe on the cast: its stat block is the entry's own fields, and the sheet adds the clock the scoundrels fill to beat it.
+  - kind: foe
+    label: Foe
+    role: creature
+    partyMember: false
+    values:
+      - { key: clockSize, label: Clock segments, input: true, default: 0 }
+    tracks:
+      - { key: beaten, label: Clock, max: clockSize, display: boxes }
+    layout:
+      - { section: Condition, widgets: [{ widget: track, key: beaten }, { widget: values, keys: [clockSize] }] }
 
 # State that belongs to the campaign, not to any sheet.
 campaign:

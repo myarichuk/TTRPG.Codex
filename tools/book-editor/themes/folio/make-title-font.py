@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Traces the Folio theme's title face from its owner's lettering (docs/BOOK_EXPORT.md 63).
+"""Traces the Folio theme's title face from its owner's lettering (docs/BOOK_EXPORT.md 65).
 
   python3 make-title-font.py SHEETS
 

@@ -705,7 +705,7 @@
         },
         "actorBlueprint": {
           "type": "boolean",
-          "description": "True when entries of this type describe creatures the DM can drop into an encounter. They are registered as actor blueprints as well as library entries."
+          "description": "True when entries of this type describe creatures the DM can drop into an encounter. They are registered as actor blueprints as well as library entries. A system with no such type gets a plain one from the app (Codex.Rules.Systems.DefaultCreatureType), so every game can have homebrew creatures."
         },
         "hitPointsProperty": {
           "type": [
@@ -1209,7 +1209,7 @@
       "additionalProperties": false
     },
     "SystemSetting": {
-      "description": "What kind of world a system's play assumes, in general terms (`setting:` in system.yaml): genre, tone, the kinds of factions and places it is built for. It is for systems that ship no setting content of their own, or whose rules presume one, so a GM (and the AI features) can homebrew in its spirit. Write genre words, never a published setting's names or text: \"criminal crews in a haunted industrial city\", not the city's name. Every part is optional.",
+      "description": "What kind of world a system's play assumes, in general terms (`setting:` in system.yaml): genre, tone, the kinds of factions and places it is built for. It is for systems that ship no setting content of their own, or whose rules presume one, so a GM (and the AI features) can homebrew in its spirit. A system without a Summary or Enemies still loads, with a load problem that says so. Write genre words, never a published setting's names or text: \"criminal crews in a haunted industrial city\", not the city's name.",
       "type": "object",
       "properties": {
         "summary": {
@@ -1290,6 +1290,17 @@
             ]
           },
           "description": "Kinds of places (\"a crowded port city\", \"slums along the canals\")."
+        },
+        "enemies": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Kinds of enemies, never named ones (\"a constable\", \"a gang enforcer\", \"a security drone\"): what a homebrew creature of this game may be."
         },
         "play": {
           "type": "array",

@@ -111,6 +111,12 @@
     private readonly Dictionary<(string System, string Id, bool Hazard), string> shownNames = new();
     private string shownFor = string.Empty;
 
+    // A system whose packs have no creatures may still have the table's own: read them now, so the panel does not say there are none.
+    protected override async Task OnInitializedAsync()
+    {
+        if (LoadHomebrew != null && !AnyCreature()) homebrew = await LoadHomebrew();
+    }
+
     protected override void OnParametersSet()
     {
         var key = $"{L.Culture.Name}|{SystemId}|{CreatureType}|{HazardType?.Type}";
@@ -145,7 +151,7 @@
 
     private bool Offered(IActorDefinition a) => Campaign == null || ContentRegistry.Active(Campaign) is not { } active || active.Contains(a.PackId);
 
-    private bool AnyCreature() => ContentRegistry.GetActorsBySystem(SystemId).Any(a => !IsHazard(a) && Offered(a));
+    private bool AnyCreature() => homebrew.Count > 0 || ContentRegistry.GetActorsBySystem(SystemId).Any(a => !IsHazard(a) && Offered(a));
 
     // The table's own creatures first, then every registry actor that is not a hazard, from a pack that is on.
     private IEnumerable<IActorDefinition> Creatures() =>

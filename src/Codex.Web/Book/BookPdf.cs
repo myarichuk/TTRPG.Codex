@@ -80,7 +80,7 @@ public sealed record BookPrintLayout(string Script, string Markdown, IReadOnlyDi
     /// <summary>Fit pages: lay the chapters out, write the breaks into their text and return it; nothing is printed.</summary>
     public bool Fit { get; init; }
 
-    /// <summary>The stains and picture masks (<c>wwwroot/lib/book/shapes.json</c>), for a book that uses one (docs/BOOK_EXPORT.md 62).</summary>
+    /// <summary>The stains and picture masks (<c>wwwroot/lib/book/shapes.json</c>), for a book that uses one (docs/BOOK_EXPORT.md 63).</summary>
     public string? Shapes { get; init; }
 }
 

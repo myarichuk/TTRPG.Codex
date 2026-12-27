@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Codex.Core.Book;
 
 /// <summary>
-/// The comment a book opens with when its theme adds something of its own (docs/BOOK_EXPORT.md 63): the theme's additions, as its definition has
+/// The comment a book opens with when its theme adds something of its own (docs/BOOK_EXPORT.md 65): the theme's additions, as its definition has
 /// them (<see cref="BookTheme.Additions"/>), then the blocks and breaks every theme prints. It never prints. It is not part of what the campaign
 /// writes: <see cref="Without"/> takes it off wherever a chapter is compared with the generated text, so deleting it, or writing notes in it, does
 /// not make the page "edited".

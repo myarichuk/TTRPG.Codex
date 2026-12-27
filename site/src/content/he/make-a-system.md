@@ -68,6 +68,23 @@ license:
 
 רק `id` ו-`name` הם חובה. ה-`id` הוא מפתח המערכת: אותיות קטנות, ספרות, `-` או `_`. קמפיינים זוכרים אותו, אז בחרו פעם אחת ואל תשנו לעולם. את `version` צריך לשנות: כשהחוקים משתנים, העלו אותה, ושליט המבוך של כל קמפיין יראה מה השתנה.
 
+## מתארים את העולם ואת האויבים {#world}
+
+כמה שורות על העולם שהחוקים שלכם מניחים. שליטי מבוך קוראים אותן בעמוד ״[[ui:Layout.Nav.About]]״, ותכונות ה-AI מקבלות אותן בכל בקשה, כדי שבמשחק סייברפאנק לא יופיעו קוסמים ופונדקים:
+
+```yaml
+setting:
+  summary: >-
+    Neighbours with more nerve than sense explore the old tunnels under their town, and come back changed, or late.
+  genres: [spooky adventure]
+  tone: [tense, warm]
+  technology: "lanterns, rope and hand tools"
+  places: [flooded galleries, a forgotten station]
+  enemies: [a tunnel robber, a pack of blind rats, a thing that puts out lights]
+```
+
+כתבו סוגים, לא שמות: ״ראש כנופיה״, ולא דמות מעולם שיצא לאור. את `summary` ואת `enemies` כדאי למלא תמיד. בלעדיהם המערכת עובדת, אבל האפליקציה מדווחת על בעיה, כי ל-AI נשאר רק לנחש את הז׳אנר. כשתיאור הקמפיין אומר אחרת, הקמפיין קובע.
+
 ## קובעים אילו רשומות יש {#types}
 
 חבילות מכילות רשומות ספרייה, ו-`entityTypes` קובע אילו סוגים יכולים להיות. ב-Lantern Run יש סוג אחד, הכשרון:
@@ -80,6 +97,8 @@ conditions: [Shaken, Lost]
 ```
 
 `folder` הוא התיקייה בתוך החבילה שבה נמצאות רשומות מהסוג הזה. `playerFacing: true` מאפשר לשחקנים לראות אותן בבוררים שלהם. `conditions` ממלא את בורר המצבים בשולחן החי. סוג אחד יכול גם לציין `campaignConditions: true`. אז הרשומות הביתיות של שליט המבוך מהסוג הזה הופכות למצבים של הקמפיין שלו ומופיעות באותו בורר (כך עושות מערכת SRD ו-Four Degrees בסוג המצב שלהן).
+
+ב-Lantern Run אין סוג ליצורים, ולכן האפליקציה מוסיפה סוג פשוט: שליט המבוך עדיין יכול לכתוב שודד מנהרות, לשמור אותו ב״[[ui:Page.Campaign.Section.Bestiary]]״ ולהוסיף אותו לדמויות. לנתוני משחק משלכם, הוסיפו סוג עם `actorBlueprint: true` והשדות שהמשחק שלכם צריך.
 
 מערכת Forged in the Dark SRD עושה אותו דבר, ולחלק מהסוגים יש שדות נוספים:
 

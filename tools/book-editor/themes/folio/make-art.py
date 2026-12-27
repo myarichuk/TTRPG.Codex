@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the Folio theme's art out of its picture sheets (docs/BOOK_EXPORT.md 63).
+"""Cuts the Folio theme's art out of its picture sheets (docs/BOOK_EXPORT.md 65).
 
   python3 make-art.py SHEETS
 

@@ -85,7 +85,7 @@ public static class BookDraftThemes
         _ => AshenVellumSheet);
 
     /// <summary>
-    /// The general fantasy theme (docs/BOOK_EXPORT.md 63): cream paper and washes, sepia corners that change with the chapter, illuminated initials,
+    /// The general fantasy theme (docs/BOOK_EXPORT.md 65): cream paper and washes, sepia corners that change with the chapter, illuminated initials,
     /// tinted boxes in thin frames, handwritten notes on scraps of paper (<c>Book/Themes/folio.css</c>). Crimson Text, Alegreya Sans,
     /// and for the titles a face traced from lettering made for the theme.
     /// </summary>
@@ -161,7 +161,7 @@ public static class BookDraftThemes
     /// </summary>
     public static string Layer { get; } = Resource("homebrewery-5e.css");
 
-    /// <summary>The reset Homebrewery puts under every brew (docs/BOOK_EXPORT.md 62), for the themes a brew is pasted onto, on the layer: the Homebrewery
+    /// <summary>The reset Homebrewery puts under every brew (docs/BOOK_EXPORT.md 63), for the themes a brew is pasted onto, on the layer: the Homebrewery
     /// layout, and a theme the GM brought in. Plain and Ashen Vellum were drawn on the browser's own margins and keep them.</summary>
     public static string Reset => Resource("homebrewery-reset.css");
 
@@ -249,8 +249,16 @@ public static class BookDraftThemes
             .page table :is(th, td)[align="left"] { text-align: start; }
             .page table :is(th, td)[align="right"] { text-align: end; }
             .page table :is(th, td)[align="center"] { text-align: center; }
-            /* A chapter's border by name (63): a mark, which a theme with borders reads. */
+            /* A chapter's border by name (65): a mark, which a theme with borders reads. */
             .page .page-border, .page p:has(> .page-border:only-child) { display: none; }
+            /* A mystery's clues and suspects (62): the same panel with its columns named. */
+            .page .block.glance.clues { break-inside: auto; }
+            .page .block.secret:has(+ .glance.clues) { column-span: all; }
+            .page .block.glance.clues thead { display: table-header-group; }
+            .page .block.glance.clues tr { break-inside: avoid; }
+            .page .block.glance.clues :is(th, td) { text-align: start; padding-inline-end: 3mm; }
+            /* A note's title stays with what it is the title of (64). */
+            .page .block.note > p:first-child:has(+ ul) { break-after: avoid; }
             /* Licence notices, in every theme (60): there because they must be, and mostly in English, so each paragraph runs its own way. */
             .page .block.small-print { display: block; width: auto; font-size: 6.8pt; line-height: 1.3; }
             .page .block.small-print p { margin: 0 0 1.5mm; text-indent: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }

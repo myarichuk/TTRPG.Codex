@@ -138,7 +138,7 @@ public class BookDraftWeb
 
     public static string IdFor(string campaignId, string edition, string language) => BookDraftDocument.IdFor(campaignId, edition, language) + "/web";
 
-    /// <summary>The copies of the pictures the draft's text names (docs/BOOK_EXPORT.md 62): a document of their own, so drawing the stylesheet
+    /// <summary>The copies of the pictures the draft's text names (docs/BOOK_EXPORT.md 63): a document of their own, so drawing the stylesheet
     /// does not read them.</summary>
     public static string ArtIdFor(string campaignId, string edition, string language) => IdFor(campaignId, edition, language) + "-art";
 
@@ -260,7 +260,7 @@ public partial interface IBookDraftRepository
     /// a web address, not a type a copy is stored as, or too large, and a set that would grow past the draft's bounds, are refused whole.</summary>
     Task<BookDraftSave> SaveWebAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added, IReadOnlySet<string> keep);
 
-    /// <summary>As <see cref="WebAsync"/>, for the pictures the draft's text names (docs/BOOK_EXPORT.md 62).</summary>
+    /// <summary>As <see cref="WebAsync"/>, for the pictures the draft's text names (docs/BOOK_EXPORT.md 63).</summary>
     Task<Codex.Core.Book.BookCssWeb> WebArtAsync(CampaignAccess dm, string edition, string language);
 
     /// <summary>As <see cref="SaveWebAsync"/>, for the pictures the draft's text names. Their addresses are kept as the preview's renderer writes

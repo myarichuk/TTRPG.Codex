@@ -37,6 +37,7 @@ public static class SystemDefinitionLoader
         var folder = Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path)));
         var definition = Parse(yaml, string.IsNullOrEmpty(folder) ? FileName : $"{folder}/{FileName}", unknownKeys);
         LoadTranslations(definition, path);
+        DefaultCreatureType.Translate(definition);
         LoadScripts(definition, path);
         // Compiled code is found only here, beside a system.yaml on the server's disk: Parse alone never loads a DLL.
         if (Path.GetDirectoryName(Path.GetFullPath(path)) is { } directory) Rules.CompiledSuppliers.Resolve(definition, directory);
@@ -151,6 +152,7 @@ public static class SystemDefinitionLoader
         }
 
         FoldExhaustionValue(definition);
+        DefaultCreatureType.AddTo(definition);
         definition.LabelSkillKeys();
 
         if (unknownKeys != null)
@@ -2041,6 +2043,17 @@ public static class SystemDefinitionLoader
     /// <summary>The setting goes into every prompt that writes content, so it is kept short: a brief, not a setting book.</summary>
     public const int SettingTextMax = 1200, SettingItemMax = 160, SettingItemsMax = 20;
 
+    /// <summary>What the system leaves unsaid about its world, as one load problem; null when it says enough. Not an error: a system written before this
+    /// was asked for still loads, and the AI features then go by the campaign's own words.</summary>
+    public static string? SettingProblem(SystemDefinition definition)
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(definition.Setting?.Summary)) missing.Add("summary");
+        if (definition.Setting?.Enemies.Any(e => !string.IsNullOrWhiteSpace(e)) != true) missing.Add("enemies");
+        return missing.Count == 0 ? null
+            : $"does not describe its world (missing: {string.Join(" and ", missing.Select(m => "setting." + m))}), so the AI features can only guess its genre and its enemies from the campaign's own description.";
+    }
+
     private static IEnumerable<string> ValidateSetting(SystemSetting setting)
     {
         foreach (var (name, text) in new[] { ("summary", setting.Summary), ("technology", setting.Technology), ("supernatural", setting.Supernatural), ("notes", setting.Notes) })
@@ -2048,7 +2061,7 @@ public static class SystemDefinitionLoader
             if (text is { Length: > SettingTextMax }) yield return $"setting.{name} is {text.Length} characters; keep it to {SettingTextMax}.";
         }
 
-        foreach (var (name, items) in new[] { ("genres", setting.Genres), ("tone", setting.Tone), ("themes", setting.Themes), ("factions", setting.Factions), ("places", setting.Places), ("play", setting.Play), ("avoid", setting.Avoid) })
+        foreach (var (name, items) in new[] { ("genres", setting.Genres), ("tone", setting.Tone), ("themes", setting.Themes), ("factions", setting.Factions), ("places", setting.Places), ("enemies", setting.Enemies), ("play", setting.Play), ("avoid", setting.Avoid) })
         {
             if (items.Count > SettingItemsMax) yield return $"setting.{name} has {items.Count} items; keep it to {SettingItemsMax}.";
             foreach (var item in items.Where(i => i is { Length: > SettingItemMax }))

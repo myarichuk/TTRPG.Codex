@@ -65,6 +65,23 @@ The first line is a comment, and it is worth keeping. An editor with a YAML lang
 
 Only `id` and `name` are required. The `id` is the system's key: lower-case letters, digits, `-` or `_`. Campaigns remember it, so pick it once and never change it. The `version` is the one to change: when the rules change, raise it, and each campaign's DM is told what is different.
 
+## Describe the world and its enemies {#world}
+
+A few lines on the world your rules assume. DMs read them on the [[ui:Layout.Nav.About]] page, and the AI features get them with every request, so a cyberpunk game does not get wizards and taverns:
+
+```yaml
+setting:
+  summary: >-
+    Neighbours with more nerve than sense explore the old tunnels under their town, and come back changed, or late.
+  genres: [spooky adventure]
+  tone: [tense, warm]
+  technology: "lanterns, rope and hand tools"
+  places: [flooded galleries, a forgotten station]
+  enemies: [a tunnel robber, a pack of blind rats, a thing that puts out lights]
+```
+
+Write kinds, not names: "a gang boss", never one from a published world. `summary` and `enemies` are the two to always fill in. Without them the system still works, but the app reports a problem, because the AI can then only guess the genre. A campaign's own description wins where the two differ.
+
 ## Say what kinds of entry exist {#types}
 
 Packs hold Library entries, and `entityTypes` says which kinds there can be. Lantern Run has one, the talent:
@@ -77,6 +94,8 @@ conditions: [Shaken, Lost]
 ```
 
 `folder` is where entries of that type live inside a pack. `playerFacing: true` lets players see them in their pickers. `conditions` fills the condition picker at the live table. One type may also say `campaignConditions: true`. A GM's homebrew entries of that type then become conditions of their campaign, shown in the same picker (the SRD system and Four Degrees do this for their condition type).
+
+Lantern Run has no type for creatures, so the app adds a plain one: a DM can still write a tunnel robber, keep it in the Bestiary and add it to the cast. For a stat block of your own, add a type with `actorBlueprint: true` and the fields your game uses.
 
 The Forged in the Dark SRD system does the same, with extra fields on some types:
 

@@ -127,7 +127,8 @@
                     {
                         <p class="small-muted wb-reader-gear" data-testid="world-proposal-gear"><LucideIcon IconName="package" Size="14" /> @L["WorldChat.Proposal.Gear", string.Join(", ", current.Gear.Select(GearText))]</p>
                     }
-                    @if (current.SharedWithPlayers && current.Kind != DraftKinds.Bestiary)
+                    @* The campaign's card says it for each value: some are for players, some never. *@
+                    @if (current.SharedWithPlayers && current.Kind != DraftKinds.Bestiary && current.Campaign == null)
                     {
                         <p class="wb-callout wb-callout-warning" data-testid="world-proposal-shared"><LucideIcon IconName="eye" Size="14" /> @L["WorldChat.Proposal.Shared"]</p>
                     }
@@ -185,6 +186,9 @@
                             break;
                         case DraftKinds.Edit when WorldBundle.ParseTarget(current.Target ?? string.Empty, out _) == EditTarget.Sheet:
                             @SheetChange(current)
+                            break;
+                        case DraftKinds.Edit when current.Campaign != null:
+                            @CampaignChanges(current)
                             break;
                         case DraftKinds.Encounter:
                         case DraftKinds.Edit when WorldBundle.ParseTarget(current.Target ?? string.Empty, out _) == EditTarget.Encounter:
@@ -443,7 +447,8 @@
                 if (d.BasedOnName != null) parts.Add(L["WorldChat.Proposal.BasedOn", d.BasedOnName]);
                 break;
             case DraftKinds.Npc when d.Cast:
-                parts.Add(d.Stats is { } stats ? L["WorldChat.Proposal.CastAs", stats.Shown] : L["WorldChat.Proposal.Cast"]);
+                parts.Add(d.Stats is { } stats ? L["WorldChat.Proposal.CastAs", stats.Shown]
+                    : WorldBuilderService.ProposedCreature(proposal, d, Ctx.System) is { Selected: true } proposed ? L["WorldChat.Proposal.CastAs", proposed.Name] : L["WorldChat.Proposal.Cast"]);
                 break;
             case DraftKinds.Encounter:
                 parts.Add(d.PlaceName is { Length: > 0 } where ? L["WorldChat.Proposal.Encounter.Place", where] : L["WorldChat.Proposal.Encounter.NoPlace"]);
@@ -747,6 +752,51 @@
         {
             <h4 class="label-caps mt-2">@L["WorldChat.Proposal.Encounter.Notes"]</h4>
             <div class="rules-text wb-reader-body" data-testid="world-review-body">@((MarkupString)SecretRender.Html(WorldBundleParser.ResolveLinks(d.Body, Proposal!, keepLinks: false), TextFormatting.ToHtml, DmView.From(L)))</div>
+        }
+    };
+
+    // What an edit of the campaign sets, each value under its name with what it replaces, and who reads it.
+    private RenderFragment CampaignChanges(WorldDraft d) => __builder =>
+    {
+        var now = d.BeforeCampaign ?? new CampaignChange();
+        <div data-testid="world-proposal-campaign">
+            @foreach (var (key, after, before, players, markdown) in Rows())
+            {
+                <section class="mt-3">
+                    <h4 class="label-caps mb-1">@L[key]</h4>
+                    <p class="small-muted mb-1"><LucideIcon IconName="@(players ? "eye" : "lock")" Size="14" /> @L[players ? "WorldChat.Proposal.Campaign.PlayersRead" : "WorldChat.Proposal.Campaign.GmOnly"]</p>
+                    @if (markdown)
+                    {
+                        <div class="rules-text" dir="auto">@((MarkupString)TextFormatting.ToHtml(after))</div>
+                    }
+                    else
+                    {
+                        <div class="gm-note-text" dir="auto">@after</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(before))
+                    {
+                        <details open="@(before.Length <= 200)">
+                            <summary class="small-muted">@L["WorldChat.Proposal.Current"]</summary>
+                            <div class="small-muted gm-note-text" dir="auto">@before</div>
+                        </details>
+                    }
+                </section>
+            }
+        </div>
+
+        IEnumerable<(string Key, string After, string Before, bool Players, bool Markdown)> Rows()
+        {
+            string Flat(string text) => WorldBundleParser.ResolveLinks(text, Proposal!, keepLinks: false);
+            string Named(List<string>? all) => string.Join(", ", (all ?? []).Select(x => L[$"Campaign.Direction.{x}"].ToString()));
+            if (d.Campaign!.Tagline is { } tagline) yield return ("Campaign.Settings.Tagline", tagline, now.Tagline ?? string.Empty, true, false);
+            if (d.Campaign.Description is { } description) yield return ("Campaign.Settings.Description", Flat(description), now.Description ?? string.Empty, true, true);
+            if (d.Campaign.WorldNotes is { } notes) yield return ("Campaign.Settings.WorldNotes", Flat(notes), now.WorldNotes ?? string.Empty, false, false);
+            if (d.Campaign.Directions is { } directions) yield return ("Campaign.Settings.Directions", Named(directions), Named(now.Directions), false, false);
+            if (d.Campaign.BookLayout is { } layout)
+            {
+                yield return ("Campaign.Book.Template.Setting", L["Campaign.Book.Template." + layout],
+                    now.BookLayout is { Length: > 0 } was ? L["Campaign.Book.Template." + was] : L["WorldChat.Proposal.Campaign.Automatic"], false, false);
+            }
         }
     };
 

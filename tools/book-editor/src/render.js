@@ -731,7 +731,7 @@ function fitTitle(win, root) {
 }
 
 /**
- * What a theme decorates by (docs/BOOK_EXPORT.md 63), as data on the page: which chapter it is in (`data-chapter`, counted from 1), whether one
+ * What a theme decorates by (docs/BOOK_EXPORT.md 65), as data on the page: which chapter it is in (`data-chapter`, counted from 1), whether one
  * opens at its head (`data-opens`), and the border a `{{page-border,NAME}}` block names, from its page to the chapter's end (`data-border`).
  * Told before the pages are fitted, since a theme may give an opening page more room at its head, and again once chapters share pages.
  */

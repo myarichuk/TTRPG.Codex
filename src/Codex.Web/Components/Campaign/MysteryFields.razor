@@ -1,0 +1,119 @@
+@using Codex.Persistence
+@inject IJSRuntime JS
+
+@* What makes a quest a mystery: what the party must work out, the clues to each part of it, and the suspects. Part of the page's editor, saved with it.
+   The boxes name a form that is not there, so that Enter in one does not save the page and leave it. *@
+<ConfirmDialog @ref="confirm" />
+<details class="mystery" open="@open" data-testid="mystery-fields">
+    <summary data-testid="mystery-toggle"><LucideIcon IconName="search" Size="14" /> @L["Campaign.Wiki.Mystery.Title"]</summary>
+    <p class="field-hint">@L["Campaign.Wiki.Mystery.Hint"]</p>
+
+    @for (var i = 0; i < Mystery.Conclusions.Count; i++)
+    {
+        var (at, conclusion) = (i, Mystery.Conclusions[i]);
+        <fieldset class="mystery-part" @key="conclusion" data-testid="mystery-conclusion">
+            <legend class="field-label">@L["Campaign.Wiki.Mystery.ConclusionNumber", at + 1]</legend>
+            <div class="mystery-line">
+                <input id="mystery-c@(at)" form="@NoForm" class="field-input" maxlength="300" placeholder="@L["Campaign.Wiki.Mystery.ConclusionPlaceholder"]" aria-label="@L["Campaign.Wiki.Mystery.ConclusionNumber", at + 1]"
+                       value="@conclusion.Text" @oninput="e => SetAsync(() => conclusion.Text = Text(e))" data-testid="mystery-conclusion-text" />
+                <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Campaign.Wiki.Mystery.RemoveConclusion", at + 1]" OnClick="() => RemoveAsync(conclusion)" data-testid="mystery-conclusion-remove" />
+            </div>
+            @if (conclusion.Clues.Count > 0)
+            {
+                <ol class="mystery-clues">
+                    @for (var j = 0; j < conclusion.Clues.Count; j++)
+                    {
+                        var (nth, clue) = (j, conclusion.Clues[j]);
+                        <li @key="clue" class="mystery-line" data-testid="mystery-clue">
+                            <input id="mystery-c@(at)-@(nth)" form="@NoForm" class="field-input" maxlength="300" placeholder="@L["Campaign.Wiki.Mystery.CluePlaceholder"]" aria-label="@L["Campaign.Wiki.Mystery.ClueNumber", nth + 1]"
+                                   value="@clue.Text" @oninput="e => SetAsync(() => clue.Text = Text(e))" data-testid="mystery-clue-text" />
+                            @Pick(L["Campaign.Wiki.Mystery.ClueWhere", nth + 1], L["Campaign.Wiki.Mystery.Anywhere"], Things.WithCast, clue.Where, key => clue.Where = key, "mystery-clue-where")
+                            <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Campaign.Wiki.Mystery.RemoveClue", nth + 1]"
+                                         OnClick="() => SetAsync(() => conclusion.Clues.Remove(clue), AddClueId(at))" />
+                        </li>
+                    }
+                </ol>
+            }
+            <div class="mystery-foot">
+                <CodexButton id="@AddClueId(at)" Small="true" Icon="plus" OnClick="@(() => SetAsync(() => conclusion.Clues.Add(new MysteryClue()), $"mystery-c{at}-{conclusion.Clues.Count}"))" data-testid="mystery-add-clue">@L["Campaign.Wiki.Mystery.AddClue"]</CodexButton>
+                <span class="mystery-leads"><span aria-hidden="true">@L["Campaign.Wiki.Chapter.LeadsTo"]</span>
+                    @Pick(L["Campaign.Wiki.Mystery.LeadsTo", at + 1], L["Campaign.Wiki.Mystery.Nowhere"], Things.WithCast, conclusion.LeadsTo, key => conclusion.LeadsTo = key, "mystery-leads")</span>
+            </div>
+            @if (conclusion.Text.Trim().Length > 0 && conclusion.Clues.Count(c => c.Text.Trim().Length > 0) is var clues and < WikiMystery.EnoughClues)
+            {
+                <p class="field-hint mb-0" data-testid="mystery-few"><LucideIcon IconName="info" Size="14" /> @L["Campaign.Wiki.Mystery.Few", clues, WikiMystery.EnoughClues]</p>
+            }
+        </fieldset>
+    }
+    <CodexButton id="mystery-add" Small="true" Icon="plus" OnClick="@(() => SetAsync(() => Mystery.Conclusions.Add(new MysteryConclusion { Clues = [new MysteryClue()] }), $"mystery-c{Mystery.Conclusions.Count}"))" data-testid="mystery-add-conclusion">@L["Campaign.Wiki.Mystery.AddConclusion"]</CodexButton>
+
+    <h4 id="mystery-suspects" class="field-label mystery-suspects">@L["Campaign.Wiki.Mystery.Suspects"]</h4>
+    @if (Things.People.Count == 0 && Mystery.Suspects.Count == 0)
+    {
+        <p class="small-muted mb-0">@L["Campaign.Wiki.Mystery.NoPeople"]</p>
+    }
+    else
+    {
+        <ul class="mystery-clues" aria-labelledby="mystery-suspects">
+            @for (var i = 0; i < Mystery.Suspects.Count; i++)
+            {
+                var (at, suspect) = (i, Mystery.Suspects[i]);
+                <li @key="suspect" class="mystery-line mystery-suspect" data-testid="mystery-suspect">
+                    @Pick(L["Campaign.Wiki.Mystery.SuspectNumber", at + 1], L["Campaign.Wiki.Chapter.AddPlaceholder"], Things.People, suspect.Who, key => suspect.Who = key, "mystery-suspect-who", $"mystery-s{at}")
+                    <input form="@NoForm" class="field-input" maxlength="300" placeholder="@L["Campaign.Wiki.Mystery.Says"]" aria-label="@L["Campaign.Wiki.Mystery.SuspectSays", at + 1]"
+                           value="@suspect.Says" @oninput="e => SetAsync(() => suspect.Says = Text(e))" data-testid="mystery-suspect-says" />
+                    <input form="@NoForm" class="field-input" maxlength="300" placeholder="@L["Campaign.Wiki.Mystery.Truth"]" aria-label="@L["Campaign.Wiki.Mystery.SuspectTruth", at + 1]"
+                           value="@suspect.Truth" @oninput="e => SetAsync(() => suspect.Truth = Text(e))" data-testid="mystery-suspect-truth" />
+                    <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Campaign.Wiki.Mystery.RemoveSuspect", at + 1]" OnClick="@(() => SetAsync(() => Mystery.Suspects.Remove(suspect), "mystery-add-suspect"))" />
+                </li>
+            }
+        </ul>
+        <CodexButton id="mystery-add-suspect" Small="true" Icon="plus" OnClick="@(() => SetAsync(() => Mystery.Suspects.Add(new MysterySuspect()), $"mystery-s{Mystery.Suspects.Count}"))" data-testid="mystery-add-suspect">@L["Campaign.Wiki.Mystery.AddSuspect"]</CodexButton>
+    }
+</details>
+
+@code {
+    private const string NoForm = "mystery-no-form";
+
+    /// <summary>What is edited, in place.</summary>
+    [Parameter, EditorRequired] public WikiMystery Mystery { get; set; } = null!;
+    [Parameter, EditorRequired] public ChapterThings Things { get; set; } = null!;
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private ConfirmDialog confirm = null!;
+    private bool open;
+    // Where the focus goes once the row that was added, or the one after the row that is gone, is drawn.
+    private string? focus;
+
+    protected override void OnInitialized() => open = Mystery.Tidied() != null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focus is not { } id) return;
+        focus = null;
+        await JS.InvokeVoidAsync("codex.focus", id);
+    }
+
+    private static string AddClueId(int conclusion) => $"mystery-c{conclusion}-add";
+
+    private static string Text(ChangeEventArgs e) => e.Value as string ?? string.Empty;
+
+    private async Task RemoveAsync(MysteryConclusion conclusion)
+    {
+        if (conclusion.Clues.Any(c => c.Text.Trim().Length > 0)
+            && !await confirm.ShowAsync(L["Campaign.Wiki.Mystery.RemoveTitle"], L["Campaign.Wiki.Mystery.RemoveBody"], L["Campaign.Wiki.Mystery.RemoveConfirm"], isDestructive: true)) return;
+        await SetAsync(() => Mystery.Conclusions.Remove(conclusion), "mystery-add");
+    }
+
+    private Task SetAsync(Action change, string? then = null)
+    {
+        change();
+        focus = then;
+        // It was open for that to happen; without this, drawing the first row would leave the attribute as it was.
+        open = true;
+        return Changed.InvokeAsync();
+    }
+
+    private RenderFragment Pick(string label, string none, IReadOnlyList<(string Label, IReadOnlyList<(ChapterThing Thing, string Shown)> Things)> groups, string chosen, Action<string> set, string testId, string? id = null) =>
+        @<ThingPick Id="@id" Label="@label" None="@none" Groups="groups" Things="Things" Chosen="@chosen" OnPick="key => SetAsync(() => set(key))" TestId="@testId" />;
+}

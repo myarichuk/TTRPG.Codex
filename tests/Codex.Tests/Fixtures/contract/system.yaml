@@ -6,6 +6,7 @@
 id: ref-contract
 name: Supplier contract (test fixture)
 version: 0.1.0
+setting: { summary: A test world., enemies: [a rival] }
 license:
   name: CC0-1.0
   attribution: Test fixture released to the public domain by the TTRPG.Codex project.

@@ -56,6 +56,22 @@ actorFields:
   - { key: darkvision,       label: Darkvision (feet),  type: Number,  defaultValue: 0, category: Combat, description: "Copied from your lineage when you choose it." }
   - { key: notes,            label: Notes,              type: LongText, category: Notes }
 
+# The kind of world the rules assume, for the AI features and for a GM homebrewing. A campaign's own description wins where it differs.
+setting:
+  summary: >-
+    Heroes of many peoples cross a perilous land of deep woods, old roads and older ruins, where folk tales tend to be true and every
+    victory leaves something darker behind it.
+  genres: [heroic fantasy, dark folklore]
+  tone: [adventurous, eerie, hard-won]
+  themes: [courage in dark places, bargains and their price, what the wild remembers]
+  technology: "medieval to renaissance: steel, sail and stone, with a few odd clockwork devices"
+  supernatural: "common and often perilous: spells, spirits, gods, curses and bargains"
+  factions: [free cities and rival crowns, temples and secret circles, trading houses, outlaws and cults]
+  places: [crossroads towns and river cities, haunted forests, ruins under the hills, borderlands no crown holds]
+  enemies: [bandit leaders and hired blades, cultists and what they call up, beasts out of folk tales, restless dead, fey and fiends who bargain]
+  play: [the party explores, talks and fights its way through an adventure, luck turns a failure into a second chance]
+  notes: The rules name no world of their own. A campaign may be set anywhere, and what it says about itself comes first.
+
 # What AI prompts call this system's things. Prompts carry no game's words of their own; they take them from here.
 ai:
   creature: monster

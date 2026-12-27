@@ -639,7 +639,7 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
         Assert.Null(await session.LoadAsync<BookDraftWeb>(BookDraftWeb.IdFor(id, "party", "en")));
     }
 
-    /// <summary>The pictures the text names by web address (docs/BOOK_EXPORT.md 62) are kept with the draft, apart from the stylesheet's copies, and
+    /// <summary>The pictures the text names by web address (docs/BOOK_EXPORT.md 63) are kept with the draft, apart from the stylesheet's copies, and
     /// come with the edition's pictures, under the address as the renderer wrote it.</summary>
     [Fact]
     public async Task TheTextsWebPictures_AreKeptWithTheDraft_AndComeWithItsPictures()
