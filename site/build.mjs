@@ -2,14 +2,15 @@
 // Builds the website into site/dist: a plain static site for GitHub Pages.
 //
 //   src/content/<lang>/site.json   chrome and the home page (every language has the same shape)
-//   src/content/<lang>/<page>.md   long-form pages (install, guide, make-a-system) with a small front matter
+//   src/content/<lang>/<page>.md   long-form pages (install, guide and the pages under it, make-a-system) with a small front matter
 //   the newest release              the cards of the game systems page (tools/release.mjs)
 //   src/assets/                    CSS, JS, fonts, screenshots (copied as they are)
 //
 // Markdown extras: `[[ui:Some.Key]]` prints a button or menu name exactly as the app shows it in that
 // language (read from the app's .resx files; an unknown key fails the build), `![caption](shot:name)`
 // places a screenshot in that language, `> [!NOTE]` / `[!TIP]` / `[!WARNING]` make callouts, and a
-// heading ending in `{#id}` gets a stable id that is the same in every language.
+// heading ending in `{#id}` gets a stable id that is the same in every language. `[text](#id)` finds the id on
+// this page or on any page of the guide, and `[text](/install/#id)` is a page of the site in the same language.
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,9 @@ const DIST = join(here, 'dist');
 const REPO = 'https://github.com/myarichuk/TTRPG.Codex';
 const SITE_URL = (process.env.SITE_URL || 'https://myarichuk.github.io/TTRPG.Codex/').replace(/\/?$/, '/');
 const LANGS = ['en', 'ru', 'he'];
-const DOCS = ['install', 'guide', 'make-a-system'];
+// The guide's pages, in reading order. The first is its front page; the others live under it.
+const GUIDE = ['guide', ...['first-session', 'join', 'characters', 'world', 'library', 'encounters', 'table', 'book', 'ai', 'settings', 'server'].map((p) => `guide/${p}`)];
+const DOCS = ['install', ...GUIDE, 'make-a-system'];
 // Code is coloured here, at build time (highlight.js, pinned in package.json); the page ships no script for it.
 hljs.registerLanguage('yaml', hljsYaml);
 hljs.registerLanguage('bash', hljsBash);
@@ -108,10 +111,25 @@ const depth = (dir) => (dir ? dir.split('/').filter(Boolean).length : 0);
 const rootOf = (dir) => '../'.repeat(depth(dir));
 const link = (fromDir, toDir) => (rootOf(fromDir) + toDir) || './';
 
+// Where each section of the guide lives, so a link needs only its id. A page's own name (#book) is its top.
+const guideIds = new Map(GUIDE.slice(1).map((d) => [d.slice('guide/'.length), { slug: d, hash: '' }]));
+for (const d of GUIDE) for (const id of idsOf(content.en.docs[d].body).split(',').filter(Boolean)) {
+  if (guideIds.has(id) && !(guideIds.get(id).slug === d)) fail(`${d}.md: the id "${id}" is already used by ${guideIds.get(id).slug}`);
+  guideIds.set(id, { slug: d, hash: `#${id}` });
+}
+function hrefFor(href, lang, slug) {
+  const dir = dirOf(lang, slug);
+  if (href.startsWith('/')) { const [path, hash] = href.slice(1).split('#'); return link(dir, dirOf(lang, path.replace(/\/$/, ''))) + (hash ? `#${hash}` : ''); }
+  if (!href.startsWith('#') || !GUIDE.includes(slug)) return href;
+  const to = guideIds.get(href.slice(1));
+  if (!to) { fail(`${lang}/${slug}.md: no section "${href}" in the guide`); return href; }
+  return to.slug === slug ? to.hash || '#main' : link(dir, dirOf(lang, to.slug)) + to.hash;
+}
+
 // ---- markdown -----------------------------------------------------------------------------------
-function markdownFor(lang, pageDir) {
+function markdownFor(lang, slug) {
   const { t, ui } = content[lang];
-  const root = rootOf(pageDir);
+  const root = rootOf(dirOf(lang, slug));
   let toc = [];
 
   const shotFigure = (name, caption) => {
@@ -176,7 +194,7 @@ function markdownFor(lang, pageDir) {
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens);
         const external = /^https?:/.test(href);
-        return `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ''}${external ? ' rel="noopener"' : ''}>${text}</a>`;
+        return `<a href="${esc(hrefFor(href, lang, slug))}"${title ? ` title="${esc(title)}"` : ''}${external ? ' rel="noopener"' : ''}>${text}</a>`;
       },
     },
   });
@@ -243,7 +261,7 @@ ${slug === '' ? banners : ''}
 <div class="wrap header-row">
 <a class="brand" href="${link(dir, dirOf(lang, ''))}" aria-label="TTRPG.Codex — ${esc(t.nav.home)}"><img src="${root}assets/icon.svg" alt="" width="36" height="36"><span class="brand-name">TTRPG.Codex</span></a>
 <nav class="nav" id="site-nav" aria-label="${esc(t.nav.label)}">
-${navItems.map(([s, key, label]) => `<a href="${link(dir, dirOf(lang, s))}"${page === key ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('\n')}
+${navItems.map(([s, key, label]) => `<a href="${link(dir, dirOf(lang, s))}"${page === key ? ' aria-current="page"' : slug.startsWith(`${key}/`) ? ' aria-current="true"' : ''}>${esc(label)}</a>`).join('\n')}
 <a href="${REPO}" rel="noopener">${esc(t.nav.github)}</a>
 </nav>
 <div class="tools">
@@ -421,26 +439,50 @@ function systemsPage(lang) {
 }
 
 // ---- documentation pages ------------------------------------------------------------------------
+const rendered = new Map();
+const render = (lang, slug) => {
+  const key = `${lang}/${slug}`;
+  if (!rendered.has(key)) rendered.set(key, markdownFor(lang, slug).render(content[lang].docs[slug].body));
+  return rendered.get(key);
+};
+
 function docPage(lang, slug) {
   const { t, docs } = content[lang];
   const dir = dirOf(lang, slug);
-  const { meta, body } = docs[slug];
-  const { html, toc } = markdownFor(lang, dir).render(body);
-  const tocHtml = (cls) => `<ol>${toc.map((h) => `<li${h.level === 3 ? ' class="sub"' : ''}><a href="#${h.id}">${h.text}</a></li>`).join('')}</ol>`;
-  const order = DOCS;
-  const i = order.indexOf(slug);
-  const neighbour = (j, label, cls) => (order[j] ? `<a href="${link(dir, dirOf(lang, order[j]))}"${cls}><small>${esc(label)}</small>${esc(docs[order[j]].meta.title)}</a>` : '<span></span>');
+  const { meta } = docs[slug];
+  const { html, toc } = render(lang, slug);
+  const inGuide = GUIDE.includes(slug);
+  const sections = `<ol>${toc.map((h) => `<li${h.level === 3 ? ' class="sub"' : ''}><a href="#${h.id}">${h.text}</a></li>`).join('')}</ol>`;
+  // Inside the guide the sidebar lists its pages, with the open one's sections under it.
+  const pages = `<ol class="pages">${GUIDE.map((d) => `<li${d === slug ? ' class="open"' : ''}><a href="${link(dir, dirOf(lang, d))}"${d === slug ? ' aria-current="page"' : ''}>${esc(docs[d].meta.title)}</a>${d === slug && toc.length ? sections : ''}</li>`).join('')}</ol>`;
+  const search = (id) => `<form class="search" role="search" hidden data-search="${link(dir, '')}assets/search/${lang}.json" data-base="${link(dir, dirOf(lang, ''))}" data-none="${esc(t.ui.searchNone)}" data-found="${esc(t.ui.searchFound)}"><label for="${id}">${esc(t.ui.search)}</label><input id="${id}" type="search" autocomplete="off" spellcheck="false"><p class="visually-hidden" role="status"></p><ul></ul></form>`;
+  const i = DOCS.indexOf(slug);
+  const neighbour = (d, label) => (d ? `<a href="${link(dir, dirOf(lang, d))}"><small>${esc(label)}</small>${esc(docs[d].meta.title)}</a>` : '<span></span>');
+  const label = inGuide ? t.nav.guide : t.ui.toc;
+  // Links to the time when the guide was one page (guide/#table) go on to the page that holds the section now.
+  const moved = slug === 'guide' ? ` data-moved="${esc(JSON.stringify(Object.fromEntries([...guideIds].filter(([, to]) => to.slug !== 'guide').map(([id, to]) => [id, link(dir, dirOf(lang, to.slug)) + to.hash]))))}"` : '';
   const bodyHtml = `${docHead(lang, slug, meta.title, meta.lead)}
-<div class="wrap doc-layout">
-<aside class="toc" aria-label="${esc(t.ui.toc)}"><h2>${esc(t.ui.toc)}</h2>${tocHtml()}</aside>
+<div class="wrap doc-layout"${moved}>
+<aside class="toc" aria-label="${esc(label)}">${inGuide ? search('search') : ''}<h2>${esc(label)}</h2>${inGuide ? pages : sections}</aside>
 <article class="prose">
-<details class="toc-mobile"><summary>${esc(t.ui.toc)}</summary>${tocHtml()}</details>
+${inGuide ? `<div class="search-mobile">${search('search-mobile')}</div>` : ''}
+<details class="toc-mobile"><summary>${esc(label)}</summary>${inGuide ? pages : sections}</details>
 ${html}
-<div class="doc-nav">${neighbour(i - 1, t.ui.previous)}${neighbour(i + 1, t.ui.next)}</div>
+<div class="doc-nav">${neighbour(DOCS[i - 1], t.ui.previous)}${neighbour(DOCS[i + 1], t.ui.next)}</div>
 <p class="muted" style="margin-block-start:2rem"><a href="${REPO}/edit/main/site/src/content/${lang}/${slug}.md" rel="noopener">${esc(t.ui.edit)}</a></p>
 </article>
 </div>`;
   return shell({ lang, slug, title: `${meta.title} — TTRPG.Codex`, description: meta.description, body: bodyHtml });
+}
+
+// What the search box reads: one entry for each section of every long page, as [page, heading, address, text].
+function searchIndex(lang) {
+  const plain = (html) => html.replace(/<figure[\s\S]*?<\/figure>|<button[\s\S]*?<\/button>/g, ' ').replace(/<\/?(?:span|strong|em|a|code|bdi)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  return DOCS.flatMap((d) => render(lang, d).html.split(/(?=<h[23] id=")/).map((part) => {
+    const h = /^<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/.exec(part);
+    return [content[lang].docs[d].meta.title, h ? plain(h[2]) : '', dirOf('en', d) + (h ? `#${h[1]}` : ''), plain(h ? part.slice(h[0].length) : part)];
+  }));
 }
 
 // ---- write --------------------------------------------------------------------------------------
@@ -454,6 +496,7 @@ for (const lang of LANGS) {
   urls.push('');
   await write(`${dirOf(lang, 'systems')}index.html`, systemsPage(lang));
   for (const slug of DOCS) await write(`${dirOf(lang, slug)}index.html`, docPage(lang, slug));
+  await write(`assets/search/${lang}.json`, JSON.stringify(searchIndex(lang)));
 }
 const slugs = ['', 'systems', ...DOCS];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

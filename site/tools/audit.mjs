@@ -6,7 +6,8 @@
 import { chromium } from 'playwright';
 
 const base = (process.argv[2] ?? 'http://localhost:4173').replace(/\/$/, '');
-const pages = ['', 'install', 'guide', 'systems', 'make-a-system'];
+const pages = ['', 'install', 'guide', 'systems', 'make-a-system',
+  ...['first-session', 'join', 'characters', 'world', 'library', 'encounters', 'table', 'book', 'ai', 'settings', 'server'].map((p) => `guide/${p}`)];
 const langs = ['', 'ru', 'he'];
 const widths = [[390, 844], [768, 1024], [1440, 900]];
 const problems = [];
@@ -68,6 +69,20 @@ for (const lang of langs) {
   await page.goto(at('install'), { waitUntil: 'networkidle' });
   await page.locator('[data-copy]').first().click();
   if (!(await page.locator('[data-copy][data-done]').count())) { /* clipboard may be blocked headless; not a failure */ }
+
+  // the guide's search finds a section by its own heading, and says so when there is nothing
+  await page.goto(at('guide'), { waitUntil: 'networkidle' });
+  const heading = (await page.locator('#overview').textContent()).trim();
+  await page.fill('#search', heading);
+  if (!(await page.locator('.toc .search li a').first().waitFor({ timeout: 5000 }).then(() => true, () => false))) problems.push(`/${lang}: search did not find "${heading}"`);
+  await page.fill('#search', 'zzzzqq');
+  if (!(await page.locator('.toc .search [role="status"]').textContent())?.trim()) problems.push(`/${lang}: search says nothing when nothing is found`);
+  // an old link into the one-page guide goes on to the section's own page
+  await page.goto(`${at('guide')}#sheet`, { waitUntil: 'networkidle' });
+  await page.waitForURL(/guide\/characters\/#sheet$/, { timeout: 5000 }).catch(() => {});
+  if (!/guide\/characters\/#sheet$/.test(page.url())) problems.push(`/${lang}: guide/#sheet stayed at ${page.url()}`);
+
+  await page.goto(at('install'), { waitUntil: 'networkidle' });
   const dirAttr = await page.evaluate(() => document.documentElement.dir);
   if ((lang === 'he') !== (dirAttr === 'rtl')) problems.push(`/${lang}: wrong direction ${dirAttr}`);
   await ctx.close();

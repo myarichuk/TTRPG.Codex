@@ -1,3 +1,4 @@
+@using System.Globalization
 @using Microsoft.AspNetCore.Components.Authorization
 @using Codex.Runtime
 @inject IJSRuntime JS
@@ -37,6 +38,9 @@
     @* Wide screens show language, theme and sign-out in the header; narrow ones fold them into one menu. *@
     <div class="header-actions">
         <div class="header-wide">
+            <a href="@GuideUrl" target="_blank" rel="noopener" class="icon-btn" aria-label="@L["Layout.Guide.Label"]" title="@L["Layout.Guide.Label"]">
+                <LucideIcon IconName="help-circle" Size="18" />
+            </a>
             <LanguagePicker Dropdown="true" />
             <button type="button" class="icon-btn theme-toggle" @onclick="ToggleThemeAsync"
                     aria-label="@ThemeAction" title="@(theme == "dark" ? L["Layout.Theme.Parchment"] : L["Layout.Theme.Dark"])">
@@ -71,6 +75,9 @@
             <summary class="icon-btn" aria-label="@L["Layout.Menu"]"><LucideIcon IconName="menu" Size="20" /></summary>
             <div class="popover-panel menu-panel">
                 <LanguagePicker />
+                <a href="@GuideUrl" target="_blank" rel="noopener" class="menu-item" aria-label="@L["Layout.Guide.Label"]">
+                    <LucideIcon IconName="help-circle" Size="18" /><span>@L["Layout.Guide"]</span>
+                </a>
                 <button type="button" class="menu-item" @onclick="ToggleThemeAsync">
                     <LucideIcon IconName="@ThemeIcon" Size="18" /><span>@ThemeAction</span>
                 </button>
@@ -89,6 +96,11 @@
 
 @code {
     private string theme = "dark";
+
+    // The website's guide, in the reader's language (site/ builds English at the root).
+    private static string GuideUrl => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "he" or "ru"
+        ? $"https://myarichuk.github.io/TTRPG.Codex/{CultureInfo.CurrentUICulture.TwoLetterISOLanguageName}/guide/"
+        : "https://myarichuk.github.io/TTRPG.Codex/guide/";
 
     private string ThemeIcon => theme == "dark" ? "sun" : "moon";
 

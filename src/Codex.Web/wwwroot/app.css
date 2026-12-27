@@ -539,7 +539,7 @@ hr { border-color: var(--border); opacity: 1; }
 .menu-panel .lang-picker { padding-bottom: var(--space-2); margin-bottom: var(--space-2); border-bottom: 1px solid var(--rule); }
 .menu-item {
     display: flex; align-items: center; gap: var(--space-5); width: 100%; min-height: 44px; padding: 0 var(--space-6);
-    background: none; border: 0; border-radius: var(--radius-sm); color: var(--text-2); font: inherit; text-align: start; cursor: pointer;
+    background: none; border: 0; border-radius: var(--radius-sm); color: var(--text-2); font: inherit; text-align: start; cursor: pointer; text-decoration: none;
 }
 .menu-item:hover { background: var(--surface-2); color: var(--text); }
 .menu-panel form { margin: 0; }

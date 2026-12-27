@@ -9,6 +9,8 @@
   <data name="Layout.Nav.Campaigns" xml:space="preserve"><value>קמפיינים</value></data>
   <data name="Layout.Nav.Library" xml:space="preserve"><value>ספרייה</value></data>
   <data name="Layout.Nav.About" xml:space="preserve"><value>אודות ורישיונות</value></data>
+  <data name="Layout.Guide" xml:space="preserve"><value>מדריך</value></data>
+  <data name="Layout.Guide.Label" xml:space="preserve"><value>המדריך באתר (נפתח בלשונית חדשה)</value></data>
   <data name="Layout.Theme.ToParchment" xml:space="preserve"><value>מעבר לעיצוב קלף</value></data>
   <data name="Layout.Theme.ToDark" xml:space="preserve"><value>מעבר לעיצוב כהה</value></data>
   <data name="Layout.Theme.Parchment" xml:space="preserve"><value>עיצוב קלף</value></data>

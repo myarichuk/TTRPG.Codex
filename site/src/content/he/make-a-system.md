@@ -29,7 +29,7 @@ description: מדריך למפתחים לכתיבת מערכת משחק ב-TTRPG
 - מערכת Four Degrees: `content/systems/four-degrees/system.yaml`, עם סקריפט קטן ומבודד, `rules.js`, לחוקים שנתונים לא יכולים לבטא
 - מערכת Black Flag Reference Document: `content/systems/bfrd/system.yaml`, מערכת d20 שדומה לראשונה, עם משאב משלה, מזל
 
-הגרסה של האפליקציה כוללת את הראשונה. שלוש האחרות יוצאות לצדה, ומנהל השרת מתקין אותן מתוך האפליקציה ([מערכות משחק נוספות](../install/#systems)). מערכת משלכם נכנסת מקובץ zip (ראו [״טוענים באפליקציה״](#load)).
+הגרסה של האפליקציה כוללת את הראשונה. שלוש האחרות יוצאות לצדה, ומנהל השרת מתקין אותן מתוך האפליקציה ([מערכות משחק נוספות](/install/#systems)). מערכת משלכם נכנסת מקובץ zip (ראו [״טוענים באפליקציה״](#load)).
 
 הקטעים שלהלן לקוחים מהן כשזה מתאים, וממשחק קטן ומומצא בשם **Lantern Run** שאנחנו בונים יחד.
 
@@ -534,5 +534,5 @@ dotnet run --project tools/Codex.SystemCheck -- \
 
 - [המפרט המלא של `system.yaml`](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/SYSTEM_YAML_REFERENCE.md), כל מפתח וסוג.
 - [מערכות וחבילות תוכן](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md), פורמט החבילה ואיך עובדות הטעינה והגרסאות.
-- שלוש המערכות שלמעלה, שמשתמשות כמעט בכל מה שתואר כאן.
+- המערכות שלמעלה, שמשתמשות כמעט בכל מה שתואר כאן.
 - [דיווח חדש](https://github.com/myarichuk/TTRPG.Codex/issues) אם חוק שאתם רוצים אי אפשר לכתוב לא כנתונים ולא כסקריפט קטן.

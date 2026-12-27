@@ -9,6 +9,8 @@
   <data name="Layout.Nav.Campaigns" xml:space="preserve"><value>Кампании</value></data>
   <data name="Layout.Nav.Library" xml:space="preserve"><value>Библиотека</value></data>
   <data name="Layout.Nav.About" xml:space="preserve"><value>О проекте и лицензии</value></data>
+  <data name="Layout.Guide" xml:space="preserve"><value>Руководство</value></data>
+  <data name="Layout.Guide.Label" xml:space="preserve"><value>Руководство на сайте (откроется в новой вкладке)</value></data>
   <data name="Layout.Theme.ToParchment" xml:space="preserve"><value>Переключить на тему «пергамент»</value></data>
   <data name="Layout.Theme.ToDark" xml:space="preserve"><value>Переключить на тёмную тему</value></data>
   <data name="Layout.Theme.Parchment" xml:space="preserve"><value>Тема «пергамент»</value></data>

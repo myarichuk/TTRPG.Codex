@@ -1,0 +1,53 @@
+---
+title: The Library and homebrew
+lead: Look up the rules, and add creatures, spells and items of your own.
+description: The TTRPG.Codex Library: the rules reference, homebrew of your own, content packs, player requests and campaign conditions.
+---
+
+[[ui:Page.Campaign.Section.Library]] is your rules reference: classes, subclasses, species, backgrounds, feats, spells, creatures, conditions, languages, equipment, magic items and a rules glossary. Search by name, tag or text, and filter by type.
+
+![The Library showing creatures, with a creature's entry open on the right.](shot:library)
+
+The GM can extend it:
+
+- [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own, or, in a system that allows them, a [condition](#conditions). Homebrew starts hidden from players.
+
+  For a weapon, a spell or a feat, the [[ui:Wizard.Step.Rolls]] step asks for its dice, damage type, magic bonus and saving throw, so the sheet and the table roll it as they roll a published one. Under “[[ui:Actor.Grants.Title]]” a feature can change the character's numbers or train a skill: choose the skills list and press the skills.
+
+   In Four Degrees a creature's spells are picked rank by rank. Your own creatures can be added straight to a running fight by name, like any other.
+
+- [[ui:Campaign.Library.HomebrewCopy]] on any entry makes your own editable variant of it.
+- [[ui:Campaign.Library.ImportFromCampaign]] brings homebrew over from another campaign you run.
+- [[ui:Campaign.Library.ExportPack]] saves homebrew as a pack file, all of it or only entries carrying a tag you choose, and [[ui:Campaign.Library.ImportPack]] loads one. That is how you share a set of rules with another GM.
+- [[ui:Library.Word.Recommended]] or [[ui:Library.Word.OffLimits]] on the page of a class, a spell, an item or anything else a character picks tells players what fits your campaign, with a line on why. They see what you recommend first, and can't pick what is off limits. A character who already has it keeps it.
+
+To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md). Systems released with the app, such as the four-degrees d20 system with its player book and its monster book, are installed from the app: see [More game systems](/install/#systems).
+
+## What your players ask for {#requests}
+
+Your players can bring ideas too, and all of them wait for you under [[ui:Page.Campaign.Section.Requests]].
+
+[[ui:Actor.Own.Ask]] in a character's inventory sends you an item they made up, in their own words and with whatever numbers they know. It waits there, where you approve it, change it first, or turn it down and say why. Until you approve it, it changes no numbers on the sheet. Once approved, it joins your homebrew and goes into the character's inventory. A new request and your answer show at once on pages that are already open.
+
+[[ui:Actor.Ideas.Add]], under a character's history, does the same for the world: an old teacher, a gang they left, the street they grew up on. With an AI model set up, [[ui:Actor.Ideas.Suggest]] offers the player a few to choose from.
+
+Approve one, changed if you like, and it becomes a wiki page. You decide who reads it: only that player, or the whole party. If the wiki already has a page by that name, hidden or not, only you are told.
+
+## Campaign conditions {#conditions}
+
+A **campaign condition** is a condition you make up for your table: a curse, a haunting, the cold a ghost leaves behind. The SRD system and the four-degrees system allow them.
+
+- **Make one.** Press [[ui:Campaign.Library.NewHomebrew]] and choose the condition type. After the basics there are three steps: what it does, what it brings and how it ends.
+
+  A condition can be text only. Only effects the character sheet can apply are offered, and a problem shows beside its field and stops you saving. A condition can also have a value that counts up and down and steps down by itself. While someone holds a condition, it cannot be renamed or deleted.
+
+- **Or ask the AI.** A chat in the [[ui:Page.Campaign.Section.Build]] can propose one. As always, you review it and nothing is saved until you apply it.
+- **Put it on a creature.** At the table, the condition list in a creature's panel shows campaign conditions after the book ones.
+
+  [[ui:Combat.Lasts.Label]] says how long it stays: [[ui:Combat.Lasts.Rounds]], until that creature's next rest or moment (you can ask for it to come more than once), or [[ui:Combat.Lasts.UntilRemoved]]. It starts at the ending you wrote. A condition with a value has no such choice: it ends when its value reaches 0.
+
+   [[ui:Combat.Reason.Label]] adds a few words that show on the condition and in the log. You can remove it early, as with any condition.
+
+- **Players see what it does.** Anyone who can see the creature can open its condition and read the name, the text, the effects and the ending. Nothing about an applied condition is hidden. The condition stays out of the players' Library until you publish it.
+- **Suggest it where it fits.** A place has a [[ui:Campaign.World.Conditions]] list, and a prepared encounter has [[ui:Encounters.Field.Conditions]]. While a fight is set at that place, or at a place inside it, or runs from that encounter, the table shows them first as buttons above the condition field, and one press adds the condition with its own ending. Nothing is added by itself, and players never see these lists.
+- **Text that is no condition.** A name that matches nothing is still added as a mark that changes nothing on the sheet. [[ui:Combat.FreeText.Make]] opens the form with that name filled in.
