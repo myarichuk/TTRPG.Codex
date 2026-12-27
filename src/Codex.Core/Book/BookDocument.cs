@@ -27,7 +27,12 @@ public sealed record BookLabels(
     string GoingOn = "What is going on",
     string Encounters = "Encounters",
     string Elsewhere = "Elsewhere",
-    string Map = "Map: {0}")
+    string Map = "Map: {0}",
+    string Scenes = "Scenes",
+    string Glance = "The evening at a glance",
+    string Where = "Where",
+    string Who = "Who",
+    string Credits = "Sources")
 {
     /// <summary>Writes the paragraph that says what the book holds (docs/BOOK_EXPORT.md 57). Without it, the book opens with the campaign's own
     /// words only.</summary>

@@ -77,6 +77,14 @@ public sealed class BookSource
     /// <summary>The map each place or region has now, with a picture: every one for the GM, those shown to players for the party.</summary>
     public IReadOnlyList<MapDocument> Maps { get; init; } = [];
 
+    /// <summary>The Library's creatures and hazards in the GM's prepared encounters, whose numbers a one-shot prints beside the fight. Read for that
+    /// template and the GM edition only; empty otherwise.</summary>
+    public IReadOnlyList<BookCreature> Creatures { get; init; } = [];
+
+    /// <summary>In a language, the credit of every pack whose numbers the book prints: a licence such as the SRD's asks for it wherever they are. Null when it
+    /// prints none.</summary>
+    public Func<string, IReadOnlyList<string>>? Credits { get; init; }
+
     /// <summary>How the chapters are laid out (<see cref="BookTemplates"/>): the campaign's choice, or this edition's own.</summary>
     public string Template { get; init; } = BookTemplates.Classic;
 
@@ -86,6 +94,9 @@ public sealed class BookSource
     /// <summary>The template the campaign asks for, whatever this edition chose.</summary>
     public string CampaignTemplate { get; init; } = BookTemplates.Classic;
 }
+
+/// <summary>A pack's creature or hazard. <paramref name="In"/> gives it as it is shown in a language.</summary>
+public sealed record BookCreature(string Type, string Id, Func<string, Codex.Plugin.Abstractions.ContentEntry> In);
 
 /// <summary>A player who has a book of their own: their account and the names of the characters they own, which is how the GM picks them and
 /// what the book's file and notes are named by.</summary>

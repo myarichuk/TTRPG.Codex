@@ -572,6 +572,39 @@ public class PreparedEncounterRepositoryTests : IClassFixture<RavenDbFixture>, I
     }
 
     [Fact]
+    public async Task TheBookReader_TakesTheLibrarysCreatures_AndTheirCredit_ForTheGmsOneShotOnly()
+    {
+        var id = "book-" + Guid.NewGuid().ToString("N");
+        await _campaigns.SaveAsync(new CampaignDocument { Id = id, Name = "Ashfall", SystemId = "srd5e", OwnerId = "gm", BookTemplate = "one-shot", Members = { new CampaignMember { UserId = "gm", Role = CampaignRole.DM } } });
+        var gm = new CampaignAccess(id, "gm", CampaignRole.DM);
+        var plan = new PreparedEncounterDocument { CampaignId = id, Name = "Raid", Lines = { new PreparedLine { EntryId = "goblin", Name = "Goblin" }, new PreparedLine { EntryId = "goblin", Name = "Goblin" }, new PreparedLine { EntryId = "gone", Name = "Gone" } } };
+        Assert.True(await _plans.SaveAsync(plan, gm));
+        await _actors.SaveAsync(new ActorDocument { Id = "a-" + id, CampaignId = id, Name = "Boss", BlueprintId = "srd5e:ogre" });
+        var library = new Codex.Rules.ContentRegistry();
+        foreach (var (pack, entry) in new[] { ("goblins", "goblin"), ("ogres", "ogre"), ("unused", "owl") })
+        {
+            library.RegisterPack(new Codex.Plugin.Abstractions.PackManifest { Id = pack, Name = pack, SystemId = "srd5e", License = new() { Name = "CC-BY-4.0", Attribution = "By " + pack + "." } });
+            library.RegisterEntry(new Codex.Plugin.Abstractions.ContentEntry { Id = entry, Type = "monster", SystemId = "srd5e", PackId = pack, Name = entry }, 0);
+        }
+
+        library.RegisterPack(new Codex.Plugin.Abstractions.PackManifest { Id = "goblins-ru", Name = "goblins-ru", SystemId = "srd5e", License = new() { Name = "MIT" } });
+        library.RegisterTranslation("srd5e", "monster", "goblin", "ru", "goblins-ru", new Dictionary<string, object> { ["name"] = "Гоблин" });
+        var reader = new BookSourceReader(_campaigns, _actors, _sessions, _encounters, _facts, _notes, _regions, _homebrew, _wiki, new BookTestCatalog(), _plans, library: library);
+
+        var source = (await reader.ReadAsync(gm, BookAudience.Dm))!;
+        var goblin = Assert.Single(source.Creatures);
+        Assert.Equal(("goblin", "Гоблин"), (goblin.In("en").Name, goblin.In("ru").Name));
+        Assert.Equal(["goblins (CC-BY-4.0). By goblins.", "ogres (CC-BY-4.0). By ogres."], source.Credits!("en"));
+        Assert.Equal(["goblins (CC-BY-4.0). By goblins.", "goblins-ru (MIT).", "ogres (CC-BY-4.0). By ogres."], source.Credits!("ru"));
+
+        var party = (await reader.ReadAsync(gm, BookAudience.Party))!;
+        Assert.Empty(party.Creatures);
+        Assert.Null(party.Credits);
+        await _campaigns.UpdateAsDmAsync(gm, c => c.BookTemplate = "world");
+        Assert.Empty((await reader.ReadAsync(gm, BookAudience.Dm))!.Creatures);
+    }
+
+    [Fact]
     public async Task ExportThenRestore_KeepsThePlans_UnderTheirIds_AndOnlyForAGm()
     {
         var t = NewTable();

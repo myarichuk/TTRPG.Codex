@@ -3189,3 +3189,38 @@ Undo to the version before is dropped for the chapters laid out anew.
 carried when that chapter goes.
 
 **Tests.** `BookWorldTests` (`WithOneRegion_…`, `ASecondRegion_TakesTheEdits…`), `BookTemplateStoreTests.ASecondRegion_MovesTheChapters_…`.
+
+## 60. The one-shot (2026-12-26)
+
+The user, asked which template to build next, chose the one-shot: a short book for a single evening, with the hook, the scenes, the cast and their
+stat blocks. It is the template `one-shot` (`BookCompiler.OneShot.cs`), chosen as the others are (57); Automatic is still the World book.
+
+**The book**, in this order:
+
+- **Introduction**: the campaign's words and the paragraph of 57; What is going on, with every quest and faction; **The evening at a glance**, a table
+  with a row for each scene: where, who is met there, and in the GM's edition which encounters are prepared for it (left out with fewer than two
+  rows, and in a player's own copy); then the lore at large and the story so far, each while under 400 characters.
+- **The scenes**, in one chapter: the places in the order the campaign has them, each with its lore, map, people and encounters, as `WorldPlan` (57)
+  places them. A campaign with one region gives the chapter its name, and whoever and whatever names no place stands there too (`WorldPlan.Scene`),
+  except a page about someone the party has not met. With several regions the chapter is Scenes, a heading for each.
+- Pages, long lore, a long story and homebrew no encounter uses follow in chapters of their own, not lettered as appendices, and only if there are any.
+
+**The numbers stand by the fight.** In the GM's edition each creature or hazard of an encounter is an entry under the first encounter that has it, and
+the later ones link to it: homebrew with its block of 46, and the Library's (`BookEntryPosition.Creature`, no picture's place, not in the contents).
+A cast member whose sheet is a stat block (`CreatureSheets`) has it too. Right under a heading, the block does not repeat the name. A pack's
+description is left out, because the SRD's is the same stat block as prose. In Russian and Hebrew it is the other way round: translated rows are only
+in that text, so the block holds the text. Every block has the `#sb-` id, so an AI edit keeps it back and no number reaches a model.
+
+`BookSource.Creatures` holds the Library's entries. `BookSourceReader` reads them for this template and the GM's edition only, so the other templates
+write what they wrote before.
+
+**Sources.** A pack's licence travels with its text (CC BY 4.0 for the SRD), so the scenes end with the name, licence, attribution and notices of
+every pack a block came from, translations included, in small print (`{{small-print`, in every theme's page rules).
+
+**Also.** A link the compiler writes to an entry that turned out to be only a name is plain words. In the World book, an encounter's line for a homebrew
+creature now links to it: it looked for the document's id where the line holds the entry's.
+
+**Known limits.** The app stores no order of events and nothing on what a person wants or knows, so there is no timeline and the table has no such
+columns. A stat block is not split between columns, so a page of large ones can end with room to spare. The Russian and Hebrew words are model-written.
+
+**Tests.** `BookOneShotTests`, `PreparedEncounterRepositoryTests.TheBookReader_TakesTheLibrarysCreatures_…`.

@@ -23,6 +23,22 @@ public static class BookStatBlocks
     public const string Creature = "monster";
     public const string Table = "properties";
 
+    /// <summary>The same for a pack's entry, or a creature read off a cast member's sheet.</summary>
+    public static string? For(ContentEntry entry, SystemDefinition? system, string language, string key, Func<string, string, string?> mention) =>
+        Translated(entry, system) ? "{{" + Creature + ",frame,#sb-" + key + "\n## " + BookCompiler.Escape(entry.Name) + "\n" + Prose(entry.Description!, mention) + "\n}}" : For(new HomebrewEntryDocument { EntryId = entry.Id, SystemId = entry.SystemId, Type = entry.Type, Name = entry.Name, Description = entry.Description, Properties = entry.Properties },
+            system, language, key, mention, dm: true);
+
+    // A translated creature of a pack has its actions only in its text, which is the whole stat block written out (IContentRegistry.Localize).
+    private static bool Translated(ContentEntry entry, SystemDefinition? system) =>
+        entry.Properties.ContainsKey(ContentEntry.TranslationSourceKey) && !string.IsNullOrWhiteSpace(entry.Description)
+        && system?.EntityTypes.FirstOrDefault(t => string.Equals(t.Type, entry.Type, StringComparison.OrdinalIgnoreCase)) is { ActorBlueprint: true } type
+        && !type.Fields.Any(f => f.Type == FieldType.Collection && Rows(new HomebrewEntryDocument { Properties = entry.Properties }, f.Key, (_, _) => null, true).Count > 0);
+
+    // Its headings as the block's own (level 3), and no brace that could end it.
+    private static string Prose(string text, Func<string, string, string?> mention) =>
+        string.Join('\n', BookDraftWriter.Text(text, mention, dm: true).Trim('\n').Split('\n')
+            .Select(l => l.StartsWith('#') ? "### " + l.TrimStart('#').Trim() : l).Select(l => l.Replace("{", "\\{").Replace("}", "\\}")));
+
     /// <summary>The block for <paramref name="entry"/>, or null when the system does not describe its type or nothing in it has a value.</summary>
     public static string? For(HomebrewEntryDocument entry, SystemDefinition? system, string language, string key, Func<string, string, string?> mention, bool dm)
     {

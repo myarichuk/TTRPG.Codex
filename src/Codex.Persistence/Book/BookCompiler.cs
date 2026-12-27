@@ -25,15 +25,16 @@ public static partial class BookCompiler
     /// template, so its picture and the GM's edits find it wherever it is printed.</para></summary>
     public static BookDocument Compile(BookSource source, string language, BookLabels? labels, out IReadOnlyList<BookEntryPosition> entries)
     {
-        var book = new Draft(source, labels ?? new BookLabels());
+        var book = new Draft(source, labels ?? new BookLabels(), language);
         if (source.Template == BookTemplates.World) World(book);
+        else if (source.Template == BookTemplates.OneShot) OneShot(book);
         else Classic(book);
         entries = book.Positions;
         return new BookDocument(source.Campaign.Name, source.Campaign.Tagline, language, book.Chapters, book.Labels);
     }
 
     // The book being written: its chapters so far, where each entry's heading is, and what every template asks of the source.
-    private sealed class Draft(BookSource source, BookLabels labels)
+    private sealed class Draft(BookSource source, BookLabels labels, string language)
     {
         private string current = string.Empty;
         // How far into the chapter's text its lines are counted, and how many there are: text is only ever added, and counting from the top
@@ -44,10 +45,14 @@ public static partial class BookCompiler
 
         public BookSource Source { get; } = source;
         public BookLabels Labels { get; } = labels;
+        public string Language { get; } = language;
         public Func<string, string> Links { get; } = PageLinks(source);
         public Dictionary<string, WikiPageDocument> About { get; } = PagesOfEntries(source);
         public List<BookSection> Chapters { get; } = [];
         public List<BookEntryPosition> Positions { get; } = [];
+
+        // The creatures and hazards whose numbers stand beside a fight already (a one-shot prints each once, by its key).
+        public HashSet<string> Printed { get; private set; } = new(StringComparer.Ordinal);
 
         // The heading of an entry, and its position. The chapter is "# title", a blank line, then this builder's text: two lines in.
         // Level 0 is the entry its chapter is about: the chapter's title is its heading, so only its place is noted, on an empty line.
@@ -85,10 +90,12 @@ public static partial class BookCompiler
         {
             var sb = new StringBuilder();
             var before = Positions.Count;
+            var printed = Printed.ToHashSet(StringComparer.Ordinal);
             (counted, lines) = (0, 0);
             body(sb);
             var result = measure(sb, Positions.GetRange(before, Positions.Count - before));
             Positions.RemoveRange(before, Positions.Count - before);
+            Printed = printed;
             return result;
         }
 
@@ -219,21 +226,25 @@ public static partial class BookCompiler
     }
 
     // By the system's types (its creatures, its items), each under the name the system gives it.
-    private static void Homebrew(Draft book) => book.Appendix("homebrew", book.Labels.Homebrew, sb =>
+    private static void Homebrew(Draft book) => book.Appendix("homebrew", book.Labels.Homebrew, sb => Homebrew(book, sb));
+
+    private static void Homebrew(Draft book, StringBuilder sb)
     {
-        var types = book.Source.Homebrew.GroupBy(e => e.Type.Trim(), StringComparer.OrdinalIgnoreCase)
+        var types = book.Source.Homebrew.Where(e => !book.Printed.Contains(BookSlots.HomebrewSubject(e.Id))).GroupBy(e => e.Type.Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(g => (Type: g.Key, Label: TypeLabel(book.Labels, g.Key), Entries: g.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList()))
             .OrderBy(g => g.Label, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.Type, StringComparer.Ordinal);
         foreach (var (type, label, list) in types)
         {
             book.Group(sb, 2, label, BookEntryPosition.Group, "homebrew/" + type, BookSlots.GroupSubject("homebrew", type.ToLowerInvariant()));
-            foreach (var entry in list)
-            {
-                book.Head(sb, 3, entry.Name, "homebrew", entry.Id, hasArt: entry.HasArt, placement: BookArtPlacement.Portrait, subject: BookSlots.HomebrewSubject(entry.Id));
-                book.Text(sb, entry.Description);
-            }
+            foreach (var entry in list) Homebrew(book, sb, 3, entry);
         }
-    });
+    }
+
+    private static void Homebrew(Draft book, StringBuilder sb, int level, HomebrewEntryDocument entry)
+    {
+        book.Head(sb, level, entry.Name, "homebrew", entry.Id, hasArt: entry.HasArt, placement: BookArtPlacement.Portrait, subject: BookSlots.HomebrewSubject(entry.Id));
+        book.Text(sb, entry.Description);
+    }
 
     /// <summary>
     /// The pictures this audience has, matched to the entries <see cref="Compile(BookSource, string, BookLabels?, out IReadOnlyList{BookEntryPosition})"/>
@@ -462,14 +473,17 @@ public sealed record BookEntryPosition(string Section, string Heading, int Line,
     /// <summary>The kind of a prepared encounter, in the GM edition only.</summary>
     public const string Encounter = "encounter";
 
+    /// <summary>The kind of a pack's creature or hazard beside a fight that has it, in the GM's one-shot only.</summary>
+    public const string Creature = "creature";
+
     /// <summary>The entry's key: its picture slot's, and the anchor of its marker in the draft (<c>#e-KEY</c>).</summary>
     public string SlotKey => BookSlots.KeyFor(Subject);
 
     /// <summary>A heading that groups entries (docs/BOOK_EXPORT.md 51): it has a marker and an anchor, and no picture's place.</summary>
     public bool IsGroup => Kind is Region or Group;
 
-    /// <summary>Whether a picture may be suggested, drawn or uploaded for it: not for a group, a map or an encounter.</summary>
-    public bool TakesPicture => !IsGroup && Kind is not (Map or Encounter);
+    /// <summary>Whether a picture may be suggested, drawn or uploaded for it: not for a group, a map, an encounter or a pack's creature.</summary>
+    public bool TakesPicture => !IsGroup && Kind is not (Map or Encounter or Creature);
 
     /// <summary>The entry its chapter is about: the chapter's title is its heading (docs/BOOK_EXPORT.md 59).</summary>
     public bool OpensChapter => Heading.Length == 0;
@@ -482,7 +496,7 @@ public sealed record BookEntryPosition(string Section, string Heading, int Line,
     public IReadOnlyList<BookMergedEntry> Merged { get; init; } = [];
 
     /// <summary>Listed in the contents: every entry and every region (what is in it one level under it), but not a group of pages or
-    /// homebrew (its entries are listed), nor a map or an encounter.</summary>
+    /// homebrew (its entries are listed), nor a map, an encounter or its creatures.</summary>
     public bool InContents => Kind == Region || TakesPicture;
 }
 
