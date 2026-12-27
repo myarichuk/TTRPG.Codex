@@ -17,10 +17,10 @@ description: Руководство по TTRPG.Codex: как провести п
 | [[ui:Page.Campaign.Section.Overview]] | Описание, краткий список персонажей, кто в сети, участники и ссылка-приглашение. |
 | [[ui:Page.Campaign.Section.Table]] | Живой стол: инициатива, очки здоровья, состояния, кубики. |
 | [[ui:Page.Campaign.Section.Sessions]] | Запланированные, идущие и завершённые сессии с пересказами, заметками и журналом событий. |
-| [[ui:Page.Campaign.Section.Journal]] | Ваш личный блокнот. Его не прочтёт никто, включая Мастера. |
+| [[ui:Page.Campaign.Section.Journal]] | Ваш личный блокнот. Его не прочтёт никто, даже Мастер. |
 | [[ui:Page.Campaign.Section.Cast]] | Персонажи игроков, НПС и монстры с портретами. |
 | [[ui:Page.Campaign.Section.Items]] | [Что несут персонажи](#items): выдать предмет или передать его другому. |
-| [[ui:Page.Campaign.Section.Bestiary]] | Список существ, которых Мастер ждёт в будущих столкновениях. |
+| [[ui:Page.Campaign.Section.Bestiary]] | Список существ, которые понадобятся Мастеру в будущих столкновениях. |
 | [[ui:Page.Campaign.Section.Encounters]] | Бои, которые Мастер готовит до сессии: с оценкой сложности, готовые к запуску за столом. |
 | [[ui:Page.Campaign.Section.Places]] | Регионы и места внутри них. |
 | [[ui:Page.Campaign.Section.Wiki]] | Связанные страницы о вашем мире. |
