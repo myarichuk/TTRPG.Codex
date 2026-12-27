@@ -81,6 +81,11 @@ public static class BookSlots
 
     public const string PlaceSectionPrefix = "place-";
 
+    /// <summary>A chapter of the campaign's own in the Adventure path (docs/BOOK_EXPORT.md 61): <c>chapter-</c> and its page's key.</summary>
+    public static string ChapterSection(string pageId) => ChapterSectionPrefix + KeyFor(WikiSubject(pageId));
+
+    public const string ChapterSectionPrefix = "chapter-";
+
     public static string ChapterSubject(string sectionId) => "chapter:" + sectionId;
 
     /// <summary>A session of the Chronicle, whose picture is a scene from it.</summary>

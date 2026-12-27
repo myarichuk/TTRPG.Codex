@@ -86,6 +86,7 @@ public static class BuiltInTemplates
         ("Place", "", WikiPageKind.Place),
         ("Faction", "", WikiPageKind.Faction),
         ("Quest", "", WikiPageKind.Quest),
+        ("Chapter", "", WikiPageKind.Chapter),
         ("Npc", "npc", null),
         ("Encounter", "enc", null),
         ("Secret", "dmb", null),

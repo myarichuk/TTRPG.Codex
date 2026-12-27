@@ -9,6 +9,7 @@
 @inject ITemplateRepository TemplateRepo
 @inject AiFeatures Ai
 @inject PlaceWikiSync PlaceSync
+@inject IPreparedEncounterRepository Prepared
 @inject ArtService Art
 @inject NavigationManager Nav
 @inject ILogger<WikiEditor> Logger
@@ -102,6 +103,10 @@
         </section>
     </div>
     <div class="col-lg-4">
+        @if (IsChapter && things != null)
+        {
+            <ChapterFields Chapter="Chapter" Others="otherChapters" Things="things" Changed="StateHasChanged" />
+        }
         <section class="panel">
             <div class="panel-title"><h3 class="h6"><LucideIcon IconName="link" Size="14" Class="title-icon" /> @L["Campaign.Wiki.LinkToPage"]</h3></div>
             <p class="small-muted">@L["Campaign.Wiki.ClickToAppend"]</p>
@@ -204,6 +209,12 @@
     private bool IsPlace => draft.Kind == WikiPageKind.Place || Linked != null;
     private string placeRegionId = string.Empty;
 
+    // A chapter's order, levels, contents and what it leads to. A new one stands last.
+    private bool IsChapter => draft.Kind == WikiPageKind.Chapter;
+    private WikiChapter Chapter => draft.Chapter ??= new WikiChapter { Order = ChapterFields.OrderAt(otherChapters, otherChapters.Count) };
+    private IReadOnlyList<WikiPageDocument> otherChapters = [];
+    private ChapterThings? things;
+
     // Who may read the page, as the box says it. The characters a page is known to are the GM's to take away or give back here, not to add.
     private const string KnownToSome = "KnownTo";
     private string KnownNames => current == null ? string.Empty : WikiPageText.KnownTo(current, Ctx.AllActors);
@@ -234,12 +245,13 @@
 
     private bool IsDirty() => DraftSnapshot() != savedDraft;
 
-    private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, Readers, draft.Kind, string.Join(",", draft.Tags), placeParentId, placeKind, pendingArt != null, removeArt);
+    private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, Readers, draft.Kind, string.Join(",", draft.Tags), IsChapter ? System.Text.Json.JsonSerializer.Serialize(Chapter) : null, placeParentId, placeKind, pendingArt != null, removeArt);
 
     protected override async Task OnInitializedAsync()
     {
         current = Page;
         placeRegionId = Regions.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).FirstOrDefault()?.Id ?? string.Empty;
+        otherChapters = [.. WikiChapter.InOrder(Pages).Where(p => p.Id != current?.Id)];
         linkTargets = current == null ? Pages : Pages.Where(p => p.Id != current.Id).ToList();
         // "?kind=place" opens the editor ready to put the page on the map.
         var query = QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query);
@@ -258,7 +270,7 @@
             {
                 Id = current.Id, CampaignId = current.CampaignId, Slug = current.Slug, Title = current.Title,
                 Body = Mentions.ForEditing(current.Body), Visibility = current.Visibility, KnownTo = new List<string>(current.KnownTo), Tags = new List<string>(current.Tags), AuthorUserId = current.AuthorUserId,
-                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId
+                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId, Chapter = current.Chapter?.Copy()
             }, current);
             if (Linked is { } on)
             {
@@ -271,6 +283,7 @@
         }
 
         templates = await TemplateRepo.GetAsync(Ctx.Access, L);
+        things = new ChapterThings(L, Ctx.BasePath, Regions, await Prepared.ListAsync(Ctx.Access), Pages);
     }
 
     /// <summary>A character's mention as the text box holds it, with room to type on.</summary>
@@ -286,7 +299,7 @@
         {
             WikiPageKind.Person => ("person", ArtShape.Tall),
             WikiPageKind.Faction => ("faction: its people, colours and emblem", ArtShape.Wide),
-            WikiPageKind.Quest => ("scene from an adventure", ArtShape.Wide),
+            WikiPageKind.Quest or WikiPageKind.Chapter => ("scene from an adventure", ArtShape.Wide),
             _ => ("scene, object or idea from a fantasy world", ArtShape.Wide)
         };
         return Art.GenerateAsync(Ctx.UserId, Ctx.Campaign.Id, draft.Title, subjectKind, TextFormatting.Summary(Mentions.Plain(draft.Body), 300), shape, ct);

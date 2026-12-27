@@ -223,9 +223,11 @@ public sealed class BookSourceReader(
         var charts = maps == null ? [] : (await maps.ListForCampaignAsync(reader)).Where(m => m.Image != null)
             .GroupBy(m => (m.RegionId, m.LocationId)).Select(g => g.First()).ToList();
 
-        var campaignTemplate = BookTemplates.Resolve(campaign.BookTemplate);
+        // Counted among this reader's own pages: the party's book must not be laid out by chapters nobody showed them.
+        var chapters = pages.Any(p => p.Kind == WikiPageKind.Chapter);
+        var campaignTemplate = BookTemplates.Resolve(campaign.BookTemplate, chapters);
         var own = BookTemplates.Known(party ? campaign.BookTemplateParty : campaign.BookTemplateGm);
-        var template = own ?? campaignTemplate;
+        var template = own == null ? campaignTemplate : BookTemplates.Resolve(own, chapters);
         // Only the one-shot prints the Library's numbers, and only for the GM, whose encounters they are.
         (IReadOnlyList<BookCreature> creatures, Func<string, IReadOnlyList<string>>? credits) = library != null && audience == BookAudience.Dm && template == BookTemplates.OneShot
             ? Creatures(library, campaign.SystemId, plans, cast) : ([], null);

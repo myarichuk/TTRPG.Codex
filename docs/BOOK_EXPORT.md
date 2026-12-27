@@ -3225,3 +3225,43 @@ creature now links to it: it looked for the document's id where the line holds t
 columns. A stat block is not split between columns, so a page of large ones can end with room to spare. The Russian and Hebrew words are model-written.
 
 **Tests.** `BookOneShotTests`, `PreparedEncounterRepositoryTests.TheBookReader_TakesTheLibrarysCreatures_…`.
+
+## 61. Chapters and the Adventure path (2026-12-27)
+
+The user asked for "first class" chapters, for campaigns that run as a published adventure does, and chose this as the next template to build.
+
+**A chapter is a wiki page** of the kind `Chapter`, so it has secrets, sharing, a picture, templates, AI help, backup and copying as every page has.
+Beside its text it has `WikiPageDocument.Chapter` (`WikiChapter`): its order, the levels it is for, what belongs to it, and the chapters it leads to
+(several, when the story branches). It is a container, not a step in a script: nothing is unlocked or tracked.
+
+- *Order* is any number. A chapter put between two others takes the middle of theirs, so moving one saves one page.
+- *What belongs to it* is a list of keys, `place:` (a place, or a whole region), `encounter:` and `page:`, chosen in the page's editor. It is an explicit
+  list and not what the text mentions, because an encounter has no mention and a chapter names many places it is not set in. A key whose subject is
+  gone means nothing. The ids stand whole in the keys, so a copy of the campaign renames them.
+- *The players never get the list*, nor where the chapter leads: `RedactForPlayer` takes both off a shared page. Its text, order and levels they may see.
+
+**The template `adventure`** (`BookCompiler.Adventure.cs`) is the World book with those chapters in front. Each is a chapter of the book
+(`chapter-` and its page's key) that the page itself opens, as a large place does in 59: its first paragraph, **This chapter at a glance** (GM only: levels,
+what it comes after, places, quests, other pages, encounters, where it leads; a row only for what there is, and no table without a row), the rest of its
+text, the places with everything in them, the pages and the encounters. The title is "Chapter 2: The Bell Below", or the page's own when that begins
+with the word for a chapter.
+
+*Each thing once.* It is printed in the first chapter that lists it; the others name it in their table and link to it. A place inside one that the
+same chapter lists is printed inside it, and an encounter beside its place. A page about a place or a character is still printed with them. What no
+chapter lists is where the World book has it: the regions share the Gazetteer, and pages, lore, story, cast and homebrew follow. Nothing goes missing.
+
+*In the other templates* the chapters are the first group among the pages, in their order.
+
+**Automatic** is now the Adventure path for a campaign with chapters, and the World book for one without; an Adventure path with no chapters is the
+World book (`BookTemplates.Resolve`). It is asked of each edition's own pages. **The party's book** is therefore the World book until a chapter is
+shared, and then has the shared chapters' text, with every place still in the Gazetteer: nothing says that there are other chapters, or what is in them.
+
+**When the chapters change**, the GM's edits go with their entries as in 59. That includes a change of what a chapter lists, with no chapter added or removed.
+
+**Look.** `{{glance` is styled in every theme. A chapter opened by its own entry (this one, and the large places of 59) now has the drop cap and the wide
+first paragraph other chapters have.
+
+**Known limits.** A chapter's number is its place among the chapters of that edition, so inserting one renumbers the later titles. People are not
+listed: they stand where their place is, or in the cast. The app does not know which chapter the party is in. The Russian and Hebrew words are model-written.
+
+**Tests.** `BookAdventureTests`, `BookAdventureStoreTests`, `BookDraftE2ETests.AChapterWrittenInTheWiki_IsAChapterOfTheBook`.

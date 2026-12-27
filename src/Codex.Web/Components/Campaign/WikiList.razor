@@ -150,6 +150,8 @@ else
                 .Where(p => activeKind == null || p.Kind == activeKind)
                 .Where(p => activeTag == null || p.Tags.Contains(activeTag, StringComparer.OrdinalIgnoreCase))
                 .Where(p => string.IsNullOrWhiteSpace(search) || p.Title.Contains(search, StringComparison.OrdinalIgnoreCase) || SecretText.WithoutMarkers(p.Body).Contains(search, StringComparison.OrdinalIgnoreCase)); // not the marker lines' words or stamps (S6)
+            // Chapters by themselves read in their own order.
+            if (activeKind == WikiPageKind.Chapter && sort != "updated") return WikiChapter.InOrder(shown);
             return sort == "updated"
                 ? shown.OrderByDescending(p => p.UpdatedAt)
                 : shown.OrderBy(p => p.Title, StringComparer.Create(L.Culture, ignoreCase: true));

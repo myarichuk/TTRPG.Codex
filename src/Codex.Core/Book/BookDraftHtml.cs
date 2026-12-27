@@ -171,6 +171,12 @@ public static class BookDraftThemes
             /* The tagline the generator writes under the cover's title is not a chapter's first paragraph: no drop cap, under any theme or layer. */
             .page:has(.frontCover) h1 + p::first-letter, .page:has(.frontCover) h1 + p::first-line { all: unset; }
             {{(layout.Rtl ? Unspaced : string.Empty)}}
+            /* A chapter at a glance, in every theme (61): a table of names and what they are, with no heading row of its own. */
+            .page .block.glance { display: block; box-sizing: border-box; width: auto; margin: 1mm 0 3.5mm; break-inside: avoid; }
+            .page .block.glance table { width: 100%; margin: 0; }
+            .page .block.glance thead { display: none; }
+            .page .block.glance td { text-align: start; vertical-align: top; }
+            .page .block.glance td:first-child { width: 25%; padding-inline-end: 3mm; }
             /* Licence notices, in every theme (60): there because they must be, and mostly in English, so each paragraph runs its own way. */
             .page .block.small-print { display: block; width: auto; font-size: 6.8pt; line-height: 1.3; }
             .page .block.small-print p { margin: 0 0 1.5mm; text-indent: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }
@@ -208,7 +214,9 @@ public static class BookDraftThemes
             .page .block.chapter { margin-bottom: 3mm; }
             .page .block.chapter.run-on { margin-top: 7mm; }
             .page .chapter + .entry + :is(h2, h3), .page .chapter + .keep > .entry + :is(h2, h3), .page h2 + .entry + h3 { margin-top: 0; }
-            .page[data-level] .chapter + p { column-span: all; font-size: 1.1em; }
+            .page[data-level] .chapter + p, .page[data-level] .chapter + .entry + p { column-span: all; font-size: 1.1em; }
+            .page .block.glance { padding: 2mm 3mm; border-top: 1.5px solid var(--HB_Color_HeaderText); border-bottom: 1.5px solid var(--HB_Color_HeaderText); }
+            .page .block.glance > p { margin: 0 0 1mm; color: var(--HB_Color_HeaderText); }
             .page .block:is(.note, .secret, .descriptive) { display: flow-root; width: auto; break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
             .page { column-gap: 8mm; background: var(--HB_Color_Background); color: #1f1f1f; font: 9.5pt/1.34 "Alegreya Sans", sans-serif; text-align: start; }
             .page p { margin: 0 0 2.2mm; orphans: 2; widows: 2; }
