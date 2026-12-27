@@ -122,4 +122,23 @@ $truth$
 $told$
 :::
 $END$</value></data>
+  <data name="Template.Chapter.Name" xml:space="preserve"><value>Chapter</value></data>
+  <data name="Template.Chapter.Body" xml:space="preserve"><value>$opening$
+
+## How it starts
+$start$
+
+## Running this chapter
+$running$
+
+:::dm
+What is really going on: $truth$
+:::
+
+## What the party must learn
+- $learn$
+
+## Moving on
+$moving$
+</value></data>
 </root>

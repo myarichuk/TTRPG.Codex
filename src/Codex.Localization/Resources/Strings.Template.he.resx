@@ -122,4 +122,23 @@ $אמת$
 $גרסה$
 :::
 $END$</value></data>
+  <data name="Template.Chapter.Name" xml:space="preserve"><value>פרק</value></data>
+  <data name="Template.Chapter.Body" xml:space="preserve"><value>$opening$
+
+## איך זה מתחיל
+$start$
+
+## איך להריץ את הפרק
+$running$
+
+:::dm
+מה באמת קורה: $truth$
+:::
+
+## מה החבורה צריכה לגלות
+- $learn$
+
+## ממשיכים הלאה
+$moving$
+</value></data>
 </root>

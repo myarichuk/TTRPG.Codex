@@ -122,4 +122,23 @@ $правда$
 $версия$
 :::
 $END$</value></data>
+  <data name="Template.Chapter.Name" xml:space="preserve"><value>Глава</value></data>
+  <data name="Template.Chapter.Body" xml:space="preserve"><value>$opening$
+
+## С чего всё начинается
+$start$
+
+## Как вести эту главу
+$running$
+
+:::dm
+Что происходит на самом деле: $truth$
+:::
+
+## Что партия должна узнать
+- $learn$
+
+## Что дальше
+$moving$
+</value></data>
 </root>

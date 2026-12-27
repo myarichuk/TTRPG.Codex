@@ -24,7 +24,52 @@ public enum WikiPageKind
     Person,
     Place,
     Faction,
-    Quest
+    Quest,
+
+    /// <summary>A chapter of the adventure: what it holds and where it leads is in <see cref="WikiPageDocument.Chapter"/>.</summary>
+    Chapter
+}
+
+/// <summary>
+/// What a page of kind <see cref="WikiPageKind.Chapter"/> has beside its text. A chapter is a container with an order, not a step in a script: it
+/// says what belongs to it, and which chapters the party may come to from it. The GM's plan: a player is given none of what it names.
+/// </summary>
+public class WikiChapter
+{
+    /// <summary>Where it stands among the chapters. Any number: a chapter put between two others takes one between theirs, so moving one changes no other page.</summary>
+    public double Order { get; set; }
+
+    /// <summary>The levels the party has from its start to its end; null where the GM named none.</summary>
+    public int? LevelFrom { get; set; }
+    public int? LevelTo { get; set; }
+
+    /// <summary>What belongs to it, in the GM's order, as the keys below: places and whole regions, prepared encounters, wiki pages. One whose
+    /// subject is gone means nothing.</summary>
+    public List<string> Contents { get; set; } = new();
+
+    /// <summary>The ids of the chapters it leads to.</summary>
+    public List<string> LeadsTo { get; set; } = new();
+
+    private const string PlacePrefix = "place:";
+    private const string EncounterPrefix = "encounter:";
+    private const string PagePrefix = "page:";
+
+    /// <summary>The key of a place, or of a whole region.</summary>
+    public static string Place(string id) => PlacePrefix + id;
+
+    public static string Encounter(string id) => EncounterPrefix + id;
+
+    public static string Page(string id) => PagePrefix + id;
+
+    /// <summary>"3–5", "3", or null when no level is named.</summary>
+    public string? Levels => LevelFrom is { } from && LevelTo is { } to && from != to ? Math.Min(from, to) + "–" + Math.Max(from, to)
+        : (LevelFrom ?? LevelTo)?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The chapters among <paramref name="pages"/>, in their order.</summary>
+    public static IReadOnlyList<WikiPageDocument> InOrder(IEnumerable<WikiPageDocument> pages) =>
+        [.. pages.Where(p => p.Kind == WikiPageKind.Chapter).OrderBy(p => p.Chapter?.Order ?? double.MaxValue).ThenBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(p => p.Id, StringComparer.Ordinal)];
+
+    public WikiChapter Copy() => new() { Order = Order, LevelFrom = LevelFrom, LevelTo = LevelTo, Contents = [.. Contents], LeadsTo = [.. LeadsTo] };
 }
 
 /// <summary>
@@ -72,6 +117,9 @@ public class WikiPageDocument
     /// <summary>The place on the world map this page is about (<see cref="LocationDocument.Id"/>), or empty. The page shows the
     /// place's picture, and sharing the page reveals the place.</summary>
     public string? PlaceId { get; set; }
+
+    /// <summary>On a page of kind <see cref="WikiPageKind.Chapter"/>, its order, levels, contents and what it leads to; null on every other.</summary>
+    public WikiChapter? Chapter { get; set; }
 
     /// <summary>The slugs of this page's <c>[[Title]]</c> links, as written; <see cref="WikiLinks"/> says which page each reaches.</summary>
     public List<string> Links { get; set; } = new();
@@ -208,6 +256,8 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
         page.Links = WikiText.ExtractLinks(page.Body).Select(WikiText.Slugify).Distinct()
             .Where(slug => visiblePages == null || visiblePages.Any(p => WikiLinks.Reaches(slug, p)))
             .ToList();
+        // What a chapter holds and leads to names places, fights and chapters the players may not know of; its place among them they may see.
+        if (page.Chapter is { } chapter) page.Chapter = new WikiChapter { Order = chapter.Order, LevelFrom = chapter.LevelFrom, LevelTo = chapter.LevelTo };
         Redacted.AddOrUpdate(page, page);
     }
 
@@ -280,6 +330,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
         page.Title = page.Title.Trim();
         page.Links = WikiText.ExtractLinks(page.Body).Select(WikiText.Slugify).Distinct().ToList();
         page.UpdatedAt = DateTime.UtcNow;
+        page.Chapter = page.Kind == WikiPageKind.Chapter ? page.Chapter ?? new WikiChapter() : null;
 
         if (existing == null)
         {
@@ -303,6 +354,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
             existing.Kind = page.Kind;
             existing.ActorId = page.ActorId;
             existing.PlaceId = page.PlaceId;
+            existing.Chapter = page.Chapter;
             existing.Links = page.Links;
             existing.UpdatedAt = page.UpdatedAt;
             page.Slug = existing.Slug;

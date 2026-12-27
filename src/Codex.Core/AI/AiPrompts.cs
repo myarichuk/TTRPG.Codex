@@ -41,7 +41,7 @@ public sealed record TidyRequest(string Text);
 public sealed record CharacterAssistRequest(string SystemName, string Kind, bool ForGm, bool Highlights, string Instruction, string? Language = null);
 
 /// <summary>A page of the campaign wiki to write or expand, for the DM.</summary>
-/// <param name="Kind">What the page is about: "lore", "person", "place", "faction" or "quest".</param>
+/// <param name="Kind">What the page is about: "lore", "person", "place", "faction", "quest" or "chapter".</param>
 /// <param name="Related">Titles of other pages it may link to with [[Title]].</param>
 /// <param name="Context">What the campaign already says about the subject elsewhere: the history of the character the page is
 /// about, the DM's notes on them, the description of its place and where that place is. The page must agree with it.</param>
@@ -57,7 +57,7 @@ public sealed record WikiPageRequest(
     string? Structure = null);
 
 /// <summary>What the players are told in place of one of the DM's secrets: the players' version of a DM block of a wiki page.</summary>
-/// <param name="Kind">What the page is about: "lore", "person", "place", "faction" or "quest".</param>
+/// <param name="Kind">What the page is about: "lore", "person", "place", "faction", "quest" or "chapter".</param>
 /// <param name="Secret">The DM block's text: the truth, for the model's eyes only.</param>
 /// <param name="Shown">What players already read on the page (the page without its secrets), so the version agrees with it.</param>
 /// <param name="Current">The players' version the page already has, to revise; null for none.</param>
@@ -395,12 +395,16 @@ public static class AiPrompts
 
     public const string QuestOutline = "A quest: the hook, what is really going on, the complications along the way, the rewards, and what happens if the party ignores it. ";
 
+    public const string ChapterOutline = "A chapter of the adventure: one opening paragraph on what the chapter is, how the game master runs it and in what order its places can be visited, what is really going on, " +
+        "what the party must learn before it ends, and what sends them on to the next chapter. It never decides what the party does. ";
+
     private static string OutlineFor(string kind) => kind switch
     {
         "person" => PersonOutline,
         "place" => PlaceOutline,
         "faction" => FactionOutline,
         "quest" => QuestOutline,
+        "chapter" => ChapterOutline,
         _ => ""
     };
 

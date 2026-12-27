@@ -33,6 +33,7 @@ public static class WikiPageText
         WikiPageKind.Place => "map-pin",
         WikiPageKind.Faction => "shield",
         WikiPageKind.Quest => "scroll",
+        WikiPageKind.Chapter => "bookmark",
         _ => "book-open"
     };
 

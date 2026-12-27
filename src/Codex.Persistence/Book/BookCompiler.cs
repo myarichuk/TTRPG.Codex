@@ -26,7 +26,7 @@ public static partial class BookCompiler
     public static BookDocument Compile(BookSource source, string language, BookLabels? labels, out IReadOnlyList<BookEntryPosition> entries)
     {
         var book = new Draft(source, labels ?? new BookLabels(), language);
-        if (source.Template == BookTemplates.World) World(book);
+        if (source.Template is BookTemplates.World or BookTemplates.Adventure) World(book);
         else if (source.Template == BookTemplates.OneShot) OneShot(book);
         else Classic(book);
         entries = book.Positions;
@@ -186,14 +186,14 @@ public static partial class BookCompiler
         var labels = book.Labels;
         (WikiPageKind Kind, string Label)[] kinds =
         [
-            (WikiPageKind.Quest, labels.Quests), (WikiPageKind.Faction, labels.Factions), (WikiPageKind.Person, labels.People),
+            (WikiPageKind.Chapter, labels.Chapters), (WikiPageKind.Quest, labels.Quests), (WikiPageKind.Faction, labels.Factions), (WikiPageKind.Person, labels.People),
             (WikiPageKind.Place, labels.Places), (WikiPageKind.General, labels.OtherPages)
         ];
         var told = book.About.Values.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var given = among.Where(p => !told.Contains(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
         foreach (var (kind, label) in kinds)
         {
-            var pages = given.Where(p => p.Kind == kind).ToList();
+            var pages = kind == WikiPageKind.Chapter ? WikiChapter.InOrder(given) : given.Where(p => p.Kind == kind).ToList();
             if (pages.Count == 0) continue;
             book.Group(sb, level, label, BookEntryPosition.Group, group + "/" + kind, BookSlots.GroupSubject(group, kind.ToString()));
             foreach (var page in pages)

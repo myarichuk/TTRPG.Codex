@@ -96,7 +96,7 @@ public static class BookDraftWriter
                 var holds = above > entry.Level && above != int.MaxValue;
                 var next = above;
                 above = entry.Level;
-                if (holds || entry.IsGroup || entry.HasArt || pictured.Contains(entry.SlotKey) || pictured.Contains(BookSlots.SpotKey(entry))) continue;
+                if (holds || entry.IsGroup || entry.OpensChapter || entry.HasArt || pictured.Contains(entry.SlotKey) || pictured.Contains(BookSlots.SpotKey(entry))) continue;
                 var body = string.Join('\n', lines[(entry.Line + 1)..(i + 1 < mine.Count ? mine[i + 1].Line : lines.Length)]);
                 if (!string.IsNullOrWhiteSpace(Text(body, mention, dm)) || Numbers(entry) != null) continue;
                 bare.Add(entry.SlotKey);

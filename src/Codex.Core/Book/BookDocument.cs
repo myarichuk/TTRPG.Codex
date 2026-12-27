@@ -32,7 +32,13 @@ public sealed record BookLabels(
     string Glance = "The evening at a glance",
     string Where = "Where",
     string Who = "Who",
-    string Credits = "Sources")
+    string Credits = "Sources",
+    string Chapter = "Chapter {0}: {1}",
+    string Chapters = "Chapters",
+    string ChapterGlance = "This chapter at a glance",
+    string Levels = "Levels",
+    string ComesAfter = "Comes after",
+    string LeadsTo = "Leads to")
 {
     /// <summary>Writes the paragraph that says what the book holds (docs/BOOK_EXPORT.md 57). Without it, the book opens with the campaign's own
     /// words only.</summary>
