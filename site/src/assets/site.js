@@ -104,7 +104,8 @@
                 a.href = form.dataset.base + row.url;
                 a.textContent = row.heading || row.page;
                 page.textContent = row.heading ? row.page : '';
-                const at = Math.max(0, row.text.toLowerCase().indexOf(words[0]) - 30);
+                // letter by letter, so a place in the folded text is the same place in the original (й folds to и)
+                const at = Math.max(0, row.text.replace(/./g, (c) => fold(c)[0] ?? ' ').indexOf(words[0]) - 30);
                 const from = at ? row.text.indexOf(' ', at) + 1 : 0;
                 text.textContent = `${from ? '… ' : ''}${row.text.slice(from, from + 90)}…`;
                 a.append(page, text);
