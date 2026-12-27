@@ -6,6 +6,7 @@
    - A corner's art is drawn for the left; ::after is the page turned over, and draws the same picture on the right.
    - The initials are a font of pictures ("Folio Initials"), so a chapter's first letter is still text. Russian and Hebrew have none and use
      the title's face.
+   - The titles are traced from the owner's lettering (make-title-font.py); their gold edge is a colour layer in the font.
    - No text-shadow and no text stroke: Chrome writes each into the PDF as another copy of the words.
    ================================================================== */
 
@@ -157,7 +158,6 @@
 	font-size   : 1.3cm;
 	line-height : 1em;
 	text-align  : center;
-	word-spacing: .12em; /* the stand-in title face kerns some words together */
 	text-wrap   : balance;
 }
 .page :is(h2, h3) { display : flow-root; } /* its rule stops at a picture */
@@ -175,10 +175,10 @@
 .page :is(h1 + p, h1 + .quote, .chapter + p, .chapter + .entry + p, .chapter + .chapter-art + p, .chapter + .chapter-art + .entry + p, .chapter + .quote)::first-line { font-variant : small-caps; letter-spacing : .02em; }
 .page :is(p.first-letter, p.drop-cap, h1 + p, h1 + .quote, .chapter + p, .chapter + .entry + p, .chapter + .chapter-art + p, .chapter + .chapter-art + .entry + p, .chapter + .quote)::first-letter {
 	float        : left;
-	margin       : .03cm .16cm 0 -.05cm;
+	margin       : -.22cm .16cm 0 -.05cm;
 	padding      : 0;
 	font-family  : 'Folio Initials', 'Folio Title', serif;
-	font-size    : 2.2cm;
+	font-size    : 1.95cm;
 	font-style   : normal;
 	font-weight  : 400;
 	font-variant : normal;
@@ -196,9 +196,9 @@
 .page .credits h1 + p::first-letter,
 .page .credits h1 + p::first-line { all : unset !important; }
 /* A short opening makes room for its initial, and one between two bands runs under both columns. */
-.page :is(.chapter + p, .chapter + .entry + p, .chapter + .chapter-art + p, .chapter + .chapter-art + .entry + p) { display : flow-root; break-inside : avoid; }
+.page :is(h1 + p, .chapter + p, .chapter + .entry + p, .chapter + .chapter-art + p, .chapter + .chapter-art + .entry + p) { display : flow-root; break-inside : avoid; }
 .page .chapter-art + p:has(+ .glance)         { column-span : all; font-size : 1.1em; }
-[lang="en"] :is(.page[data-level] .chapter + p, .page[data-level] .chapter + .entry + p, .page .chapter + .chapter-art + p:has(+ .glance))::first-letter { font-size : 1.75cm; }
+[lang="en"] :is(.page[data-level] .chapter + p, .page[data-level] .chapter + .entry + p, .page .chapter + .chapter-art + p:has(+ .glance))::first-letter { font-size : 1.55cm; }
 
 .page hr         { height : 2px; margin : .3cm 0; border : 0; background : linear-gradient(90deg, transparent, var(--fo-gold) 20%, var(--fo-gold) 80%, transparent); }
 .page blockquote,

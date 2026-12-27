@@ -9,8 +9,9 @@ namespace Codex.Core.Book;
 /// files by script. A stand-in mirrors the weights and styles the family's Latin faces declare, no more: a weight only the stand-in had would
 /// win the match for that weight and leave the Latin letters of it to a system font. A Hebrew face in an italic slot is upright on purpose
 /// (no Hebrew face here has italics; a slanted Hebrew is a browser's fake, see docs/BOOK_EXPORT.md 41.21).</para>
+/// <para><paramref name="SizeAdjust"/> is the CSS descriptor, in percent: Folio's initials are drawn four times as large as their font size says.</para>
 /// </summary>
-public sealed record BookFontFace(string Family, int Weight, string Style, string File, string UnicodeRange, string? Language = null);
+public sealed record BookFontFace(string Family, int Weight, string Style, string File, string UnicodeRange, string? Language = null, int SizeAdjust = 100);
 
 /// <summary>Paper, writing direction and the number of text columns (1 or 2), which the server writes into the CSS: <c>@page size</c> cannot read a custom property.</summary>
 public sealed record BookLayout(string PageSize, bool Rtl, int Columns = 1)

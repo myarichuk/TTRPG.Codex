@@ -86,8 +86,8 @@ public static class BookDraftThemes
 
     /// <summary>
     /// The general fantasy theme (docs/BOOK_EXPORT.md 63): cream paper and washes, sepia corners that change with the chapter, illuminated initials,
-    /// tinted boxes in thin frames, handwritten notes on scraps of paper (<c>Book/Themes/folio.css</c>). Crimson Text, Alegreya Sans, and for now
-    /// Almendra SC for the titles, declared as "Folio Title" so that a face made for the theme can take its place in one line.
+    /// tinted boxes in thin frames, handwritten notes on scraps of paper (<c>Book/Themes/folio.css</c>). Crimson Text, Alegreya Sans,
+    /// and for the titles a face traced from lettering made for the theme.
     /// </summary>
     public static BookTheme Folio { get; } = new("folio", "Folio", ["en", "ru", "he"],
         [
@@ -97,11 +97,13 @@ public static class BookDraftThemes
             new("Alegreya Sans", 400, "normal", "alegreya-sans/alegreya-sans-latin-400-normal.woff2", BookThemes.Latin),
             new("Alegreya Sans", 400, "italic", "alegreya-sans/alegreya-sans-latin-400-italic.woff2", BookThemes.Latin),
             new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-latin-700-normal.woff2", BookThemes.Latin),
-            // Almendra SC has no ellipsis: a title takes that sign from the text face.
-            new("Folio Title", 400, "normal", "almendra-sc/almendra-sc-latin-400-normal.woff2", BookThemes.Latin.Replace("U+2000-206F", "U+2000-2025, U+2027-206F", StringComparison.Ordinal)),
+            // Exactly the signs it has: any other in a title comes from the text face.
+            new("Folio Title", 400, "normal", "folio/folio-title.woff2",
+                "U+0020-0022, U+0026-0029, U+002C-003B, U+003F, U+0041-005A, U+0061-007A, U+007C, U+00A0, U+00B7, U+00C0-00C5, U+00C7-00CF, U+00D1-00D6, U+00D9-00DD, U+00E0-00E5, U+00E7-00EF, U+00F1-00F6, U+00F9-00FD, U+00FF, U+0106-0109, U+011C-011D, U+0122-0125, U+0128-0129, U+0134-0137, U+0139-013C, U+0143-0146, U+0154-0157, U+015A-015F, U+0162-0163, U+0168-0169, U+016E-016F, U+0174-017A, U+2013-2014, U+2018-201A, U+201C-201E, U+2026"),
             new("Folio Hand", 400, "normal", "patrick-hand/patrick-hand-latin-400-normal.woff2", BookThemes.Latin),
-            // The letters of a chapter's first word, as pictures: English only, which is what they were drawn for.
-            new("Folio Initials", 400, "normal", "folio/folio-initials.woff2", "U+0041-005A, U+0061-007A", "en"),
+            // The letters of a chapter's first word, as pictures: English only, which is what they were drawn for. The space is there because the
+            // browser takes a line's height and foot from the first face that has one.
+            new("Folio Initials", 400, "normal", "folio/folio-initials.woff2", "U+0020, U+0041-005A, U+0061-007A", "en", SizeAdjust: 25),
             new("Crimson Text", 400, "normal", "alegreya/alegreya-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
             new("Crimson Text", 400, "italic", "alegreya/alegreya-cyrillic-400-italic.woff2", BookThemes.Cyrillic, "ru"),
             new("Crimson Text", 700, "normal", "alegreya/alegreya-cyrillic-700-normal.woff2", BookThemes.Cyrillic, "ru"),
@@ -419,7 +421,8 @@ public static class BookDraftHtml
             }
 
             css.Append("@font-face{font-family:\"").Append(face.Family).Append("\";font-weight:").Append(face.Weight).Append(";font-style:").Append(face.Style)
-                .Append(";src:url(data:font/woff2;base64,").Append(Convert.ToBase64String(bytes)).Append(") format(\"woff2\");unicode-range:").Append(face.UnicodeRange).Append(";}\n");
+                .Append(";src:url(data:font/woff2;base64,").Append(Convert.ToBase64String(bytes)).Append(") format(\"woff2\");unicode-range:").Append(face.UnicodeRange)
+                .Append(face.SizeAdjust == 100 ? string.Empty : $";size-adjust:{face.SizeAdjust}%").Append(";}\n");
         }
 
         if (homebrewery)

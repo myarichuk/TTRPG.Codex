@@ -3,8 +3,8 @@
 
   python3 make-art.py SHEETS
 
-SHEETS holds the pictures the project's owner made in Gemini for this theme (nine JPEGs, not in the repository): chA, p1, p2, p3 and p4 (whole
-pages), dropcaps, notes and dungeon. Writes src/Codex.Core/Book/Themes/folio/* and wwwroot/fonts/folio/folio-initials.woff2.
+SHEETS holds the pictures the project's owner made in Gemini for this theme (JPEGs, not in the repository): chA, p1, p2, p3 and p4 (whole
+pages), caps1 and caps2 (the initials), notes and dungeon. Writes src/Codex.Core/Book/Themes/folio/* and wwwroot/fonts/folio/folio-initials.woff2.
 Needs numpy, opencv-python-headless, Pillow, fonttools and brotli.
 """
 import io
@@ -23,7 +23,7 @@ SHEETS = pathlib.Path(sys.argv[1])
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 ART = ROOT / 'src/Codex.Core/Book/Themes/folio'
 FONTS = ROOT / 'src/Codex.Web/wwwroot/fonts/folio'
-SHEET = {n: cv2.imread(str(SHEETS / f'{n}.jpg')).astype(np.float32) for n in ('chA', 'p1', 'p2', 'p3', 'p4', 'dropcaps', 'notes', 'dungeon')}
+SHEET = {n: cv2.imread(str(SHEETS / f'{n}.jpg')).astype(np.float32) for n in ('chA', 'p1', 'p2', 'p3', 'p4', 'caps1', 'caps2', 'notes', 'dungeon')}
 H, W = SHEET['p1'].shape[:2]
 
 
@@ -176,45 +176,52 @@ def washes():
 
 def initials():
     """The drop caps as a font of pictures, so a chapter's first letter is still a letter: found, copied and read aloud."""
-    k = 1728 / 1659
-    xs, ys = (275, 555, 830, 1108, 1385), (560, 838, 1112, 1388, 1665)
-    cells = [(c, xs[i % 5], ys[i // 5]) for i, c in enumerate('ABCDEFGHIJKLMNOPQRSTUVWXY')] + [('Z', 1108, 1940)]
-    # Marks like writing beside B and K, and the page's own wash under U, are no part of the letters.
-    gone = {'B': (444, 520, 474, 568), 'K': (166, 1070, 192, 1104), 'U': (149, 1735, 226, 1801)}
-    em, ppem = 1000, 250
+    top, foot, bottom = 626, 860, 890  # of the letters, and of their tails
+    # Where one letter ends and the next begins, near enough: each stroke and wash goes to the letter its middle is in, for tails reach across.
+    cuts = {'caps1': ('ABCDEFGHIJKLM', (50, 274, 466, 654, 884, 1059, 1267, 1470, 1678, 1822, 2005, 2221, 2413, 2640)),
+            'caps2': ('NOPQRSTUVWXYZ', (60, 256, 462, 653, 860, 1080, 1252, 1425, 1622, 1820, 2077, 2268, 2453, 2640))}
+    em, ppem, tall = 1000, 64, 4  # Chrome prints a picture font at 64 pixels an em, however large the letter: so a letter is four ems tall
+    height = ppem * tall
     glyphs, widths = {}, {'.notdef': (500, 0)}
-    for c, x, y in cells:
-        half = 133 if c == 'W' else 127
-        box = tuple(int(v * k) for v in (x - half, y - 133, x + half, y + 137))
-        out = lift('dropcaps', box, [tuple(int(v * k) for v in gone[c])] if c in gone else (), width=60, full=.3)
-        cols = np.where((out[..., 3] > 40).sum(0) > 1)[0]
-        im = Image.fromarray(cv2.cvtColor(out[:, cols[0]:cols[-1] + 1], cv2.COLOR_BGRA2RGBA))
-        im = im.resize((round(im.width * ppem / im.height), ppem), Image.LANCZOS)
-        png = io.BytesIO()
-        im.quantize(96, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(png, 'png', optimize=True)
-        glyphs[c] = png.getvalue()
-        widths[c] = (round(im.width * em / ppem), 0)
-    order = ['.notdef', *glyphs]
+    for sheet, (letters, at) in cuts.items():
+        row = lift(sheet, (0, top - 100, SHEET[sheet].shape[1], bottom + 100), width=60, full=.3)[100:-100]
+        _, label, stats, middle = cv2.connectedComponentsWithStats((row[..., 3] > 40).astype(np.uint8))
+        for c, x0, x1 in zip(letters, at, at[1:]):
+            own = np.isin(label, [n for n in range(1, len(stats)) if stats[n][4] > 30 and x0 <= middle[n][0] < x1]).astype(np.uint8)
+            out = row.copy()
+            out[..., 3] *= cv2.dilate(own, np.ones((7, 7), np.uint8))
+            cols, rows = np.where(own.any(0))[0], np.where(own.any(1))[0]
+            im = Image.fromarray(cv2.cvtColor(out[:rows[-1] + 1, cols[0]:cols[-1] + 1], cv2.COLOR_BGRA2RGBA))
+            # A letter stands on the foot of its box; one with a tail is drawn a little smaller, for the tail not to reach into the next line of text.
+            fit = height / max(foot - top, rows[-1] + 1)
+            im = im.resize((round(im.width * fit), round(im.height * fit)), Image.LANCZOS)
+            im = im.crop((0, 0, im.width, height))
+            png = io.BytesIO()
+            im.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(png, 'png', optimize=True)
+            glyphs[c] = png.getvalue()
+            widths[c] = (round(im.width * em / ppem), 0)
+    widths['space'] = (em, 0)
+    order = ['.notdef', 'space', *glyphs]
     fb = FontBuilder(em, isTTF=True)
     fb.setupGlyphOrder(order)
-    fb.setupCharacterMap({**{ord(c): c for c in glyphs}, **{ord(c.lower()): c for c in glyphs}})
-    # Under each picture, for a program that draws none, the letter's outline from Almendra SC (OFL).
+    fb.setupCharacterMap({32: 'space', **{ord(c): c for c in glyphs}, **{ord(c.lower()): c for c in glyphs}})
+    # Under each picture, for a program that draws none, the letter's outline from the title face (make-title-font.py, which runs first).
     from fontTools.pens.transformPen import TransformPen
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     from fontTools.ttLib import TTFont
-    plain = TTFont(ROOT / 'src/Codex.Web/wwwroot/fonts/almendra-sc/almendra-sc-latin-400-normal.woff2')
+    plain = TTFont(ROOT / 'src/Codex.Web/wwwroot/fonts/folio/folio-title.woff2')
     letters, names = plain.getGlyphSet(), plain.getBestCmap()
 
     def outline(c):
         pen, letter = TTGlyphPen(None), letters[names[ord(c)]]
-        size = min(widths[c][0] / letter.width, em / (plain['OS/2'].sCapHeight or 700) * .75)
-        letter.draw(TransformPen(pen, (size, 0, 0, size, (widths[c][0] - letter.width * size) / 2, em * .12)))
+        size = tall * em * .9 / plain['OS/2'].sCapHeight
+        letter.draw(TransformPen(pen, (size, 0, 0, size, (widths[c][0] - letter.width * size) / 2, tall * em * .02)))
         return pen.glyph()
     fb.setupGlyf({g: outline(g) if g in glyphs else TTGlyphPen(None).glyph() for g in order})
     fb.setupHorizontalMetrics(widths)
-    fb.setupHorizontalHeader(ascent=em, descent=0)
+    fb.setupHorizontalHeader(ascent=tall * em, descent=0)
     fb.setupNameTable({'familyName': 'Folio Initials', 'styleName': 'Regular'})
-    fb.setupOS2(sTypoAscender=em, sTypoDescender=0, usWinAscent=em, usWinDescent=0)
+    fb.setupOS2(sTypoAscender=tall * em, sTypoDescender=0, usWinAscent=tall * em, usWinDescent=0)
     fb.setupPost()
     sbix = newTable('sbix')
     sbix.version, sbix.flags, sbix.numStrikes, sbix.strikes = 1, 1, 1, {}

@@ -514,8 +514,12 @@ public class BookDraftPdfTests
             + "\\page\n\n{{chapter,#ch-two\n# Two\n}}\n\n{{page-border,dungeon}}\n\nStones.\n\n\\page\n\nMore of two.\n\n\\page\n\n{{chapter,#ch-three\n# Three\n}}\n\nFerns.\n";
         using (var doc = PdfDocument.Open((await PrintAsync(md, theme: BookDraftThemes.Folio, css: ".page { --book-flow: pages; }")).Pdf))
         {
-            // The letter itself is in the file, large, though what is seen is a picture (Chrome writes such a font as Type 3).
-            Assert.Contains(doc.GetPage(1).Letters, l => l.Value == "N" && l.PointSize > 40 && l.FontName == "Type3");
+            // The letter itself is in the file though what is seen is a picture (Chrome writes such a font as Type 3): four ems tall, for Chrome keeps
+            // 64 pixels of an em and a larger font size would print them blurred.
+            Assert.Contains(doc.GetPage(1).Letters, l => l.Value == "N" && l.PointSize is > 10 and < 20 && l.Width > 25 && l.FontName == "Type3");
+            // The title is in its own face, and its gold edge adds no second copy of the words.
+            var title = doc.GetPage(1).Letters.Where(l => l.FontName == "Type3" && l.PointSize is > 30 and < 40).Select(l => l.Value);
+            Assert.Equal("One", string.Concat(title));
         }
 
         using var playwright = await Playwright.CreateAsync();
