@@ -82,7 +82,7 @@ public sealed partial class WorldBuilderService
         warnings.AddRange(hazardWarnings);
         warnings.AddRange(sheetWarnings);
         warnings.AddRange(encounterWarnings);
-        foreach (var draft in check.Bundle.Drafts.Where(d => d is { Kind: DraftKinds.Npc, Stats: null } && d.SuggestedStats != null))
+        foreach (var draft in check.Bundle.Drafts.Where(d => d is { Kind: DraftKinds.Npc, Stats: null } && d.SuggestedStats != null && ProposedCreature(check.Bundle, d, system) == null))
         {
             warnings.Add($"{draft.Ref} (npc '{draft.Name}'): stats '{draft.SuggestedStats}' are not in the Library, so the sheet starts blank; use a name search_library finds.");
         }
@@ -779,6 +779,15 @@ public sealed partial class WorldBuilderService
 
         static bool Names(LibraryItem item, string name) =>
             string.Equals(item.Entry.Name.Trim(), name, StringComparison.OrdinalIgnoreCase) || string.Equals(item.Entry.Id, name, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The homebrew creature of the same proposal a person's stats name, by its ref or its name; null when they name none. It has no Library entry until
+    /// the proposal is applied, which stores homebrew before the cast.</summary>
+    public static WorldDraft? ProposedCreature(WorldBundle bundle, WorldDraft person, SystemDefinition? system)
+    {
+        if (person.Stats != null || person.SuggestedStats?.Trim().Trim('[', ']') is not { Length: > 0 } named) return null;
+        var creatures = bundle.Drafts.Where(d => d is { Kind: DraftKinds.Homebrew, Type: { } type } && system?.FindType(type)?.ActorBlueprint == true).ToList();
+        return creatures.FirstOrDefault(d => d.Ref == named) ?? creatures.FirstOrDefault(d => string.Equals(d.Name.Trim(), named, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>A Library creature as a draft records it: the pack's own name, which the model reads, and the one the DM reads.</summary>

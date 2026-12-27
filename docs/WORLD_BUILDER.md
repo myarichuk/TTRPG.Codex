@@ -138,6 +138,10 @@ Read tools return short text, capped; they never write.
 ]}
 ```
 
+Kinds of enemies ("Constable", "Motorbike gang member") are homebrew entries of the system's creature type with `"bestiary": true`. Every system has such a
+type (`docs/CONTENT_PACKS.md`, "Creatures"). A named person's `stats` may be the ref of one in the same proposal (`WorldBuilderService.ProposedCreature`); homebrew is
+saved before the cast, so the person starts from it. The prompt says which genre and which enemies fit from the system's `setting`, after the campaign's own words.
+
 A prepared encounter (`kind: "encounter"`, `EditTarget.Encounter`, key `existing:encounter:<id>` with the id a GUID) is a plan the GM can start at the
 table later; the chat never starts one. A creature `entry` is a Library `type/id` of a creature type, `existing:homebrew:type/id`, the ref of a homebrew
 creature entry in the same proposal, or `existing:actor:<id>` (a cast member who is not a player character); a hazard is refused with a pointer to the

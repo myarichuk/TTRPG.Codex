@@ -524,6 +524,7 @@ public class WorldBuilderTests
         var catalog = Substitute.For<ISystemCatalog>();
         catalog.GetUISchemas(Arg.Any<string>()).Returns(Enumerable.Empty<UISchema>());
         catalog.GetDefinition("srd5e").Returns(system);
+        if (!string.IsNullOrEmpty(system.Id)) catalog.GetDefinition(system.Id).Returns(system);
         catalog.GetDisplayName(Arg.Any<string>()).Returns("SRD");
         var campaigns = Substitute.For<ICampaignRepository>();
         var library = new CampaignLibrary(registry, homebrew, catalog);

@@ -143,6 +143,15 @@ ai:
 A creature's starting points go to the system's primary resource (`resources`, `isPrimary`), so a "Wounds" system
 shows `Wounds 5/5` on a cast member made from a creature, not a stray `HP`.
 
+### Creatures
+
+An entity type with `actorBlueprint: true` holds creatures: kinds of enemies a GM keeps in the Bestiary, adds to the cast
+and puts in encounters, and which the World Builder writes as homebrew ("Constable", "Motorbike gang member"). Declare one
+with the fields your game uses; it needs no hit points (fitd-srd's `foe` has a tier, a scale and a clock). A system that
+declares none gets a plain `creature` type from the app: threat, wants, moves and weakness in words, the primary resource
+and the system's attributes. In a system with `sheetKinds`, give creatures a kind of their own with `role: creature`;
+without one they get the first kind's sheet.
+
 ### Setting (`setting`)
 
 Some systems ship rules and no content: no packs, no monsters, no lore. Their rules still assume a kind of world (crews
@@ -150,8 +159,13 @@ in a haunted city, a hard-science starship, a pastoral fairy tale). `setting` sa
 terms, so a GM homebrewing for the system knows what fits. The AI features get it too: every prompt that writes content
 (descriptions, wiki pages, characters, the world-building chat) has it after the campaign's own description, with
 instructions that the campaign wins where they differ and that names are invented, never taken from a published setting.
-The About page shows it under the system. Every part is optional; leave the whole block out for a system with no
-setting of its own (the SRD system has none: a campaign's world is whatever its description says).
+The About page shows it under the system.
+
+**Write at least `summary` and `enemies`.** A system without them still loads and plays, but the loader, the install check
+and SystemCheck report it as a problem: the AI is then told only that the game says nothing about its world and that it
+must not assume medieval fantasy, which leaves it guessing from the campaign's description. A system with no world of its
+own says what its rules presume (the SRD system does this, and its `notes` say that a campaign may be set anywhere).
+Everything else in the block is optional. `genres` also sets the style of generated pictures.
 
 ```yaml
 setting:
@@ -164,6 +178,7 @@ setting:
   supernatural: "real, rare and dangerous: restless dead, bargains with strange powers"
   factions: [rival criminal gangs, a decadent nobility, a corrupt city watch]   # kinds, never names
   places: [a crowded port city, slums along the canals]                        # kinds, never names
+  enemies: [a corrupt constable, a rival gang's enforcer, a vengeful ghost]     # kinds, never names
   play: [the crew plans little and acts fast, every job leaves fallout]
   avoid: [clean victories, high magic]       # what does not belong
   notes: Invent the city and its factions for each campaign.

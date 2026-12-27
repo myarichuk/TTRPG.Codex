@@ -28,7 +28,7 @@
   <data name="Campaign.Bestiary.Unidentified" xml:space="preserve"><value>Unidentified</value></data>
   <data name="Campaign.Bestiary.Find" xml:space="preserve"><value>Find creatures</value></data>
   <data name="Campaign.Bestiary.Search" xml:space="preserve"><value>Search creatures</value></data>
-  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>goblin, dragon, CR 3…</value></data>
+  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>Name, tag or text…</value></data>
   <data name="Campaign.Bestiary.NoMatch" xml:space="preserve"><value>No creature matches. Homebrew ones you create in the Library show up here too.</value></data>
   <data name="Campaign.Bestiary.IsShortlisted" xml:space="preserve"><value>{0} is shortlisted</value></data>
   <data name="Campaign.Bestiary.ShortlistThis" xml:space="preserve"><value>Shortlist {0}</value></data>

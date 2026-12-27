@@ -443,7 +443,8 @@
                 if (d.BasedOnName != null) parts.Add(L["WorldChat.Proposal.BasedOn", d.BasedOnName]);
                 break;
             case DraftKinds.Npc when d.Cast:
-                parts.Add(d.Stats is { } stats ? L["WorldChat.Proposal.CastAs", stats.Shown] : L["WorldChat.Proposal.Cast"]);
+                parts.Add(d.Stats is { } stats ? L["WorldChat.Proposal.CastAs", stats.Shown]
+                    : WorldBuilderService.ProposedCreature(proposal, d, Ctx.System) is { Selected: true } proposed ? L["WorldChat.Proposal.CastAs", proposed.Name] : L["WorldChat.Proposal.Cast"]);
                 break;
             case DraftKinds.Encounter:
                 parts.Add(d.PlaceName is { Length: > 0 } where ? L["WorldChat.Proposal.Encounter.Place", where] : L["WorldChat.Proposal.Encounter.NoPlace"]);

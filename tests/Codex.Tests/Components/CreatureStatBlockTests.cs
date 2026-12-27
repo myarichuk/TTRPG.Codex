@@ -114,4 +114,28 @@ public class CreatureStatBlockTests : ComponentTestBase
         Assert.Equal(new[] { null, "11d8", "1d6" }, asked.Select(r => r.Expression));
         Assert.Equal("Acid Breath: acid damage", asked[1].Label);
     }
+
+    [Fact]
+    public void AFoeOfAGameWithNoDrawnStatBlock_ShowsEveryFieldItFills_ByTheGamesOwnLabels()
+    {
+        var fitd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "fitd-srd", "system.yaml"));
+        // Whole numbers come back from the database as 2.0.
+        var sheet = new Dictionary<string, object>
+        {
+            [SheetRuleEngine.MethodKey] = SheetRuleEngine.PrintedMethod, ["kind"] = "foe", ["tier"] = 2.0m, ["wants"] = "A quiet shift.",
+            ["moves"] = new List<object> { new Dictionary<string, object> { ["name"] = "Blow the whistle", ["description"] = "Tick the alarm clock." } }
+        };
+        var cut = Render<CreatureStatBlock>(p => p.Add(x => x.Definition, fitd).Add(x => x.Type, CreatureSheets.TypeOf(fitd, sheet)!).Add(x => x.Name, "Constable").Add(x => x.Sheet, sheet).Add(x => x.CanEdit, true));
+
+        var card = cut.Find(Id("facts-card"));
+        Assert.Equal(new[] { "Tier", "Wants" }, card.QuerySelectorAll("dt").Select(e => e.TextContent));
+        Assert.Equal(new[] { "2", "A quiet shift." }, card.QuerySelectorAll("dd").Select(e => e.TextContent.Trim()));
+        Assert.Contains("Blow the whistle", card.TextContent);
+        Assert.Contains("Tick the alarm clock.", card.TextContent);
+
+        cut.Find(Id("stat-block-edit")).Click();
+        cut.Find("input[value='A quiet shift.']").Change("A bribe.");
+        cut.Find(Id("stat-block-edit")).Click();
+        Assert.Contains("A bribe.", cut.Find(Id("facts-card")).TextContent);
+    }
 }

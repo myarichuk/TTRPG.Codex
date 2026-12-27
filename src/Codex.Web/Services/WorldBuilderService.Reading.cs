@@ -31,7 +31,8 @@ public sealed partial class WorldBuilderService
             system?.Canonical.Ai.CreatureExamples,
             await OutlinesAsync(access),
             HazardsOf(system),
-            await PartyOfAsync(system, access));
+            await PartyOfAsync(system, access),
+            types.FirstOrDefault(t => t.ActorBlueprint)?.Type);
     }
 
     // The party as the prompt tells it: how many characters, and their levels where the sheets give a whole one. Null with no party members, so a campaign with none says nothing.

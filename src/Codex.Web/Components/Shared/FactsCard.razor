@@ -1,0 +1,66 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* A creature of a system the app has no drawn stat block for: every field its type declares that this one fills, by the type's own labels. *@
+
+<div class="facts-card" data-testid="facts-card">
+    @if (Lines.Count > 0)
+    {
+        <dl class="prop-list">
+            @foreach (var (field, text) in Lines)
+            {
+                <dt>@field.Label</dt>
+                <dd>
+                    @if (field.Type == FieldType.LongText)
+                    {
+                        <div class="rules-text">@((MarkupString)SecretRender.Html(text, TextFormatting.ToHtml, DmView.From(L)))</div>
+                    }
+                    else
+                    {
+                        @text
+                    }
+                </dd>
+            }
+        </dl>
+    }
+    @foreach (var (field, rows) in Lists)
+    {
+        <p class="mt-3 mb-1"><strong>@field.Label</strong></p>
+        <ul class="feature-list">
+            @foreach (var row in rows)
+            {
+                <li>
+                    <strong>@RefCard.Cell(row, "name")</strong>
+                    @if (RefCard.Cell(row, "description") is { } description)
+                    {
+                        <div class="rules-text">@((MarkupString)SecretRender.Html(description, TextFormatting.ToHtml, DmView.From(L)))</div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ContentEntry Entry { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+
+    /// <summary>Whether <paramref name="entry"/> has anything to show here: a creature with a field filled, and no card drawn for its kind.</summary>
+    public static bool CanShow(ContentEntry? entry, SystemDefinition? system) =>
+        entry != null && system?.FindType(entry.Type) is { ActorBlueprint: true } type
+        && !MonsterCard.CanShow(entry) && !CreatureCard.CanShow(entry, system)
+        && type.Fields.Any(f => RefCard.Rows(entry, f.Key).Count > 0 || TextOf(entry, f).Length > 0);
+
+    private IReadOnlyList<FieldDefinition> Fields => Definition.Localize(L.Culture.Name).FindType(Entry.Type)?.Fields ?? new List<FieldDefinition>();
+
+    private List<(FieldDefinition Field, string Text)> Lines =>
+        Fields.Where(f => f.Type != FieldType.Collection).Select(f => (f, TextOf(Entry, f))).Where(x => x.Item2.Length > 0).ToList();
+
+    private List<(FieldDefinition Field, List<Dictionary<string, object>> Rows)> Lists =>
+        Fields.Where(f => f.Type == FieldType.Collection).Select(f => (f, RefCard.Rows(Entry, f.Key))).Where(x => x.Item2.Count > 0).ToList();
+
+    private static string TextOf(ContentEntry entry, FieldDefinition field) =>
+        field.Type == FieldType.Collection ? string.Empty
+        : RefCard.List(entry, field.Key) is { Count: > 0 } list ? string.Join(", ", list.Select(field.Display))
+        : RefCard.Text(entry, field.Key) is { } text ? field.Display(text) : string.Empty;
+}

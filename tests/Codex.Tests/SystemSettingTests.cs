@@ -72,13 +72,52 @@ public class SystemSettingTests
     }
 
     [Fact]
-    public void ASystemWithoutASetting_GetsTheCampaignLineUnchanged()
+    public void ASystemWithoutASetting_TellsTheModelNotToAssumeFantasy()
     {
-        // The SRD has no setting of its own: a 5e campaign's world is whatever its description says, as before.
-        var srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.RepoRoot, "content", "systems", "srd5e", "system.yaml"));
-        Assert.Null(srd.Setting);
-        Assert.Equal("Campaign line", AiPrompts.WithSetting("Campaign line", srd.Setting));
-        Assert.Equal("Campaign line", AiPrompts.WithSetting("Campaign line", new SystemSetting()));
+        foreach (var setting in new[] { null, new SystemSetting() })
+        {
+            Assert.Equal("Campaign line\n" + AiPrompts.NoSetting, AiPrompts.WithSetting("Campaign line", setting));
+        }
+
+        Assert.Contains("do not assume medieval fantasy", AiPrompts.NoSetting);
+    }
+
+    public static TheoryData<string> ShippedSystems()
+    {
+        var systems = new TheoryData<string>();
+        foreach (var folder in new[] { "systems", "examples" })
+        {
+            foreach (var file in Directory.GetFiles(Path.Combine(TestPaths.RepoRoot, "content", folder), "system.yaml", SearchOption.AllDirectories)) systems.Add(Path.GetRelativePath(TestPaths.RepoRoot, file));
+        }
+
+        return systems;
+    }
+
+    [Theory]
+    [MemberData(nameof(ShippedSystems))]
+    public void EverySystemWeShip_DescribesItsWorldAndItsEnemies_AndHasACreatureTypeOfItsOwn(string file)
+    {
+        var system = SystemDefinitionLoader.Load(Path.Combine(TestPaths.RepoRoot, file));
+
+        Assert.Null(SystemDefinitionLoader.SettingProblem(system));
+        Assert.NotEmpty(system.Setting!.Genres);
+        Assert.Contains("Kinds of enemies: ", AiPrompts.SettingBrief(system.Setting));
+        Assert.Contains("actorBlueprint: true", File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file))); // its own, not the app's plain one
+        // A translated setting replaces the original whole, so it has to say as much.
+        Assert.All(system.Translations.Values.Where(t => t.Setting != null), t => Assert.Equal(system.Setting.Enemies.Count, t.Setting!.Enemies.Count));
+    }
+
+    [Theory]
+    [InlineData("", "missing: setting.summary and setting.enemies")]
+    [InlineData("setting: { summary: Neon and rain. }\n", "missing: setting.enemies")]
+    [InlineData("setting: { enemies: [a gang member] }\n", "missing: setting.summary")]
+    [InlineData("setting: { summary: Neon and rain., enemies: [a gang member] }\n", null)]
+    public void WhatASystemLeavesUnsaid_IsAProblemItStillLoadsWith(string setting, string? problem)
+    {
+        var said = SystemDefinitionLoader.SettingProblem(SystemDefinitionLoader.Parse(Minimal + setting));
+
+        if (problem == null) Assert.Null(said);
+        else Assert.Contains(problem, said);
     }
 
     [Fact]

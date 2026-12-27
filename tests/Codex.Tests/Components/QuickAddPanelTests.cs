@@ -190,4 +190,15 @@ public class QuickAddPanelTests : ComponentTestBase
         first.QuerySelector("button")!.Click();
         Assert.Equal("baker", added?.Id);
     }
+
+    [Fact]
+    public void ASystemWithNoCreaturesInItsPacks_IsNotSaidToHaveNone_WhenTheTableWroteItsOwn()
+    {
+        Services.AddSingleton<IContentRegistry>(new ContentRegistry());
+        IRenderedComponent<QuickAddPanel> Panel(params IActorDefinition[] own) => Render<QuickAddPanel>(p => p.Add(x => x.SystemId, "t").Add(x => x.OnAdd, _ => Task.FromResult(true))
+            .Add(x => x.LoadHomebrew, () => Task.FromResult<IReadOnlyList<IActorDefinition>>(own)));
+
+        Assert.NotEmpty(Panel().FindAll(".empty-entries"));
+        Assert.Empty(Panel(Goblin()).FindAll(".empty-entries"));
+    }
 }

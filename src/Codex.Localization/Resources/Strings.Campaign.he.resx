@@ -28,7 +28,7 @@
   <data name="Campaign.Bestiary.Unidentified" xml:space="preserve"><value>לא מזוהה</value></data>
   <data name="Campaign.Bestiary.Find" xml:space="preserve"><value>חיפוש יצורים</value></data>
   <data name="Campaign.Bestiary.Search" xml:space="preserve"><value>חיפוש יצורים</value></data>
-  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>גובלין, דרקון, CR 3…</value></data>
+  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>שם, תגית או טקסט…</value></data>
   <data name="Campaign.Bestiary.NoMatch" xml:space="preserve"><value>לא נמצא יצור מתאים. יצורים ביתיים שתיצרו בספרייה יופיעו גם הם כאן.</value></data>
   <data name="Campaign.Bestiary.IsShortlisted" xml:space="preserve"><value>{0} כבר ברשימה הקצרה</value></data>
   <data name="Campaign.Bestiary.ShortlistThis" xml:space="preserve"><value>הוספה לרשימה הקצרה: {0}</value></data>

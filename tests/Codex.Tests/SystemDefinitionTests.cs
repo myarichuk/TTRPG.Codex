@@ -35,7 +35,7 @@ public class SystemDefinitionTests
         Assert.Equal("HP_Max", definition.PrimaryResource.MaxKey);
         var calling = Assert.Single(definition.ActorFields);
         Assert.Equal(FieldType.EntityReference, calling.Type);
-        Assert.Equal("callings", definition.EntityTypes.Single().FolderOrType);
+        Assert.Equal("callings", definition.EntityTypes.Single(t => !t.ActorBlueprint).FolderOrType);
         Assert.NotNull(definition.FindType("callings"));
         Assert.NotNull(definition.FindType("calling"));
     }

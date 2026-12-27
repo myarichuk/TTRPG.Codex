@@ -288,6 +288,10 @@
                                   OnRoll="@(CanAct ? EventCallback.Factory.Create<ActionRoll>(this, RollAsync) : default)" Result="@(lastRoll is { Printed: true } ? RollResult?.Invoke(lastRoll.EntryId) : null)" TurnKey="TurnKey"
                                   Link="@((type, entryId) => MentionLinks.Href(Campaign.Id, MentionKind.Item, $"{type}/{entryId}"))" />
                 }
+                else if (ShowsFactsCard)
+                {
+                    <FactsCard Entry="Blueprint!" Definition="Definition!" />
+                }
             </div>
         }
     }
@@ -498,10 +502,13 @@
     private IReadOnlyList<FeatureCounter> Counters => Evaluation?.Counters ?? (IReadOnlyList<FeatureCounter>)Array.Empty<FeatureCounter>();
     private List<string> Equipped => Evaluation?.Inventory.Where(i => i.Equipped).Select(i => ContentRegistry.Name(i.Entry, L.Culture.Name)).ToList() ?? new List<string>();
 
-    private bool HasBody => Equipped.Count > 0 || SlotKeys.Count > 0 || Counters.Count > 0 || Evaluation is { Spenders.Count: > 0 } || Evaluation is { Actions.Count: > 0 } || (Blueprint != null && MonsterCard.CanShow(Blueprint)) || ShowsCreatureCard;
+    private bool HasBody => Equipped.Count > 0 || SlotKeys.Count > 0 || Counters.Count > 0 || Evaluation is { Spenders.Count: > 0 } || Evaluation is { Actions.Count: > 0 } || (Blueprint != null && MonsterCard.CanShow(Blueprint)) || ShowsCreatureCard || ShowsFactsCard;
 
     /// <summary>The body shows the creature card: the blueprint is a creature of a system whose attributes are modifiers (srd5e's monster keeps MonsterCard).</summary>
     private bool ShowsCreatureCard => Blueprint != null && Definition != null && !MonsterCard.CanShow(Blueprint) && CreatureCard.CanShow(Blueprint, Definition);
+
+    /// <summary>Any other game's creature: what its type's fields say, in words, for the GM alone.</summary>
+    private bool ShowsFactsCard => IsDm && FactsCard.CanShow(Blueprint, Definition);
 
     /// <summary>Dead, stable and down are the card's state, not conditions in the list.</summary>
     private List<EffectSnapshot> Effects => (State?.Effects ?? Array.Empty<EffectSnapshot>())

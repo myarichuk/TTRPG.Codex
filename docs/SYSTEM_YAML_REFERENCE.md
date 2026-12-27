@@ -158,7 +158,7 @@ One kind of content a system's packs can carry (class, feat, spell, monster, ite
 | `fields` | list of [FieldDefinition](#fielddefinition) | The properties an entry of this type carries, in the order the editor and the entry's page show them. |
 | `summaryFields` | list of text (a number is text too) | Property keys shown in list rows next to the name (e.g. level, school for spells). |
 | `filterFields` | list of text (a number is text too) | Property keys offered as facet filters in the browser (e.g. level, school, class). |
-| `actorBlueprint` | true or false | True when entries of this type describe creatures the DM can drop into an encounter. They are registered as actor blueprints as well as library entries. |
+| `actorBlueprint` | true or false | True when entries of this type describe creatures the DM can drop into an encounter. They are registered as actor blueprints as well as library entries. A system with no such type gets a plain one from the app (Codex.Rules.Systems.DefaultCreatureType), so every game can have homebrew creatures. |
 | `hitPointsProperty` | text (a number is text too) | For actor blueprints: the property holding starting hit points (default "hitPoints"). |
 | `printedSkills` | text (a number is text too) | For actor blueprints: the Text field printing the creature's skill bonuses ("History +12, Perception +10"). The table reads a check's bonus off it only as a suggestion the GM confirms. Left out, none is offered. |
 | `printedSaves` | text (a number is text too) | For actor blueprints: the Text field printing the creature's saving throw bonuses ("DEX +3, WIS +2"); read as PrintedSkills is. |
@@ -278,7 +278,7 @@ The words and hints the AI features take from a system instead of assuming one g
 
 ## SystemSetting
 
-What kind of world a system's play assumes, in general terms (`setting:` in system.yaml): genre, tone, the kinds of factions and places it is built for. It is for systems that ship no setting content of their own, or whose rules presume one, so a GM (and the AI features) can homebrew in its spirit. Write genre words, never a published setting's names or text: "criminal crews in a haunted industrial city", not the city's name. Every part is optional.
+What kind of world a system's play assumes, in general terms (`setting:` in system.yaml): genre, tone, the kinds of factions and places it is built for. It is for systems that ship no setting content of their own, or whose rules presume one, so a GM (and the AI features) can homebrew in its spirit. A system without a Summary or Enemies still loads, with a load problem that says so. Write genre words, never a published setting's names or text: "criminal crews in a haunted industrial city", not the city's name.
 
 | Key | Type | What it is |
 |---|---|---|
@@ -290,6 +290,7 @@ What kind of world a system's play assumes, in general terms (`setting:` in syst
 | `supernatural` | text (a number is text too) | Magic, psionics, ghosts, gods: what exists beyond the ordinary, and how common it is. |
 | `factions` | list of text (a number is text too) | Kinds of factions, never named ones ("criminal gangs", "a decadent nobility", "a magocracy"). |
 | `places` | list of text (a number is text too) | Kinds of places ("a crowded port city", "slums along the canals"). |
+| `enemies` | list of text (a number is text too) | Kinds of enemies, never named ones ("a constable", "a gang enforcer", "a security drone"): what a homebrew creature of this game may be. |
 | `play` | list of text (a number is text too) | What play looks like ("a crew takes jobs, then deals with the fallout"). |
 | `avoid` | list of text (a number is text too) | What does not belong ("high-tech gadgets", "noble, untroubled heroes"). |
 | `notes` | text (a number is text too) | Anything else a GM homebrewing for the system should know. |

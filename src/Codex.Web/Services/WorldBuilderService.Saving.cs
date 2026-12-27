@@ -169,7 +169,9 @@ public sealed partial class WorldBuilderService
         {
             // The sheet starts from the creature picked for the person, or blank.
             // A creature that has gone since (its pack switched off, the homebrew deleted) leaves the blank sheet.
-            var creature = draft.Stats is { } stats ? await library.GetAsync(campaign, access, stats.Type, stats.Id, stats.Homebrew) : null;
+            var creature = draft.Stats is { } stats ? await library.GetAsync(campaign, access, stats.Type, stats.Id, stats.Homebrew)
+                : ProposedCreature(bundle, draft, system)?.SavedAs.GetValueOrDefault("homebrew") is { } brewId && stored.TryGetValue(brewId, out var brew) ? await library.GetAsync(campaign, access, brew.Type, brew.EntryId, true)
+                : null;
             var text = WorldBundleParser.ResolveLinks(draft.Body ?? draft.Pitch, bundle, keepLinks: false);
             // The gear the DM saw in the proposal; picking it was part of checking the proposal, so applying asks the model nothing.
             var npc = new NewNpc(draft.Name) { Creature = creature, Equipment = await ai.StoredGearAsync(draft.Gear, system, ItemsFor(campaign, access)) };

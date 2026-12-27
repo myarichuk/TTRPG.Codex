@@ -28,7 +28,7 @@
   <data name="Campaign.Bestiary.Unidentified" xml:space="preserve"><value>Не опознан</value></data>
   <data name="Campaign.Bestiary.Find" xml:space="preserve"><value>Поиск существ</value></data>
   <data name="Campaign.Bestiary.Search" xml:space="preserve"><value>Искать существ</value></data>
-  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>гоблин, дракон, CR 3…</value></data>
+  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>Название, тег или текст…</value></data>
   <data name="Campaign.Bestiary.NoMatch" xml:space="preserve"><value>Подходящих существ нет. Здесь также появляются собственные существа, созданные в Библиотеке.</value></data>
   <data name="Campaign.Bestiary.IsShortlisted" xml:space="preserve"><value>{0} уже в списке</value></data>
   <data name="Campaign.Bestiary.ShortlistThis" xml:space="preserve"><value>Добавить в список: {0}</value></data>

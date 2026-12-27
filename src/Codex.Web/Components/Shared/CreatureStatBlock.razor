@@ -25,6 +25,10 @@
         {
             <MonsterCard Entry="entry" Definition="Definition" OnRoll="OnRoll" />
         }
+        else if (FactsCard.CanShow(entry, Definition))
+        {
+            <FactsCard Entry="entry" Definition="Definition" />
+        }
         else
         {
             <CreatureCard Entry="entry" Definition="Definition" ShowName="false" OnRoll="OnRoll" />
@@ -79,7 +83,7 @@
     private void ReadSheet()
     {
         entry = CreatureSheets.ToEntry(Definition, Type, Name, Sheet);
-        canShow = MonsterCard.CanShow(entry) || CreatureCard.CanShow(entry, Definition);
+        canShow = MonsterCard.CanShow(entry) || CreatureCard.CanShow(entry, Definition) || FactsCard.CanShow(entry, Definition);
     }
 
     private UISchema Form => new(Type.Type, PreferredEditor.Form, Type.Fields, Intent: "Combat");

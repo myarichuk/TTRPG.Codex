@@ -9,6 +9,7 @@ version: 0.1.0
 description: >-
   No hit points, no modifiers, no levels: dice pools from action dots, stress that overflows into trauma, harm written
   into slots, a crew sheet beside the characters, and clocks that belong to the campaign.
+setting: { summary: A crew takes risky jobs in a dangerous city., enemies: [a corrupt guard, a rival crew] }
 license:
   name: CC0-1.0
   attribution: Test fixture released to the public domain by the TTRPG.Codex project.
