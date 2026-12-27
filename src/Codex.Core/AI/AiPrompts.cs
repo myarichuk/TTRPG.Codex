@@ -141,7 +141,10 @@ public sealed record WorldChatRequest(
     IReadOnlyDictionary<string, string>? Outlines = null,
     WorldChatHazards? Hazards = null,
     WorldChatParty? Party = null,
-    string? CreatureType = null);
+    string? CreatureType = null,
+    string? WorldNotes = null,
+    IReadOnlyList<string>? Directions = null,
+    bool Undescribed = false);
 
 /// <summary>The campaign's party as the chat tells the model: how many characters, and the levels the sheets give (empty when they give none).</summary>
 public sealed record WorldChatParty(int Count, IReadOnlyList<int> Levels);
@@ -258,6 +261,10 @@ public static class AiPrompts
         SettingBrief(setting) is { } brief
             ? $"{campaignContext}\nThe game's assumed setting, in general terms (where the campaign says otherwise, the campaign wins; invent names of your own, and use those of a published setting only where the campaign or the game master does): {brief}"
             : $"{campaignContext}\n{NoSetting}";
+
+    /// <summary>The GM's world notes as a prompt gives them, only where the GM is the reader; empty when there are none.</summary>
+    public static string WorldNotesBrief(string? notes) => string.IsNullOrWhiteSpace(notes) ? string.Empty
+        : $"\nThe game master's world notes (players never see them, so never repeat them in a text players read): {notes.Trim()}";
 
     /// <summary>What a prompt says of a system with no <c>setting:</c>. Told nothing, a model takes any game for medieval fantasy.</summary>
     public const string NoSetting = "The game says nothing about its world: take the genre, the technology and the tone from the campaign's own words and from what it already has, and do not assume medieval fantasy.";
@@ -626,9 +633,16 @@ public static class AiPrompts
         sb.Append("You help the game master of a tabletop campaign build its world, in conversation. ");
         sb.Append(
             "Talk with the game master: ask a short question when a choice is really theirs or their request can mean quite different things, otherwise decide and say what you chose. " +
-            "What the world is like is theirs. When the campaign has no description and the tools find next to nothing in it, and the game master has not told you either, do not invent the world alone: " +
-            "before your first proposal, ask two or three short questions in one message (such as where it takes place, its mood, who holds power there), each with a suggestion of your own that fits this game, " +
+            "What the world is like is theirs. When the end of these instructions says that the campaign has nothing recorded about its world, the tools find next to nothing in it, and the game master has not told you either, do not invent the world alone: " +
+            "before your first proposal, ask two or three short questions in one message (such as where it takes place, its mood, who holds power there, and which directions the campaign takes: " +
+            string.Join(", ", WorldBuilder.CampaignDirections.All) + ", or a mix), each with a suggestion of your own that fits this game, " +
             "and say that they can leave it to you. Ask this once: when they have answered, or told you to decide or go ahead, propose, and say what you made up about the world. " +
+            "Record the answers in that same proposal, so that nobody is asked again: an entry of kind \"edit\" with target existing:campaign:settings and \"campaign\" holding any of " +
+            "\"worldNotes\" (for the game master and you: genre, tone, main places and powers, what to avoid, which published setting it follows; players never see them), \"directions\", " +
+            "\"tagline\" and \"description\" (players read both, so no secrets and nothing that spoils the story), and \"bookLayout\" when a direction suggests one (adventure for an adventure, world for a sandbox, one-shot for a one-shot). " +
+            "Do the same when the game master later tells you something lasting about the whole world or where the campaign is heading. " +
+            "Each value replaces the old one in full, so read existing:campaign:settings with get_page before you change what is there, keep what still holds, and leave out what does not change; never rewrite the tagline or description unasked when they have one. " +
+            "What the campaign's world notes and directions say is settled: build on it and do not ask about it. Directions shape what you suggest and offer next, not what the game master may ask for. " +
             "A request that stands on its own, such as one item or one kind of enemy, needs no such questions. " +
             "Before you invent anything, look at what the campaign already has with the tools (search_world, get_page, list_places, search_library, get_entry, list_tags), " +
             "so new things fit, link to what exists, and repeat no names. " +
@@ -699,6 +713,10 @@ public static class AiPrompts
         // From here on, what belongs to this campaign and its game system.
         sb.Append($"The game system is {r.SystemName}. ");
         if (!string.IsNullOrWhiteSpace(r.CampaignContext)) sb.Append($"The campaign: {r.CampaignContext.Trim()} ");
+        var directions = WorldBuilder.CampaignDirections.Clean(r.Directions);
+        if (!string.IsNullOrWhiteSpace(r.WorldNotes)) sb.Append(WorldNotesBrief(r.WorldNotes) + "\n");
+        if (directions.Count > 0) sb.Append($"The campaign's directions: {string.Join("; ", directions.Select(WorldBuilder.CampaignDirections.Guidance))}{(directions.Count > 1 ? ". They are mixed: serve each where it fits" : "")}. ");
+        if (r.Undescribed && string.IsNullOrWhiteSpace(r.WorldNotes)) sb.Append("The campaign has nothing recorded about its world yet: no tagline, description or world notes. ");
         sb.Append(OutlinesOf(r.Outlines));
         sb.Append($"A person who fights or is fought may also have \"stats\": the English name of a generic {r.Creature} from the {r.SystemName} rules whose statistics suit them " +
                   $"(such as {string.Join(", ", examples.Take(examples.Count - 1))}{(examples.Count > 1 ? " or " : "")}{examples[^1]}), exactly as search_library finds it{(r.CreatureType != null ? $", or the ref of a homebrew {r.Creature} in the same proposal" : "")}; leave it out when none fits. ");

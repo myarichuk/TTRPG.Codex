@@ -129,6 +129,8 @@ Read tools return short text, capped; they never write.
   {"ref": "e", "kind": "edit", "target": "existing:saltmere", "text": "the COMPLETE new text"},
   {"ref": "b", "kind": "edit", "target": "existing:homebrew:spell/brine-ward", "rename": "...", "properties": {"level": 3}, "tags": ["salt"]},
   {"ref": "m", "kind": "edit", "target": "existing:place:<id>", "parent": "existing:place:<id> | new ref | none", "placeKind": "room", "rename": "..."},
+  {"ref": "k", "kind": "edit", "target": "existing:campaign:settings",
+   "campaign": {"tagline": "...", "description": "...", "worldNotes": "...", "directions": ["sandbox", "intrigue"], "bookLayout": "world"}},
   {"ref": "d", "kind": "edit", "target": "existing:place:<id> | existing:<slug> | existing:actor:<id> | existing:homebrew:<type>/<id>", "delete": true},
   {"ref": "g", "kind": "tags", "targets": ["existing:saltmere", "existing:homebrew:spell/brine-ward"], "add": ["shareable"], "remove": ["town"]},
   {"ref": "p", "kind": "bestiary", "entry": "monster/goblin-warrior"},
@@ -140,6 +142,14 @@ Read tools return short text, capped; they never write.
 
 In a campaign that says next to nothing about its world, the model is told to ask two or three short questions, each with a suggestion, before its first proposal, instead of inventing a world
 alone; the GM can answer "you decide". It asks once, and not for a request that stands on its own (one item). It is an instruction to the model, not something the app enforces.
+
+The answers are recorded, so no later chat asks again: the model proposes an edit of the campaign itself (`EditTarget.Campaign`, key `existing:campaign:settings`,
+`CampaignChange`), reviewed and applied like any entry, never saved silently. It can set the tagline and the description (players read both, so a hidden block in them is refused),
+the **world notes** (`CampaignDocument.WorldNotes`, at most 4,000 characters, GM only), the **directions** (one or several of one-shot, adventure, sandbox, investigation, intrigue:
+`CampaignDirections`) and the book layout. Left-out and empty values stay as they are; an entry never clears one. The review shows each value beside the old one and says who reads it, and
+applying is refused when a value it replaces changed since. The prompt gives the chat the world notes in full and what each direction asks for, from the campaign as it is stored at
+that message. World notes also reach the AI that writes wiki pages for the GM, and nothing a player can start (level-up advice, character ideas, the character assistant).
+Settings suggests the layout that fits the directions but never changes it. A book theme belongs to each edition, not to the campaign, so the model does not set one.
 
 Kinds of enemies ("Constable", "Motorbike gang member") are homebrew entries of the system's creature type with `"bestiary": true`. Every system has such a
 type (`docs/CONTENT_PACKS.md`, "Creatures"). A named person's `stats` may be the ref of one in the same proposal (`WorldBuilderService.ProposedCreature`); homebrew is

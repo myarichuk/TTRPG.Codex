@@ -90,6 +90,13 @@ public sealed partial class WorldBuilderService
         return check with { Warnings = warnings, Errors = check.Errors.Concat(editErrors).ToList() };
     }
 
+    /// <summary>What the campaign says of itself now, beside what an edit of it sets.</summary>
+    private static CampaignChange Now(CampaignDocument campaign) => new()
+    {
+        Tagline = campaign.Tagline, Description = campaign.Description, WorldNotes = campaign.WorldNotes,
+        Directions = CampaignDirections.Clean(campaign.Directions), BookLayout = Codex.Core.Book.BookTemplates.Known(campaign.BookTemplate) ?? string.Empty
+    };
+
     /// <summary>
     /// What a sheet edit does to the character's sheet as it is now: names the entry after the character, keeps the values it replaces for the
     /// review card (and so apply can tell the sheet changed since), and asks <see cref="SheetProposal.Check"/> about the Library and the
@@ -510,6 +517,17 @@ public sealed partial class WorldBuilderService
                     break; // named, stamped and checked by SheetsAsync
                 case EditTarget.Encounter:
                     break; // named, stamped and checked by EncountersAsync
+                case EditTarget.Campaign:
+                    if (draft.Campaign is { } change && await campaigns.GetAsync(access.CampaignId) is { } stored)
+                    {
+                        draft.Name = stored.Name;
+                        draft.BeforeCampaign = Now(stored);
+                        draft.SharedWithPlayers = change.PlayersRead();
+                        if (change.Tagline?.Length > CampaignDocument.MaxTagline) errors.Add($"{draft.Ref} (the campaign): the tagline is {change.Tagline.Length} characters; it holds at most {CampaignDocument.MaxTagline}.");
+                        if (change.WorldNotes?.Length > CampaignDocument.MaxWorldNotes) errors.Add($"{draft.Ref} (the campaign): worldNotes is {change.WorldNotes.Length} characters; it holds at most {CampaignDocument.MaxWorldNotes}.");
+                    }
+
+                    break;
                 case EditTarget.Actor:
                     if (actors.FirstOrDefault(a => a.Id == id) is { } actor)
                     {

@@ -550,6 +550,31 @@ public sealed partial class WorldBuilderService
                 }
             case EditTarget.Encounter:
                 return await ApplyEncounterEditAsync(draft, bundle, campaign, access, id);
+            case EditTarget.Campaign:
+                {
+                    var change = draft.Campaign ?? throw gone;
+                    var stored = await campaigns.UpdateAsDmAsync(access, c =>
+                    {
+                        // Only what this edit replaces has to be as it was reviewed.
+                        if (draft.BeforeCampaign is { } was)
+                        {
+                            var now = Now(c);
+                            if ((change.Tagline != null && was.Tagline != now.Tagline) || (change.Description != null && was.Description != now.Description)
+                                || (change.WorldNotes != null && was.WorldNotes != now.WorldNotes) || (change.BookLayout != null && was.BookLayout != now.BookLayout)
+                                || (change.Directions != null && !(was.Directions ?? []).SequenceEqual(now.Directions!))) throw changed;
+                        }
+
+                        if (change.Tagline != null) c.Tagline = CampaignDocument.CleanTagline(change.Tagline);
+                        // The overview shows no wiki links, so a link becomes the name it shows.
+                        if (change.Description != null) c.Description = WorldBundleParser.ResolveLinks(change.Description, bundle, keepLinks: false).Trim();
+                        if (change.WorldNotes != null) c.WorldNotes = WorldBundleParser.ResolveLinks(change.WorldNotes, bundle, keepLinks: false).Trim();
+                        if (change.Directions != null) c.Directions = change.Directions.ToList();
+                        if (change.BookLayout != null) c.BookTemplate = change.BookLayout;
+                    }) ?? throw gone;
+                    // The caller's copy follows, as it does for the Bestiary.
+                    (campaign.Tagline, campaign.Description, campaign.WorldNotes, campaign.Directions, campaign.BookTemplate) = (stored.Tagline, stored.Description, stored.WorldNotes, stored.Directions, stored.BookTemplate);
+                    return new WorldEdit(target, id, stored.Name, change.PlayersRead(), Text: false);
+                }
             case EditTarget.Region:
                 {
                     var region = (await regions.GetVisibleForCampaignAsync(access)).FirstOrDefault(r => r.Id == id) ?? throw gone;
