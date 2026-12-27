@@ -16,7 +16,7 @@ description: המדריך של TTRPG.Codex: איך מנחים מפגש ראשו�
 | --- | --- |
 | [[ui:Page.Campaign.Section.Overview]] | התיאור, סיכום קצר של הדמויות, מי מחובר, החברים וקישור ההזמנה. |
 | [[ui:Page.Campaign.Section.Table]] | השולחן החי: יוזמה, נקודות חיים, מצבים, קוביות. |
-| [[ui:Page.Campaign.Section.Sessions]] | מפגשים מתוכננים, חיים ומסתיימים, עם סיכומים, הערות ויומן אירועים. |
+| [[ui:Page.Campaign.Section.Sessions]] | מפגשים מתוכננים, פעילים וכאלה שהסתיימו, עם סיכומים, הערות ויומן אירועים. |
 | [[ui:Page.Campaign.Section.Journal]] | המחברת האישית שלכם. אף אחד אחר לא יכול לקרוא אותה, גם לא שליט המבוך. |
 | [[ui:Page.Campaign.Section.Cast]] | דמויות שחקנים, דמויות לא-שחקניות ומפלצות, עם דיוקנאות. |
 | [[ui:Page.Campaign.Section.Items]] | [מה שהדמויות נושאות](#items): נותנים להן חפצים, או מעבירים חפץ מדמות לדמות. |
