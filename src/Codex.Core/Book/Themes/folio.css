@@ -7,6 +7,7 @@
    - The initials are a font of pictures ("Folio Initials"), so a chapter's first letter is still text. A letter that was not drawn is
      taken from the title's face.
    - The titles are traced from the owner's lettering (make-title-font.py); their gold edge is a colour layer in the font.
+     Section titles take the font without it, not font-palette, which crashes Chromium's page on Windows.
    - No text-shadow and no text stroke: Chrome writes each into the PDF as another copy of the words.
    ================================================================== */
 
@@ -168,12 +169,9 @@
 	padding-bottom : .42cm;
 	background     : var(--fo-scroll) left bottom / 1.6cm auto no-repeat, linear-gradient(var(--fo-fade), var(--fo-gold) 40%, transparent) right calc(100% - .13cm) / calc(100% - 1.75cm) 1.6px no-repeat;
 	border         : 0;
-	font-family    : 'Folio Title', 'Crimson Text', serif;
-	font-palette   : --fo-plain;
+	font-family    : 'Folio Title Plain', 'Crimson Text', serif; /* without the gold edge, which is a chapter's alone */
 	font-size      : .76cm;
 }
-/* The title's letters without their gold edge, which is a chapter's alone. */
-@font-palette-values --fo-plain { font-family : 'Folio Title'; override-colors : 0 transparent, 1 transparent; }
 .page h3 {
 	padding-bottom : .05cm;
 	background     : linear-gradient(var(--fo-fade), var(--fo-gold), transparent) left bottom / 100% 1.3px no-repeat;
@@ -267,7 +265,7 @@
 .page .monster :is(h2, h3:first-child) { margin : 0; padding : 0; background : none; border : 0; font-family : 'Crimson Text', Georgia, serif; font-size : .72cm; font-variant : small-caps; }
 .page .monster h3                   { margin-top : .2cm; background : none; border-bottom : 1.3px solid var(--fo-head); font-size : .5cm; }
 /* Hebrew has no small capitals to tell a small title by, so it takes the title's letters. */
-[lang="he"] .page :is(h3, h4, .monster h2) { font-family : 'Folio Title', 'Crimson Text', serif; font-palette : --fo-plain; font-weight : 400; }
+[lang="he"] .page :is(h3, h4, .monster h2) { font-family : 'Folio Title Plain', 'Crimson Text', serif; font-weight : 400; }
 .page .monster p                    { margin : 0 0 .13cm; text-indent : 0; }
 .page .monster strong               { color : var(--fo-head); }
 .page .monster em strong,

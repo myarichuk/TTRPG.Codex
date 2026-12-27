@@ -3399,7 +3399,8 @@ choice, the same day); a book made before keeps the theme stored with it.
   ם from a closed ח, ץ from the Latin Y. Hebrew has no small capitals, so `h3`, `h4` and a creature's name take the title face too.
 - **Tables, in every theme.** A heading follows its column's alignment, and `:---` (or `---:`) means the side the language starts (or ends) on, so a table
   copied from an English book reads right in Hebrew. Before, the cells of such a table stood at the far side from their headings.
-- **Section titles** (`h2`) take the title face without the gold edge (`font-palette` makes its layers transparent), over a scroll taken from beside the
+- **Section titles** (`h2`) take the title face without the gold edge (`folio-title-plain.woff2`, the same font with no colour layers; `font-palette`
+  with the layers made transparent crashed Chromium's page on Windows), over a scroll taken from beside the
   initial I and a rule that fades out. Smaller titles (`h3`) have a thinner fading rule. In a Hebrew book both start from the right.
 
 **Known limits.** A letter that was not drawn (É, Ґ) opens a chapter in the title's face. A border or a scrap needs this theme. Vowel points in a
