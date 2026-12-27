@@ -11,10 +11,13 @@ public enum BookCssWebKind
     Font,
 
     /// <summary>A picture any other <c>url()</c> names (a page texture, a frame).</summary>
-    Picture
+    Picture,
+
+    /// <summary>A picture the book's text names, <c>![](https://…)</c> (docs/BOOK_EXPORT.md 61). Kept apart from the stylesheet's copies.</summary>
+    Art
 }
 
-/// <summary>A copy of one web address the GM's stylesheet names, as the server fetched it.</summary>
+/// <summary>A copy of one web address the GM's stylesheet or the book's text names, as the server fetched it.</summary>
 public sealed record BookCssWebFile(string Url, BookCssWebKind Kind, string ContentType, byte[] Bytes);
 
 /// <summary>An address the stylesheet names that has no copy yet.</summary>
@@ -33,15 +36,20 @@ public sealed class BookCssWeb
     public const int MaxImportDepth = 4;
 
     /// <summary>Bounds on what a draft keeps: every copy together, and how many. A page texture is a megabyte or two, a family of faces a few
-    /// hundred kilobytes each; the whole goes into the page the editor and the print browser draw.</summary>
-    public const long MaxTotalBytes = 16 * 1024 * 1024;
+    /// hundred kilobytes each, and one brew's picture edges were 8 MB; the whole goes into the page the editor and the print browser draw.</summary>
+    public const long MaxTotalBytes = 24 * 1024 * 1024;
     public const int MaxFiles = 120;
+
+    /// <summary>The same for the pictures the text names: paintings, which are larger, and which the page gets made smaller (a brew of 14 pages
+    /// had 26 MB of them).</summary>
+    public const long MaxArtBytes = 48 * 1024 * 1024;
 
     /// <summary>The largest copy of each kind (Tasha's imported font sheet is 0.9 MB of faces written into it).</summary>
     public static long MaxBytes(BookCssWebKind kind) => kind switch
     {
         BookCssWebKind.Sheet => 3 * 1024 * 1024,
         BookCssWebKind.Font => 4 * 1024 * 1024,
+        BookCssWebKind.Art => 12 * 1024 * 1024,
         _ => 6 * 1024 * 1024
     };
 
@@ -70,7 +78,7 @@ public sealed class BookCssWeb
                 // Embedded OpenType: "LP" at 34. The print browser does not read it, but old faces list it first and the face is kept whole.
                 if (b.Length > 36 && b[34] == 'L' && b[35] == 'P') return "application/vnd.ms-fontobject";
                 return null;
-            case BookCssWebKind.Picture:
+            case BookCssWebKind.Picture or BookCssWebKind.Art:
                 if (b.StartsWith((byte[])[0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A])) return "image/png";
                 if (b.StartsWith((byte[])[0xFF, 0xD8, 0xFF])) return "image/jpeg";
                 if (b.StartsWith("GIF87a"u8) || b.StartsWith("GIF89a"u8)) return "image/gif";
@@ -132,6 +140,13 @@ public sealed class BookCssWeb
         else return null;
         if (uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo) || uri.Host.Length == 0) return null;
         return uri.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped);
+    }
+
+    /// <summary>Asks for a picture the text names, without writing it anywhere.</summary>
+    public void Want(string address)
+    {
+        Note(address, BookCssWebKind.Art);
+        if (!files.ContainsKey(address)) Miss(address, BookCssWebKind.Art);
     }
 
     internal string? Data(string address, BookCssWebKind kind)

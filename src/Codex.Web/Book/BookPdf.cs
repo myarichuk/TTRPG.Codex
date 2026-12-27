@@ -79,6 +79,9 @@ public sealed record BookPrintLayout(string Script, string Markdown, IReadOnlyDi
 
     /// <summary>Fit pages: lay the chapters out, write the breaks into their text and return it; nothing is printed.</summary>
     public bool Fit { get; init; }
+
+    /// <summary>The stains and picture masks (<c>wwwroot/lib/book/shapes.json</c>), for a book that uses one (docs/BOOK_EXPORT.md 61).</summary>
+    public string? Shapes { get; init; }
 }
 
 /// <summary>A page to print, as it is, with script off. With <see cref="Layout"/> it is the editable book's page shell, which the bundled
@@ -329,7 +332,8 @@ public sealed class BookPdf(IOptions<BookPdfOptions> options, ILogger<BookPdf> l
                     return (new BookPdfResult([], product, blocked, clock.Elapsed) { Pages = fitted.Pages, Overflow = fitted.Overflow, Fitted = fitted }, null);
                 }
 
-                var result = await scratch.EvaluateFunctionAsync<BookLaidOut>("(input, art) => CodexBook.print(input, art)", input, layout.Art).WaitAsync(token);
+                var result = await scratch.EvaluateFunctionAsync<BookLaidOut>(
+                    "(input, art, shapes) => CodexBook.print(input, art, shapes && JSON.parse(shapes))", input, layout.Art, layout.Shapes).WaitAsync(token);
                 if (result?.Html is not { Length: > 0 } drawn)
                 {
                     throw new InvalidOperationException("The book's renderer returned no page.");

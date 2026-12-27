@@ -368,7 +368,8 @@ public class BookDraftPdfTests
     [InlineData("Letter", "homebrewery-5e-dmg.css")]
     public async Task UnderTheHomebreweryLayer_ABrewLaysOutAsUnderHomebrewerysOwnTheme(string pageSize, string? onTop)
     {
-        var reference = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "tests", "Codex.Tests", "Fixtures", "homebrewery-5e-reference.css"));
+        // Homebrewery loads its reset before any theme, so the reference has it too.
+        var reference = BookDraftThemes.Reset + File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "tests", "Codex.Tests", "Fixtures", "homebrewery-5e-reference.css"));
         var extra = onTop == null ? string.Empty : "\n" + File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "tests", "Codex.Tests", "Fixtures", onTop));
         var faces = new StringBuilder();
         foreach (var face in BookDraftThemes.LayerFaces)
@@ -386,6 +387,34 @@ public class BookDraftPdfTests
         var off = theirs.Where(t => t.Value.Page != ours[t.Key].Page || Math.Abs(t.Value.X - ours[t.Key].X) > 1 || Math.Abs(t.Value.Y - ours[t.Key].Y) > 1)
             .Select(t => $"{t.Key}: page {t.Value.Page} ({t.Value.X:0.0},{t.Value.Y:0.0}) there, page {ours[t.Key].Page} ({ours[t.Key].X:0.0},{ours[t.Key].Y:0.0}) here").ToList();
         Assert.True(off.Count == 0, $"{pageSize} {onTop}: {off.Count} of {theirs.Count} words moved:\n" + string.Join("\n", off.Take(20)));
+    }
+
+    /// <summary>Homebrewery's stains and picture masks (docs/BOOK_EXPORT.md 61) print as plain pictures with transparency: cut before printing, with no
+    /// soft mask over the page (some viewers draw those wrong). A picture at a web address prints from the server's copy, in the size the brew gives.</summary>
+    [ChromiumFact]
+    public async Task StainsAndMaskedPictures_AreCutIntoPictures_AndAWebPicturePrintsItsCopy()
+    {
+        const string address = "https://pictures.example/icon.png";
+        var icon = "data:image/png;base64," + Convert.ToBase64String(File.ReadAllBytes(Path.Combine(TestPaths.RepoRoot, "src", "Codex.Web", "wwwroot", "favicon.png")));
+        const string brew = "BODYWORD\n\n{{watercolor3,top:100px,left:100px,width:200px,background-color:#ab9692}}\n\n"
+            + "{{imageMaskEdge2,--offset:10%,--rotation:180\n![](" + address + "){position:absolute,bottom:0,left:0,width:100%,height:100%}\n}}\n\n"
+            + "![](" + address + "){position:absolute,top:50px,left:60px,width:120px,height:90px}";
+        var shapes = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src", "Codex.Web", "wwwroot", "lib", "book", "shapes.json"));
+        var shell = BookDraftHtml.Shell("T", "en", BookDraftThemes.HomebreweryLayout, "Letter", string.Empty, true, Font);
+        var printer = Printer();
+        using var slot = printer.TryReserve("masks")!;
+        var printed = await printer.PrintAsync(slot, new BookPrintJob(shell.Html!)
+        {
+            Layout = new BookPrintLayout(Script, brew, new Dictionary<string, string> { [address] = icon }) { Shapes = shapes }
+        }, CancellationToken.None);
+
+        using var pdf = PdfDocument.Open(printed.Pdf);
+        Assert.Equal(1, pdf.NumberOfPages);
+        var boxes = pdf.GetPage(1).GetImages().Select(i => (W: Math.Round(i.Bounds.Width / .75), H: Math.Round(i.Bounds.Height / .75))).ToList();
+        Assert.Equal(3, boxes.Count);
+        Assert.Contains((120, 90), boxes);
+        Assert.Contains((816, 1056), boxes);
+        Assert.DoesNotContain("/Luminosity", Encoding.Latin1.GetString(printed.Pdf), StringComparison.Ordinal);
     }
 
     /// <summary>A stylesheet that imports a theme from the web, as Tasha's Style and Google Fonts are imported (docs/BOOK_EXPORT.md 41.14),

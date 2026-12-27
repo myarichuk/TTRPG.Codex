@@ -138,6 +138,10 @@ public class BookDraftWeb
 
     public static string IdFor(string campaignId, string edition, string language) => BookDraftDocument.IdFor(campaignId, edition, language) + "/web";
 
+    /// <summary>The copies of the pictures the draft's text names (docs/BOOK_EXPORT.md 61): a document of their own, so drawing the stylesheet
+    /// does not read them.</summary>
+    public static string ArtIdFor(string campaignId, string edition, string language) => IdFor(campaignId, edition, language) + "-art";
+
     /// <summary>An attachment's name from its address: a hash, so an address never becomes a name.</summary>
     public static string NameFor(string url) =>
         "web-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(url)))[..32].ToLowerInvariant();
@@ -254,6 +258,13 @@ public partial interface IBookDraftRepository
     /// <summary>Stores <paramref name="added"/> and removes every copy whose address is not in <paramref name="keep"/> (or added). A copy that is not
     /// a web address, not a type a copy is stored as, or too large, and a set that would grow past the draft's bounds, are refused whole.</summary>
     Task<BookDraftSave> SaveWebAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added, IReadOnlySet<string> keep);
+
+    /// <summary>As <see cref="WebAsync"/>, for the pictures the draft's text names (docs/BOOK_EXPORT.md 61).</summary>
+    Task<Codex.Core.Book.BookCssWeb> WebArtAsync(CampaignAccess dm, string edition, string language);
+
+    /// <summary>As <see cref="SaveWebAsync"/>, for the pictures the draft's text names. Their addresses are kept as the preview's renderer writes
+    /// them, since that is how it asks for the copies.</summary>
+    Task<BookDraftSave> SaveWebArtAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added, IReadOnlySet<string> keep);
 
     /// <summary>The draft and all its chapters, gone: "start over".</summary>
     Task<bool> DeleteAsync(CampaignAccess dm, string edition, string language);
@@ -833,6 +844,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         session.Delete(prefix);
         // Its copies of web addresses (their attachments go with the document).
         session.Delete(prefix + "/web");
+        session.Delete(prefix + "/web-art");
         // Every chapter that ever belonged to it, listed or not.
         foreach (var chapter in await session.Advanced.LoadStartingWithAsync<BookDraftChapter>(prefix + "/chapters/", pageSize: 1024))
         {
@@ -843,11 +855,15 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         return true;
     }
 
-    public async Task<Codex.Core.Book.BookCssWeb> WebAsync(CampaignAccess dm, string edition, string language)
+    public Task<Codex.Core.Book.BookCssWeb> WebAsync(CampaignAccess dm, string edition, string language) => WebAsync(dm, edition, language, BookDraftWeb.IdFor);
+
+    public Task<Codex.Core.Book.BookCssWeb> WebArtAsync(CampaignAccess dm, string edition, string language) => WebAsync(dm, edition, language, BookDraftWeb.ArtIdFor);
+
+    private async Task<Codex.Core.Book.BookCssWeb> WebAsync(CampaignAccess dm, string edition, string language, Func<string, string, string, string> idFor)
     {
         if (await GmAsync(dm, edition, language) is not { } now) return new Codex.Core.Book.BookCssWeb();
         using var session = dbService.Store.OpenAsyncSession();
-        var id = BookDraftWeb.IdFor(now.CampaignId, edition, language);
+        var id = idFor(now.CampaignId, edition, language);
         var web = await session.LoadAsync<BookDraftWeb>(id);
         if (web == null || web.CampaignId != now.CampaignId) return new Codex.Core.Book.BookCssWeb();
         return await CopiesAsync(web);
@@ -871,17 +887,20 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
     }
 
     public async Task<BookDraftSave> SaveWebAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added,
-        IReadOnlySet<string> keep)
+        IReadOnlySet<string> keep) =>
+        Copyable(added) ? await SaveWebAsync(dm, edition, language, added, keep, BookDraftWeb.IdFor, Codex.Core.Book.BookCssWeb.MaxTotalBytes) : BookDraftSave.NotAllowed;
+
+    public async Task<BookDraftSave> SaveWebArtAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added,
+        IReadOnlySet<string> keep) =>
+        added.All(f => f.Kind == Codex.Core.Book.BookCssWebKind.Art && f.ContentType.StartsWith("image/", StringComparison.Ordinal)
+            && Codex.Core.Book.BookCssWeb.Address(f.Url, null) != null && Sized(f))
+            ? await SaveWebAsync(dm, edition, language, added, keep, BookDraftWeb.ArtIdFor, Codex.Core.Book.BookCssWeb.MaxArtBytes)
+            : BookDraftSave.NotAllowed;
+
+    private async Task<BookDraftSave> SaveWebAsync(CampaignAccess dm, string edition, string language, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added,
+        IReadOnlySet<string> keep, Func<string, string, string, string> idFor, long most)
     {
         if (await GmAsync(dm, edition, language) is not { } now) return BookDraftSave.NotAllowed;
-        foreach (var f in added)
-        {
-            if (Codex.Core.Book.BookCssWeb.Address(f.Url, null) != f.Url || !Codex.Core.Book.BookCssWeb.ContentTypes.Contains(f.ContentType)
-                || f.Bytes.Length == 0 || f.Bytes.Length > Codex.Core.Book.BookCssWeb.MaxBytes(f.Kind))
-            {
-                return BookDraftSave.NotAllowed;
-            }
-        }
 
         using var session = dbService.Store.OpenAsyncSession();
         session.Advanced.UseOptimisticConcurrency = true;
@@ -890,17 +909,19 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             return BookDraftSave.NotAllowed;
         }
 
-        return await StoreWebAsync(session, now.CampaignId, BookDraftWeb.IdFor(now.CampaignId, edition, language), added, keep);
+        return await StoreWebAsync(session, now.CampaignId, idFor(now.CampaignId, edition, language), added, keep, most);
     }
 
     private static bool Copyable(IReadOnlyList<Codex.Core.Book.BookCssWebFile> added) => added.All(f =>
-        Codex.Core.Book.BookCssWeb.Address(f.Url, null) == f.Url && Codex.Core.Book.BookCssWeb.ContentTypes.Contains(f.ContentType)
-        && f.Bytes.Length > 0 && f.Bytes.Length <= Codex.Core.Book.BookCssWeb.MaxBytes(f.Kind));
+        Codex.Core.Book.BookCssWeb.Address(f.Url, null) == f.Url && Sized(f));
+
+    private static bool Sized(Codex.Core.Book.BookCssWebFile f) => Codex.Core.Book.BookCssWeb.ContentTypes.Contains(f.ContentType)
+        && f.Bytes.Length > 0 && f.Bytes.Length <= Codex.Core.Book.BookCssWeb.MaxBytes(f.Kind);
 
     /// <summary>The copies kept on the web document <paramref name="id"/> (a draft's or a campaign theme's), in the open session, which also
     /// holds what they belong to under optimistic concurrency.</summary>
     private async Task<BookDraftSave> StoreWebAsync(Raven.Client.Documents.Session.IAsyncDocumentSession session, string campaignId, string id,
-        IReadOnlyList<Codex.Core.Book.BookCssWebFile> added, IReadOnlySet<string> keep)
+        IReadOnlyList<Codex.Core.Book.BookCssWebFile> added, IReadOnlySet<string> keep, long most = Codex.Core.Book.BookCssWeb.MaxTotalBytes)
     {
         var now = new { CampaignId = campaignId };
         var web = await session.LoadAsync<BookDraftWeb>(id);
@@ -930,7 +951,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             session.Advanced.Attachments.Store(id, entry.Name, new MemoryStream(f.Bytes), f.ContentType);
         }
 
-        if (web.Files.Count > Codex.Core.Book.BookCssWeb.MaxFiles || web.Files.Sum(e => e.Length) > Codex.Core.Book.BookCssWeb.MaxTotalBytes) return BookDraftSave.TooLarge;
+        if (web.Files.Count > Codex.Core.Book.BookCssWeb.MaxFiles || web.Files.Sum(e => e.Length) > most) return BookDraftSave.TooLarge;
         if (quota != null)
         {
             // The account's storage limit (docs/SERVER_ACCESS_AND_VAULT.md 15) refuses these copies as too large for what is left.

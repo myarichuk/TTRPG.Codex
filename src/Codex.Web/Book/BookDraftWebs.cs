@@ -10,7 +10,7 @@ namespace Codex.Web.Book;
 public sealed record BookWebReport(int Fetched, int Kept, long KeptBytes, IReadOnlyList<BookWebFailure> Failed, bool Changed);
 
 /// <summary>
-/// Keeps a draft's copies of the web addresses its stylesheet names in step with the stylesheet (docs/BOOK_EXPORT.md 41.14): every address it
+/// Keeps a draft's copies of the web addresses its stylesheet and its text name in step with them (docs/BOOK_EXPORT.md 41.14, 61): every address it
 /// names that has no copy is fetched, the sheets those import are read for theirs, and a copy whose address the sheet no longer names is let go.
 /// What to fetch is what <see cref="BookCss.Clean(string, out IReadOnlyList{string}, BookCssWeb?)"/> asked for and did not have, so the server
 /// fetches exactly what the page would have written. Nothing is fetched while printing: the book prints from the copies.
@@ -31,15 +31,29 @@ public sealed class BookDraftWebs(IBookDraftRepository store, BookWebFetcher fet
 
     public Task<BookWebReport?> RefreshAsync(CampaignAccess dm, string edition, string language, string css, CancellationToken cancel) =>
         RefreshAsync($"{dm.CampaignId}/{edition}/{language}", () => store.WebAsync(dm, edition, language),
-            (added, keep) => store.SaveWebAsync(dm, edition, language, added, keep), css, cancel);
+            (added, keep) => store.SaveWebAsync(dm, edition, language, added, keep), web => BookCss.Clean(css, out _, web), BookCssWeb.MaxTotalBytes, cancel);
 
     /// <summary>The same for a theme the GM brought in (docs/BOOK_EXPORT.md 41.22): its copies are kept with the theme, under the same bounds.</summary>
     public Task<BookWebReport?> RefreshThemeAsync(CampaignAccess dm, string themeKey, string css, CancellationToken cancel) =>
         RefreshAsync($"{dm.CampaignId}/theme/{themeKey}", () => store.ThemeWebAsync(dm, themeKey),
-            (added, keep) => store.SaveThemeWebAsync(dm, themeKey, added, keep), css, cancel);
+            (added, keep) => store.SaveThemeWebAsync(dm, themeKey, added, keep), web => BookCss.Clean(css, out _, web), BookCssWeb.MaxTotalBytes, cancel);
 
+    /// <summary>The same for the pictures the draft's text names (docs/BOOK_EXPORT.md 61), kept apart from the stylesheet's copies.
+    /// <paramref name="addresses"/> comes from the preview, whose renderer read the text: the one that will ask for the copies. An address that
+    /// is not a whole https one is passed over.</summary>
+    public Task<BookWebReport?> RefreshPicturesAsync(CampaignAccess dm, string edition, string language, IEnumerable<string> addresses, CancellationToken cancel)
+    {
+        var wanted = addresses.Where(a => BookCssWeb.Address(a, null) != null).Distinct(StringComparer.Ordinal).ToList();
+        return RefreshAsync($"{dm.CampaignId}/{edition}/{language}/art", () => store.WebArtAsync(dm, edition, language),
+            (added, keep) => store.SaveWebArtAsync(dm, edition, language, added, keep), web =>
+            {
+                foreach (var address in wanted) web.Want(address);
+            }, BookCssWeb.MaxArtBytes, cancel);
+    }
+
+    // ask: asks the copies for every address the draft names (cleaning a stylesheet does), so what it had none of is what to fetch.
     private async Task<BookWebReport?> RefreshAsync(string key, Func<Task<BookCssWeb>> load,
-        Func<IReadOnlyList<BookCssWebFile>, IReadOnlySet<string>, Task<BookDraftSave>> save, string css, CancellationToken cancel)
+        Func<IReadOnlyList<BookCssWebFile>, IReadOnlySet<string>, Task<BookDraftSave>> save, Action<BookCssWeb> ask, long most, CancellationToken cancel)
     {
         using var mine = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         running.AddOrUpdate(key, mine, (_, old) =>
@@ -65,19 +79,19 @@ public sealed class BookDraftWebs(IBookDraftRepository store, BookWebFetcher fet
             for (var round = 0; round <= BookCssWeb.MaxImportDepth; round++)
             {
                 var web = new BookCssWeb(files.Values);
-                BookCss.Clean(css, out _, web);
+                ask(web);
                 var todo = web.Missing.Where(a => tried.Add(a.Url)).ToList();
                 if (todo.Count == 0) break;
                 foreach (var batch in todo.Chunk(AtOnce))
                 {
                     mine.Token.ThrowIfCancellationRequested();
-                    var room = BookCssWeb.MaxTotalBytes - files.Values.Sum(f => (long)f.Bytes.Length);
+                    var room = most - files.Values.Sum(f => (long)f.Bytes.Length);
                     var results = await Task.WhenAll(batch.Select(a => files.Count + batch.Length > BookCssWeb.MaxFiles
                         ? Task.FromResult<(BookCssWebFile?, BookWebFailure?)>((null, new BookWebFailure(a.Url, BookWebProblem.Full)))
                         : fetcher.FetchAsync(a.Url, a.Kind, room, mine.Token)));
                     foreach (var (file, failure) in results)
                     {
-                        if (file != null && files.Values.Sum(f => (long)f.Bytes.Length) + file.Bytes.Length > BookCssWeb.MaxTotalBytes)
+                        if (file != null && files.Values.Sum(f => (long)f.Bytes.Length) + file.Bytes.Length > most)
                         {
                             failed.Add(new BookWebFailure(file.Url, BookWebProblem.Full));
                         }
@@ -96,7 +110,7 @@ public sealed class BookDraftWebs(IBookDraftRepository store, BookWebFetcher fet
 
             mine.Token.ThrowIfCancellationRequested();
             var final = new BookCssWeb(files.Values);
-            BookCss.Clean(css, out _, final);
+            ask(final);
             var keep = final.Used.Select(a => a.Url).ToHashSet(StringComparer.Ordinal);
             var kept = files.Values.Where(f => keep.Contains(f.Url)).ToList();
             var changed = added.Count > 0 || have.Files.Any(f => !keep.Contains(f.Url));

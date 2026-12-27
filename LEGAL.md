@@ -26,7 +26,9 @@ Bundled third-party software:
   https://github.com/naturalcrit/homebrewery (the notice is in the same `THIRD-PARTY-NOTICES.txt`)
 - Homebrewery's "5e PHB" theme, as the book's Homebrewery compatibility layer (`tools/book-editor/themes/homebrewery-5e.less`,
   compiled into `src/Codex.Core/Book/Themes/homebrewery-5e.css` with its pictures, colours, shadows and gradients taken out: its
-  layout only) - MIT License, the same notice. None of Homebrewery's pictures is shipped.
+  layout only) - MIT License, the same notice. None of Homebrewery's pictures is shipped. Its reset stylesheet
+  (`tools/book-editor/themes/reset.less`) is under the same notice. The stains and picture masks
+  (`src/Codex.Web/wwwroot/lib/book/shapes.json`) are ours, drawn by `tools/book-editor/shapes/draw.py`.
 
 ### RavenDB
 

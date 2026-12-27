@@ -1,10 +1,8 @@
 // Homebrewery's "Blank" theme (themes/V3/Blank/style.less), the layout every Homebrewery theme sits on, so CSS written for Homebrewery
 // lays out here as it does there. From https://github.com/naturalcrit/homebrewery at commit 3e600a047716570f81ab44edfd3c303e53e671f3,
 // MIT License, Copyright (c) 2016 Scott Tolksdorf (the full notice is in wwwroot/lib/book/THIRD-PARTY-NOTICES.txt).
-// Changed from the original, and only by removing:
-//   - its @imports: the 5e and Journal fonts, Homebrewery's picture assets and the icon fonts (none has a licence we can ship, and the book
-//     loads nothing from outside);
-//   - the watercolor and image-mask blocks and the Homebrewery credits block, which draw Homebrewery's own pictures from /assets URLs.
+// Changed from the original: its @imports are gone (fonts and pictures with no licence we can ship), and the logo in the credits block. Each stain
+// and image mask is a variable for our own shapes (src/shapes.js); rtl:off keeps those from being mirrored (BookRtl).
 
 :root {
 	//Colors
@@ -190,6 +188,223 @@ body { counter-reset : page-numbers 0; }
 		p { margin-bottom : none; }
 	}
 
+	/* rtl:off */
+	/* Watercolor */
+	[class*='watercolor'] {
+		position            : absolute;
+		z-index             : -2;
+		width               : 2000px;    /* dimensions need to be real big so the user can set */
+		height              : 2000px;    /* height or width and the image will maintain aspect ratio */
+		background-color    : var(--HB_Color_WatercolorStain);			/* default color */
+		background-size     : cover;
+		-webkit-mask-image  : var(--wc);
+		mask-image          : var(--wc);
+		-webkit-mask-repeat : no-repeat;
+		mask-repeat         : no-repeat;
+		-webkit-mask-size   : contain;
+		mask-size           : contain;
+		--wc                : var(--book-watercolor1, linear-gradient(transparent, transparent));         /* default image */
+	}
+
+	.watercolor1 { --wc : var(--book-watercolor1, linear-gradient(transparent, transparent)); }
+	.watercolor2 { --wc : var(--book-watercolor2, linear-gradient(transparent, transparent)); }
+	.watercolor3 { --wc : var(--book-watercolor3, linear-gradient(transparent, transparent)); }
+	.watercolor4 { --wc : var(--book-watercolor4, linear-gradient(transparent, transparent)); }
+	.watercolor5 { --wc : var(--book-watercolor5, linear-gradient(transparent, transparent)); }
+	.watercolor6 { --wc : var(--book-watercolor6, linear-gradient(transparent, transparent)); }
+	.watercolor7 { --wc : var(--book-watercolor7, linear-gradient(transparent, transparent)); }
+	.watercolor8 { --wc : var(--book-watercolor8, linear-gradient(transparent, transparent)); }
+	.watercolor9 { --wc : var(--book-watercolor9, linear-gradient(transparent, transparent)); }
+	.watercolor10 { --wc : var(--book-watercolor10, linear-gradient(transparent, transparent)); }
+	.watercolor11 { --wc : var(--book-watercolor11, linear-gradient(transparent, transparent)); }
+	.watercolor12 { --wc : var(--book-watercolor12, linear-gradient(transparent, transparent)); }
+
+	/* Image Masks */
+
+	[class*='imageMask'] {
+		position              : absolute;
+		bottom                : 50%;
+		left                  : 50%;
+		z-index               : -1;
+		width                 : 200%;
+		height                : 200%;
+		background-image      : var(--checkerboard);
+		background-size       : 20px;
+		-webkit-mask-image    : var(--wc), var(--revealer);
+		mask-image            : var(--wc);
+		-webkit-mask-repeat   : repeat-x;
+		mask-repeat           : repeat-x;
+		-webkit-mask-position : 50% calc(50% - var(--offset));
+		mask-position         : 50% calc(50% - var(--offset));
+		-webkit-mask-size     : 50%; //Scale only X to fit page width, leave height at aspect ratio, designed to hang off the edge
+		mask-size             : 50%;
+		transform             : translateY(50%) translateX(-50%) rotate(calc(1deg * var(--rotation))) scaleX(var(--scaleX)) scaleY(var(--scaleY));
+		--rotation            : 0;
+		--revealer            : none;
+		--checkerboard        : none;
+		--scaleX              : 1;
+		--scaleY              : 1;
+		& > p:has(img) {
+			position   : absolute;
+			bottom     : 50%;
+			left       : 50%;
+			width      : 50%;
+			height     : 50%;
+			transform  : translateX(-50%) translateY(50%) scaleX(calc(1 / var(--scaleX))) scaleY(calc(1 / var(--scaleY))) rotate(calc(-1deg * var(--rotation)));
+		}
+		& img {
+			position : absolute;
+			bottom   : 0;
+			display  : block;
+		}
+		&.bottom {
+			--rotation : 0;
+			& img {bottom : 0;}
+		}
+		&.top {
+			--rotation : 180;
+			& img {top : 0;}
+		}
+		&.left {
+			--rotation : 90;
+			& img {left : 0;}
+		}
+		&.right {
+			--rotation : -90;
+			& img {right : 0;}
+		}
+		&.revealImage {
+			--revealer     : linear-gradient(0deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.2));
+			--checkerboard : none;
+		}
+	}
+
+	.imageMaskEdge {
+		&1 { --wc : var(--book-imageMaskEdge1); }
+		&2 { --wc : var(--book-imageMaskEdge2); }
+		&3 { --wc : var(--book-imageMaskEdge3); }
+		&4 { --wc : var(--book-imageMaskEdge4); }
+		&5 { --wc : var(--book-imageMaskEdge5); }
+		&6 { --wc : var(--book-imageMaskEdge6); }
+		&7 { --wc : var(--book-imageMaskEdge7); }
+		&8 { --wc : var(--book-imageMaskEdge8); }
+	}
+
+	[class*='imageMaskCenter'] {
+		bottom                : calc(var(--offsetY));
+		left                  : calc(var(--offsetX));
+		width                 : 100%;
+		height                : 100%;
+		-webkit-mask-image    : var(--wc), var(--revealer);
+		mask-image            : var(--wc), var(--revealer);
+		-webkit-mask-repeat   : no-repeat;
+		mask-repeat           : no-repeat;
+		-webkit-mask-position : 0% 0%;
+		mask-position         : 50% 50%;
+		-webkit-mask-size     : 100% 100%; //Scale both dimensions to fit page size
+		mask-size             : 100% 100%; //Scale both dimensions to fit page size
+		transform             : rotate(calc(1deg * var(--rotation))) scaleX(var(--scaleX)) scaleY(var(--scaleY));
+
+		& > p:has(img) {
+			position   : absolute;
+			bottom     : 0;
+			left       : 0;
+			width      : 100%;
+			height     : 100%;
+			transform  : unset;
+			transform  : scaleX(calc(1 / var(--scaleX))) scaleY(calc(1 / var(--scaleY)))
+				rotate(calc(-1deg * var(--rotation)))
+				translateX(calc(-1 * var(--offsetX)))
+				translateY(calc(1 * var(--offsetY)));
+		}
+	}
+
+	.imageMaskCenter {
+		&1 { --wc : var(--book-imageMaskCenter1); }
+		&2 { --wc : var(--book-imageMaskCenter2); }
+		&3 { --wc : var(--book-imageMaskCenter3); }
+		&4 { --wc : var(--book-imageMaskCenter4); }
+		&5 { --wc : var(--book-imageMaskCenter5); }
+		&6 { --wc : var(--book-imageMaskCenter6); }
+		&7 { --wc : var(--book-imageMaskCenter7); }
+		&8 { --wc : var(--book-imageMaskCenter8); }
+		&9 { --wc : var(--book-imageMaskCenter9); }
+		&10 { --wc : var(--book-imageMaskCenter10); }
+		&11 { --wc : var(--book-imageMaskCenter11); }
+		&12 { --wc : var(--book-imageMaskCenter12); }
+		&13 { --wc : var(--book-imageMaskCenter13); }
+		&14 { --wc : var(--book-imageMaskCenter14); }
+		&15 { --wc : var(--book-imageMaskCenter15); }
+		&16 { --wc : var(--book-imageMaskCenter16); }
+		&special { --wc : var(--book-imageMaskCenterspecial); }
+	}
+
+
+	[class*='imageMaskCorner'] {
+		bottom                : calc(-50% + var(--offsetY));
+		left                  : calc(-50% + var(--offsetX));
+		width                 : 200%;
+		height                : 200%;
+		-webkit-mask-image    : var(--wc), var(--revealer);
+		mask-image            : var(--wc), var(--revealer);
+		-webkit-mask-repeat   : no-repeat;
+		mask-repeat           : no-repeat;
+		-webkit-mask-position : 50% 50%;
+		mask-position         : 50% 50%;
+		-webkit-mask-size     : 100% 100%; //Scale both dimensions to fit page size
+		mask-size             : 100% 100%; //Scale both dimensions to fit page size
+		transform             : rotate(calc(1deg * var(--rotation))) scaleX(var(--scaleX)) scaleY(var(--scaleY));
+		& > p:has(img) {
+			bottom     : 25%;
+			left       : 25%;
+			width      : 50%;
+			height     : 50%; //Complex transform below to handle mix of % and cm offsets
+			transform  : scaleX(calc(1 / var(--scaleX))) scaleY(calc(1 / var(--scaleY)))
+				rotate(calc(-1deg * var(--rotation)))
+				translateX(calc(-1 * var(--offsetX)))
+				translateY(calc(1 * var(--offsetY)));
+		}
+	}
+	.imageMaskCorner {
+		&1 { --wc : var(--book-imageMaskCorner1); }
+		&2 { --wc : var(--book-imageMaskCorner2); }
+		&3 { --wc : var(--book-imageMaskCorner3); }
+		&4 { --wc : var(--book-imageMaskCorner4); }
+		&5 { --wc : var(--book-imageMaskCorner5); }
+		&6 { --wc : var(--book-imageMaskCorner6); }
+		&7 { --wc : var(--book-imageMaskCorner7); }
+		&8 { --wc : var(--book-imageMaskCorner8); }
+		&9 { --wc : var(--book-imageMaskCorner9); }
+		&10 { --wc : var(--book-imageMaskCorner10); }
+		&11 { --wc : var(--book-imageMaskCorner11); }
+		&12 { --wc : var(--book-imageMaskCorner12); }
+		&13 { --wc : var(--book-imageMaskCorner13); }
+		&14 { --wc : var(--book-imageMaskCorner14); }
+		&15 { --wc : var(--book-imageMaskCorner15); }
+		&16 { --wc : var(--book-imageMaskCorner16); }
+		&17 { --wc : var(--book-imageMaskCorner17); }
+		&18 { --wc : var(--book-imageMaskCorner18); }
+		&19 { --wc : var(--book-imageMaskCorner19); }
+		&20 { --wc : var(--book-imageMaskCorner20); }
+		&21 { --wc : var(--book-imageMaskCorner21); }
+		&22 { --wc : var(--book-imageMaskCorner22); }
+		&23 { --wc : var(--book-imageMaskCorner23); }
+		&24 { --wc : var(--book-imageMaskCorner24); }
+		&25 { --wc : var(--book-imageMaskCorner25); }
+		&26 { --wc : var(--book-imageMaskCorner26); }
+		&27 { --wc : var(--book-imageMaskCorner27); }
+		&28 { --wc : var(--book-imageMaskCorner28); }
+		&29 { --wc : var(--book-imageMaskCorner29); }
+		&30 { --wc : var(--book-imageMaskCorner30); }
+		&31 { --wc : var(--book-imageMaskCorner31); }
+		&32 { --wc : var(--book-imageMaskCorner32); }
+		&33 { --wc : var(--book-imageMaskCorner33); }
+		&34 { --wc : var(--book-imageMaskCorner34); }
+		&35 { --wc : var(--book-imageMaskCorner35); }
+		&36 { --wc : var(--book-imageMaskCorner36); }
+		&37 { --wc : var(--book-imageMaskCorner37); }
+	}
+	/* rtl:on */
 }
 
 //*****************************
@@ -226,6 +441,27 @@ body { counter-reset : page-numbers 0; }
 		height     : 1em;
 		margin-top : 0;
 		& + * { margin-top : 0; }
+	}
+}
+
+.page .homebreweryCredits {
+	p {
+		font-family    : 'NodestoCapsWide';
+		font-size      : 0.4cm;
+		line-height    : 1em;
+		text-align     : center;
+		text-indent    : 0;
+		letter-spacing : 0.08em;
+	}
+	a {
+		color           : inherit;
+		text-decoration : none;
+		&:hover { text-decoration : underline; }
+	}
+	.homebreweryIcon {
+		display          : block;
+		height           : 1.5cm;
+		margin           : 0 auto;
 	}
 }
 

@@ -377,7 +377,7 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
         if (shell.Html == null) return (null, shell.Refused);
         var markdown = string.Join("\n\n\\page\n\n", printed.Chapters.Select(c => c.Markdown.TrimEnd()));
         // The party's pictures, read for the party's source: a player's copy adds text, never a picture.
-        var pictures = withArt ? (await ArtAsync(made.Dm, made.Source, quality, cancel)).Art : new Dictionary<string, string>();
+        var pictures = withArt ? (await ArtAsync(made.Dm, made.Source, edition, language, quality, cancel)).Art : new Dictionary<string, string>();
         return (new BookDraftPage(made.Source.Campaign.Name, shell.Html, markdown, pictures, printed.Chapters, printed.Player), null);
     }
 
@@ -459,23 +459,29 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
 
     /// <summary>The edition's pictures by slot key, as data images: the cover, each chapter's header, and each entry's (the GM's book picture for
     /// the slot, or the entry's own picture as this source flags it); and the pictures left out, each by its chapter and the label this edition
-    /// gives its entry. The preview and the print leave out the same ones (<see cref="BookArtReader"/>).</summary>
-    public async Task<BookDraftArt> ArtAsync(CampaignAccess asked, string edition, BookArtQuality quality, CancellationToken cancel)
+    /// gives its entry. The preview and the print leave out the same ones (<see cref="BookArtReader"/>). With them, by address, the copies of
+    /// the web pictures the draft's text names (docs/BOOK_EXPORT.md 61).</summary>
+    public async Task<BookDraftArt> ArtAsync(CampaignAccess asked, string edition, string language, BookArtQuality quality, CancellationToken cancel)
     {
         if (Audience(edition) is not { } audience) return BookDraftArt.None;
         if (await resolver.ResolveAsync(asked.CampaignId, asked.UserId) is not { IsDm: true } dm) return BookDraftArt.None;
         if (await reader.ReadAsync(dm, audience) is not { } source) return BookDraftArt.None;
-        return await ArtAsync(dm, source, quality, cancel);
+        return await ArtAsync(dm, source, edition, language, quality, cancel);
     }
 
-    private async Task<BookDraftArt> ArtAsync(CampaignAccess dm, BookSource source, BookArtQuality quality, CancellationToken cancel)
+    private async Task<BookDraftArt> ArtAsync(CampaignAccess dm, BookSource source, string edition, string language, BookArtQuality quality, CancellationToken cancel)
     {
         // The slots' keys do not depend on the language (it only names the chapters).
         var compiled = BookComposer.Compose(source, "en", out var entries);
         var slots = BookSlots.For(source, compiled, entries);
         // Two columns: the scaler sizes each picture for the box it prints in.
         var pictures = await artReader.ReadAsync(source, quality, 2, cancel, BookSlots.Choose(slots, await art.GetAsync(dm)), dm.UserId);
-        return Map(source, pictures);
+        var made = Map(source, pictures);
+        var web = (await store.WebArtAsync(dm, edition, language)).Files;
+        if (web.Count == 0) return made;
+        var all = new Dictionary<string, string>(made.Art, StringComparer.Ordinal);
+        foreach (var file in web) all[file.Url] = await artReader.WebPictureAsync(file, quality, cancel, dm.UserId);
+        return made with { Art = all };
     }
 
     /// <summary>The edition's picture map from pictures read for it: an entry's picture by its anchor (the flag as this source has it,

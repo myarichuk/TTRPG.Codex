@@ -200,12 +200,12 @@
             {
                 <div class="field-error" data-testid="book-draft-print-overflow">@printReport</div>
             }
-            @if (webReport is { Failed.Count: > 0 } failedWeb)
+            @if (WebFailed is { Count: > 0 } failedWeb)
             {
                 <div class="field-error" data-testid="book-draft-web-failed">
-                    @L["Campaign.Book.Draft.Web.Failed", failedWeb.Failed.Count]
+                    @L["Campaign.Book.Draft.Web.Failed", failedWeb.Count]
                     <ul class="mb-0 ps-3">
-                        @foreach (var failure in failedWeb.Failed.Take(8))
+                        @foreach (var failure in failedWeb.Take(8))
                         {
                             <li><bdi dir="ltr" class="text-break">@failure.Url</bdi>: @Problem(failure)</li>
                         }

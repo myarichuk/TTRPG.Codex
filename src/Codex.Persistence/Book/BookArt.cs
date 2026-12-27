@@ -82,6 +82,23 @@ public sealed class BookArtReader(IMediaStore media, BookImageScaler? scaler = n
 
     public const long MaxTotalBytes = 64L * 1024 * 1024;
 
+    /// <summary>
+    /// The server's copy of a picture the book's text names by web address (docs/BOOK_EXPORT.md 61), as a data image no larger than a page can
+    /// show. One made smaller says how wide it was (<c>;width=</c>): a picture the text gives no size prints at its own, as in Homebrewery. A
+    /// picture this does not read (a GIF, an AVIF) goes as it came.
+    /// </summary>
+    public async Task<string> WebPictureAsync(BookCssWebFile file, BookArtQuality quality, CancellationToken ct, string? forUser = null)
+    {
+        if (scaler == null || BookImageSanitizer.TrySanitize(file.Bytes, out var image) != BookImageProblem.None || image == null)
+        {
+            return "data:" + file.ContentType + ";base64," + Convert.ToBase64String(file.Bytes);
+        }
+
+        var made = await scaler.ScaleAsync(image, "page", quality, ct, owner: forUser);
+        var width = made.Width == image.Width ? string.Empty : ";width=" + image.Width.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return "data:" + made.ContentType + width + ";base64," + Convert.ToBase64String(made.Bytes);
+    }
+
     /// <param name="book">The GM's book pictures chosen for this edition's slots (<see cref="BookSlots.Choose"/>); they come first, and an entry or
     /// cover that has one is not read from its own media.</param>
     /// <param name="forUser">The user the book is read for: the decoder's places are shared fairly between users.</param>

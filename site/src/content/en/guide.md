@@ -391,6 +391,16 @@ To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle
 > [!TIP]
 > The three dots also hold **[[ui:Campaign.Book.Draft.StartOver]]**, which throws away your edits and makes the book again from the campaign. It asks first.
 
+### Paste a Homebrewery brew {#book-paste}
+
+A brew you made at Homebrewery works here as you wrote it.
+
+1. Pick the theme **[[ui:Campaign.Book.Draft.Theme.homebrewery]]** and open the chapter the brew should go in.
+2. Paste the brew's text into the chapter, and its CSS into **[[ui:Campaign.Book.Source.Style]]**.
+3. Wait a moment. The server fetches the pictures, fonts and stylesheets it names by web address, once, and keeps them with the book. What it could not fetch is listed under [[ui:Campaign.Book.Draft.Problems]], with the reason.
+
+Stains (`{{watercolor3}}`) and picture edges (`{{imageMaskEdge2}}`, `{{imageMaskCorner5}}`, `{{imageMaskCenter1}}`) work with the places, sizes and turns you gave them. The shapes are our own, so their outlines differ from Homebrewery's. SVG pictures are not taken.
+
 ### When the campaign changes {#book-stale}
 
 A chapter you have not edited quietly follows the campaign. A chapter you have edited never changes by itself. When the campaign moves on, it shows a notice, and you choose:

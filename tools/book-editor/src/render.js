@@ -3,19 +3,23 @@
 // with marked-hbfm, cleans the result to a short list of tags and attributes (marked-hbfm passes HTML through, and a draft is typed by hand),
 // puts the edition's pictures in, and moves whatever spills past a page onto a page after it, because a page never breaks by itself.
 import { hbfm } from 'marked-hbfm';
+import { placeShapes, cutShapes } from './shapes.js';
+export { placeShapes, shapeFor } from './shapes.js';
 
 // A "\page" line, with or without Homebrewery's options, starts a page (as Homebrewery splits a brew before rendering it).
 const PAGE_BREAK = /^(?=\\page(?:break)?(?: *{[^\n{}]*})?$)/m;
 
 const KEEP = new Set(['div', 'span', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'em', 'strong', 'b', 'i', 'u', 's', 'del', 'ins', 'sub', 'sup', 'br', 'hr',
   'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col', 'blockquote', 'pre', 'code',
-  'img', 'a', 'figure', 'figcaption', 'small', 'mark', 'abbr', 'cite', 'q', 'kbd', 'var', 'samp', 'wbr', 'bdi', 'bdo', 'center']);
+  'img', 'a', 'figure', 'figcaption', 'small', 'big', 'strike', 'tt', 'dfn', 'caps', 'section', 'article', 'aside', 'header', 'footer', 'main', 'nav', 'address', 'mark', 'abbr', 'cite', 'q', 'kbd', 'var', 'samp', 'wbr', 'bdi', 'bdo', 'center']);
 // Gone with everything inside: what runs, loads, submits, or carries markup of its own.
 const DROP = new Set(['script', 'style', 'link', 'meta', 'base', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'param', 'svg', 'math',
   'template', 'noscript', 'form', 'input', 'button', 'textarea', 'select', 'option', 'video', 'audio', 'source', 'track', 'canvas', 'picture',
   'portal', 'dialog', 'slot', 'title', 'head', 'xmp', 'plaintext', 'noembed', 'noframes']);
 const ATTRIBUTES = new Set(['class', 'id', 'alt', 'title', 'colspan', 'rowspan', 'start', 'reversed', 'dir', 'lang', 'style', 'href', 'align', 'width', 'height']);
 const SLOT = /^art:(s[0-9a-f]{24})$/;
+// A picture as the server gives it. `width` is there when the server made the picture smaller: how wide it was, for one shown at its own size.
+const PICTURE = /^data:image\/(?:png|jpeg|webp|gif|avif)(?:;width=(\d{1,5}))?;base64,[A-Za-z0-9+/=]+$/;
 // Nothing in a style may load or run: no url(), no image functions, no escapes that could spell one, no legacy script hooks.
 const UNSAFE_STYLE = /url\s*\(|image-set|image\s*\(|element\s*\(|cross-fade|expression|behavior|binding|@import|\\|javascript:|src\s*\(/i;
 
@@ -160,7 +164,7 @@ const INLINE = new Set(['paragraph', 'heading', 'text', 'em', 'strong', 'del', '
 const MAX_TITLE = 120;
 
 function plain(text) {
-  return String(text ?? '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]*>/g, '').replace(/[*_`~\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE);
+  return String(text ?? '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]*>/g, '').replace(/\{\{[^\s{}]*/g, '').replace(/\}\}/g, ' ').replace(/[*_`~\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE);
 }
 
 function walk(tokens, base, source, out, page) {
@@ -232,7 +236,7 @@ export function clean(doc, html, nonce) {
           child.replaceWith(...child.childNodes);
         } else {
           attributes(child, nonce);
-          if (tag === 'img' && !child.hasAttribute('data-art')) child.remove();
+          if (tag === 'img' && !child.hasAttribute('data-art') && !child.hasAttribute('data-web')) child.remove();
           else walk(child);
         }
       } else if (child.nodeType !== 3) {
@@ -245,34 +249,69 @@ export function clean(doc, html, nonce) {
   return template.content;
 }
 
+/** A picture's web address in the one form the server keeps its copy under, or null: https only (http is asked for as https, as a browser does
+ * for a picture on an https page), whole, and with no name or password in it. */
+export function webAddress(src) {
+  let url;
+  try {
+    url = new URL(src.trim().replace(/^\/\//, 'https://'));
+  } catch {
+    return null;
+  }
+  if (url.protocol === 'http:') url.protocol = 'https:';
+  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return null;
+  url.hash = '';
+  return url.href.length <= 2048 ? url.href : null;
+}
+
+/** A style without the declarations that could load or run something. marked-hbfm starts every picture's style with one (`--HB_src:url(...)`), so
+ * a style is not refused whole for it: the picture would lose the size and the place the brew gives it. What is left is checked again as one. */
+function safeStyle(value) {
+  const kept = value.split(';').filter(d => /^\s*[-\w]+\s*:/.test(d) && !UNSAFE_STYLE.test(d)).join(';');
+  return UNSAFE_STYLE.test(kept) ? '' : kept;
+}
+
 function attributes(el, nonce) {
   const tag = el.localName;
   const src = tag === 'img' ? el.getAttribute('src') : null;
-  for (const { name, value } of [...el.attributes]) {
+  for (const { name, value: given } of [...el.attributes]) {
+    const value = name === 'style' ? safeStyle(given) : given;
     // A Fit pages tag, only as this drawing wrote it: one typed into the draft is dropped like any other attribute.
     if (name === 'data-fm' && nonce && value.startsWith(nonce + '-') && /^\d+$/.test(value.slice(nonce.length + 1))) continue;
     const keep = ATTRIBUTES.has(name)
       && !(name === 'href' && !/^#[\w-]{1,120}$/.test(value))
-      && !(name === 'style' && UNSAFE_STYLE.test(value))
+      && !(name === 'style' && !value)
       && !((name === 'width' || name === 'height') && !/^\d{1,4}%?$/.test(value))
       && !(name === 'id' && !/^[\w-]{1,120}$/.test(value))
       && !(name === 'class' && !/^[\w -]{0,300}$/.test(value));
     if (!keep) el.removeAttribute(name);
+    else if (value !== given) el.setAttribute(name, value);
   }
-  if (tag === 'img') {
-    const slot = src && SLOT.exec(src.trim());
+  if (tag === 'img' && src) {
+    const slot = SLOT.exec(src.trim());
+    const web = slot ? null : webAddress(src);
     if (slot) el.setAttribute('data-art', slot[1]);
+    // Never its src: the page loads nothing, and `pictures` puts the server's copy there.
+    else if (web) el.setAttribute('data-web', web);
   }
   // A link only within the book, and one that goes nowhere stays as its words.
   if (tag === 'a' && !el.hasAttribute('href')) el.setAttribute('data-plain', '');
 }
 
-/** The edition's pictures in place: a slot it has a picture for shows it, one it has none for shows a marked empty box (not printed). */
+/** The edition's pictures in place: a slot it has a picture for shows it, one it has none for shows a marked empty box (not printed). A picture at
+ * a web address shows the server's copy of it, which `art` holds under the address. Returns the web addresses the text names, copy or not. */
 export function pictures(root, art) {
-  for (const img of root.querySelectorAll('img[data-art]')) {
-    const uri = art && Object.prototype.hasOwnProperty.call(art, img.dataset.art) ? art[img.dataset.art] : null;
-    if (typeof uri === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(uri)) {
+  const web = new Set();
+  for (const img of root.querySelectorAll('img[data-art], img[data-web]')) {
+    const address = img.dataset.web;
+    if (address) web.add(address);
+    img.removeAttribute('data-web');
+    const name = address || img.dataset.art;
+    const uri = art && Object.prototype.hasOwnProperty.call(art, name) ? art[name] : null;
+    const picture = typeof uri === 'string' ? PICTURE.exec(uri) : null;
+    if (picture) {
       img.src = uri;
+      if (picture[1]) img.dataset.width = picture[1];
     } else {
       const box = img.ownerDocument.createElement('span');
       box.className = 'art-missing';
@@ -280,6 +319,7 @@ export function pictures(root, art) {
       img.replaceWith(box);
     }
   }
+  return [...web];
 }
 
 /** The book drawn into `root` (a div of `doc`). `input` is the brew, or the chapters (`[{section, markdown}]`): then each page knows its
@@ -290,7 +330,7 @@ export function draw(doc, root, input, art, marks) {
   const pages = doc.createElement('div');
   pages.className = 'pages';
   pages.append(doc.importNode(clean(doc, pagesHtml(markdown, marks), marks?.nonce), true));
-  pictures(pages, art);
+  pages.web = pictures(pages, art);
   if (chapters) {
     const map = brewMap(chapters);
     // A page never spans two chapters (they are joined by a break), so its chapter is the last one starting before the page's text ends.
@@ -315,6 +355,11 @@ export function draw(doc, root, input, art, marks) {
 /** Waits for the pictures and the fonts: the layout is measured after both. */
 export async function settle(doc, root) {
   await Promise.all([...root.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = r; i.onerror = r; })));
+  // A picture the server made smaller, and that nothing gives a size, takes the room it takes in Homebrewery: its own full size.
+  for (const img of root.querySelectorAll('img[data-width]')) {
+    if (img.naturalWidth && img.clientWidth === img.naturalWidth && img.clientHeight === img.naturalHeight) img.style.width = `${img.dataset.width}px`;
+    img.removeAttribute('data-width');
+  }
   if (!doc.fonts) return;
   // A face loads when text that uses it is drawn, and `ready` waits only for loads already started. Safari's engine had started none when the
   // new pages were measured, so its first drawing was measured in fallback faces and broke pages early (docs/BOOK_EXPORT.md 41.20). Every
@@ -657,6 +702,8 @@ export function number(root) {
   for (const a of root.querySelectorAll('.toc a[href^="#"]')) {
     const target = root.querySelector('#' + CSS.escape(a.getAttribute('href').slice(1)));
     const page = target && target.closest('.page');
+    // Homebrewery's own contents write the number themselves, as a second span: [{{ Introduction}}{{ 5}}](#p5).
+    if (a.querySelector(':scope > span:not(.toc-words) + span:not(.toc-page)')) continue;
     a.querySelectorAll('.toc-page').forEach(s => s.remove());
     if (!a.querySelector(':scope > span.toc-words')) {
       const words = a.ownerDocument.createElement('span');
@@ -679,9 +726,11 @@ function fitTitle(win, root) {
   }
 }
 
-/** Draws, settles, fits and numbers: what the preview shows and the PDF prints. `input` is the brew or the chapters (see `draw`). */
-export async function layout(doc, root, input, art) {
-  draw(doc, root, input, art);
+/** Draws, settles, fits and numbers: what the preview shows and the PDF prints. `input` is the brew or the chapters (see `draw`). `web` in the
+ * answer is the web addresses of the pictures the text names; `shapes`, whether it uses a stain or a picture mask (see shapes.js). */
+export async function layout(doc, root, input, art, shapes) {
+  const { web } = draw(doc, root, input, art);
+  const shaped = placeShapes(doc, root, shapes);
   await settle(doc, root);
   fitTitle(doc.defaultView, root);
   fit(doc, root);
@@ -691,13 +740,14 @@ export async function layout(doc, root, input, art) {
   numberPages(root);
   footPages(root);
   number(root);
-  return { pages: root.querySelectorAll('.page').length, overflow, runOn };
+  return { pages: root.querySelectorAll('.page').length, overflow, runOn, web, shapes: shaped };
 }
 
 /** For the print browser: the book laid out in this page, and the page as it then is, to be printed with script off. */
-export async function print(input, art) {
+export async function print(input, art, shapes) {
   const root = document.getElementById('brew');
-  const result = await layout(document, root, input, art);
+  const result = await layout(document, root, input, art, shapes);
+  await cutShapes(document, root);
   return { html: '<!doctype html>\n' + document.documentElement.outerHTML, pages: result.pages, overflow: result.overflow };
 }
 
