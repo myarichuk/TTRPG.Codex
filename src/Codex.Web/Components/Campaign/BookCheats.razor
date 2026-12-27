@@ -66,6 +66,7 @@
     private static string HelpKey(BookSnippet snippet) => snippet.Id switch
     {
         "scrap" => "Campaign.Book.Draft.Help.Frame.scrap",
+        "stain" or "mask" => "Campaign.Book.Draft.Help.Block." + snippet.Block!.Value.Name,
         "table" => "Campaign.Book.Snippet.Hint.table",
         "page" or "column" => "Campaign.Book.Draft.Help.Break." + snippet.Id,
         var id => "Campaign.Book.Draft.Help.Block." + id

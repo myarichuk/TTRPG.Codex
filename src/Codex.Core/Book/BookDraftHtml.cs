@@ -278,6 +278,8 @@ public static class BookDraftThemes
             .page .block.torn img { -webkit-mask: {{TornA}} 0 0 / 100% 100% no-repeat; mask: {{TornA}} 0 0 / 100% 100% no-repeat; }
             .page .block.torn:nth-child(2n of .torn) img { -webkit-mask: {{TornB}} 0 0 / 100% 100% no-repeat; mask: {{TornB}} 0 0 / 100% 100% no-repeat; }
             .art-missing { display: block; box-sizing: border-box; min-height: 18mm; border: 1px dashed #9a9a9a; color: #777; font-size: 7.5pt; padding: 2mm; text-align: center; }
+            /* A painted edge shows only part of its picture: a low box would be all behind the mask. */
+            [class*="imageMask"] .art-missing { aspect-ratio: 4 / 3; }
             @media print {
               body { background: none; }
               .pages { display: block; padding: 0; gap: 0; }

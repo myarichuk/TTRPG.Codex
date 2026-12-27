@@ -329,7 +329,8 @@ public partial class BookPage : IAsyncDisposable
                 pageOf = L["Campaign.Book.Preview.PageOf"].ToString(),
                 copied = L["Campaign.Book.Source.Copied"].ToString(),
                 snippet = SnippetWords(),
-                chip = ChipWords()
+                chip = ChipWords(),
+                arrange = new[] { "Stain", "Mask", "Picture", "Note", "Box", "Keys" }.ToDictionary(k => k.ToLowerInvariant(), k => L[k == "Keys" ? "Campaign.Book.Arrange.Keys" : "Campaign.Book.Arrange.Kind." + k])
             });
             if (opening != openings) return;
             editorId = opened;

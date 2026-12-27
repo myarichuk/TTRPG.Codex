@@ -1267,6 +1267,28 @@
   <data name="Campaign.Book.Cheats.Name.page" xml:space="preserve"><value>Разрыв страницы</value></data>
   <data name="Campaign.Book.Cheats.Name.scrap" xml:space="preserve"><value>Записка от руки</value></data>
   <data name="Campaign.Book.Cheats.Name.page-border" xml:space="preserve"><value>Рамка страниц</value></data>
+  <data name="Campaign.Book.Arrange.Title" xml:space="preserve"><value>Расположение на странице</value></data>
+  <data name="Campaign.Book.Arrange.Move" xml:space="preserve"><value>Двигать стрелками</value></data>
+  <data name="Campaign.Book.Arrange.Keys" xml:space="preserve"><value>Стрелки двигают, с Shift — крупнее шаг. Alt со стрелками вверх и вниз меняет размер, Alt со стрелками влево и вправо поворачивает. Escape возвращает к тексту.</value></data>
+  <data name="Campaign.Book.Arrange.What" xml:space="preserve"><value>Что двигать</value></data>
+  <data name="Campaign.Book.Arrange.Picture" xml:space="preserve"><value>Картинка</value></data>
+  <data name="Campaign.Book.Arrange.Edge" xml:space="preserve"><value>Край</value></data>
+  <data name="Campaign.Book.Arrange.Shape" xml:space="preserve"><value>Другая форма</value></data>
+  <data name="Campaign.Book.Arrange.Colour" xml:space="preserve"><value>Цвет</value></data>
+  <data name="Campaign.Book.Arrange.Strength" xml:space="preserve"><value>Сила</value></data>
+  <data name="Campaign.Book.Arrange.Back" xml:space="preserve"><value>Вернуть в текст</value></data>
+  <data name="Campaign.Book.Arrange.BackHint" xml:space="preserve"><value>Убирает место на странице: блок снова стоит там, где написан.</value></data>
+  <data name="Campaign.Book.Arrange.Copy" xml:space="preserve"><value>Дублировать</value></data>
+  <data name="Campaign.Book.Arrange.Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Stain" xml:space="preserve"><value>Пятно</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Mask" xml:space="preserve"><value>Картинка с рваным краем</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Picture" xml:space="preserve"><value>Картинка</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Note" xml:space="preserve"><value>Заметка</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Box" xml:space="preserve"><value>Блок</value></data>
+  <data name="Campaign.Book.Cheats.Name.stain" xml:space="preserve"><value>Пятно краски</value></data>
+  <data name="Campaign.Book.Cheats.Name.mask" xml:space="preserve"><value>Картинка с рваным краем</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.watercolor1" xml:space="preserve"><value>Акварельное пятно под текстом. Щёлкните по нему на странице, чтобы двигать, растягивать, поворачивать и красить.</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.imageMaskEdge1" xml:space="preserve"><value>Картинка на странице с одним краем, как от кисти. Щёлкните по ней на странице, чтобы двигать картинку или край.</value></data>
   <data name="Campaign.Book.Tab.Art" xml:space="preserve"><value>Картинки</value></data>
   <data name="Campaign.Book.Draft.Ai.InPane" xml:space="preserve"><value>Запрос к ИИ открыт над главой: отправьте или отмените его либо закончите проверку там.</value></data>
   <data name="Campaign.Book.Draft.Ai.Parts" xml:space="preserve"><value>По записям: {0} запросов — один на начало главы и по одному на каждую запись.</value></data>

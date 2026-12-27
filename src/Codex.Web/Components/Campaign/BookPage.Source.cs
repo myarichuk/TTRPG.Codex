@@ -49,6 +49,8 @@ public partial class BookPage
     {
         if (view?.Chapters.Any(c => c.Section == section) != true || AiBusy) return;
         if (current != section || sourceTab != "text") await ShowAsync(section);
+        // Asked for by the script, so nothing else draws the page with the chapter's name and its row marked.
+        StateHasChanged();
     }
 
     internal async Task GoToHeadingAsync(string section, int index)

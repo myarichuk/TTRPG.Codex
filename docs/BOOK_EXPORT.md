@@ -2865,7 +2865,7 @@ typed first, then reads the draft again (`Drafts.OpenAsync`, so the contents tak
 drawn `h1`-`h6` in order (the contents' own heading included; leaving it out put every later heading one off, found by the e2e test). Cursor
 moves (200 ms) scroll the preview to the nearest heading above the cursor, only when that heading changed, so typing in one section does not jump
 the pages; a click in the pages (a listener on the frame's document; the frame stays `sandbox="allow-same-origin"` with no script, nothing new is
-allowed) moves the cursor to the heading above the click, opening its chapter first if needed. The **Follow** toggle in the preview header turns both
+allowed) moves the cursor to the heading above the click (since 67, to the line of what was clicked), opening its chapter first if needed. The **Follow** toggle in the preview header turns both
 off (remembered in this browser, with the zoom). Counts that disagree clamp to the nearest heading; nothing throws.
 **Page gutter**: a `\page` line shows "p. N", the number its page prints, read from the laid-out pages (source pages are the pages without
 `data-fitted`, so pages the drawing ran on by itself do not shift the numbers; if the counts differ, no marker). The preview header says "Page N of
@@ -3429,3 +3429,33 @@ offered in that theme only. Its words are strings: `Campaign.Book.Cheats.Name.<i
 **Fixed on the way**, because the examples showed them. In Folio a `torn` picture had straight edges. In Folio and Ashen Vellum a `round` picture of a
 place was an oval; now it is a circle, and the oval and round frames lose a theme's painted edge in every theme (46). The suggestions' list
 had pale letters on white in the dark look.
+
+## 67. Arranging on the page (2026-12-27)
+
+The user: markup stays Homebrewery's, "BUT 'overlay' that you can see in markup, click and perhaps drag on rendered page, resize etc", and a click on
+anything else should go to where it is written. The page is a second way to edit the same text: a gesture ends as an edit of the braces, and nothing is
+stored beside the Markdown. What it writes is what Homebrewery reads, so a brew copied back out keeps its places.
+
+- **What can be arranged** (`placed` in `tools/book-editor/src/arrange.js`): stains (`watercolorN`), pictures in a painted edge (`imageMask…`),
+  pictures, notes and boxes. The preview draws the chapters with a class on each (`marked`, `book-at-N`), added inside its own braces and never on a
+  line of its own, so the drawing is the same and the lines still count (`test-arrange.mjs`). Print and Fit pages never see the class.
+- **What is selected** is what the text's cursor is in; there is no second selection. A click finds the smallest thing under the pointer by its box,
+  because stains and masks lie behind the text and take no clicks. The frame and its handles are in the preview's document, in a layer as large as
+  the pages that prints nothing. The toolbar is the app's (`BookPreview.razor`), in the GM's language; the editor's script runs both, as a round trip
+  to the server for each step of a drag would lag.
+- **A gesture** (`begin`) shows on the page at once and is one edit when it ends, so one undo step. Units stay as written: a `%` stays a `%`, and what
+  is placed by `bottom` or `right` keeps that. A thing in the text's flow gets `position:absolute` with its width; "Back into the text" takes the
+  place out. `rotate` on a stain needs a written height: Homebrewery's stain box is 2000 pixels tall, and would turn about a point far below the
+  shape. A picture in a painted edge has two things to move, the picture (its own braces) and the edge (`--offset`, `--rotation`). A drawing waits
+  while a gesture is on.
+- **Keyboard**: arrows move by a pixel, with Shift by ten; Alt with up and down sizes, Alt with left and right turns; Delete removes; Escape goes back
+  to the text. They work on the frame and on the toolbar's Move button. A run of presses is one edit.
+- **A click on anything else** goes to its own line, no longer to the heading above it (52). The renderer's own marks for Fit pages give each block
+  the place its Markdown starts; within a block, the line is the one whose words are those clicked (`lineOf`: a list's item, a table's row). It opens
+  the chapter if it is another, the pages stay where they are, and with Follow off it does nothing. Things that can be arranged are selected either way.
+- **The cheat sheet** has a stain and a picture with a painted edge (66). `Block` no longer takes a property for a block's word.
+
+**Fixed on the way.** Undo right after opening another chapter put the last chapter's text into this one: a chapter now starts with no history. A click
+on the contents in the preview opened the app inside the frame; there it goes to the line, and in the finished pages to the chapter. After a click that
+opened another chapter, the title over the text named the last one. A picture with no file yet lost its written place. On a phone, folding the
+chapters away squeezed the pages and left nothing to open them with.

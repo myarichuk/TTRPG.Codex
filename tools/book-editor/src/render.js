@@ -314,7 +314,10 @@ export function pictures(root, art) {
       if (picture[1]) img.dataset.width = picture[1];
     } else {
       const box = img.ownerDocument.createElement('span');
-      box.className = 'art-missing';
+      // The preview's mark of what can be arranged (arrange.js) stays with what is drawn for the picture.
+      box.className = ['art-missing', .../\bbook-at-\d+\b/.exec(img.className) ?? []].join(' ');
+      // ... and so does where the text puts it: a picture placed on the page keeps its place while it has none.
+      if (img.getAttribute('style')) box.setAttribute('style', img.getAttribute('style'));
       box.textContent = img.alt || '';
       img.replaceWith(box);
     }
@@ -786,9 +789,10 @@ function scraps(root) {
 }
 
 /** Draws, settles, fits and numbers: what the preview shows and the PDF prints. `input` is the brew or the chapters (see `draw`). `web` in the
- * answer is the web addresses of the pictures the text names; `shapes`, whether it uses a stain or a picture mask (see shapes.js). */
-export async function layout(doc, root, input, art, shapes) {
-  const { web } = draw(doc, root, input, art);
+ * answer is the web addresses of the pictures the text names; `shapes`, whether it uses a stain or a picture mask (see shapes.js). With `marks`
+ * (the preview), blocks carry where their Markdown starts, as for Fit pages. */
+export async function layout(doc, root, input, art, shapes, marks) {
+  const { web } = draw(doc, root, input, art, marks);
   const shaped = placeShapes(doc, root, shapes);
   await settle(doc, root);
   fitTitle(doc.defaultView, root);

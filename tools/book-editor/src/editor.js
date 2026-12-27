@@ -16,6 +16,7 @@ import { reviewDiffConfig } from './review-diff.js';
 import { layout, brew, brewMap, outlineOf, pageStarts, pageNumbers } from './render.js';
 import { assist } from './assist.js';
 import { chips, setChips, placeEdit, referenced } from './chips.js';
+import { arranger, lineOf, marked, unmark } from './arrange.js';
 
 // The Markdown's and the stylesheet's colours from the app's own palette (CSS variables), so the editor is dark or light as the app is.
 const bookHighlight = syntaxHighlighting(HighlightStyle.define([
@@ -38,9 +39,20 @@ let shapes = null;
 let shapesAsked = null;
 function askShapes() {
   shapesAsked ??= fetch(new URL('./shapes.json', import.meta.url)).then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(got => { shapes = got; if (!got) shapesAsked = null; return got; });
+    .then(async got => {
+      shapes = got;
+      if (!got) shapesAsked = null;
+      // A stain's box says nothing of how tall its shape is.
+      await Promise.all((got?.watercolor ?? []).map(async (uri, i) => {
+        const img = new Image();
+        img.src = uri;
+        await img.decode().then(() => { stainAspects[i] = img.naturalWidth / img.naturalHeight; }, () => {});
+      }));
+      return got;
+    });
   return shapesAsked;
 }
+const stainAspects = [];
 
 function debounce(fn, ms) {
   let t = 0;
@@ -69,6 +81,7 @@ export async function open(host, frame, book, dotnet, labels) {
 
   const language = new Compartment();
   const locked = new Compartment();
+  const setup = new Compartment();
   const themeLock = new Compartment();
   const assisting = new Compartment();
   // The chips under the entries' headings and the names after "art:" (docs/BOOK_EXPORT.md 53) come and go with the suggestions and help.
@@ -121,17 +134,32 @@ export async function open(host, frame, book, dotnet, labels) {
     state.web = web.join('\n');
     dotnet.invokeMethodAsync('WebPictures', web);
   }, 1500);
+  state.closed = new AbortController();
+  state.arrange = arranger(frame, {
+    bar: host.closest('[data-book-editor]')?.querySelector('[data-arrange]') ?? null,
+    labels: state.labels.arrange || {},
+    signal: state.closed.signal,
+    section: () => state.current,
+    // Not in a stylesheet, a locked editor, a review, or the finished pages.
+    text: () => state.mode !== 'md' || state.review || !state.view || state.view.state.readOnly || frame.closest('.reading') ? null : state.view.state.doc.toString(),
+    cursor: () => state.view?.state.selection.main.head ?? null,
+    go: section => go(state, section),
+    edit: (changes, cursor) => state.view.dispatch({ changes, selection: { anchor: cursor }, userEvent: 'input.arrange', scrollIntoView: true }),
+    focus: () => state.view.focus(),
+    shape: name => stainAspects[((Number(/\d+$/.exec(name)?.[0]) || 1) - 1) % (stainAspects.length || 1)] || 1,
+    shapes: name => shapes?.[name]?.length || 1
+  });
   // A wider or narrower frame (the window resized) scales the pages again; nothing is drawn again.
-  new ResizeObserver(() => { const r = frame.contentDocument?.getElementById('brew'); if (r) fitWidth(frame, r, state.zoom); }).observe(frame);
+  new ResizeObserver(() => { const r = frame.contentDocument?.getElementById('brew'); if (r) { fitWidth(frame, r, state.zoom); state.arrange.refresh(); } }).observe(frame);
   state.changed = changed;
   const outlineSoon = debounce(() => reportOutline(state, state.current), 300);
-  const cursorMoved = debounce(() => followCursor(state), 200);
+  const cursorMoved = debounce(() => { state.arrange.refresh(); if (!state.arrange.reveal()) followCursor(state); }, 200);
   state.outlineSoon = outlineSoon;
   state.view = new EditorView({
     parent: host,
     state: EditorState.create({
       doc: text(state),
-      extensions: [basicSetup, bookHighlight, keymap.of([indentWithTab]), EditorView.lineWrapping, direction, language.of(markdown()), locked.of([]), themeLock.of([]), pageGutter(state), assisting.of(book.assist?.on ? assistance : []), helpTheme,
+      extensions: [setup.of(basicSetup), bookHighlight, keymap.of([indentWithTab]), EditorView.lineWrapping, direction, language.of(markdown()), locked.of([]), themeLock.of([]), pageGutter(state), assisting.of(book.assist?.on ? assistance : []), helpTheme,
         EditorView.updateListener.of(u => {
           // A chapter put into the editor (shown, replaced by the server) is not typing: it must not be saved back.
           if (u.selectionSet && !state.loading && !state.review) cursorMoved();
@@ -147,6 +175,7 @@ export async function open(host, frame, book, dotnet, labels) {
   });
   state.language = language;
   state.locked = locked;
+  state.setup = setup;
   state.themeLock = themeLock;
   state.assisting = assisting;
   state.direction = direction;
@@ -400,8 +429,12 @@ export function show(id, section, tab) {
   state.view.dispatch({ effects: [state.language.reconfigure(state.mode === 'md' ? markdown() : css()),
     state.assisting.reconfigure(state.assistOn && state.mode === 'md' ? state.assistance : []),
     state.themeLock.reconfigure(state.mode === 'theme' ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : [])] });
+  // Undo does not reach past this: it would bring the last chapter's text back into this one, and save it there.
+  state.view.dispatch({ effects: state.setup.reconfigure([]) });
   load(state, text(state));
+  state.view.dispatch({ effects: state.setup.reconfigure(basicSetup) });
   if (state.mode !== 'theme') state.view.focus();
+  state.arrange.refresh();
   if (state.mode === 'md') {
     refreshBreaks(state);
     if (was !== 'md' || section != null) scrollTo(state, state.current);
@@ -481,6 +514,7 @@ async function preview(id) {
   if (!state) return;
   // One drawing at a time; typing during one asks for one more after it, not one per key.
   if (state.rendering) { state.again = true; return; }
+  if (state.arrange.busy()) { setTimeout(() => preview(id), 200); return; }
   state.rendering = true;
   try {
     const doc = state.frame.contentDocument;
@@ -488,13 +522,23 @@ async function preview(id) {
     if (!root) return;
     const scroller = doc.scrollingElement;
     const top = scroller ? scroller.scrollTop : 0;
-    const result = await layout(doc, root, shown(state), state.art, shapes);
+    const { chapters, items } = marked(shown(state));
+    const marks = { nonce: 'c' + Math.random().toString(36).slice(2, 10), at: [] };
+    const result = await layout(doc, root, chapters, state.art, shapes, marks);
+    unmark(root);
+    // The marks for arranging add no lines, so a line of what was drawn is that line of the chapter.
+    const map = brewMap(chapters), all = brew(chapters);
+    state.lines = marks.at.map(at => {
+      const c = at < 0 ? null : map.find(c => at >= c.start && at <= c.start + c.length);
+      return c ? { section: c.section, line: all.slice(c.start, at).split('\n').length } : null;
+    });
     if (result.shapes && !shapes) askShapes().then(got => { if (got) preview(id); });
     state.webSoon(result.web);
     fitWidth(state.frame, root, state.zoom);
     if (scroller) scroller.scrollTop = top;
     mapDom(state, root);
     ghosts(state);
+    state.arrange.drawn(items);
     const box = state.host.closest('[data-book-editor]');
     const status = box?.querySelector('[data-overflow]');
     if (status) {
@@ -754,16 +798,29 @@ export function setZoom(id, zoom) {
   state.zoom = zoom === '100' ? '100' : 'fit';
   const root = state.frame.contentDocument?.getElementById('brew');
   if (root) fitWidth(state.frame, root, state.zoom);
+  state.arrange.refresh();
 }
 
-// A click in the pages moves the cursor to the heading above the click; the page under the top of the preview is named in the header.
+// A click in the pages selects what can be arranged there (docs/BOOK_EXPORT.md 67), or else moves the cursor to the heading above the click; the page under the top of the preview is named in the header.
 function listen(state) {
   const doc = state.frame.contentDocument;
   if (!doc) return;
+  state.arrange.attach();
   doc.addEventListener('click', ev => {
+    // A link in the contents: followed by itself, it would open the app in the frame (a link's address counts from the page the frame is in). The
+    // finished pages go to its chapter; beside the text, a click goes to where the line is written, as any other.
+    const link = ev.target.closest?.('a[href^="#"]');
+    if (link) ev.preventDefault();
+    if (state.frame.closest('.reading')) {
+      if (link) doc.getElementById(link.getAttribute('href').slice(1))?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (state.arrange.click(ev)) return;
     if (!state.follow || state.mode !== 'md' || state.review || !state.dom) return;
     const target = ev.target;
     if (!(target instanceof doc.defaultView.Node)) return;
+    const written = writtenAt(state, target);
+    if (written) { pickLine(state, written, target); return; }
     let found = -1;
     state.dom.headings.forEach((h, i) => { if (h === target || h.contains(target) || (h.compareDocumentPosition(target) & 4)) found = i; });
     if (found < 0) return;
@@ -776,10 +833,39 @@ function listen(state) {
   doc.addEventListener('scroll', status, { passive: true });
 }
 
+// Opens another chapter's text; the pages stay where they are, for it was picked on them.
+async function go(state, section) {
+  const scroller = state.frame.contentDocument.scrollingElement, top = scroller.scrollTop;
+  await state.dotnet.invokeMethodAsync('PreviewPicked', section);
+  scroller.scrollTop = top;
+}
+
+// Where the block an element belongs to is written: { section, line, end }, or null (the page's own ground, a line the variables made).
+function writtenAt(state, target) {
+  const block = target.closest('[data-fm]');
+  const n = block ? Number(block.dataset.fm.split('-')[1]) : -1;
+  const at = state.lines?.[n];
+  if (!at) return null;
+  const next = state.lines.slice(n + 1).find(x => x && (x.section !== at.section || x.line > at.line));
+  return { ...at, end: next?.section === at.section ? next.line - 1 : Infinity };
+}
+
+async function pickLine(state, { section, line, end }, target) {
+  if (section !== state.current) await go(state, section);
+  if (state.current !== section || state.mode !== 'md') return;
+  const doc = state.view.state.doc;
+  const lines = doc.toString().split('\n').slice(line - 1, end);
+  const at = doc.line(Math.min(line + lineOf(lines, target.closest('li, tr, p, h1, h2, h3, h4, h5, h6, dt, dd')?.textContent), doc.lines)).from;
+  state.view.dispatch({ selection: { anchor: at }, effects: EditorView.scrollIntoView(at, { y: 'center' }) });
+  state.view.focus();
+  // The pages were what was clicked: following the cursor does not move them.
+  state.aimed = section + ':' + cursorHeading(state) + ':' + state.domVersion;
+}
+
 async function pick(state, section, index) {
   const listLength = outlineFor(state.chapters.find(c => c.section === section) || { section, markdown: '' }).length;
   if (index >= listLength) return;
-  if (section !== state.current) await state.dotnet.invokeMethodAsync('PreviewPicked', section);
+  if (section !== state.current) await go(state, section);
   if (state.current !== section) return;
   const h = outlineFor({ section, markdown: chapter(state).markdown })[index];
   if (!h) return;
@@ -848,8 +934,10 @@ export async function example(id, frame, markdown, page) {
   const doc = frame.contentDocument, root = doc.getElementById('brew');
   const css = doc.getElementById('gm-css'), now = state.frame.contentDocument?.getElementById('gm-css');
   if (css && now && css.textContent !== now.textContent) css.textContent = now.textContent;
-  const picture = Object.keys(state.art)[0];
-  await layout(doc, root, picture ? markdown.replace('(art:)', `(art:${picture})`) : markdown, state.art, shapes);
+  const picture = Object.keys(state.art).find(key => state.art[key] && !/^https?:/.test(key));
+  const text = picture ? markdown.replace('(art:)', `(art:${picture})`) : markdown;
+  const drawn = await layout(doc, root, text, state.art, shapes);
+  if (drawn.shapes && !shapes && await askShapes() && frame.dataset.turn === turn) await layout(doc, root, text, state.art, shapes);
   if (frame.dataset.turn !== turn) return;
   const watched = fits.has(frame);
   fits.set(frame, () => closeUp(frame, root, page));
@@ -1044,6 +1132,7 @@ export function close(id) {
   if (!state) return;
   if (state.review) { state.review.view.destroy(); state.review.holder.remove(); state.review = null; }
   state.changed.cancel();
+  state.closed.abort();
   state.view.destroy();
   editors.delete(id);
 }

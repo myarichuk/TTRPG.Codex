@@ -1267,6 +1267,28 @@
   <data name="Campaign.Book.Cheats.Name.page" xml:space="preserve"><value>מעבר עמוד</value></data>
   <data name="Campaign.Book.Cheats.Name.scrap" xml:space="preserve"><value>פתק בכתב יד</value></data>
   <data name="Campaign.Book.Cheats.Name.page-border" xml:space="preserve"><value>מסגרת עמוד</value></data>
+  <data name="Campaign.Book.Arrange.Title" xml:space="preserve"><value>סידור על העמוד</value></data>
+  <data name="Campaign.Book.Arrange.Move" xml:space="preserve"><value>הזזה במקשי החצים</value></data>
+  <data name="Campaign.Book.Arrange.Keys" xml:space="preserve"><value>מקשי החצים מזיזים, ועם Shift בצעדים גדולים יותר. Alt עם חץ למעלה או למטה משנה את הגודל, Alt עם חץ ימינה או שמאלה מסובב. Escape חוזר לטקסט.</value></data>
+  <data name="Campaign.Book.Arrange.What" xml:space="preserve"><value>מה להזיז</value></data>
+  <data name="Campaign.Book.Arrange.Picture" xml:space="preserve"><value>תמונה</value></data>
+  <data name="Campaign.Book.Arrange.Edge" xml:space="preserve"><value>שוליים</value></data>
+  <data name="Campaign.Book.Arrange.Shape" xml:space="preserve"><value>הצורה הבאה</value></data>
+  <data name="Campaign.Book.Arrange.Colour" xml:space="preserve"><value>צבע</value></data>
+  <data name="Campaign.Book.Arrange.Strength" xml:space="preserve"><value>עוצמה</value></data>
+  <data name="Campaign.Book.Arrange.Back" xml:space="preserve"><value>חזרה לטקסט</value></data>
+  <data name="Campaign.Book.Arrange.BackHint" xml:space="preserve"><value>מבטל את המיקום על העמוד, והבלוק עומד שוב במקום שבו הוא כתוב.</value></data>
+  <data name="Campaign.Book.Arrange.Copy" xml:space="preserve"><value>שכפול</value></data>
+  <data name="Campaign.Book.Arrange.Delete" xml:space="preserve"><value>מחיקה</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Stain" xml:space="preserve"><value>כתם</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Mask" xml:space="preserve"><value>תמונה עם שוליים מצוירים</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Picture" xml:space="preserve"><value>תמונה</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Note" xml:space="preserve"><value>הערה</value></data>
+  <data name="Campaign.Book.Arrange.Kind.Box" xml:space="preserve"><value>תיבה</value></data>
+  <data name="Campaign.Book.Cheats.Name.stain" xml:space="preserve"><value>כתם צבע</value></data>
+  <data name="Campaign.Book.Cheats.Name.mask" xml:space="preserve"><value>תמונה עם שוליים מצוירים</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.watercolor1" xml:space="preserve"><value>כתם בצבעי מים מתחת לטקסט. לחצו עליו בעמוד כדי לגרור, לשנות גודל, לסובב ולצבוע.</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.imageMaskEdge1" xml:space="preserve"><value>תמונה שמונחת על העמוד, עם שוליים מצוירים בצד אחד. לחצו עליה בעמוד כדי להזיז את התמונה או את השוליים.</value></data>
   <data name="Campaign.Book.Tab.Art" xml:space="preserve"><value>תמונות</value></data>
   <data name="Campaign.Book.Draft.Ai.InPane" xml:space="preserve"><value>הבקשה ל-AI פתוחה מעל הפרק: שלחו או בטלו אותה, או סיימו שם את הבדיקה.</value></data>
   <data name="Campaign.Book.Draft.Ai.Parts" xml:space="preserve"><value>רשומה אחר רשומה: {0} בקשות, אחת לפתיחת הפרק ואחת לכל רשומה.</value></data>
