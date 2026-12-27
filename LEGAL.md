@@ -86,6 +86,20 @@ its licence beside it; a book embeds only those of its own language:
   License 1.1 - `src/Codex.Web/wwwroot/fonts/david-libre/OFL.txt`
 - Frank Ruhl Libre Black (Hebrew, weight 900), from the same project as the Frank Ruhl Libre above - `src/Codex.Web/wwwroot/fonts/frank-ruhl-libre/OFL.txt`
 
+The Folio book theme's typefaces, unmodified Fontsource subsets (6.0.x), all under the SIL Open Font License 1.1 with the licence beside each:
+
+- Crimson Text (Latin regular, italic, bold), Copyright 2010 The Crimson Text Project Authors (https://github.com/googlefonts/Crimson) -
+  `src/Codex.Web/wwwroot/fonts/crimson-text/OFL.txt`; in Russian books Alegreya (Cyrillic), by Huerta Tipografica - `fonts/alegreya/OFL.txt`
+- Almendra SC (Latin), Copyright (c) 2011-2012 Ana Sanfelippo, Reserved Font Name "Almendra" - `fonts/almendra-sc/OFL.txt`; in Russian books
+  Kurale (Cyrillic), Copyright 2013 The Kurale Project Authors - `fonts/kurale/OFL.txt`
+- Patrick Hand (Latin), Copyright (c) 2010-2012 Patrick Wagesreiter - `fonts/patrick-hand/OFL.txt`; in Russian books Caveat (Cyrillic),
+  Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) - `fonts/caveat/OFL.txt`; in Hebrew books Gveret Levin
+  (Hebrew), Copyright 2024 The Gveret Levin Project Authors (https://github.com/AlefAlefAlef/gveret-levin) - `fonts/gveret-levin/OFL.txt`
+- Folio Initials (`fonts/folio/folio-initials.woff2`): the theme's illuminated letters, as pictures in a font. Under each picture lies an outline
+  taken from Almendra SC, so the file is under the same licence and does not use its reserved name - `fonts/folio/OFL.txt`
+
+The Folio theme's pictures (`src/Codex.Core/Book/Themes/folio/`, and the letters above) are the project's own: its owner made them with Gemini.
+
 For the stand-ins the theme wizard offers (docs/BOOK_EXPORT.md 41.22), the bold Cyrillic of Old Standard TT and Cousine and the bold Hebrew of
 David Libre, from the same unmodified Fontsource 5.3.0 packages and under the same licences as above.
 

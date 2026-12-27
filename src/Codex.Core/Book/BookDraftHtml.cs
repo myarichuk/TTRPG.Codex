@@ -84,7 +84,44 @@ public static class BookDraftThemes
         ],
         _ => AshenVellumSheet);
 
-    public static IReadOnlyList<BookTheme> All { get; } = [Plain, HomebreweryLayout, AshenVellum];
+    /// <summary>
+    /// The general fantasy theme (docs/BOOK_EXPORT.md 63): cream paper and washes, sepia corners that change with the chapter, illuminated initials,
+    /// tinted boxes in thin frames, handwritten notes on scraps of paper (<c>Book/Themes/folio.css</c>). Crimson Text, Alegreya Sans, and for now
+    /// Almendra SC for the titles, declared as "Folio Title" so that a face made for the theme can take its place in one line.
+    /// </summary>
+    public static BookTheme Folio { get; } = new("folio", "Folio", ["en", "ru", "he"],
+        [
+            new("Crimson Text", 400, "normal", "crimson-text/crimson-text-latin-400-normal.woff2", BookThemes.Latin),
+            new("Crimson Text", 400, "italic", "crimson-text/crimson-text-latin-400-italic.woff2", BookThemes.Latin),
+            new("Crimson Text", 700, "normal", "crimson-text/crimson-text-latin-700-normal.woff2", BookThemes.Latin),
+            new("Alegreya Sans", 400, "normal", "alegreya-sans/alegreya-sans-latin-400-normal.woff2", BookThemes.Latin),
+            new("Alegreya Sans", 400, "italic", "alegreya-sans/alegreya-sans-latin-400-italic.woff2", BookThemes.Latin),
+            new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-latin-700-normal.woff2", BookThemes.Latin),
+            // Almendra SC has no ellipsis: a title takes that sign from the text face.
+            new("Folio Title", 400, "normal", "almendra-sc/almendra-sc-latin-400-normal.woff2", BookThemes.Latin.Replace("U+2000-206F", "U+2000-2025, U+2027-206F", StringComparison.Ordinal)),
+            new("Folio Hand", 400, "normal", "patrick-hand/patrick-hand-latin-400-normal.woff2", BookThemes.Latin),
+            // The letters of a chapter's first word, as pictures: English only, which is what they were drawn for.
+            new("Folio Initials", 400, "normal", "folio/folio-initials.woff2", "U+0041-005A, U+0061-007A", "en"),
+            new("Crimson Text", 400, "normal", "alegreya/alegreya-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Crimson Text", 400, "italic", "alegreya/alegreya-cyrillic-400-italic.woff2", BookThemes.Cyrillic, "ru"),
+            new("Crimson Text", 700, "normal", "alegreya/alegreya-cyrillic-700-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Alegreya Sans", 400, "normal", "alegreya-sans/alegreya-sans-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Alegreya Sans", 400, "italic", "alegreya-sans/alegreya-sans-cyrillic-400-italic.woff2", BookThemes.Cyrillic, "ru"),
+            new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-cyrillic-700-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Folio Title", 400, "normal", "kurale/kurale-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Folio Hand", 400, "normal", "caveat/caveat-cyrillic-500-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Crimson Text", 400, "normal", "david-libre/david-libre-hebrew-400-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Crimson Text", 400, "italic", "david-libre/david-libre-hebrew-400-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Crimson Text", 700, "normal", "david-libre/david-libre-hebrew-700-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Alegreya Sans", 400, "normal", "assistant/assistant-hebrew-wght-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Alegreya Sans", 400, "italic", "assistant/assistant-hebrew-wght-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Alegreya Sans", 700, "normal", "assistant/assistant-hebrew-wght-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Folio Title", 400, "normal", "frank-ruhl-libre/frank-ruhl-libre-hebrew-900-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Folio Hand", 400, "normal", "gveret-levin/gveret-levin-hebrew-400-normal.woff2", BookThemes.Hebrew, "he")
+        ],
+        _ => FolioSheet);
+
+    public static IReadOnlyList<BookTheme> All { get; } = [Plain, HomebreweryLayout, Folio, AshenVellum];
 
     /// <summary>The theme a new book starts in. It prints every language the app has; a book already made keeps the theme it was saved with.</summary>
     public static BookTheme Default => AshenVellum;
@@ -128,8 +165,11 @@ public static class BookDraftThemes
         ("Overpass", "500", "normal", "homebrewery-5e/overpass-medium.woff2")
     ];
 
-    // The sheet with its paper textures in place: each {{tile:NAME}} is that embedded picture as a data URI, so a book stores it once.
-    private static readonly string AshenVellumSheet = System.Text.RegularExpressions.Regex.Replace(Resource("ashen-vellum.css"), @"\{\{tile:([\w.-]+)\}\}",
+    private static readonly string AshenVellumSheet = Tiled("ashen-vellum.css");
+    private static readonly string FolioSheet = Tiled("folio.css");
+
+    // A sheet with its pictures in place: each {{tile:NAME}} is that embedded picture as a data URI, so a book stores it once.
+    private static string Tiled(string sheet) => System.Text.RegularExpressions.Regex.Replace(Resource(sheet), @"\{\{tile:([\w.-]+)\}\}",
         m => (m.Groups[1].Value.EndsWith(".jpg", StringComparison.Ordinal) ? "data:image/jpeg;base64," : "data:image/webp;base64,") + Convert.ToBase64String(Bytes(m.Groups[1].Value)));
 
     internal static string Resource(string name) => Encoding.UTF8.GetString(Bytes(name));
@@ -181,6 +221,8 @@ public static class BookDraftThemes
             .page .block.glance thead { display: none; }
             .page .block.glance td { text-align: start; vertical-align: top; }
             .page .block.glance td:first-child { width: 25%; padding-inline-end: 3mm; }
+            /* A chapter's border by name (63): a mark, which a theme with borders reads. */
+            .page .page-border, .page p:has(> .page-border:only-child) { display: none; }
             /* Licence notices, in every theme (60): there because they must be, and mostly in English, so each paragraph runs its own way. */
             .page .block.small-print { display: block; width: auto; font-size: 6.8pt; line-height: 1.3; }
             .page .block.small-print p { margin: 0 0 1.5mm; text-indent: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }

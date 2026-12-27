@@ -880,6 +880,7 @@
   <data name="Campaign.Book.Printing" xml:space="preserve"><value>Printing…</value></data>
   <data name="Campaign.Book.Draft.Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Campaign.Book.Draft.Theme.plain" xml:space="preserve"><value>Plain</value></data>
+  <data name="Campaign.Book.Draft.Theme.folio" xml:space="preserve"><value>Folio</value></data>
   <data name="Campaign.Book.Draft.Theme.ashen-vellum" xml:space="preserve"><value>Ashen Vellum</value></data>
   <data name="Campaign.Book.Draft.Theme.homebrewery" xml:space="preserve"><value>Homebrewery (layout only)</value></data>
   <data name="Campaign.Book.Draft.Theme.NotThisLanguage" xml:space="preserve"><value>(not in this language)</value></data>
@@ -948,10 +949,17 @@
   <data name="Campaign.Book.Draft.Help.Block.spot" xml:space="preserve"><value>A small picture that closes an entry.</value></data>
   <data name="Campaign.Book.Draft.Help.Block.wide" xml:space="preserve"><value>Runs across both columns of the page.</value></data>
   <data name="Campaign.Book.Draft.Help.Block.quote" xml:space="preserve"><value>A quotation, with {{{{attribution …}}}} for who said it.</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.page-border" xml:space="preserve"><value>Another border from here to the chapter's end, in a theme that has borders (Folio).</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.torn" xml:space="preserve"><value>The picture looks torn from a print.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.oval" xml:space="preserve"><value>The picture in an oval.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.round" xml:space="preserve"><value>The picture in a circle.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.frame" xml:space="preserve"><value>A frame around the stat block.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.scrap" xml:space="preserve"><value>Handwriting on a scrap of paper, at a slight tilt, in the Folio theme. Add ,rotate:4deg for a tilt of your own.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.vine" xml:space="preserve"><value>Vines.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.star" xml:space="preserve"><value>Stars and moons.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.fern" xml:space="preserve"><value>Ferns and keys.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.dungeon" xml:space="preserve"><value>Stones, chains and thorns.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.none" xml:space="preserve"><value>No border.</value></data>
   <data name="Campaign.Book.Draft.Help.Break.page" xml:space="preserve"><value>Starts a new page.</value></data>
   <data name="Campaign.Book.Draft.Help.Break.column" xml:space="preserve"><value>Starts the next column.</value></data>
   <data name="Campaign.Book.Draft.Help.Slot" xml:space="preserve"><value>Picture: {0}</value></data>

@@ -3299,3 +3299,30 @@ that relies on the PHB theme's own colours and frames gets them only from its CS
 The Homebrewery layout prints English only. The fetch was tried with copies served from disk, because the development machine has no direct internet.
 
 **Tests.** `test.mjs`; `BookDraftTests.TheTextsWebPictures_…`; `BookDraftPdfTests.StainsAndMaskedPictures_…` and the parity test; `BookSourceE2ETests`.
+
+## 63. Folio, the general fantasy theme (2026-12-27)
+
+The user wanted a third theme beside the specialised ones (Ashen Vellum, their Planar Ink): bright, painted, for any fantasy campaign. They made six
+sample pages, an alphabet of initials, note papers and a fourth border in Gemini; the theme is cut out of those (`tools/book-editor/themes/folio/
+make-art.py`; the sheets are not in the repository). Look: cream paper with a wash in a corner, sepia corners, dark red titles, watercolour picture
+edges, tinted boxes in thin frames, handwriting on scraps. The sheet is `Book/Themes/folio.css`. **New books still start in Ashen Vellum**; making
+Folio the default is the user's to confirm.
+
+- **The initials are a font.** `::first-letter` cannot show a picture for each letter, and a picture in the text would take the letter out of it. So the
+  26 drawings are a colour font (`sbix`, PNG at 250 px) that `::first-letter` uses: the letter stays text to copy, search and read aloud, Chrome
+  prints it as a Type 3 glyph, and an outline of the same letter lies under each picture for a program that draws no colour fonts. It is sent only in
+  English books (490 KB); Russian and Hebrew take a large letter of the title's face.
+- **Corners.** One picture serves both sides: the page's background draws the left corners, `::after` is the page turned over and draws the right. All
+  four stand where a chapter opens a page and on the cover; other pages have one at the outer edge, and every fifth none.
+- **The renderer tells a theme where it is** (`markChapters`): `data-chapter` (counted from 1), `data-opens`, and `data-border`, the name in
+  `{{page-border,NAME}}`, which lasts to the chapter's end. It is told before the pages are fitted, because an opening page has more room at its head, and
+  again after chapters have been put on shared pages. Any theme may use these; the others ignore them.
+- **`{{note,scrap}}`**: `scraps` gives each note a paper (`data-scrap`) and a tilt of 1.2 to 3.8 degrees (`--scrap-tilt`) from a hash of its words, so it
+  is the same in the preview and in print, and changes only with the words. A `rotate` written on the block wins. Other themes print a plain note.
+- **Faces.** Crimson Text and Alegreya Sans, with Alegreya, David Libre and Assistant for the other scripts. The titles are "Folio Title": Almendra SC for
+  now (Kurale and Frank Ruhl Libre in Russian and Hebrew), to be replaced by a face made from the user's own lettering, which is one line in `BookDraftThemes`.
+
+**Known limits.** The initials are English only. A border or a scrap needs this theme. The title face is a stand-in. Small capitals are drawn from
+capitals: most readers copy them as written, some as capitals.
+
+**Tests.** `BookDraftPdfTests.Folio_…`, and the tests every theme goes through (`EveryBlock_…`, `ADropCap_…`, `AHebrewPage_…`, font coverage).

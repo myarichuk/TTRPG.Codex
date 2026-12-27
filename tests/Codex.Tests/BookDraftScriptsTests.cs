@@ -168,6 +168,9 @@ public class BookDraftScriptsTests
     [InlineData("ashen-vellum", "en")]
     [InlineData("ashen-vellum", "ru")]
     [InlineData("ashen-vellum", "he")]
+    [InlineData("folio", "en")]
+    [InlineData("folio", "ru")]
+    [InlineData("folio", "he")]
     public async Task ADropCap_StaysUpright_WhenItsParagraphIsItalicOrBold(string themeId, string language)
     {
         var words = language switch
@@ -206,7 +209,8 @@ public class BookDraftScriptsTests
     [ChromiumTheory]
     [InlineData("plain")]
     [InlineData("ashen-vellum")]
-    public async Task AHebrewPage_ReadsFromTheRight(string themeId)
+    [InlineData("folio", true)]
+    public async Task AHebrewPage_ReadsFromTheRight(string themeId, bool centred = false)
     {
         var (playwright, browser, page) = await DrawAsync(themeId, "he");
         try
@@ -230,8 +234,8 @@ public class BookDraftScriptsTests
             layout = layout[1..];
             Assert.True(layout[0] > 0, "first paragraph not in the right column: " + layout[0]);
             Assert.True(layout[1] > 4, "the list's bullet room is not on its right: " + layout[1]);
-            Assert.True(layout[2] < 0, "an odd page's number is not on the left: " + layout[2]);
-            Assert.True(layout[3] > 0, "an even page's number is not on the right: " + layout[3]);
+            Assert.True(centred ? Math.Abs(layout[2]) < 1 : layout[2] < 0, "an odd page's number is not on the left: " + layout[2]);
+            Assert.True(centred ? Math.Abs(layout[3]) < 1 : layout[3] > 0, "an even page's number is not on the right: " + layout[3]);
             Assert.True(layout[4] >= 0, "a drop cap floats left");
         }
         finally
@@ -248,6 +252,8 @@ public class BookDraftScriptsTests
     [InlineData("plain", "he")]
     [InlineData("ashen-vellum", "ru")]
     [InlineData("ashen-vellum", "he")]
+    [InlineData("folio", "ru")]
+    [InlineData("folio", "he")]
     public async Task ARussianOrHebrewDraft_Prints_WithItsWordsInThePdf(string themeId, string language)
     {
         var shell = BookDraftHtml.Shell("Saltmere", language, BookDraftThemes.Find(themeId)!, "A4", null, true, Font);
@@ -261,10 +267,12 @@ public class BookDraftScriptsTests
         using var doc = PdfDocument.Open(printed.Pdf);
         // Words as a reader extracts them; a Hebrew word may come out in drawing order (reversed), which is the same word for this check.
         var words = doc.GetPages().SelectMany(p => p.GetWords()).Select(x => Bare(x.Text.Normalize(NormalizationForm.FormKC))).ToHashSet(StringComparer.Ordinal);
+        // Small capitals are drawn as capitals of another size, which this reader takes for a word of its own (others read the words as written).
+        var letters = string.Concat(doc.GetPages().SelectMany(p => p.Letters).Select(l => l.Value)).Normalize(NormalizationForm.FormKC);
         var w = Text[language];
         foreach (var expected in new[] { w.Title, w.Chapter, w.Name, w.Note, w.Secret, w.A, w.Item2 }.SelectMany(s => s.Split(' ')).Select(Bare))
         {
-            Assert.True(words.Contains(expected) || words.Contains(new string(expected.Reverse().ToArray())), $"{themeId} ({language}): \"{expected}\" is not in the PDF");
+            Assert.True(words.Contains(expected) || words.Contains(new string(expected.Reverse().ToArray())) || letters.Contains(expected, StringComparison.OrdinalIgnoreCase), $"{themeId} ({language}): \"{expected}\" is not in the PDF");
         }
     }
 
@@ -274,6 +282,7 @@ public class BookDraftScriptsTests
     [InlineData("plain", "he")]
     [InlineData("ashen-vellum", "he")]
     [InlineData("ashen-vellum", "ru")]
+    [InlineData("folio", "he")]
     public async Task FitPages_InARightToLeftOrCyrillicBook_LeavesNothingRunOn(string themeId, string language)
     {
         var w = Text[language];

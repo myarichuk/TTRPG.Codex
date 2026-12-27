@@ -7,9 +7,10 @@ import { EditorState, Prec } from '@codemirror/state';
 import { hoverTooltip, keymap } from '@codemirror/view';
 
 // The blocks a GM writes. The generator's own (chapter, entry, cover-art, chapter-art, properties) are not offered: they are the program's.
-const BLOCKS = ['note', 'descriptive', 'secret', 'monster', 'portrait', 'place', 'spot', 'wide', 'quote'];
+const BLOCKS = ['note', 'descriptive', 'secret', 'monster', 'portrait', 'place', 'spot', 'wide', 'quote', 'page-border'];
 const PICTURES = new Set(['portrait', 'place', 'spot', 'chapter-art', 'cover-art']);
 const FRAMES = ['torn', 'oval', 'round'];
+const BORDERS = ['vine', 'star', 'fern', 'dungeon', 'none'];
 const BREAKS = ['page', 'column'];
 
 /**
@@ -96,9 +97,8 @@ export function completions(help, slots, dm) {
       }
 
       const block = parts[0];
-      const options = PICTURES.has(block) ? FRAMES.map(f => ({ label: f, info: help.frames?.[f], type: 'property' }))
-        : block === 'monster' ? [{ label: 'frame', info: help.frames?.frame, type: 'property' }]
-        : [];
+      const words = PICTURES.has(block) ? FRAMES : { monster: ['frame'], note: ['scrap'], 'page-border': BORDERS }[block] ?? [];
+      const options = words.map(f => ({ label: f, info: help.frames?.[f], type: 'property' }));
       return options.length ? { from, options: options.filter(o => !parts.slice(1, -1).includes(o.label)), validFor: /^[A-Za-z-]*$/ } : null;
     }
 

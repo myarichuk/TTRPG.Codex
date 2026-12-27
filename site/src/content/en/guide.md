@@ -369,7 +369,7 @@ Choose the edition in the bar at the top before anything else. Each edition is a
 
 ### Look, language and paper {#book-look}
 
-Press [[ui:Campaign.Book.Page.Edit]]: the theme list in the bar sets the look. A new book starts in [[ui:Campaign.Book.Draft.Theme.ashen-vellum]], dark and weathered; [[ui:Campaign.Book.Draft.Theme.plain]] is black on white and saves ink. Under the three dots you pick the language and the paper (A4 or Letter). The pages on the right are what the PDF is printed from, and **[[ui:Campaign.Book.Draft.Download]]** prints them as they are. A book you have not touched already follows the campaign, so for a quick copy open the page and download it.
+Press [[ui:Campaign.Book.Page.Edit]]: the theme list in the bar sets the look. A new book starts in [[ui:Campaign.Book.Draft.Theme.ashen-vellum]], dark and weathered; [[ui:Campaign.Book.Draft.Theme.folio]] is the bright fantasy one, with cream paper, illuminated initials and painted edges; [[ui:Campaign.Book.Draft.Theme.plain]] is black on white and saves ink. Under the three dots you pick the language and the paper (A4 or Letter). The pages on the right are what the PDF is printed from, and **[[ui:Campaign.Book.Draft.Download]]** prints them as they are. A book you have not touched already follows the campaign, so for a quick copy open the page and download it.
 
 **[[ui:Campaign.Book.Template]]**, beside the theme, sets how the book is divided into chapters. The [[ui:Campaign.Book.Template.world]], which the book of a campaign without chapters starts in, has a chapter for each region: what is going on there, then each place with its lore, its map, the people met there and the fights you prepared for it (maps you have not shown to the players, and the fights, are in your edition only). A person belongs to the place that mentions them, so mention people and places with `@` where you write about them. The [[ui:Campaign.Book.Template.adventure]] follows the chapters you wrote in the wiki, and a campaign that has any starts in it. In your edition each chapter opens with a table of its levels, places, quests, encounters and where it leads. Then comes everything that belongs to it. What is in no chapter goes to the gazetteer and the pages after them. The players' edition has only the chapters you shared. The [[ui:Campaign.Book.Template.one-shot]] is a short book to run one evening from: what is going on, a table of the scenes with who is there and what is prepared for them, then the scenes in the order your places have. In your edition every creature you prepared, homebrew or from the Library, has its stat block beside the fight, and the book ends with the credits their licences ask for. The [[ui:Campaign.Book.Template.classic]] has a chapter for each kind of entry. You can choose one for each edition in the book, or one for the whole campaign in [[ui:Page.Campaign.Section.Settings]]. Your edits move with their entries, and whatever has no place in the new layout is kept in a chapter of its own.
 
@@ -385,12 +385,19 @@ To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle
 2. The page has three panes: the chapters on the left, the chapter's text in the middle and the printed pages on the right. Fold the chapters or the preview with the small button on their headers when you want more room.
 3. Type in the middle pane. It is Markdown, and the pages on the right follow as you type. Changes are saved on their own: the title says *Saved* when they are.
 4. Under the panes, the dock has three tabs: [[ui:Campaign.Book.Draft.Ai.Title]], [[ui:Campaign.Book.Tab.Art]] and [[ui:Campaign.Book.Draft.Problems]] (what needs your attention).
-5. The theme list in the toolbar sets the look: [[ui:Campaign.Book.Draft.Theme.ashen-vellum]] (what a new book starts in) or [[ui:Campaign.Book.Draft.Theme.plain]]. Under the three dots, **[[ui:Campaign.Book.Theme.Open]]** brings in a Homebrewery theme of your own.
+5. The theme list in the toolbar sets the look: [[ui:Campaign.Book.Draft.Theme.ashen-vellum]] (what a new book starts in), [[ui:Campaign.Book.Draft.Theme.folio]] or [[ui:Campaign.Book.Draft.Theme.plain]]. Under the three dots, **[[ui:Campaign.Book.Theme.Open]]** brings in a Homebrewery theme of your own.
 
 ![The book editor: chapters, the Markdown of the Cast chapter, the printed pages beside it, and the Ask AI bar below.](shot:book-editor)
 
 > [!TIP]
 > The three dots also hold **[[ui:Campaign.Book.Draft.StartOver]]**, which throws away your edits and makes the book again from the campaign. It asks first.
+
+### Handwritten notes and page borders {#book-folio}
+
+The [[ui:Campaign.Book.Draft.Theme.folio]] theme has two blocks of its own. Typing `{{` in the chapter's text offers both.
+
+- `{{note,scrap` prints a few handwritten words on a scrap of paper. Each note lies at a slight angle of its own. To set the angle yourself, write it: `{{note,scrap,rotate:4deg`.
+- Chapters take turns with three page borders: vines, stars and ferns. `{{page-border,dungeon}}` under a chapter's title changes the border from that page to the chapter's end. The names are `vine`, `star`, `fern`, `dungeon` and `none`.
 
 ### Paste a Homebrewery brew {#book-paste}
 
@@ -481,7 +488,7 @@ Some things only one player's character was told. Write them for that character 
 
 ### Other languages {#book-languages}
 
-The book follows the language you pick under the three dots on the Book page (it starts with the language of the app), in English, Russian or Hebrew. Each language has its own copy of the book, with its own edits, because the chapter titles are translated. The Plain and Ashen Vellum themes print Russian and Hebrew, and Hebrew is mirrored right to left. The Homebrewery layout is English only, and the editor greys it out for the other two.
+The book follows the language you pick under the three dots on the Book page (it starts with the language of the app), in English, Russian or Hebrew. Each language has its own copy of the book, with its own edits, because the chapter titles are translated. The Plain, [[ui:Campaign.Book.Draft.Theme.folio]] and Ashen Vellum themes print Russian and Hebrew, and Hebrew is mirrored right to left. The Homebrewery layout is English only, and the editor greys it out for the other two.
 
 ## Optional AI {#ai}
 

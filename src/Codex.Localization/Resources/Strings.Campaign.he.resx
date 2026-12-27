@@ -880,6 +880,7 @@
   <data name="Campaign.Book.Printing" xml:space="preserve"><value>בהדפסה…</value></data>
   <data name="Campaign.Book.Draft.Theme" xml:space="preserve"><value>ערכת עיצוב</value></data>
   <data name="Campaign.Book.Draft.Theme.plain" xml:space="preserve"><value>פשוטה</value></data>
+  <data name="Campaign.Book.Draft.Theme.folio" xml:space="preserve"><value>פוליו</value></data>
   <data name="Campaign.Book.Draft.Theme.ashen-vellum" xml:space="preserve"><value>קלף אפור</value></data>
   <data name="Campaign.Book.Draft.Theme.homebrewery" xml:space="preserve"><value>Homebrewery (פריסה בלבד)</value></data>
   <data name="Campaign.Book.Draft.Theme.NotThisLanguage" xml:space="preserve"><value>(לא בשפה הזאת)</value></data>
@@ -948,10 +949,17 @@
   <data name="Campaign.Book.Draft.Help.Block.spot" xml:space="preserve"><value>תמונה קטנה שסוגרת רשומה.</value></data>
   <data name="Campaign.Book.Draft.Help.Block.wide" xml:space="preserve"><value>לרוחב שני הטורים של הדף.</value></data>
   <data name="Campaign.Book.Draft.Help.Block.quote" xml:space="preserve"><value>ציטוט, עם {{{{attribution …}}}} למי שאמר אותו.</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.page-border" xml:space="preserve"><value>מסגרת אחרת לעמודים מכאן ועד סוף הפרק, בעיצוב שיש בו מסגרות (פוליו).</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.torn" xml:space="preserve"><value>התמונה נראית קרועה מתדפיס.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.oval" xml:space="preserve"><value>התמונה באליפסה.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.round" xml:space="preserve"><value>התמונה בעיגול.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.frame" xml:space="preserve"><value>מסגרת סביב בלוק הנתונים.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.scrap" xml:space="preserve"><value>כתב יד על פיסת נייר, בהטיה קלה, בעיצוב פוליו. הוסיפו ,rotate:4deg כדי לקבוע את ההטיה בעצמכם.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.vine" xml:space="preserve"><value>ענפי גפן.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.star" xml:space="preserve"><value>כוכבים וירחים.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.fern" xml:space="preserve"><value>שרכים ומפתחות.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.dungeon" xml:space="preserve"><value>אבנים, שלשלאות וקוצים.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.none" xml:space="preserve"><value>בלי מסגרת.</value></data>
   <data name="Campaign.Book.Draft.Help.Break.page" xml:space="preserve"><value>מתחיל דף חדש.</value></data>
   <data name="Campaign.Book.Draft.Help.Break.column" xml:space="preserve"><value>מתחיל את הטור הבא.</value></data>
   <data name="Campaign.Book.Draft.Help.Slot" xml:space="preserve"><value>תמונה: {0}</value></data>

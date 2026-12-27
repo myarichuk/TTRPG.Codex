@@ -28,7 +28,9 @@ assert.equal(at('text {{'), null);
 assert.deepEqual(labels(at('{{portrait,')), ['torn', 'oval', 'round']);
 assert.deepEqual(labels(at('{{spot,oval,')), ['torn', 'round']);
 assert.deepEqual(labels(at('{{monster,')), ['frame']);
-assert.equal(at('{{note,'), null);
+assert.deepEqual(labels(at('{{note,')), ['scrap']);
+assert.deepEqual(labels(at('{{page-border,')), ['vine', 'star', 'fern', 'dungeon', 'none']);
+assert.equal(at('{{quote,'), null);
 
 // Breaks.
 assert.deepEqual(labels(at('\\')), ['page', 'column']);
