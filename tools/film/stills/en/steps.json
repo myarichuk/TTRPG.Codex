@@ -10,7 +10,7 @@
   "name": "for-me",
   "target": [
    763,
-   455,
+   467,
    434,
    52
   ],
@@ -21,7 +21,7 @@
   "name": "language",
   "target": [
    756,
-   497,
+   509,
    487,
    33
   ],
@@ -32,26 +32,31 @@
   "name": "language-ok",
   "target": [
    984,
-   584,
+   596,
    125,
    38
   ],
   "click": true
  },
  {
-  "file": "04-dialog.jpg",
-  "name": "dialog",
-  "target": null,
-  "click": false
- },
- {
-  "file": "05-accept.jpg",
+  "file": "04-accept.jpg",
   "name": "accept",
   "target": [
    530,
-   728,
+   740,
    861,
    28
+  ],
+  "click": true
+ },
+ {
+  "file": "05-wizard-next.jpg",
+  "name": "wizard-next",
+  "target": [
+   1173,
+   838,
+   125,
+   38
   ],
   "click": true
  },
@@ -60,7 +65,7 @@
   "name": "wizard-next",
   "target": [
    1173,
-   826,
+   838,
    125,
    38
   ],
@@ -71,7 +76,7 @@
   "name": "wizard-next",
   "target": [
    1173,
-   826,
+   838,
    125,
    38
   ],
@@ -82,43 +87,73 @@
   "name": "wizard-next",
   "target": [
    1173,
-   826,
+   838,
    125,
    38
   ],
   "click": true
  },
  {
-  "file": "09-wizard-next.jpg",
-  "name": "wizard-next",
-  "target": [
-   1173,
-   826,
-   125,
-   38
-  ],
-  "click": true
- },
- {
-  "file": "10-installing.jpg",
+  "file": "09-installing.jpg",
   "name": "installing",
   "target": null,
   "click": false
  },
  {
-  "file": "11-wizard-finish.jpg",
+  "file": "10-wizard-finish.jpg",
   "name": "wizard-finish",
   "target": [
    1173,
-   826,
+   838,
    125,
    38
   ],
   "click": true
  },
  {
-  "file": "12-launcher.jpg",
+  "file": "11-launcher.jpg",
   "name": "launcher",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "12-host.jpg",
+  "name": "host",
+  "target": [
+   615,
+   454,
+   690,
+   130
+  ],
+  "click": true
+ },
+ {
+  "file": "13-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "14-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "15-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "16-started.jpg",
+  "name": "started",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "17-started.jpg",
+  "name": "started",
   "target": null,
   "click": false
  }
