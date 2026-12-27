@@ -9,6 +9,7 @@ version: 0.1.0
 description: >-
   Classes summed level by level, skills bought with ranks, typed bonuses that do not stack, three armor classes,
   hit points below zero and spells whose level depends on the class casting them.
+setting: { summary: Adventurers explore a world of magic and ruins., enemies: [a bandit, a monster in its lair] }
 license:
   name: CC0-1.0
   attribution: Test fixture released to the public domain by the TTRPG.Codex project.

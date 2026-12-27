@@ -34,7 +34,7 @@ public sealed class SystemInstallTests : IDisposable
     }
 
     private static string System(string id, string version = "1.0.0", string extra = "") =>
-        $"id: {id}\nname: {id} rules\nversion: {version}\nentityTypes:\n  - {{ type: calling, label: Calling, folder: callings }}\n{extra}";
+        $"id: {id}\nname: {id} rules\nversion: {version}\nsetting: {{ summary: A test world., enemies: [a rival] }}\nentityTypes:\n  - {{ type: calling, label: Calling, folder: callings }}\n{extra}";
 
     private static MemoryStream Zip(params (string Name, string Text)[] entries)
     {

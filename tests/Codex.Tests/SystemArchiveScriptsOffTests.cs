@@ -20,7 +20,7 @@ public sealed class SystemArchiveScriptsOffTests : IDisposable
         {
             foreach (var (name, text) in new[]
                      {
-                         ("system.yaml", "id: street\nname: Street\nversion: 1.0.0\nfunctions:\n  twice: { script: rules.js#twice }\nevents:\n  damage: { script: rules.js#onDamage }\n"),
+                         ("system.yaml", "id: street\nname: Street\nversion: 1.0.0\nsetting: { summary: A test world., enemies: [a rival] }\nfunctions:\n  twice: { script: rules.js#twice }\nevents:\n  damage: { script: rules.js#onDamage }\n"),
                          ("rules.js", script)
                      })
             {

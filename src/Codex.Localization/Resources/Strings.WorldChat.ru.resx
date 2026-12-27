@@ -227,4 +227,9 @@
   <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>Прочитай истории группы и предложи дополнения к миру, которые учитывают персонажей: людей, места, фракции и тайны, вырастающие из того, что их истории оставляют открытым. Дай каждому персонажу что-то своё и поищи нить, которая связывает двоих из них.</value></data>
   <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>Прочитай историю персонажа {0} и предложи дополнения к миру, которые из неё вырастают: людей, места, фракции или тайну, которые история оставляет открытыми. Свяжи их с тем, что уже есть в кампании.</value></data>
   <data name="WorldChat.Tool.Party" xml:space="preserve"><value>Прочитаны персонажи группы</value></data>
+  <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>изменяет настройки кампании</value></data>
+  <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>Это читают игроки</value></data>
+  <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>Это видят только ведущие</value></data>
+  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>Применено: {0}. Часть изменений видна игрокам.</value></data>
+  <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>автоматически</value></data>
 </root>

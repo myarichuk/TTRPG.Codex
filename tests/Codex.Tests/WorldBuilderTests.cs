@@ -428,7 +428,9 @@ public class WorldBuilderTests
         public int? FailChecksAfter { get; set; }
 
         /// <summary>The campaign as stored; its Bestiary shortlist is what saving added to it.</summary>
-        public CampaignDocument Stored { get; } = new() { Id = "c1", SystemId = "srd5e", Name = "Salt and Ash" };
+        /// <summary>Whether a read of the campaign finds <see cref="Stored"/>; otherwise the caller's own copy is all there is.</summary>
+        public bool CampaignInStore { get; set; }
+        public CampaignDocument Stored { get; set; } = new() { Id = "c1", SystemId = "srd5e", Name = "Salt and Ash" };
     }
 
     /// <summary>A system whose creatures ("monster") can stand on the table, and whose spells cannot.</summary>
@@ -524,6 +526,7 @@ public class WorldBuilderTests
         var catalog = Substitute.For<ISystemCatalog>();
         catalog.GetUISchemas(Arg.Any<string>()).Returns(Enumerable.Empty<UISchema>());
         catalog.GetDefinition("srd5e").Returns(system);
+        if (!string.IsNullOrEmpty(system.Id)) catalog.GetDefinition(system.Id).Returns(system);
         catalog.GetDisplayName(Arg.Any<string>()).Returns("SRD");
         var campaigns = Substitute.For<ICampaignRepository>();
         var library = new CampaignLibrary(registry, homebrew, catalog);
@@ -560,6 +563,7 @@ public class WorldBuilderTests
             ci.Arg<Action<CampaignDocument>>()(saving.Stored);
             return saving.Stored;
         });
+        campaigns.GetAsync(Arg.Any<string>()).Returns(_ => saving.CampaignInStore ? saving.Stored : null);
         homebrew.TrySaveAsync(Arg.Any<HomebrewEntryDocument>(), Arg.Any<CampaignAccess>()).Returns(ci =>
         {
             if (saving.FailHomebrew) return false;

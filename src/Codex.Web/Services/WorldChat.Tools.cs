@@ -61,7 +61,7 @@ public sealed partial class WorldChat
                 "search_world",
                 "Finds the campaign's wiki pages, places and cast members by name or text. Each line gives the key a proposal uses to link to it or change it."),
             AIFunctionFactory.Create(
-                ([Description("The key of a page (existing:slug) or its title; or existing:place:<id> for a place's description, existing:actor:<id> for a cast member's history, existing:fact:<id> for a secret in Lore, existing:region:<id> for a region, existing:sheet:<id> for a character\'s sheet values.")] string page) =>
+                ([Description("The key of a page (existing:slug) or its title; or existing:place:<id> for a place's description, existing:actor:<id> for a cast member's history, existing:fact:<id> for a secret in Lore, existing:region:<id> for a region, existing:sheet:<id> for a character\'s sheet values, existing:campaign:settings for what the campaign says of itself.")] string page) =>
                     Step("get_page", new { page }, page, null,
                         async () => await builder.PageAsync(access, page, campaign) ?? $"There is no page \"{page}\". Use search_world to find one."),
                 "get_page",
@@ -268,6 +268,7 @@ public sealed partial class WorldChat
                     draft.BeforeProperties = old.BeforeProperties;
                     draft.BeforeTags = old.BeforeTags;
                     draft.BeforeSheet = old.BeforeSheet;
+                    draft.BeforeCampaign = old.BeforeCampaign;
                     draft.BeforePlace = old.BeforePlace;
                     draft.BeforeLineup = old.BeforeLineup;
                     draft.BeforeStatus = old.BeforeStatus;
@@ -292,7 +293,8 @@ public sealed partial class WorldChat
                 && old.Place == draft.Place && old.PlaceGiven == draft.PlaceGiven && old.LineupGiven == draft.LineupGiven && old.Status == draft.Status && old.Retag == draft.Retag
                 && old.Tags.SequenceEqual(draft.Tags, StringComparer.Ordinal) && SameLineup(old.Lineup, draft.Lineup)
                 && old.HazardsLeftOutGiven == draft.HazardsLeftOutGiven && old.HazardsLeftOut.SequenceEqual(draft.HazardsLeftOut, StringComparer.Ordinal)
-                && old.SheetSet.OrderBy(p => p.Key, StringComparer.Ordinal).SequenceEqual(draft.SheetSet.OrderBy(p => p.Key, StringComparer.Ordinal)) && old.SheetClear.SequenceEqual(draft.SheetClear),
+                && old.SheetSet.OrderBy(p => p.Key, StringComparer.Ordinal).SequenceEqual(draft.SheetSet.OrderBy(p => p.Key, StringComparer.Ordinal)) && old.SheetClear.SequenceEqual(draft.SheetClear)
+                && (old.Campaign == null ? draft.Campaign == null : draft.Campaign != null && old.Campaign.Same(draft.Campaign)),
             DraftKinds.Tags => false, // tagging again changes nothing that is already tagged
             _ => new[] { old.OutlineName, old.Name }.Any(name => string.Equals(name.Trim(), draft.Name.Trim(), StringComparison.OrdinalIgnoreCase))
         };

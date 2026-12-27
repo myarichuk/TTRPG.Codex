@@ -28,7 +28,7 @@
   <data name="Campaign.Bestiary.Unidentified" xml:space="preserve"><value>Не опознан</value></data>
   <data name="Campaign.Bestiary.Find" xml:space="preserve"><value>Поиск существ</value></data>
   <data name="Campaign.Bestiary.Search" xml:space="preserve"><value>Искать существ</value></data>
-  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>гоблин, дракон, CR 3…</value></data>
+  <data name="Campaign.Bestiary.SearchPlaceholder" xml:space="preserve"><value>Название, тег или текст…</value></data>
   <data name="Campaign.Bestiary.NoMatch" xml:space="preserve"><value>Подходящих существ нет. Здесь также появляются собственные существа, созданные в Библиотеке.</value></data>
   <data name="Campaign.Bestiary.IsShortlisted" xml:space="preserve"><value>{0} уже в списке</value></data>
   <data name="Campaign.Bestiary.ShortlistThis" xml:space="preserve"><value>Добавить в список: {0}</value></data>
@@ -1595,4 +1595,19 @@
   <data name="Campaign.Wiki.Mystery.SuspectSays" xml:space="preserve"><value>Что говорит подозреваемый {0}</value></data>
   <data name="Campaign.Wiki.Mystery.Truth" xml:space="preserve"><value>На самом деле</value></data>
   <data name="Campaign.Wiki.Mystery.SuspectTruth" xml:space="preserve"><value>Правда о подозреваемом {0}</value></data>
+  <data name="Campaign.Settings.WorldNotes" xml:space="preserve"><value>Заметки о мире</value></data>
+  <data name="Campaign.Settings.WorldNotesHint" xml:space="preserve"><value>Их видят только ведущие. Строитель мира читает их целиком: жанр, тон, главные места и силы, чего избегать, какому изданному сеттингу вы следуете.</value></data>
+  <data name="Campaign.Settings.Directions" xml:space="preserve"><value>Направление</value></data>
+  <data name="Campaign.Settings.DirectionsHint" xml:space="preserve"><value>Отметьте всё, что подходит: направления можно смешивать. Строитель мира учитывает их в своих предложениях. Игроки этого не видят.</value></data>
+  <data name="Campaign.Direction.one-shot" xml:space="preserve"><value>На один вечер</value></data>
+  <data name="Campaign.Direction.adventure" xml:space="preserve"><value>Приключение</value></data>
+  <data name="Campaign.Direction.sandbox" xml:space="preserve"><value>Песочница</value></data>
+  <data name="Campaign.Direction.investigation" xml:space="preserve"><value>Расследование</value></data>
+  <data name="Campaign.Direction.intrigue" xml:space="preserve"><value>Интриги</value></data>
+  <data name="Campaign.Direction.one-shot.Hint" xml:space="preserve"><value>Один вечер, несколько сцен и финал.</value></data>
+  <data name="Campaign.Direction.adventure.Hint" xml:space="preserve"><value>История, разделённая на главы.</value></data>
+  <data name="Campaign.Direction.sandbox.Hint" xml:space="preserve"><value>Открытый мир, который исследуют игроки.</value></data>
+  <data name="Campaign.Direction.investigation.Hint" xml:space="preserve"><value>Правда, которую раскрывают улика за уликой.</value></data>
+  <data name="Campaign.Direction.intrigue.Hint" xml:space="preserve"><value>Фракции, тайны и услуги.</value></data>
+  <data name="Campaign.Book.Template.Fits" xml:space="preserve"><value>Направлению этой кампании подходит структура «{0}».</value></data>
 </root>

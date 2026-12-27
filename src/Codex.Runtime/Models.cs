@@ -56,6 +56,14 @@ public class CampaignDocument
     /// <summary>The full write-up (Markdown) on the campaign's overview.</summary>
     public string Description { get; set; } = string.Empty;
 
+    /// <summary>The GM's own notes on the world, for them and the AI that builds it: genre, tone, places, what to avoid, a published setting it follows. Plain text; players never see it.</summary>
+    public string WorldNotes { get; set; } = string.Empty;
+
+    public const int MaxWorldNotes = 4000;
+
+    /// <summary>What kinds of play the campaign is heading for (<c>Codex.Core.WorldBuilder.CampaignDirections</c>), several at once if the GM likes; empty: not said. GM only.</summary>
+    public List<string> Directions { get; set; } = new();
+
     /// <summary>What the AI is told about the campaign: the tagline, then as much of the description as fits in <paramref name="max"/> characters.</summary>
     public string Blurb(int max)
     {

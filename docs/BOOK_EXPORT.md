@@ -3291,6 +3291,7 @@ The entry a clue is found at lists it too, in a **Clues here** note, each with t
 **The template `investigation`** (`BookCompiler.Investigation.cs`) is the World book with the mysteries in front, by title, each a chapter that its page
 opens (`chapter-` and its key, as in 61, so the GM's edits follow a quest that becomes a mystery). Without a mystery, and so always for the party, it is
 the World book. *Automatic never picks it*: one quest with clues does not make a campaign about solving it.
+The campaign's direction "investigation" does, so the settings then suggest this layout (`CampaignDirections.BookTemplate`).
 
 **Known limits.** Clues and conclusions are plain text, with no mentions or pictures, so there are no handouts; a picture on the page a clue is found at is
 printed there. There is no timeline: a table in the quest's text is one. The app does not track which clues the party has found. The AI does not write

@@ -122,6 +122,13 @@ public sealed partial class WorldChat
                 continue;
             }
 
+            if (change.Target == EditTarget.Campaign)
+            {
+                note.Append(" Changed: the campaign's own settings now hold what you proposed, and these instructions give them to you in every chat, so do not ask about them again." +
+                            (change.Shared ? " Players can read the tagline and the description." : string.Empty));
+                continue;
+            }
+
             note.Append($" Changed: the {what} \"{change.Name}\" " + (change.Text ? "now reads as you wrote it" : change.Target == EditTarget.Sheet ? "now holds the sheet values you set (the sheet's own rules recomputed what they derive)" : "was renamed, moved or retyped as you asked") + "; " +
                         (change.Shared ? "the players can see it, so they read the change, all but its hidden blocks." : "it is hidden from the players."));
         }
@@ -130,7 +137,7 @@ public sealed partial class WorldChat
         if (result.Retagged > 0) note.Append($" Tags changed on {result.Retagged} page(s) or entries.");
         if (result.Recheck is { } recheck) note.Append(recheck.Describe());
         history.Add(new ChatMessage(ChatRole.User, note.Append(')').ToString()));
-        Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.Applied", result.Count], icon: "circle-check") { Links = Links(result) });
+        Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)[result.Changes.Any(c => c.Shared) ? "WorldChat.AppliedShared" : "WorldChat.Applied", result.Count], icon: "circle-check") { Links = Links(result) });
         foreach (var change in result.Changes.Where(c => c.StillListedBy is { Count: > 0 }))
         {
             Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.DeletedStillListed", CampaignConditionsService.HeldNames(new[] { change.Name }), CampaignConditionsService.HeldNames(change.StillListedBy!)], icon: "triangle-alert"));

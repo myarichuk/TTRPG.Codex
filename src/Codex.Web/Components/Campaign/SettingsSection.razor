@@ -1,4 +1,5 @@
 @using Codex.Core.Book
+@using Codex.Core.WorldBuilder
 @using System.Text
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
@@ -53,6 +54,19 @@
                         <MarkdownEditor Id="cs-desc" Title="@L["Campaign.Settings.Description"]" Rows="8" @bind-Value="description" DescribedBy="cs-desc-hint" TestId="settings-description" />
                         <div id="cs-desc-hint" class="field-hint">@L["Campaign.Settings.DescriptionHint"]</div>
                     </div>
+                    <div class="mb-3">
+                        <label for="cs-world-notes" class="field-label">@L["Campaign.Settings.WorldNotes"]</label>
+                        <textarea id="cs-world-notes" class="field-input" dir="auto" rows="5" maxlength="@CampaignDocument.MaxWorldNotes" @bind="worldNotes" @bind:event="oninput" aria-describedby="cs-world-notes-hint" data-testid="settings-world-notes"></textarea>
+                        <div id="cs-world-notes-hint" class="field-hint">@L["Campaign.Settings.WorldNotesHint"]</div>
+                    </div>
+                    <fieldset class="mb-3" aria-describedby="cs-directions-hint" data-testid="settings-directions">
+                        <legend class="field-label">@L["Campaign.Settings.Directions"]</legend>
+                        @foreach (var direction in CampaignDirections.All)
+                        {
+                            <CodexCheck Id="@($"cs-direction-{direction}")" Checked="directions.Contains(direction)" OnChange="e => ToggleDirection(direction, (bool)(e.Value ?? false))">@L[$"Campaign.Direction.{direction}"] <span class="small-muted">@L[$"Campaign.Direction.{direction}.Hint"]</span></CodexCheck>
+                        }
+                        <div id="cs-directions-hint" class="field-hint">@L["Campaign.Settings.DirectionsHint"]</div>
+                    </fieldset>
                     <div class="mb-3">
                         <label for="cs-character-note" class="field-label">@L["Campaign.Settings.CharacterNote"]</label>
                         <textarea id="cs-character-note" class="field-input" dir="auto" rows="4" maxlength="@CampaignDocument.MaxCharacterNote" @bind="characterNote" @bind:event="oninput" aria-describedby="cs-character-note-hint" data-testid="settings-character-note"></textarea>
@@ -306,6 +320,10 @@
                         }
                     </select>
                     <div id="cs-book-template-hint" class="field-hint">@L["Campaign.Book.Template.SettingHint"]</div>
+                    @if (FittingLayout is { } fitting)
+                    {
+                        <p class="small mt-2 mb-0" data-testid="settings-book-template-fits">@L["Campaign.Book.Template.Fits", L["Campaign.Book.Template." + fitting]]</p>
+                    }
                 </div>
                 <p class="small-muted mb-0">@L["Campaign.Book.Page.SettingsLine"] <a href="@(Ctx.BasePath + "/book/gm")" data-testid="book-settings-link">@L["Campaign.Book.Page.SettingsLink"]</a></p>
             </section>
@@ -338,6 +356,8 @@
     private string description = string.Empty;
     private string characterNote = string.Empty;
     private string tagline = string.Empty;
+    private string worldNotes = string.Empty;
+    private List<string> directions = new();
     private string systemId = string.Empty;
     private string rulesEnforcement = "inherit";
     private bool coinBulk = true;
@@ -357,13 +377,13 @@
     // The details were just stored: the next campaign read holds them, so it fills every field, edited or not.
     private bool detailsSaved;
 
-    private sealed record Stored(string CampaignId, string Name, string Description, string CharacterNote, string Tagline, string SystemId, string RulesEnforcement, bool CoinBulk, bool TrackCarried, HashSet<string> ActivePacks);
+    private sealed record Stored(string CampaignId, string Name, string Description, string CharacterNote, string Tagline, string WorldNotes, List<string> Directions, string SystemId, string RulesEnforcement, bool CoinBulk, bool TrackCarried, HashSet<string> ActivePacks);
 
     // The user has confirmed something that ends their time here (delete, leave, step down): do not ask again on the way out.
     private bool leaving;
 
     // The details and the packs are saved, and are unsaved, each on their own.
-    private bool DetailsDirty => loaded != null && (name != loaded.Name || description != loaded.Description || characterNote != loaded.CharacterNote || tagline != loaded.Tagline || systemId != loaded.SystemId
+    private bool DetailsDirty => loaded != null && (name != loaded.Name || description != loaded.Description || characterNote != loaded.CharacterNote || tagline != loaded.Tagline || worldNotes != loaded.WorldNotes || !directions.SequenceEqual(loaded.Directions) || systemId != loaded.SystemId
         || rulesEnforcement != loaded.RulesEnforcement || coinBulk != loaded.CoinBulk || trackCarried != loaded.TrackCarried);
     private bool PacksDirty => loaded != null && !activePacks.SetEquals(loaded.ActivePacks);
     private bool IsDirty() => !leaving && Ctx.IsDm && (DetailsDirty || PacksDirty);
@@ -382,7 +402,7 @@
     private void FillFields()
     {
         var campaign = Ctx.Campaign;
-        var now = new Stored(campaign.Id, campaign.Name, campaign.Description, campaign.CharacterNote, campaign.Tagline, campaign.SystemId,
+        var now = new Stored(campaign.Id, campaign.Name, campaign.Description, campaign.CharacterNote, campaign.Tagline, campaign.WorldNotes, CampaignDirections.Clean(campaign.Directions), campaign.SystemId,
             string.IsNullOrWhiteSpace(campaign.RulesEnforcement) ? "inherit" : campaign.RulesEnforcement,
             !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase),
             !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase),
@@ -394,6 +414,8 @@
         if (before == null || description == before.Description) description = now.Description;
         if (before == null || characterNote == before.CharacterNote) characterNote = now.CharacterNote;
         if (before == null || tagline == before.Tagline) tagline = now.Tagline;
+        if (before == null || worldNotes == before.WorldNotes) worldNotes = now.WorldNotes;
+        if (before == null || directions.SequenceEqual(before.Directions)) directions = now.Directions;
         if (before == null || systemId == before.SystemId) systemId = now.SystemId;
         if (before == null || rulesEnforcement == before.RulesEnforcement) rulesEnforcement = now.RulesEnforcement;
         if (before == null || coinBulk == before.CoinBulk) coinBulk = now.CoinBulk;
@@ -417,6 +439,14 @@
         CampaignRole.Player => L["Campaign.Settings.Role.Player"],
         _ => L["Campaign.Settings.Role.Observer"]
     };
+
+    // A new list each time, never a change to the one the fields were filled from; cleaned, so ticking and unticking comes back to the same list.
+    private void ToggleDirection(string direction, bool on) =>
+        directions = CampaignDirections.Clean(on ? directions.Append(direction) : directions.Where(d => d != direction));
+
+    /// <summary>The book layout the stored directions suggest, when the campaign's setting is another. Automatic already comes to the World book, and to the Adventure path once there are chapters.</summary>
+    private string? FittingLayout => CampaignDirections.BookTemplate(Ctx.Campaign.Directions) is { } fits
+        && (BookTemplates.Known(Ctx.Campaign.BookTemplate) is { } set ? set != fits : fits is BookTemplates.OneShot or BookTemplates.Investigation) ? fits : null;
 
     private bool IsActive(string packId) => activePacks.Contains(packId);
 
@@ -444,6 +474,8 @@
         var newName = name.Trim();
         var newDescription = description.Trim();
         var newCharacterNote = characterNote.Trim();
+        var newWorldNotes = worldNotes.Trim();
+        var newDirections = directions;
         var newTagline = CampaignDocument.CleanTagline(tagline);
         var newSystemId = systemId;
         var newEnforcement = rulesEnforcement == "inherit" ? null : rulesEnforcement;
@@ -465,6 +497,8 @@
                 campaign.Description = newDescription;
                 campaign.CharacterNote = newCharacterNote;
                 campaign.Tagline = newTagline;
+                campaign.WorldNotes = newWorldNotes;
+                campaign.Directions = newDirections.ToList();
                 // The numbers are the old system's: another system's levels and bands may have the same keys.
                 if (campaign.SystemId != newSystemId) campaign.DifficultyNumbers.Clear();
                 campaign.SystemId = newSystemId;

@@ -227,4 +227,9 @@
   <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>קרא את ההיסטוריות של הקבוצה והצע תוספות לעולם שמתחשבות בדמויות: אנשים, מקומות, פלגים וסודות שצומחים ממה שההיסטוריות משאירות פתוח. תן לכל דמות משהו משלה, וחפש חוט שקושר בין שתיים מהן.</value></data>
   <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>קרא את ההיסטוריה של {0} והצע תוספות לעולם שצומחות ממנה: אנשים, מקומות, פלגים או סוד שההיסטוריה משאירה פתוחים. קשר אותן למה שכבר יש במערכה.</value></data>
   <data name="WorldChat.Tool.Party" xml:space="preserve"><value>נקראו דמויות הקבוצה</value></data>
+  <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>משנה את הגדרות הקמפיין</value></data>
+  <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>השחקנים קוראים את זה</value></data>
+  <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>רק מנחים רואים את זה</value></data>
+  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>הוחל: {0}. השחקנים יכולים לקרוא חלק ממה שהשתנה.</value></data>
+  <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>אוטומטי</value></data>
 </root>
