@@ -1,0 +1,37 @@
+# Films the Windows installation for the tutorial video: stills of a real installer run, kept as an artifact.
+name: Film the installation
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-pxw1sv]
+    paths: [tools/film/**, .github/workflows/film-install.yml]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, he]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screen size
+        shell: powershell
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Sleep 3
+          Get-DisplayResolution
+      - name: Download the release
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download --pattern '*win-x64-setup.exe' --dir film-setup
+      - run: pip install pywinauto pillow
+      - name: Install and film
+        shell: bash
+        env: { PYTHONIOENCODING: utf-8 }
+        run: python tools/film/windows-install.py film-setup/*.exe ${{ matrix.lang }} film
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'install-${{ matrix.lang }}', path: film }

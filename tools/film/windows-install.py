@@ -1,0 +1,106 @@
+"""Installs the released app on a GitHub Windows machine the way a person does, and keeps a still of every step.
+windows-install.py <setup.exe> <language: en|he|ru> <out folder>   (pip install pywinauto pillow)
+Writes NN-name.png and steps.json: the still, what is clicked on it, and where."""
+import ctypes, json, os, re, subprocess, sys, time, traceback
+from pathlib import Path
+
+ctypes.windll.shcore.SetProcessDpiAwareness(2)
+from PIL import ImageGrab
+from pywinauto import Desktop, mouse
+
+setup, lang, out = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3])
+out.mkdir(parents=True, exist_ok=True)
+steps = []
+LANGUAGE = {"en": "English", "he": "עברית", "ru": "Русский"}[lang]
+FORWARD = re.compile(r"next|install|finish|הבא|התקן|התקנה|סיום|סיים|далее|установить|завершить", re.I)
+
+
+def snap(name, target=None, click=False):
+    time.sleep(0.7)
+    file = f"{len(steps):02}-{name}.png"
+    ImageGrab.grab().save(out / file)
+    box = None
+    if target is not None:
+        r = target.rectangle()
+        box = [r.left, r.top, r.width(), r.height()]
+    steps.append({"file": file, "name": name, "target": box, "click": click})
+    (out / "steps.json").write_text(json.dumps(steps, indent=1), "utf-8")
+    print(file, box, flush=True)
+
+
+def tree(backend):
+    for w in Desktop(backend=backend).windows():
+        try:
+            if not w.is_visible() or not w.window_text(): continue
+            print("WINDOW", backend, repr(w.window_text()), w.class_name(), w.rectangle(), flush=True)
+            for c in w.descendants()[:60]:
+                print("   ", c.friendly_class_name(), c.class_name(), repr(c.window_text())[:80], c.rectangle(), "on" if c.is_enabled() else "off", flush=True)
+        except Exception as e: print("   ?", e)
+
+
+def click(control, name):
+    r = control.rectangle()
+    mouse.move(coords=(r.mid_point().x, r.mid_point().y))
+    snap(name, control, True)
+    mouse.click(coords=(r.mid_point().x, r.mid_point().y))
+
+
+def wait_for(find, seconds, what):
+    end = time.time() + seconds
+    while time.time() < end:
+        try:
+            found = find()
+            if found: return found
+        except Exception: pass
+        time.sleep(0.4)
+    raise TimeoutError(what)
+
+
+def top(cls, backend="win32"):
+    return next((w for w in Desktop(backend=backend).windows() if w.class_name() == cls and w.is_visible()), None)
+
+
+def main():
+    subprocess.run(["powershell", "-c", "(New-Object -ComObject Shell.Application).MinimizeAll()"])
+    snap("desktop")
+    os.startfile(setup)
+    time.sleep(6)
+    snap("opened"); tree("win32"); tree("uia")
+
+    dialog = wait_for(lambda: top("TSelectLanguageForm"), 60, "language dialog")
+    combo = next(c for c in dialog.descendants() if "ComboBox" in c.class_name())
+    snap("language", combo)
+    print(combo.item_texts())
+    combo.select(next(t for t in combo.item_texts() if LANGUAGE in t))
+    click(next(c for c in dialog.descendants() if "Button" in c.class_name()), "language-ok")
+
+    end = time.time() + 600
+    while time.time() < end:
+        form = top("TWizardForm")
+        if form is None:
+            time.sleep(0.5)
+            if steps and steps[-1]["name"] == "wizard-finish": break
+            other = top("TTaskDialogForm") or top("#32770")
+            if other is not None: tree("win32"); snap("dialog"); 
+            continue
+        time.sleep(0.8)
+        shown = [c for c in form.descendants() if c.is_visible() and c.is_enabled()]
+        radios = [c for c in shown if c.class_name() == "TNewRadioButton"]
+        if len(radios) == 2 and any(r.is_checked() is False or True for r in radios) and steps[-1]["name"] != "accept":
+            tree("win32"); click(radios[0], "accept"); continue
+        go = next((c for c in shown if c.class_name() == "TNewButton" and FORWARD.search(c.window_text().replace("&", ""))), None)
+        if go is None:
+            if steps[-1]["name"] != "installing": snap("installing")
+            time.sleep(1); continue
+        last = re.search(r"finish|סיום|סיים|завершить", go.window_text().replace("&", ""), re.I)
+        if last: tree("win32")
+        click(go, "wizard-finish" if last else "wizard-next")
+        if last: break
+
+    welcome = wait_for(lambda: next((w for w in Desktop(backend="uia").windows() if "TTRPG.Codex" in w.window_text() and w.is_visible()), None), 60, "launcher")
+    time.sleep(3); snap("launcher"); tree("uia")
+
+
+try: main()
+except Exception:
+    traceback.print_exc(); snap("failed"); tree("win32"); tree("uia"); sys.exit(1)
