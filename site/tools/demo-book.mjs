@@ -147,8 +147,6 @@ ${w.quayText}
 
 ${w.quayMore}
 
-\\column
-
 {{note
 ##### ${w.noteTitle}
 ${w.note}
@@ -170,8 +168,6 @@ ${w.crossingMore}
 ![${b.name}](art:${art['wraith-full']})
 }}
 
-\\page
-
 ## ${w.nave}
 
 {{descriptive
@@ -189,8 +185,6 @@ ${w.loftText}
 ${w.found}
 
 ${w.items.map((x) => `- ${x}`).join('\n')}
-
-\\column
 
 {{monster,frame
 ## ${b.name}

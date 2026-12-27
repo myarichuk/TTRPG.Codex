@@ -84,10 +84,71 @@ public static class BookDraftThemes
         ],
         _ => AshenVellumSheet);
 
-    public static IReadOnlyList<BookTheme> All { get; } = [Plain, HomebreweryLayout, AshenVellum];
+    /// <summary>
+    /// The general fantasy theme (docs/BOOK_EXPORT.md 65): cream paper and washes, sepia corners that change with the chapter, illuminated initials,
+    /// tinted boxes in thin frames, handwritten notes on scraps of paper (<c>Book/Themes/folio.css</c>). Crimson Text, Alegreya Sans,
+    /// and for the titles a face traced from lettering made for the theme.
+    /// </summary>
+    public static BookTheme Folio { get; } = new("folio", "Folio", ["en", "ru", "he"],
+        [
+            new("Crimson Text", 400, "normal", "crimson-text/crimson-text-latin-400-normal.woff2", BookThemes.Latin),
+            new("Crimson Text", 400, "italic", "crimson-text/crimson-text-latin-400-italic.woff2", BookThemes.Latin),
+            new("Crimson Text", 700, "normal", "crimson-text/crimson-text-latin-700-normal.woff2", BookThemes.Latin),
+            new("Alegreya Sans", 400, "normal", "alegreya-sans/alegreya-sans-latin-400-normal.woff2", BookThemes.Latin),
+            new("Alegreya Sans", 400, "italic", "alegreya-sans/alegreya-sans-latin-400-italic.woff2", BookThemes.Latin),
+            new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-latin-700-normal.woff2", BookThemes.Latin),
+            // Exactly the signs it has: any other in a title comes from the text face.
+            new("Folio Title", 400, "normal", "folio/folio-title.woff2",
+                "U+0020-0022, U+0026-0029, U+002C-003B, U+003F, U+0041-005A, U+0061-007A, U+007C, U+00A0, U+00AB, U+00B7, U+00BB, U+00C0-00C5, U+00C7-00CF, U+00D1-00D6, U+00D9-00DD, U+00E0-00E5, U+00E7-00EF, U+00F1-00F6, U+00F9-00FD, U+00FF, U+0102-0103, U+0106-0109, U+0114-0115, U+011C-011F, U+0122-0125, U+0128-0129, U+012C-012D, U+0134-0137, U+0139-013C, U+0143-0146, U+014E-014F, U+0154-0157, U+015A-015F, U+0162-0163, U+0168-0169, U+016C-016F, U+0174-017A, U+0401, U+0410-044F, U+0451, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2018-201A, U+201C-201E, U+2026"),
+            new("Folio Hand", 400, "normal", "patrick-hand/patrick-hand-latin-400-normal.woff2", BookThemes.Latin),
+            // A chapter's first letter, as a picture; the ones a book's language does not use stay out of it. The space is there because the
+            // browser takes a line's height and foot from the first face that has one.
+            new("Folio Initials", 400, "normal", "folio/folio-initials.woff2", "U+0020, U+0041-005A, U+0061-007A", "en", SizeAdjust: 25),
+            new("Folio Initials", 400, "normal", "folio/folio-initials-ru.woff2", "U+0020, U+0401, U+0410-044F, U+0451", "ru", SizeAdjust: 25),
+            new("Folio Initials", 400, "normal", "folio/folio-initials-he.woff2",
+                "U+0020, U+05D0-05D9, U+05DB-05DC, U+05DE, U+05E0-05E2, U+05E4, U+05E6-05EA", "he", SizeAdjust: 25),
+            new("Crimson Text", 400, "normal", "alegreya/alegreya-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Crimson Text", 400, "italic", "alegreya/alegreya-cyrillic-400-italic.woff2", BookThemes.Cyrillic, "ru"),
+            new("Crimson Text", 700, "normal", "alegreya/alegreya-cyrillic-700-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Alegreya Sans", 400, "normal", "alegreya-sans/alegreya-sans-cyrillic-400-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Alegreya Sans", 400, "italic", "alegreya-sans/alegreya-sans-cyrillic-400-italic.woff2", BookThemes.Cyrillic, "ru"),
+            new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-cyrillic-700-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Folio Hand", 400, "normal", "caveat/caveat-cyrillic-500-normal.woff2", BookThemes.Cyrillic, "ru"),
+            new("Crimson Text", 400, "normal", "frank-ruhl-libre/frank-ruhl-libre-hebrew-wght-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Crimson Text", 400, "italic", "frank-ruhl-libre/frank-ruhl-libre-hebrew-wght-normal.woff2", BookThemes.Hebrew, "he"),
+            new("Crimson Text", 700, "normal", "frank-ruhl-libre/frank-ruhl-libre-hebrew-wght-normal.woff2", BookThemes.Hebrew, "he"),
+            // With its own space: Alegreya Sans has a narrow one, and Hebrew words ran together.
+            new("Alegreya Sans", 400, "normal", "alef/alef-hebrew-400-normal.woff2", "U+0020, " + BookThemes.Hebrew, "he"),
+            new("Alegreya Sans", 400, "italic", "alef/alef-hebrew-400-normal.woff2", "U+0020, " + BookThemes.Hebrew, "he"),
+            new("Alegreya Sans", 700, "normal", "alef/alef-hebrew-700-normal.woff2", "U+0020, " + BookThemes.Hebrew, "he"),
+            new("Folio Hand", 400, "normal", "gveret-levin/gveret-levin-hebrew-400-normal.woff2", BookThemes.Hebrew, "he")
+        ],
+        _ => FolioSheet)
+    {
+        Additions = new Dictionary<string, string>
+        {
+            ["en"] = """
+                Page border: {{page-border,dungeon}} above or under a chapter's title, to the end of the chapter.
+                  Names: vine, star, fern, dungeon, none. Without one, vines, stars and ferns take turns by chapter.
+                Handwritten note: a box with note,scrap in place of note. It tilts by itself; note,scrap,rotate:4deg sets the tilt.
+                """,
+            ["ru"] = """
+                Рамка страниц: {{page-border,dungeon}} над названием главы или под ним, до конца главы.
+                  Имена: vine (лозы), star (звёзды), fern (папоротники), dungeon (подземелье), none (без рамки). Без неё лозы, звёзды и папоротники чередуются по главам.
+                Записка от руки: блок, где вместо note написано note,scrap. Она наклоняется сама; note,scrap,rotate:4deg задаёт наклон.
+                """,
+            ["he"] = """
+                מסגרת עמוד: {{page-border,dungeon}} מעל שם הפרק או מתחתיו, עד סוף הפרק.
+                  השמות: vine (גפן), star (כוכבים), fern (שרכים), dungeon (מבוך), none (בלי מסגרת). בלי זה, גפן, כוכבים ושרכים מתחלפים מפרק לפרק.
+                פתק בכתב יד: תיבה עם note,scrap במקום note. הוא נוטה מעצמו, ואת הנטייה קובע note,scrap,rotate:4deg.
+                """
+        }
+    };
+
+    public static IReadOnlyList<BookTheme> All { get; } = [Plain, HomebreweryLayout, Folio, AshenVellum];
 
     /// <summary>The theme a new book starts in. It prints every language the app has; a book already made keeps the theme it was saved with.</summary>
-    public static BookTheme Default => AshenVellum;
+    public static BookTheme Default => Folio;
 
     public static BookTheme? Find(string? id) => All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
 
@@ -128,8 +189,11 @@ public static class BookDraftThemes
         ("Overpass", "500", "normal", "homebrewery-5e/overpass-medium.woff2")
     ];
 
-    // The sheet with its paper textures in place: each {{tile:NAME}} is that embedded picture as a data URI, so a book stores it once.
-    private static readonly string AshenVellumSheet = System.Text.RegularExpressions.Regex.Replace(Resource("ashen-vellum.css"), @"\{\{tile:([\w.-]+)\}\}",
+    private static readonly string AshenVellumSheet = Tiled("ashen-vellum.css");
+    private static readonly string FolioSheet = Tiled("folio.css");
+
+    // A sheet with its pictures in place: each {{tile:NAME}} is that embedded picture as a data URI, so a book stores it once.
+    private static string Tiled(string sheet) => System.Text.RegularExpressions.Regex.Replace(Resource(sheet), @"\{\{tile:([\w.-]+)\}\}",
         m => (m.Groups[1].Value.EndsWith(".jpg", StringComparison.Ordinal) ? "data:image/jpeg;base64," : "data:image/webp;base64,") + Convert.ToBase64String(Bytes(m.Groups[1].Value)));
 
     internal static string Resource(string name) => Encoding.UTF8.GetString(Bytes(name));
@@ -181,6 +245,12 @@ public static class BookDraftThemes
             .page .block.glance thead { display: none; }
             .page .block.glance td { text-align: start; vertical-align: top; }
             .page .block.glance td:first-child { width: 25%; padding-inline-end: 3mm; }
+            /* A column's heading stands where its cells do, whatever the theme gives a heading, and :--- is the side the language starts from. */
+            .page table :is(th, td)[align="left"] { text-align: start; }
+            .page table :is(th, td)[align="right"] { text-align: end; }
+            .page table :is(th, td)[align="center"] { text-align: center; }
+            /* A chapter's border by name (65): a mark, which a theme with borders reads. */
+            .page .page-border, .page p:has(> .page-border:only-child) { display: none; }
             /* A mystery's clues and suspects (62): the same panel with its columns named. */
             .page .block.glance.clues { break-inside: auto; }
             .page .block.secret:has(+ .glance.clues) { column-span: all; }
@@ -385,7 +455,8 @@ public static class BookDraftHtml
             }
 
             css.Append("@font-face{font-family:\"").Append(face.Family).Append("\";font-weight:").Append(face.Weight).Append(";font-style:").Append(face.Style)
-                .Append(";src:url(data:font/woff2;base64,").Append(Convert.ToBase64String(bytes)).Append(") format(\"woff2\");unicode-range:").Append(face.UnicodeRange).Append(";}\n");
+                .Append(";src:url(data:font/woff2;base64,").Append(Convert.ToBase64String(bytes)).Append(") format(\"woff2\");unicode-range:").Append(face.UnicodeRange)
+                .Append(face.SizeAdjust == 100 ? string.Empty : $";size-adjust:{face.SizeAdjust}%").Append(";}\n");
         }
 
         if (homebrewery)

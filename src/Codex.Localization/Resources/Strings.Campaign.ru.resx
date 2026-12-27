@@ -880,6 +880,7 @@
   <data name="Campaign.Book.Printing" xml:space="preserve"><value>Печать…</value></data>
   <data name="Campaign.Book.Draft.Theme" xml:space="preserve"><value>Оформление</value></data>
   <data name="Campaign.Book.Draft.Theme.plain" xml:space="preserve"><value>Простое</value></data>
+  <data name="Campaign.Book.Draft.Theme.folio" xml:space="preserve"><value>Фолиант</value></data>
   <data name="Campaign.Book.Draft.Theme.ashen-vellum" xml:space="preserve"><value>Пепельный пергамент</value></data>
   <data name="Campaign.Book.Draft.Theme.homebrewery" xml:space="preserve"><value>Homebrewery (только макет)</value></data>
   <data name="Campaign.Book.Draft.Theme.NotThisLanguage" xml:space="preserve"><value>(не для этого языка)</value></data>
@@ -948,10 +949,17 @@
   <data name="Campaign.Book.Draft.Help.Block.spot" xml:space="preserve"><value>Маленькая картинка в конце записи.</value></data>
   <data name="Campaign.Book.Draft.Help.Block.wide" xml:space="preserve"><value>Во всю ширину страницы, через обе колонки.</value></data>
   <data name="Campaign.Book.Draft.Help.Block.quote" xml:space="preserve"><value>Цитата; {{{{attribution …}}}} — кто её сказал.</value></data>
+  <data name="Campaign.Book.Draft.Help.Block.page-border" xml:space="preserve"><value>Другая рамка страниц отсюда до конца главы, если в теме есть рамки (Фолиант).</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.torn" xml:space="preserve"><value>Картинка словно вырвана из отпечатка.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.oval" xml:space="preserve"><value>Картинка в овале.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.round" xml:space="preserve"><value>Картинка в круге.</value></data>
   <data name="Campaign.Book.Draft.Help.Frame.frame" xml:space="preserve"><value>Рамка вокруг блока характеристик.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.scrap" xml:space="preserve"><value>Запись от руки на клочке бумаги, чуть под наклоном, в теме «Фолиант». Добавьте ,rotate:4deg, чтобы задать наклон самим.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.vine" xml:space="preserve"><value>Лозы.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.star" xml:space="preserve"><value>Звёзды и луны.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.fern" xml:space="preserve"><value>Папоротники и ключи.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.dungeon" xml:space="preserve"><value>Камни, цепи и шипы.</value></data>
+  <data name="Campaign.Book.Draft.Help.Frame.none" xml:space="preserve"><value>Без рамки.</value></data>
   <data name="Campaign.Book.Draft.Help.Break.page" xml:space="preserve"><value>Начинает новую страницу.</value></data>
   <data name="Campaign.Book.Draft.Help.Break.column" xml:space="preserve"><value>Начинает следующую колонку.</value></data>
   <data name="Campaign.Book.Draft.Help.Slot" xml:space="preserve"><value>Картинка: {0}</value></data>

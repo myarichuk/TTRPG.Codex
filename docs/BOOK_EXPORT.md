@@ -360,7 +360,7 @@ NPC name lays out left to right; it needs an explicit `dir` per block from the b
 `BookHeading.Text` is plain decoded text and the TOC and outline code must escape it (to be covered by a test there).
 
 ### Theme decision (same review)
-**Changed 2026-12-22 (Michael):** a new book starts in **Ashen Vellum** (`BookDraftThemes.Default`), so that a book looks like one before
+**Changed 2026-12-27 (Michael):** a new book starts in **Folio** (65). Before that, from 2026-12-22, it started in **Ashen Vellum** (`BookDraftThemes.Default`), so that a book looks like one before
 anything is set. The language reason below went away when the theme got Russian and Hebrew faces (41.21). Plain is one pick away for a printer
 short of ink. A book made before the change keeps the theme it was saved with, and a campaign theme deleted since still falls back to Plain.
 Ship a **plain default**; "Ashen Vellum" is a **selectable** theme. Reasons: its fonts are Latin only so a Russian or Hebrew book
@@ -3361,3 +3361,49 @@ wins over it in a mix, and One-shot over both.
 their aims, unless they are given a page of their own as a faction. The AI does not write plans. The Russian and Hebrew words are model-written.
 
 **Tests.** `BookIntrigueTests`, `BookAdventureStoreTests.APlayer_IsNotGivenAFactionsPlans_…`, `BookDraftE2ETests.AFactionGivenPeopleAndTies_OpensTheIntrigue`.
+
+## 65. Folio, the general fantasy theme (2026-12-27)
+
+The user wanted a third theme beside the specialised ones (Ashen Vellum, their Planar Ink): bright, painted, for any fantasy campaign. They made six
+sample pages, an alphabet of initials, note papers and a fourth border in Gemini; the theme is cut out of those (`tools/book-editor/themes/folio/
+make-art.py`; the sheets are not in the repository). Look: cream paper with a wash in a corner, sepia corners, dark red titles, watercolour picture
+edges, tinted boxes in thin frames, handwriting on scraps. The sheet is `Book/Themes/folio.css`. **New books start in it** (the user's
+choice, the same day); a book made before keeps the theme stored with it.
+
+- **The initials are a font.** `::first-letter` cannot show a picture for each letter, and a picture in the text would take the letter out of it. So the
+  drawings (26 Latin, 33 Russian and 22 Hebrew letters, a file for each script) are a colour font (`sbix`, PNG at 256 px) that `::first-letter` uses: the letter stays text to copy, search and read aloud, Chrome
+  prints it as a Type 3 glyph, and an outline of the same letter lies under each picture for a program that draws no colour fonts. It is sent only in
+  books in its language (440 to 770 KB). **Trap:** Chrome's PDF keeps such a glyph at 64 pixels an em however
+  large the type is, which printed the first set blurred. So a letter is four ems tall in the font, and the face says `size-adjust: 25%`. Its range
+  holds the space, because the browser takes the line's foot from the first face that has one. A letter with a tail is drawn a little smaller, to keep
+  out of the next line.
+- **Corners.** One picture serves both sides: the page's background draws the left corners, `::after` is the page turned over and draws the right. All
+  four stand where a chapter opens a page and on the cover; other pages have one at the outer edge, and every fifth none.
+- **The renderer tells a theme where it is** (`markChapters`): `data-chapter` (counted from 1), `data-opens`, and `data-border`, the name in
+  `{{page-border,NAME}}` above or under the title, which lasts to the chapter's end. It is told before the pages are fitted, because an opening page has more room at its head, and
+  again after chapters have been put on shared pages. Any theme may use these; the others ignore them.
+- **The cheat sheet** (`BookCheatSheet`). A book in this theme opens with an HTML comment, in the book's language: what the theme adds (the borders and the
+  note, from `BookTheme.Additions` in its definition), then the boxes, picture shapes and breaks every theme prints (the user's idea: what a GM can write
+  should be where they write). A theme that declares no additions gets no comment. It never prints. It is put in when the
+  draft is made, and comes and goes when the theme is changed; the generator knows nothing of it. `BookDraftText.Content` leaves it out, so deleting it
+  or writing in it makes no chapter "edited", and a chapter that follows the campaign keeps whatever sheet it has, or none. A sheet the GM wrote in
+  stays when the theme goes. The party's names no secret block, and the Markdown file leaves it out.
+- **`{{note,scrap}}`**: `scraps` gives each note a paper (`data-scrap`) and a tilt of 1.2 to 3.8 degrees (`--scrap-tilt`) from a hash of its words, so it
+  is the same in the preview and in print, and changes only with the words. A `rotate` written on the block wins. Other themes print a plain note.
+- **Faces.** Crimson Text and Alegreya Sans, with Alegreya for Russian, and Frank Ruhl Libre and Alef for Hebrew. Alef
+  brings its own space: the one in Alegreya Sans is narrow, and Hebrew words ran together. The titles are "Folio Title", traced by `make-title-font.py` from the user's lettering: swash capitals, plain letters as small capitals, figures and marks from four sheets, and the Russian
+  letters from under the paint of the Russian initials (red, with the gold on it filled in). Russian letters that look like Latin ones share their
+  outline. Accents, dashes and opening quotes are made from the drawn parts. Letters are kerned by the white between them. The gold edge is two colour
+  layers (COLR) under each letter, because a `text-shadow` is written into the PDF as more text. The Hebrew letters come from the Hebrew
+  initials the same way. Their sheet has no final letters, so those are built from the drawn ones: ן ך and ף from ו, ר and פ with the stem let down,
+  ם from a closed ח, ץ from the Latin Y. Hebrew has no small capitals, so `h3`, `h4` and a creature's name take the title face too.
+- **Tables, in every theme.** A heading follows its column's alignment, and `:---` (or `---:`) means the side the language starts (or ends) on, so a table
+  copied from an English book reads right in Hebrew. Before, the cells of such a table stood at the far side from their headings.
+- **Section titles** (`h2`) take the title face without the gold edge (`font-palette` makes its layers transparent), over a scroll taken from beside the
+  initial I and a rule that fades out. Smaller titles (`h3`) have a thinner fading rule. In a Hebrew book both start from the right.
+
+**Known limits.** A letter that was not drawn (É, Ґ) opens a chapter in the title's face. A border or a scrap needs this theme. Vowel points in a
+Hebrew title come from the text face. Small capitals are drawn from
+capitals: most readers copy them as written, some as capitals.
+
+**Tests.** `BookDraftPdfTests.Folio_…`, and the tests every theme goes through (`EveryBlock_…`, `ADropCap_…`, `AHebrewPage_…`, font coverage).

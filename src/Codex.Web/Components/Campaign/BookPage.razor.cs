@@ -1005,8 +1005,8 @@ public partial class BookPage : IAsyncDisposable
             slots = slots.Select(s => new { key = s.Key, kind = s.Kind, label = s.Label }),
             help = new
             {
-                blocks = new[] { "note", "descriptive", "secret", "monster", "portrait", "place", "spot", "wide", "quote" }.ToDictionary(b => b, b => T("Campaign.Book.Draft.Help.Block." + b)),
-                frames = new[] { "torn", "oval", "round", "frame" }.ToDictionary(f => f, f => T("Campaign.Book.Draft.Help.Frame." + f)),
+                blocks = new[] { "note", "descriptive", "secret", "monster", "portrait", "place", "spot", "wide", "quote", "page-border" }.ToDictionary(b => b, b => T("Campaign.Book.Draft.Help.Block." + b)),
+                frames = new[] { "torn", "oval", "round", "frame", "scrap", "vine", "star", "fern", "dungeon", "none" }.ToDictionary(f => f, f => T("Campaign.Book.Draft.Help.Frame." + f)),
                 breaks = new[] { "page", "column" }.ToDictionary(b => b, b => T("Campaign.Book.Draft.Help.Break." + b)),
                 slot = T("Campaign.Book.Draft.Help.Slot"),
                 entry = T("Campaign.Book.Draft.Help.Entry"),

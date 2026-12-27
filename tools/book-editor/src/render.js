@@ -341,6 +341,7 @@ export function draw(doc, root, input, art, marks) {
       if (chapter?.section) page.dataset.section = chapter.section;
     });
   }
+  borders(pages);
   // The entry its chapter is about has no heading of its own (docs/BOOK_EXPORT.md 59): its anchor goes into the chapter's title, so the first
   // paragraph follows the title and every theme gives it the look of a chapter's opening.
   for (const entry of pages.querySelectorAll('.chapter + .entry, .chapter + .chapter-art + .entry')) {
@@ -348,6 +349,8 @@ export function draw(doc, root, input, art, marks) {
     const before = entry.previousElementSibling;
     (before.matches('.chapter') ? before : before.previousElementSibling).append(entry);
   }
+  scraps(pages);
+  markChapters(pages);
   root.replaceChildren(pages);
   return pages;
 }
@@ -629,6 +632,7 @@ export async function fitText(doc, root, chapters, art) {
   fit(doc, root);
   const runOn = root.querySelectorAll('.page[data-fitted]').length;
   pack(doc, root);
+  markChapters(root);
   const overflow = report(doc, root, over(doc, root));
   return { chapters: current, unplaced: [...unplaced.values()], overflow, runOn, pages: root.querySelectorAll('.page').length };
 }
@@ -726,6 +730,61 @@ function fitTitle(win, root) {
   }
 }
 
+/**
+ * What a theme decorates by (docs/BOOK_EXPORT.md 65), as data on the page: which chapter it is in (`data-chapter`, counted from 1), whether one
+ * opens at its head (`data-opens`), and the border a `{{page-border,NAME}}` block names, from its page to the chapter's end (`data-border`).
+ * Told before the pages are fitted, since a theme may give an opening page more room at its head, and again once chapters share pages.
+ */
+function markChapters(root) {
+  let n = 0, border = '';
+  for (const page of root.querySelectorAll('.page')) {
+    for (const mark of ['opens', 'chapter', 'border']) delete page.dataset[mark];
+    const [opens] = page.querySelectorAll('.block.chapter');
+    if (opens) {
+      n++;
+      if (page.querySelector('.columnWrapper > .block.chapter:first-child')) page.dataset.opens = '1';
+      border = '';
+    }
+    const named = page.querySelector('.page-border');
+    if (named) border = [...named.classList].find(c => !['block', 'inline-block', 'page-border'].includes(c)) ?? '';
+    if (n) page.dataset.chapter = String(n);
+    if (border) page.dataset.border = border;
+  }
+}
+
+/**
+ * Handwritten notes (`{{note,scrap}}`): each gets one of four papers (`data-scrap`) and a slight tilt (`--scrap-tilt`) from its own words, so two
+ * notes differ, and one is the same in the preview and in print. The theme uses them; a rotate the GM wrote (`{{note,scrap,rotate:4deg`) wins.
+ */
+export function scrap(text) {
+  let h = 2166136261;
+  for (const c of text.replace(/\s+/g, ' ').trim()) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  const tilt = 1.2 + (h % 1000) / 1000 * 2.6;
+  return { paper: 1 + ((h >>> 12) & 3), tilt: Number((h & 1024 ? tilt : -tilt).toFixed(2)) };
+}
+
+// A border named beside its chapter goes into the chapter's block: left on its own, it would stand between the title and the first words, which
+// take an initial only right after it, or keep the title from being the page's first block. On a page's first line it has no paragraph around it.
+function borders(root) {
+  for (const named of root.querySelectorAll('.page :is(p > .page-border:only-child, .columnWrapper > .page-border)')) {
+    const alone = named.parentElement.matches('p') ? named.parentElement : named;
+    const chapter = [alone.previousElementSibling, alone.nextElementSibling].find(el => el?.matches('.block.chapter'));
+    if (!chapter || alone.textContent.trim()) continue;
+    chapter.append(named);
+    if (alone !== named) alone.remove();
+  }
+}
+
+function scraps(root) {
+  for (const note of root.querySelectorAll('.block.note.scrap')) {
+    const { paper, tilt } = scrap(note.textContent);
+    note.dataset.scrap = String(paper);
+    note.style.setProperty('--scrap-tilt', note.style.transform ? '0deg' : `${tilt}deg`);
+  }
+}
+
 /** Draws, settles, fits and numbers: what the preview shows and the PDF prints. `input` is the brew or the chapters (see `draw`). `web` in the
  * answer is the web addresses of the pictures the text names; `shapes`, whether it uses a stain or a picture mask (see shapes.js). */
 export async function layout(doc, root, input, art, shapes) {
@@ -736,6 +795,7 @@ export async function layout(doc, root, input, art, shapes) {
   fit(doc, root);
   const runOn = root.querySelectorAll('.page[data-fitted]').length;
   pack(doc, root);
+  markChapters(root);
   const overflow = report(doc, root, over(doc, root));
   numberPages(root);
   footPages(root);

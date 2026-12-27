@@ -1,0 +1,384 @@
+/* ==================================================================
+   FOLIO, the editable book's general fantasy theme (docs/BOOK_EXPORT.md 65).
+   Cream paper with a watercolour wash, sepia ornaments in the corners, dark red titles, illuminated initials, painted picture edges, tinted
+   boxes in thin frames, and handwritten notes on scraps of paper. On Homebrewery's Blank layout, as every theme is.
+   - The pictures are cut out of sheets the project's owner made for it (tools/book-editor/themes/folio/make-art.py), each stored once a book.
+   - A corner's art is drawn for the left; ::after is the page turned over, and draws the same picture on the right.
+   - The initials are a font of pictures ("Folio Initials"), so a chapter's first letter is still text. A letter that was not drawn is
+     taken from the title's face.
+   - The titles are traced from the owner's lettering (make-title-font.py); their gold edge is a colour layer in the font.
+   - No text-shadow and no text stroke: Chrome writes each into the PDF as another copy of the words.
+   ================================================================== */
+
+:root {
+	--fo-ink    : #1f1712;
+	--fo-head   : #5e1a20;
+	--fo-gold   : #c6a25f;
+	--fo-sepia  : #7a4a30;
+	--fo-soft   : #6b5d50;
+	--fo-paper  : #f9f3e4;
+	--fo-tint   : #e4ecf1;
+	--fo-stripe : rgba(84, 104, 122, .13);
+	--fo-scroll : url({{tile:folio-flourish.webp}});
+	--fo-fade   : 90deg; /* a rule's strong end is where the line starts */
+	--fo-frame  : url({{tile:folio-frame-blue.webp}});
+
+	--HB_Color_Background            : var(--fo-paper);
+	--HB_Color_Accent                : var(--fo-stripe);
+	--HB_Color_HeaderUnderline       : var(--fo-gold);
+	--HB_Color_HorizontalRule        : var(--fo-gold);
+	--HB_Color_HeaderText            : var(--fo-head);
+	--HB_Color_MonsterStatBackground : var(--fo-tint);
+	--HB_Color_CaptionText           : var(--fo-soft);
+	--HB_Color_WatercolorStain       : #8d7bab;
+	--HB_Color_Footnotes             : var(--fo-sepia);
+}
+[dir="rtl"] { --fo-fade : 270deg; }
+
+/* THE PAGE ________________________________________________________ */
+.page .block { box-sizing : border-box; }
+.page {
+	isolation   : isolate; /* ::after lies on the paper and under the words */
+	--book-flow : packed;
+	--fo-top    : url({{tile:folio-vine-top.webp}});
+	--fo-foot   : url({{tile:folio-vine-foot.webp}});
+	--fo-topw   : 7.25cm;
+	--fo-footw  : 7.5cm;
+	--fo-sheet  : url({{tile:folio-paper-plain.jpg}});
+	--fo-lt     : none;
+	--fo-lf     : none;
+	--fo-rt     : none;
+	--fo-rf     : none;
+	--fo-size   : .7;
+	padding     : 1.6cm 1.9cm 2.05cm;
+	column-gap  : .95cm;
+	font-family : 'Crimson Text', Georgia, serif;
+	font-size   : .395cm;
+	color       : var(--fo-ink);
+}
+.page {
+	/* rtl:off */
+	background :
+		var(--fo-lt) .25cm .25cm / calc(var(--fo-topw) * var(--fo-size)) auto no-repeat,
+		var(--fo-lf) left .25cm bottom .2cm / calc(var(--fo-footw) * var(--fo-size)) auto no-repeat,
+		var(--fo-sheet) 0 0 / 100% 100% no-repeat,
+		var(--fo-paper);
+	/* rtl:on */
+}
+/* Homebrewery's layer hides ::after on covers and contents. */
+.page:nth-child(n):nth-child(n)::after {
+	content        : '';
+	display        : block;
+	position       : absolute;
+	inset          : 0;
+	z-index        : -1;
+	pointer-events : none;
+	/* rtl:off */
+	width          : auto;
+	height         : auto;
+	transform      : scaleX(-1);
+	background     :
+		var(--fo-rt) .25cm .25cm / calc(var(--fo-topw) * var(--fo-size)) auto no-repeat,
+		var(--fo-rf) left .25cm bottom .2cm / calc(var(--fo-footw) * var(--fo-size)) auto no-repeat;
+	/* rtl:on */
+}
+
+/* A chapter's border: vines, stars, ferns, in turn. {{page-border,NAME}} picks one from its page to the chapter's end. */
+.page[data-chapter$="2"], .page[data-chapter$="5"], .page[data-chapter$="8"] { --fo-top : url({{tile:folio-star-top.webp}}); --fo-foot : url({{tile:folio-star-foot.webp}}); --fo-topw : 7.25cm; --fo-footw : 7.25cm; }
+.page[data-chapter$="3"], .page[data-chapter$="6"], .page[data-chapter$="9"] { --fo-top : url({{tile:folio-fern-top.webp}}); --fo-foot : url({{tile:folio-fern-foot.webp}}); --fo-topw : 7.75cm; --fo-footw : 7.75cm; }
+.page[data-border="vine"]    { --fo-top : url({{tile:folio-vine-top.webp}}); --fo-foot : url({{tile:folio-vine-foot.webp}}); --fo-topw : 7.25cm; --fo-footw : 7.5cm; }
+.page[data-border="star"]    { --fo-top : url({{tile:folio-star-top.webp}}); --fo-foot : url({{tile:folio-star-foot.webp}}); --fo-topw : 7.25cm; --fo-footw : 7.25cm; }
+.page[data-border="fern"]    { --fo-top : url({{tile:folio-fern-top.webp}}); --fo-foot : url({{tile:folio-fern-foot.webp}}); --fo-topw : 7.75cm; --fo-footw : 7.75cm; }
+.page[data-border="dungeon"] { --fo-top : url({{tile:folio-dungeon-top.webp}}); --fo-foot : url({{tile:folio-dungeon-foot.webp}}); --fo-topw : 8.4cm; --fo-footw : 8.4cm; }
+.page[data-border="none"]    { --fo-top : none; --fo-foot : none; }
+
+/* An ordinary page has one corner, at its outer edge: its foot, or its head on every third. Every fifth has none, and a wash instead. */
+.page:nth-child(odd)     { --fo-rf : var(--fo-foot); }
+.page:nth-child(even)    { --fo-lf : var(--fo-foot); }
+.page:nth-child(6n+3)    { --fo-rf : none; --fo-rt : var(--fo-top); }
+.page:nth-child(6n)      { --fo-lf : none; --fo-lt : var(--fo-top); }
+.page:nth-child(5n)      { --fo-lt : none; --fo-lf : none; --fo-rt : none; --fo-rf : none; --fo-sheet : url({{tile:folio-paper-foot.jpg}}); }
+[dir="rtl"] .page:nth-child(odd)  { --fo-rf : none; --fo-lf : var(--fo-foot); }
+[dir="rtl"] .page:nth-child(even) { --fo-lf : none; --fo-rf : var(--fo-foot); }
+[dir="rtl"] .page:nth-child(6n+3) { --fo-lf : none; --fo-rt : none; --fo-lt : var(--fo-top); }
+[dir="rtl"] .page:nth-child(6n)   { --fo-rf : none; --fo-lt : none; --fo-rt : var(--fo-top); }
+[dir="rtl"] .page:nth-child(5n)   { --fo-lf : none; --fo-rf : none; --fo-lt : none; --fo-rt : none; }
+
+/* A page a chapter opens at its head: both upper corners at full size, both lower ones, and the wash. */
+.page:is([data-opens], :has(.frontCover)) {
+	--fo-lt    : var(--fo-top) !important;
+	--fo-rt    : var(--fo-top) !important;
+	--fo-lf    : var(--fo-foot) !important;
+	--fo-rf    : var(--fo-foot) !important;
+	--fo-size  : .86;
+	--fo-sheet : url({{tile:folio-paper-top.jpg}}) !important;
+	padding-top: 2.1cm;
+}
+.page:has(.frontCover) { --fo-size : 1; }
+
+
+/* FOOT OF THE PAGE ________________________________________________ */
+.page:nth-child(n) .footnote {
+	position       : absolute;
+	left           : 5cm;
+	right          : 5cm;
+	bottom         : 1.12cm;
+	width          : auto;
+	font-family    : 'Crimson Text', Georgia, serif;
+	font-size      : .34cm;
+	letter-spacing : .03em;
+	line-height    : 1.1;
+	text-align     : center;
+	text-transform : uppercase;
+	color          : var(--fo-sepia);
+}
+.page:nth-child(n) .pageNumber {
+	left        : 0;
+	right       : 0;
+	bottom      : .62cm;
+	width       : auto;
+	font-family : 'Crimson Text', Georgia, serif;
+	font-size   : .38cm;
+	text-align  : center;
+	color       : var(--fo-sepia);
+}
+
+
+/* TEXT ____________________________________________________________ */
+.page p                       { margin : 0 0 .2cm; line-height : 1.24em; orphans : 2; widows : 2; }
+.page :is(ul, ol)             { margin : 0 0 .2cm; line-height : 1.24em; }
+.page li::marker              { color : var(--fo-head); }
+.page strong                  { font-weight : 700; }
+.page caps                    { font-variant : small-caps; }
+.page a                       { color : inherit; text-decoration : none; }
+.page a:hover                 { text-decoration : underline; text-decoration-color : var(--fo-gold); }
+
+.page :is(h1, h2, h3, h4, h5, h6) { margin : .3cm 0 .12cm; font-weight : 400; line-height : 1.05em; color : var(--fo-head); break-after : avoid; }
+.page h1 {
+	column-span : all;
+	margin      : 0 0 .45cm;
+	font-family : 'Folio Title', 'Crimson Text', serif;
+	font-size   : 1.3cm;
+	line-height : 1em;
+	text-align  : center;
+	text-wrap   : balance;
+}
+.page :is(h2, h3) { display : flow-root; } /* its rule stops at a picture */
+.page h2 {
+	padding-bottom : .42cm;
+	background     : var(--fo-scroll) left bottom / 1.6cm auto no-repeat, linear-gradient(var(--fo-fade), var(--fo-gold) 40%, transparent) right calc(100% - .13cm) / calc(100% - 1.75cm) 1.6px no-repeat;
+	border         : 0;
+	font-family    : 'Folio Title', 'Crimson Text', serif;
+	font-palette   : --fo-plain;
+	font-size      : .76cm;
+}
+/* The title's letters without their gold edge, which is a chapter's alone. */
+@font-palette-values --fo-plain { font-family : 'Folio Title'; override-colors : 0 transparent, 1 transparent; }
+.page h3 {
+	padding-bottom : .05cm;
+	background     : linear-gradient(var(--fo-fade), var(--fo-gold), transparent) left bottom / 100% 1.3px no-repeat;
+	border         : 0;
+	font-family    : 'Crimson Text', Georgia, serif;
+	font-size      : .6cm;
+	font-variant   : small-caps;
+}
+.page h4 { font-family : 'Crimson Text', Georgia, serif; font-size : .46cm; font-weight : 700; font-variant : small-caps; }
+.page :is(h5, h6) { font-family : 'Alegreya Sans', sans-serif; font-size : .41cm; font-weight : 700; }
+
+.page :is(h1 + p, h1 + .quote, .chapter + p, .chapter + .entry + p, .chapter + .chapter-art + p, .chapter + .chapter-art + .entry + p, .chapter + .quote)::first-line { font-variant : small-caps; letter-spacing : .02em; }
+.page :is(p.first-letter, p.drop-cap, h1 + p, h1 + .quote, .chapter + p, .chapter + .entry + p, .chapter + .chapter-art + p, .chapter + .chapter-art + .entry + p, .chapter + .quote)::first-letter {
+	float        : left;
+	margin       : -.22cm .16cm 0 -.05cm;
+	padding      : 0;
+	font-family  : 'Folio Initials', 'Folio Title', serif;
+	font-size    : 1.95cm;
+	font-style   : normal;
+	font-weight  : 400;
+	font-variant : normal;
+	line-height  : 1em;
+	color        : var(--fo-head);
+	text-indent  : 0;
+}
+
+.page :is(.chapter + p.brief, .chapter + .entry + p.brief)::first-letter,
+.page :is(.chapter + p.brief, .chapter + .entry + p.brief)::first-line,
+.page:has(.frontCover) h1 + p::first-letter,
+.page:has(.frontCover) h1 + p::first-line,
+.page .credits h1 + p::first-letter,
+.page .credits h1 + p::first-line { all : unset !important; }
+/* A short opening makes room for its initial, and one between two bands runs under both columns. */
+.page :is(h1 + p, .chapter + p, .chapter + .entry + p, .chapter + .chapter-art + p, .chapter + .chapter-art + .entry + p) { display : flow-root; break-inside : avoid; }
+.page .chapter-art + p:has(+ .glance)         { column-span : all; font-size : 1.1em; }
+:is(.page[data-level] .chapter + p, .page[data-level] .chapter + .entry + p, .page .chapter + .chapter-art + p:has(+ .glance))::first-letter { font-size : 1.55cm; }
+
+.page hr         { height : 2px; margin : .3cm 0; border : 0; background : linear-gradient(90deg, transparent, var(--fo-gold) 20%, var(--fo-gold) 80%, transparent); }
+.page blockquote,
+.page .quote     { margin : .2cm 0 .3cm; padding-left : .35cm; border-left : 2px solid var(--fo-gold); font-style : italic; }
+.page .quote .attribution { font-style : normal; color : var(--fo-sepia); }
+.page .quote .attribution::before { content : '— ' / ''; }
+.page code       { font-size : .9em; color : var(--fo-sepia); background : rgba(122, 74, 48, .09); border-radius : 2px; }
+
+
+/* TABLES __________________________________________________________ */
+.page table {
+	margin                     : .2cm 0 .35cm;
+	border-collapse            : collapse;
+	font-family                : 'Alegreya Sans', sans-serif;
+	font-size                  : .37cm;
+	font-variant-numeric       : lining-nums;
+	line-height                : 1.22em;
+	border-top                 : 1.6px solid var(--fo-gold);
+	border-bottom              : 1.6px solid var(--fo-gold);
+}
+.page table thead th           { padding : .06cm .12cm; text-align : left; font-weight : 700; color : var(--fo-ink); border-bottom : 1px solid var(--fo-gold); }
+.page table tbody tr td        { padding : .05cm .12cm; vertical-align : top; } /* (tr: the Homebrewery layer names it too) */
+.page table tbody tr:nth-child(odd) { background-color : var(--fo-stripe); }
+
+
+/* BOXES ___________________________________________________________ */
+/* They keep to their column, frame included; a long one runs on into the next. */
+.page .block:is(.note, .secret, .descriptive) { display : flow-root; width : auto; break-inside : auto; orphans : 3; widows : 3; }
+.page .block:is(.note, .secret, .descriptive, .glance, .monster.frame) {
+	margin                       : .38cm 0 .48cm;
+	padding                      : .34cm .42cm .3cm;
+	font-family                  : 'Alegreya Sans', sans-serif;
+	font-size                    : .375cm;
+	font-variant-numeric         : lining-nums;
+	background                   : var(--fo-tint);
+	border                       : 0 solid transparent;
+	border-image                 : var(--fo-frame) 42 / .42cm / .28cm .2cm stretch;
+	box-shadow                   : none;
+	box-decoration-break         : clone;
+	-webkit-box-decoration-break : clone;
+}
+.page .block:is(.note, .secret, .descriptive, .glance, .monster) :is(p, ul, ol) { line-height : 1.24em; }
+.page .block:is(.note, .secret, .descriptive, .glance, .monster) :is(h5, h6)     { margin-top : 0; font-variant : small-caps; font-size : .45cm; color : var(--fo-ink); }
+.page .block:is(.note, .secret, .descriptive, .glance, .monster) > :last-child  { margin-bottom : 0; }
+.page .block:is(.glance, .monster) table { border : 0; }
+
+/* read-aloud text: parchment, in the text's own face */
+.page .block.descriptive { --fo-tint : #f3e8cf; --fo-frame : url({{tile:folio-frame-gold.webp}}); font-family : 'Crimson Text', Georgia, serif; font-size : .405cm; font-style : italic; }
+/* what only the GM may read */
+.page .block.secret      { --fo-tint : #ece3ef; --fo-frame : url({{tile:folio-frame-violet.webp}}); }
+.page .block.secret strong { color : #57355f; }
+.page .block.glance      { --fo-tint : #f3ecdc; --fo-frame : url({{tile:folio-frame-gold.webp}}); --fo-stripe : rgba(138, 110, 60, .13); }
+
+.page .monster                      { margin : .3cm 0; font-family : 'Alegreya Sans', sans-serif; font-size : .375cm; font-variant-numeric : lining-nums; break-inside : avoid; }
+.page .monster :is(h2, h3:first-child) { margin : 0; padding : 0; background : none; border : 0; font-family : 'Crimson Text', Georgia, serif; font-size : .72cm; font-variant : small-caps; }
+.page .monster h3                   { margin-top : .2cm; background : none; border-bottom : 1.3px solid var(--fo-head); font-size : .5cm; }
+/* Hebrew has no small capitals to tell a small title by, so it takes the title's letters. */
+[lang="he"] .page :is(h3, h4, .monster h2) { font-family : 'Folio Title', 'Crimson Text', serif; font-palette : --fo-plain; font-weight : 400; }
+.page .monster p                    { margin : 0 0 .13cm; text-indent : 0; }
+.page .monster strong               { color : var(--fo-head); }
+.page .monster em strong,
+.page .monster strong em            { color : var(--fo-ink); font-style : normal; } /* the sans has no bold italic, and a slanted one runs its letters together */
+.page .monster dl                   { margin : 0; }
+.page .monster hr                   { height : 4px; margin : .13cm 0; background : #93aab5; clip-path : polygon(0 0, 100% 45%, 100% 55%, 0 100%); }
+
+
+/* {{note,scrap}}: a few handwritten words on a scrap of paper. The renderer gives each its paper and its tilt (data-scrap, --scrap-tilt); a rotate written on it wins. */
+.page .block.note.scrap {
+	display      : block;
+	width        : 92%;
+	margin       : .45cm auto .5cm;
+	padding      : .85cm 1cm .8cm;
+	font-family  : 'Folio Hand', cursive;
+	font-size    : .56cm;
+	font-style   : normal;
+	line-height  : 1.16;
+	break-inside : avoid;
+	border-image : none;
+	rotate       : var(--scrap-tilt, -2deg);
+	background   : url({{tile:folio-scrap1.webp}}) 0 0 / 100% 100% no-repeat;
+}
+.page .block.note.scrap[data-scrap="2"] { background-image : url({{tile:folio-scrap2.webp}}); }
+.page .block.note.scrap[data-scrap="3"] { background-image : url({{tile:folio-scrap3.webp}}); }
+.page .block.note.scrap[data-scrap="4"] { background-image : url({{tile:folio-scrap4.webp}}); }
+.page .block.note.scrap p               { margin : 0 0 .1cm; line-height : 1.16em; }
+.page .block.note.scrap p + p:last-child { margin : 0; text-align : right; }
+.page .block.note.scrap :is(strong, em) { font-family : inherit; font-weight : 400; }
+.page .block.note.scrap :is(h1, h2, h3, h4, h5, h6) { margin : 0 0 .1cm; padding : 0; background : none; border : 0; font : inherit; font-size : 1.1em; color : var(--fo-head); }
+
+
+/* PICTURES ________________________________________________________ */
+.page img { max-width : 100%; }
+
+.page:has(.frontCover) .cover-art { margin : .7cm 0 0; }
+.page:has(.frontCover) .cover-art :is(img, .art-missing) {
+	display      : block;
+	width        : 100%;
+	height       : 15.2cm;
+	object-fit   : cover;
+	-webkit-mask : url({{tile:folio-wash-tall.webp}}) 0 0 / 100% 100% no-repeat;
+	mask         : url({{tile:folio-wash-tall.webp}}) 0 0 / 100% 100% no-repeat;
+}
+.page .chapter-art { margin : 0 0 .35cm; }
+.page .chapter-art :is(img, .art-missing) {
+	display      : block;
+	width        : 100%;
+	height       : 7.4cm;
+	object-fit   : cover;
+	-webkit-mask : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
+	mask         : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
+}
+.page .portrait { float : right; width : 46%; margin : 0 -.15cm .15cm .25cm; }
+.page .portrait :is(img, .art-missing) {
+	display         : block;
+	width           : 100%;
+	aspect-ratio    : 4 / 5;
+	height          : auto;
+	object-fit      : cover;
+	object-position : 50% 20%;
+	-webkit-mask    : url({{tile:folio-wash-tall.webp}}) 0 0 / 100% 100% no-repeat;
+	mask            : url({{tile:folio-wash-tall.webp}}) 0 0 / 100% 100% no-repeat;
+}
+.page .place { display : block; margin : .1cm -.2cm .3cm; }
+.page .place :is(img, .art-missing) {
+	display      : block;
+	width        : 100%;
+	height       : 4.7cm;
+	object-fit   : cover;
+	-webkit-mask : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
+	mask         : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
+}
+.page .place.map :is(img, .art-missing) { height : auto; max-height : 12cm; object-fit : contain; -webkit-mask : none; mask : none; }
+.page .spot { clear : both; width : 3.6cm; margin : .1cm auto .3cm; }
+.page .spot :is(img, .art-missing) {
+	display      : block;
+	width        : 100%;
+	aspect-ratio : 1;
+	height       : auto;
+	object-fit   : cover;
+	-webkit-mask : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
+	mask         : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
+}
+/* The frames a picture's block can name (46) are plain shapes. */
+.page .block:is(.oval, .round, .torn) :is(img, .art-missing) { -webkit-mask : none; mask : none; }
+.page :is(.portrait, .place, .spot, .chapter-art, .cover-art) p { margin : 0; }
+.page .artist { font-family : 'Alegreya Sans', sans-serif; color : var(--fo-soft); }
+
+.page .properties       { clear : both; margin : .1cm 0 .35cm; break-inside : avoid; }
+.page .properties table { width : 100%; margin-bottom : .1cm; }
+.page .properties h5    { margin : .15cm 0 .05cm; }
+
+
+/* CHAPTERS, CONTENTS, COVER _______________________________________ */
+.page .block.chapter        { margin-bottom : .1cm; }
+.page .block.chapter.run-on { margin-top : .8cm; }
+.page .chapter + .entry + :is(h2, h3), .page .chapter + .keep > .entry + :is(h2, h3), .page h2 + .entry + h3 { margin-top : 0; }
+.page[data-level] .chapter + p, .page[data-level] .chapter + .entry + p { column-span : all; font-size : 1.1em; }
+
+.page .toc ul                         { padding-left : 0; list-style : none; }
+.page .toc li                         { font-size : .44cm; line-height : 1.5em; }
+.page .toc ul ul                      { padding-left : .5cm; }
+.page .toc ul ul li                   { font-size : .38cm; line-height : 1.35em; }
+.page .toc > ul > li > a              { color : var(--fo-head); }
+.page .toc ul span:first-child::after { border-bottom : .04cm dotted var(--fo-gold); }
+.page .toc ul span:last-child         { font-family : 'Crimson Text', Georgia, serif; color : var(--fo-sepia); }
+
+.page:has(.frontCover)               { columns : 1; padding-top : 3.2cm; text-align : center; }
+.page:has(.frontCover) h1            { margin : 0 1.6cm .35cm; font-family : 'Folio Title', 'Crimson Text', serif; font-weight : 400; font-size : 2.1cm; line-height : .98em; text-transform : none; color : var(--fo-head); }
+.page:has(.frontCover) :is(h2, h3)   { background : none; border : 0; color : var(--fo-sepia); }
+.page:has(.frontCover) h1 + p        { margin : 0 2.4cm; font-size : .56cm; font-style : italic; line-height : 1.3em; text-wrap : balance; }
+.page:has(.frontCover) .banner       { color : var(--fo-head); }
+.page:nth-child(n):has(.frontCover) .footnote { bottom : 1.3cm; text-transform : none; font-size : .42cm; }

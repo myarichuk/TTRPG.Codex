@@ -247,7 +247,8 @@ public partial interface IBookDraftRepository
     /// <summary>A chapter of the GM's own, gone with its text. A chapter the campaign makes is never deleted this way.</summary>
     Task<BookDraftSave> DeleteChapterAsync(CampaignAccess dm, string edition, string language, string section);
 
-    /// <summary>The draft's theme, paper and GM stylesheet. A theme the book does not have is refused; the chapters are never touched.</summary>
+    /// <summary>The draft's theme, paper and GM stylesheet. A theme the book does not have is refused. The chapters are not touched,
+    /// but for a theme's cheat sheet at the head of the front pages, which comes and goes with the theme.</summary>
     /// <para><paramref name="edge"/>: torn page edges on or off; null leaves them as they are.</para>
     Task<(BookDraftSave Result, int Version)> SaveSettingsAsync(CampaignAccess dm, string edition, string language, string css, string pageSize, string theme, bool homebrewery,
         int version, bool? edge = null);
@@ -327,6 +328,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         foreach (var g in generated)
         {
             var chapter = NewChapter(now, edition, language, g);
+            if (g.Section == FrontSection) chapter.Markdown = Fit(Codex.Core.Book.BookCheatSheet.For(draft.Theme, language, edition == "dm") + g.Markdown);
             await session.StoreAsync(chapter, string.Empty, chapter.Id);
         }
 
@@ -352,6 +354,12 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
     // Generated text longer than a chapter may hold is cut, never refused: the draft must be makeable from any campaign.
     private static string Fit(string text) => text.Length <= BookDraftDocument.MaxChapterChars ? text : text[..BookDraftDocument.MaxChapterChars];
 
+    private const string FrontSection = "front";
+
+    // New text for a chapter, under the cheat sheet the GM has there: the sheet is no part of what the campaign writes, so none brings it back or takes it away.
+    private static string Under(BookDraftChapter chapter, string markdown) =>
+        Fit(Codex.Core.Book.BookCheatSheet.In(chapter.Markdown) + Codex.Core.Book.BookCheatSheet.Without(markdown));
+
     public Task<(BookDraftSave Result, int Version)> SaveChapterAsync(CampaignAccess dm, string edition, string language, string section, string markdown, int version) =>
         markdown.Length > BookDraftDocument.MaxChapterChars
             ? Task.FromResult((BookDraftSave.TooLarge, version))
@@ -365,7 +373,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         ChangeChapterAsync(dm, edition, language, now.Section, version, (chapter, at) =>
         {
             Remember(chapter, at);
-            chapter.Markdown = Fit(now.Markdown);
+            chapter.Markdown = Under(chapter, now.Markdown);
             chapter.Base = Fit(now.Markdown);
             chapter.BaseKey = now.Key;
             chapter.Title = Clip(now.Title, 200);
@@ -379,7 +387,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             : ChangeChapterAsync(dm, edition, language, now.Section, version, (chapter, at) =>
             {
                 Remember(chapter, at);
-                chapter.Markdown = markdown;
+                chapter.Markdown = Under(chapter, markdown);
                 chapter.Base = Fit(now.Markdown);
                 chapter.BaseKey = now.Key;
                 chapter.Title = Clip(now.Title, 200);
@@ -503,7 +511,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
                     // Never edited, and the campaign moved on: it follows, with no notice and nothing to undo.
                     if (chapter.BaseKey != g.Key && Untouched(chapter))
                     {
-                        chapter.Markdown = Fit(g.Markdown);
+                        chapter.Markdown = Under(chapter, g.Markdown);
                         chapter.Base = Fit(g.Markdown);
                         chapter.BaseKey = g.Key;
                         chapter.Title = Clip(g.Title, 200);
@@ -617,7 +625,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
 
             // The same template: the campaign's own change to an entry the GM rewrote still gets its notice.
             if (left != null && carried.Bases.TryGetValue(g.Section, out var then)) (chapter.Base, chapter.BaseKey) = (Fit(then), string.Empty);
-            chapter.Markdown = Fit(carried.Texts.GetValueOrDefault(g.Section) ?? g.Markdown);
+            chapter.Markdown = Under(chapter, carried.Texts.GetValueOrDefault(g.Section) ?? g.Markdown);
             chapter.Version++;
             chapter.UpdatedAt = at;
             chapter.UpdatedBy = now.UserId;
@@ -801,6 +809,15 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         if (draft.Version != version) return (BookDraftSave.Conflict, draft.Version);
         draft.Css = css;
         draft.PageSize = Paper(pageSize);
+        if (chosen != draft.Theme && await session.LoadAsync<BookDraftChapter>(BookDraftDocument.ChapterIdFor(now.CampaignId, edition, language, FrontSection)) is { } front
+            && front.CampaignId == now.CampaignId
+            && Codex.Core.Book.BookCheatSheet.Changed(front.Markdown, draft.Theme, chosen, language, edition == "dm") is var text && text != front.Markdown
+            && text.Length <= BookDraftDocument.MaxChapterChars)
+        {
+            front.Markdown = text;
+            front.Version++;
+        }
+
         draft.Theme = chosen;
         draft.Homebrewery = homebrewery;
         if (edge is { } torn) draft.Edge = torn;
@@ -1004,10 +1021,11 @@ public static class BookDraftText
 {
     /// <summary>The text without its plain page and column breaks (<c>\page</c>, <c>\column</c>, alone on a line), and without trailing spaces on
     /// blank lines: the part an edit is an edit of. A break with Homebrewery's <c>{…}</c> options (<c>\page {reliquary}</c>) is kept: it styles the
-    /// page, so it is the GM's edit, and a chapter that has one must not be replaced silently when the campaign changes.</summary>
+    /// page, so it is the GM's edit, and a chapter that has one must not be replaced silently when the campaign changes. Nor is a theme's
+    /// cheat sheet at the head of the text (<see cref="Codex.Core.Book.BookCheatSheet"/>) an edit.</summary>
     public static string Content(string markdown)
     {
-        var lines = markdown.ReplaceLineEndings("\n").Split('\n');
+        var lines = Codex.Core.Book.BookCheatSheet.Without(markdown).ReplaceLineEndings("\n").Split('\n');
         var kept = new List<string>(lines.Length);
         foreach (var line in lines)
         {

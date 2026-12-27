@@ -3,6 +3,7 @@ using Codex.Core.Book;
 using Codex.Web.Book;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.Playwright;
 using UglyToad.PdfPig;
 
 namespace Codex.Tests;
@@ -33,9 +34,9 @@ public class BookDraftPdfTests
         new(Options.Create(new BookPdfOptions { TimeoutSeconds = 90, NoSandbox = BookPdfTests.NoSandbox }), NullLogger<BookPdf>.Instance);
 
     private static async Task<BookPdfResult> PrintAsync(string markdown, IReadOnlyDictionary<string, string>? art = null, string? css = null, BookTheme? theme = null,
-        string pageSize = "Letter", bool homebrewery = true, BookCssWeb? web = null, bool edge = false)
+        string pageSize = "Letter", bool homebrewery = true, BookCssWeb? web = null, bool edge = false, string language = "en")
     {
-        var shell = BookDraftHtml.Shell("Saltmere", "en", theme ?? BookDraftThemes.Plain, pageSize, css, homebrewery, Font, web, edge);
+        var shell = BookDraftHtml.Shell("Saltmere", language, theme ?? BookDraftThemes.Plain, pageSize, css, homebrewery, Font, web, edge);
         Assert.NotNull(shell.Html);
         var printer = Printer();
         using var slot = printer.TryReserve("dm")!;
@@ -503,6 +504,93 @@ public class BookDraftPdfTests
         Assert.DoesNotContain(plain.Fills, f => f.Length == 7 && f[1..3] == f[3..5] && f[3..5] == f[5..7] && f is not "#FFFFFF" and not "#000000" and not "#1F1F1F");
     }
 
+    /// <summary>The Folio theme (65): a chapter's initial is a picture and still a letter, chapters change the border and a page can name its own,
+    /// all four corners stand only where a chapter opens, and a handwritten note tilts by itself unless a rotate is written on it.</summary>
+    [ChromiumFact]
+    public async Task Folio_KeepsTheInitialAsText_ChangesTheBorder_AndTiltsItsNotes()
+    {
+        const string md = "{{chapter,#ch-one\n# One\n}}\n\nNavigation is hard, and the harbour at night is harder still for those who row it.\n\n"
+            + "{{note,scrap\nThree rings.\n}}\n\n{{note,scrap,rotate:9deg\nFour rings.\n}}\n\n\\page\n\nMore of one.\n\n"
+            + "\\page\n\n{{chapter,#ch-two\n# Two\n}}\n\n{{page-border,dungeon}}\n\nStones.\n\n\\page\n\nMore of two.\n\n\\page\n\n{{page-border,dungeon}}\n\n{{chapter,#ch-three\n# Three\n}}\n\nFerns.\n";
+        using (var doc = PdfDocument.Open((await PrintAsync(md, theme: BookDraftThemes.Folio, css: ".page { --book-flow: pages; }")).Pdf))
+        {
+            // The letter itself is in the file though what is seen is a picture (Chrome writes such a font as Type 3): four ems tall, for Chrome keeps
+            // 64 pixels of an em and a larger font size would print them blurred.
+            Assert.Contains(doc.GetPage(1).Letters, l => l.Value == "N" && l.PointSize is > 10 and < 20 && l.Width > 25 && l.FontName == "Type3");
+            // The title is in its own face, and its gold edge adds no second copy of the words.
+            var title = doc.GetPage(1).Letters.Where(l => l.FontName == "Type3" && l.PointSize is > 30 and < 40).Select(l => l.Value);
+            Assert.Equal("One", string.Concat(title));
+        }
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync();
+        var page = await browser.NewPageAsync();
+        await page.SetContentAsync(BookDraftHtml.Shell("Saltmere", "en", BookDraftThemes.Folio, "Letter", ".page { --book-flow: pages; }", true, Font).Html!);
+        await page.EvaluateAsync(Script);
+        var seen = await page.EvaluateAsync<string[]>(@"async md => {
+            await CodexBook.layout(document, document.getElementById('brew'), md, {});
+            const pages = [...document.querySelectorAll('.page')].map(p => [p.dataset.chapter, p.dataset.border, p.dataset.opens].map(x => x ?? '-').join(' '));
+            const notes = [...document.querySelectorAll('.note.scrap')].map(n => getComputedStyle(n).rotate);
+            return [...pages, ...notes];
+        }", md);
+        Assert.Equal(["1 - 1", "1 - -", "2 dungeon 1", "2 dungeon -", "3 dungeon 1"], seen[..5]);
+        Assert.Matches(@"^-?[1-3]\.\d+deg$", seen[5]);
+        Assert.Equal("9deg", seen[6]);
+    }
+
+    /// <summary>A Hebrew table's cells stand under their headings, whichever side the alignment row names, and in every theme.</summary>
+    [ChromiumTheory]
+    [InlineData("plain")]
+    [InlineData("folio")]
+    [InlineData("ashen-vellum")]
+    public async Task AHebrewTablesCells_StandUnderTheirHeadings(string themeId)
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync();
+        var page = await browser.NewPageAsync();
+        await page.SetContentAsync(BookDraftHtml.Shell("Saltmere", "he", BookDraftThemes.Find(themeId), "Letter", null, true, Font).Html!);
+        await page.EvaluateAsync(Script);
+        var off = await page.EvaluateAsync<double[]>(@"async md => {
+            await CodexBook.layout(document, document.getElementById('brew'), md, {});
+            const box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+            const [head, cells] = ['th', 'td'].map(t => [...document.querySelectorAll(t)].map(box));
+            const middle = b => (b.left + b.right) / 2;
+            return [head[0].right - cells[0].right, middle(head[1]) - middle(cells[1]), head[2].left - cells[2].left].map(Math.abs);
+        }", "| מה השאירה הגאות | כוח | זרז |\n|:---|:---:|---:|\n| תיבה | 10 (+0) | 16 (+3) |\n");
+        Assert.All(off, x => Assert.InRange(x, 0, 2));
+    }
+
+    /// <summary>The cheat sheet at the head of a Folio book names every border the theme has, and prints nothing: the cover is still a cover.</summary>
+    [ChromiumTheory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    [InlineData("he")]
+    public async Task TheCheatSheet_NamesEveryBorder_AndPrintsNothing(string language)
+    {
+        const string cover = "{{frontCover}}\n\n# X\n\n\\page\n\nY\n";
+        var sheet = BookCheatSheet.For("folio", language, true);
+        var borders = System.Text.RegularExpressions.Regex.Matches(BookDraftThemes.Folio.Css(BookLayout.For(language, "Letter")), @"data-border=.?(\w+)").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.Equal(5, borders.Count);
+        Assert.All(borders, b => Assert.Contains(b, sheet));
+
+        using var with = PdfDocument.Open((await PrintAsync(sheet + cover, theme: BookDraftThemes.Folio, language: language)).Pdf);
+        using var without = PdfDocument.Open((await PrintAsync(cover, theme: BookDraftThemes.Folio, language: language)).Pdf);
+        Assert.Equal(without.GetPages().Select(p => p.Text), with.GetPages().Select(p => p.Text));
+        Assert.Equal(without.GetPage(1).Letters.Select(l => l.Location), with.GetPage(1).Letters.Select(l => l.Location));
+    }
+
+    /// <summary>Russian and Hebrew chapters open with their own painted letters, which are also text.</summary>
+    [ChromiumTheory]
+    [InlineData("ru", "Паром", "Вера", "В")]
+    [InlineData("he", "המעבורת", "שלוש", "ש")]
+    public async Task Folio_HasInitialsForEveryLanguage(string language, string title, string opening, string initial)
+    {
+        var md = $"{{{{chapter,#ch-one\n# {title}\n}}}}\n\n{opening} {string.Join(' ', Enumerable.Repeat(opening, 40))}\n";
+        using var doc = PdfDocument.Open((await PrintAsync(md, theme: BookDraftThemes.Folio, language: language)).Pdf);
+        // As in English, four ems tall at a small font size.
+        Assert.Contains(doc.GetPage(1).Letters, l => l.Value == initial && l.PointSize is > 10 and < 20 && l.Width > 25 && l.FontName == "Type3");
+    }
+
     /// <summary>The Homebrewery layer writes a cover's words in white, for its picture; a theme with a white cover has to set its own colour, or the
     /// book's title is not there to read. Ashen Vellum's cover is dark, with art or without, and its words are bone.</summary>
     [ChromiumTheory]
@@ -510,6 +598,7 @@ public class BookDraftPdfTests
     [InlineData("plain", false, false)]
     [InlineData("homebrewery", true, false)]
     [InlineData("ashen-vellum", true, true)]
+    [InlineData("folio", true, false)]
     public async Task ACoversWords_CanBeReadOnItsPaper(string themeId, bool homebrewery, bool lightOnDark)
     {
         const string brew = "{{frontCover}}\n\n# COVERTITLE\n\n## COVERSUB\n\n{{footnote COVERFOOT}}";
@@ -660,6 +749,8 @@ public class BookDraftPdfTests
                 if (box.Bottom < 0 || box.Left < 0 || box.Top > page.Height || box.Right > page.Width) continue;
                 // Its boxes' grain is a tile of 420 px (315 pt) behind the words, which can also lie whole inside the page.
                 if (Math.Abs(box.Width - 315) < 1 && Math.Abs(box.Height - 315) < 1) continue;
+                // Folio's corner ornaments: an angle along the two margins, whose empty inside lies under the words.
+                if (themeId == "folio" && Math.Min(box.Left, page.Width - box.Right) < 9 && Math.Min(box.Bottom, page.Height - box.Top) < 9) continue;
                 if (box.Height / box.Width is > 1.2 and < 1.45) portraits++;
                 if (box.Width / box.Height is > 1.7 and < 2.3) places++;
                 if (box.Width / box.Height is > 0.9 and < 1.1 && box.Width < page.Width * 0.3) spots++;
@@ -733,6 +824,7 @@ public class BookDraftPdfTests
     [ChromiumTheory]
     [InlineData("plain")]
     [InlineData("ashen-vellum")]
+    [InlineData("folio")]
     [InlineData("homebrewery")]
     public async Task ShortChapters_ShareAPage_UnlessTheyHaveAPictureOrTheGmSaysNo(string themeId)
     {

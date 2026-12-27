@@ -79,7 +79,9 @@ public class BookFontCoverageTests
         foreach (var (_, theme) in Themes())
         {
             var latin = theme.Fonts.Where(f => f.Language is null).Select(f => (f.Family, f.Weight, f.Style)).ToHashSet();
-            Assert.All(theme.Fonts.Where(f => f.Language is not null), f => Assert.Contains((f.Family, f.Weight, f.Style), latin));
+            // (A family drawn anew for each language, English too, such as the Folio initials, has no stand-ins.)
+            var drawn = theme.Fonts.Where(f => f.Language == "en").Select(f => f.Family).ToHashSet();
+            Assert.All(theme.Fonts.Where(f => f.Language is not null && !drawn.Contains(f.Family)), f => Assert.Contains((f.Family, f.Weight, f.Style), latin));
         }
     }
 
