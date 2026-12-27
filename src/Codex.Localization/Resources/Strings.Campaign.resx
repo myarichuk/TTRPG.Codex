@@ -1245,6 +1245,28 @@
   <data name="Campaign.Book.Draft.Leak.Hint" xml:space="preserve"><value>This is a warning: you can still download the book as it is.</value></data>
   <data name="Campaign.Book.Draft.Leak.Anyway" xml:space="preserve"><value>Download anyway</value></data>
   <data name="Campaign.Book.Draft.Ai.PickChapter" xml:space="preserve"><value>Choose a chapter to ask the AI about it; the stylesheet is not sent.</value></data>
+  <data name="Campaign.Book.Cheats.Title" xml:space="preserve"><value>Cheat sheet</value></data>
+  <data name="Campaign.Book.Cheats.Theme" xml:space="preserve"><value>{0} adds</value></data>
+  <data name="Campaign.Book.Cheats.Common" xml:space="preserve"><value>In every theme</value></data>
+  <data name="Campaign.Book.Cheats.Words" xml:space="preserve"><value>Variant</value></data>
+  <data name="Campaign.Book.Cheats.Markup" xml:space="preserve"><value>Markup</value></data>
+  <data name="Campaign.Book.Cheats.Insert" xml:space="preserve"><value>Insert</value></data>
+  <data name="Campaign.Book.Cheats.Example" xml:space="preserve"><value>Drawn example: {0}</value></data>
+  <data name="Campaign.Book.Cheats.TextOnly" xml:space="preserve"><value>Insert works in the chapter's text: open the Text tab.</value></data>
+  <data name="Campaign.Book.Cheats.Name.note" xml:space="preserve"><value>Note</value></data>
+  <data name="Campaign.Book.Cheats.Name.descriptive" xml:space="preserve"><value>Read aloud</value></data>
+  <data name="Campaign.Book.Cheats.Name.secret" xml:space="preserve"><value>Secret</value></data>
+  <data name="Campaign.Book.Cheats.Name.monster" xml:space="preserve"><value>Stat block</value></data>
+  <data name="Campaign.Book.Cheats.Name.quote" xml:space="preserve"><value>Quotation</value></data>
+  <data name="Campaign.Book.Cheats.Name.table" xml:space="preserve"><value>Table</value></data>
+  <data name="Campaign.Book.Cheats.Name.wide" xml:space="preserve"><value>Across both columns</value></data>
+  <data name="Campaign.Book.Cheats.Name.portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Campaign.Book.Cheats.Name.place" xml:space="preserve"><value>Picture of a place</value></data>
+  <data name="Campaign.Book.Cheats.Name.spot" xml:space="preserve"><value>Small picture</value></data>
+  <data name="Campaign.Book.Cheats.Name.column" xml:space="preserve"><value>Column break</value></data>
+  <data name="Campaign.Book.Cheats.Name.page" xml:space="preserve"><value>Page break</value></data>
+  <data name="Campaign.Book.Cheats.Name.scrap" xml:space="preserve"><value>Handwritten note</value></data>
+  <data name="Campaign.Book.Cheats.Name.page-border" xml:space="preserve"><value>Page border</value></data>
   <data name="Campaign.Book.Tab.Art" xml:space="preserve"><value>Pictures</value></data>
   <data name="Campaign.Book.Draft.Ai.InPane" xml:space="preserve"><value>The AI request is open on the chapter above: send or cancel it, or finish the review, there.</value></data>
   <data name="Campaign.Book.Draft.Ai.Parts" xml:space="preserve"><value>Entry by entry: {0} requests, one for the chapter's opening and one for each entry.</value></data>
@@ -1303,11 +1325,11 @@
   <data name="Campaign.Book.Snippet.Column" xml:space="preserve"><value>Column break</value></data>
   <data name="Campaign.Book.Snippet.Page" xml:space="preserve"><value>Page break</value></data>
   <data name="Campaign.Book.Snippet.Hint.note" xml:space="preserve"><value>A boxed note with a heading, around the selection.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.aloud" xml:space="preserve"><value>Read-aloud text, around the selection.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.descriptive" xml:space="preserve"><value>Read-aloud text, around the selection.</value></data>
   <data name="Campaign.Book.Snippet.Hint.secret" xml:space="preserve"><value>A GM secret, printed in the GM edition only.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.stat" xml:space="preserve"><value>A framed stat block to fill in.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.monster" xml:space="preserve"><value>A framed stat block to fill in.</value></data>
   <data name="Campaign.Book.Snippet.Hint.table" xml:space="preserve"><value>A small table.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.picture" xml:space="preserve"><value>A portrait box; then pick one of this edition's pictures.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.portrait" xml:space="preserve"><value>A portrait box; then pick one of this edition's pictures.</value></data>
   <data name="Campaign.Book.Snippet.Hint.wide" xml:space="preserve"><value>Runs across both columns.</value></data>
   <data name="Campaign.Book.Snippet.Hint.column" xml:space="preserve"><value>Starts the next column.</value></data>
   <data name="Campaign.Book.Snippet.Hint.page" xml:space="preserve"><value>Starts a new page.</value></data>

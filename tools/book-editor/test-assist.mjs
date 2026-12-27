@@ -5,7 +5,9 @@ import { EditorState } from '@codemirror/state';
 import { CompletionContext } from '@codemirror/autocomplete';
 import { completions } from './src/assist.js';
 
-const help = { blocks: { note: 'A note.' }, frames: { torn: 'Torn.' }, spot: 'Small picture after {0}' };
+const shapes = ['torn', 'oval', 'round'];
+const help = { blocks: { note: 'A note.', secret: '', quote: '', monster: '', portrait: '', spot: '' },
+  words: { note: ['scrap'], monster: ['frame'], portrait: shapes, spot: shapes, quote: [] }, frames: { torn: 'Torn.' }, spot: 'Small picture after {0}' };
 const slots = [{ key: 'sAAA', kind: 'entry', label: 'Vera' }, { key: 'sBBB', kind: 'spot', label: 'Vera' }, { key: 'sCCC', kind: 'cover', label: 'Cover' }];
 const at = (doc, dm = false) => {
   const state = EditorState.create({ doc });
@@ -29,7 +31,9 @@ assert.deepEqual(labels(at('{{portrait,')), ['torn', 'oval', 'round']);
 assert.deepEqual(labels(at('{{spot,oval,')), ['torn', 'round']);
 assert.deepEqual(labels(at('{{monster,')), ['frame']);
 assert.deepEqual(labels(at('{{note,')), ['scrap']);
-assert.deepEqual(labels(at('{{page-border,')), ['vine', 'star', 'fern', 'dungeon', 'none']);
+assert.deepEqual(labels(at('{{cover-art,')), shapes);
+// A block of another theme is not known here.
+assert.equal(at('{{page-border,'), null);
 assert.equal(at('{{quote,'), null);
 
 // Breaks.

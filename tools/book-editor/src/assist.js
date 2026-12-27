@@ -6,15 +6,14 @@ import { autocompletion, completionKeymap } from '@codemirror/autocomplete';
 import { EditorState, Prec } from '@codemirror/state';
 import { hoverTooltip, keymap } from '@codemirror/view';
 
-// The blocks a GM writes. The generator's own (chapter, entry, cover-art, chapter-art, properties) are not offered: they are the program's.
-const BLOCKS = ['note', 'descriptive', 'secret', 'monster', 'portrait', 'place', 'spot', 'wide', 'quote', 'page-border'];
-const PICTURES = new Set(['portrait', 'place', 'spot', 'chapter-art', 'cover-art']);
+// The blocks a GM writes, and the words after their names, come with the help: BookSnippet's list, with the theme's own (docs/BOOK_EXPORT.md 66).
+// The generator's own (chapter, entry, cover-art, chapter-art, properties) are not in it; two of them hold a picture and take its frames.
+const PICTURES = new Set(['chapter-art', 'cover-art']);
 const FRAMES = ['torn', 'oval', 'round'];
-const BORDERS = ['vine', 'star', 'fern', 'dungeon', 'none'];
 const BREAKS = ['page', 'column'];
 
 /**
- * The extensions for one editor. `help` = { blocks: {name: text}, frames: {name: text}, breaks: {name: text}, slot, entry, spot, gmOnly },
+ * The extensions for one editor. `help` = { blocks: {name: text}, words: {block: [word]}, frames: {name: text}, breaks: {name: text}, slot, entry, spot, gmOnly },
  * all in the GM's language; `slots` = [{key, kind, label}] of this edition. `dm`: the GM edition (only it may hold a secret block).
  */
 export function assist(help, slots, dm) {
@@ -92,12 +91,12 @@ export function completions(help, slots, dm) {
       const typed = parts[parts.length - 1];
       const from = context.pos - typed.length;
       if (parts.length === 1) {
-        const blocks = BLOCKS.filter(b => dm || b !== 'secret');
+        const blocks = Object.keys(help.blocks || {}).filter(b => dm || b !== 'secret');
         return { from, options: blocks.map(b => ({ label: b, info: help.blocks?.[b], type: 'keyword', apply: b })), validFor: /^[A-Za-z-]*$/ };
       }
 
       const block = parts[0];
-      const words = PICTURES.has(block) ? FRAMES : { monster: ['frame'], note: ['scrap'], 'page-border': BORDERS }[block] ?? [];
+      const words = PICTURES.has(block) ? FRAMES : help.words?.[block] ?? [];
       const options = words.map(f => ({ label: f, info: help.frames?.[f], type: 'property' }));
       return options.length ? { from, options: options.filter(o => !parts.slice(1, -1).includes(o.label)), validFor: /^[A-Za-z-]*$/ } : null;
     }

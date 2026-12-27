@@ -84,6 +84,44 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         Assert.Empty(errors);
     }
 
+    /// <summary>The cheat sheet (docs/BOOK_EXPORT.md 66): what is picked is drawn in the theme, Insert writes it around the selection, and it goes with the theme.</summary>
+    [Fact]
+    public async Task TheCheatSheet_DrawsWhatIsPicked_AndInsertWritesIt_AndTheThemesOwnGoWithIt()
+    {
+        var (dm, _, errors) = await StartAsync("Cheats", "party");
+        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await dm.GetByTestId("book-draft-tab-cheats").ClickAsync();
+        Assert.Equal(0, await dm.GetByTestId("book-cheat-secret").CountAsync());
+        await dm.GetByTestId("book-cheat-scrap").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-cheat-scrap")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Assertions.Expect(dm.GetByTestId("book-cheats-markup")).ToContainTextAsync("{{note,scrap");
+        var example = dm.FrameLocator("[data-testid=book-cheats-example]");
+        await Assertions.Expect(example.Locator(".block.note.scrap")).ToBeInViewportAsync();
+
+        // The selected words go into the block.
+        await dm.Locator(".cm-content").ClickAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+End");
+        await dm.Keyboard.TypeAsync("\n\nPUBLIC_WRITTEN");
+        await dm.Keyboard.PressAsync("Shift+Home");
+        await dm.GetByTestId("book-cheats-insert").ClickAsync();
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".block.note.scrap")).ToHaveTextAsync("PUBLIC_WRITTEN");
+        await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved", new() { Timeout = 15_000 });
+
+        // A picture's shape is a variant of it.
+        await dm.GetByTestId("book-cheat-portrait").ClickAsync();
+        await dm.GetByTestId("book-cheat-word-oval").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-cheats-markup")).ToContainTextAsync("{{portrait,oval");
+        await Assertions.Expect(example.Locator(".block.portrait.oval")).ToBeInViewportAsync();
+
+        // Insert is for a chapter's text. Another theme has no note of this kind.
+        await dm.GetByTestId("book-draft-css").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-cheats-insert")).ToBeDisabledAsync();
+        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
+        await Assertions.Expect(dm.GetByTestId("book-cheat-scrap")).ToHaveCountAsync(0);
+        await Assertions.Expect(dm.GetByTestId("book-cheat-portrait")).ToBeVisibleAsync();
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task TheOutlineShowsTheHeadingsOfTheLiveText_AndTakesArrowKeys_AndTheGmAddsRenamesMovesAndDeletesAChapter()
     {

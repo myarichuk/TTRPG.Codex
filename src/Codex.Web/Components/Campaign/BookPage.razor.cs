@@ -998,6 +998,9 @@ public partial class BookPage : IAsyncDisposable
     {
         string T(string key) => L[key];
         var slots = await Drafts.SlotsAsync(Access, edition, language);
+        // The same list as the cheat sheet's, so a theme's own blocks are offered in that theme only.
+        var blocks = BookSnippet.For(BookDraftThemes.Find(view!.Theme), edition == "dm").Select(s => s.Block).OfType<(string Name, IReadOnlyList<string> Words)>()
+            .GroupBy(b => b.Name).ToDictionary(g => g.Key, g => g.SelectMany(b => b.Words).Distinct().ToList());
         return new
         {
             on = assistOn,
@@ -1005,8 +1008,9 @@ public partial class BookPage : IAsyncDisposable
             slots = slots.Select(s => new { key = s.Key, kind = s.Kind, label = s.Label }),
             help = new
             {
-                blocks = new[] { "note", "descriptive", "secret", "monster", "portrait", "place", "spot", "wide", "quote", "page-border" }.ToDictionary(b => b, b => T("Campaign.Book.Draft.Help.Block." + b)),
-                frames = new[] { "torn", "oval", "round", "frame", "scrap", "vine", "star", "fern", "dungeon", "none" }.ToDictionary(f => f, f => T("Campaign.Book.Draft.Help.Frame." + f)),
+                blocks = blocks.Keys.ToDictionary(b => b, b => T("Campaign.Book.Draft.Help.Block." + b)),
+                words = blocks,
+                frames = blocks.Values.SelectMany(w => w).Distinct().ToDictionary(f => f, f => T("Campaign.Book.Draft.Help.Frame." + f)),
                 breaks = new[] { "page", "column" }.ToDictionary(b => b, b => T("Campaign.Book.Draft.Help.Break." + b)),
                 slot = T("Campaign.Book.Draft.Help.Slot"),
                 entry = T("Campaign.Book.Draft.Help.Entry"),
@@ -1166,7 +1170,8 @@ public partial class BookPage : IAsyncDisposable
     [
         ("ai", "sparkles", L["Campaign.Book.Draft.Ai.Title"]),
         ("art", "image", L["Campaign.Book.Tab.Art"]),
-        ("problems", "alert-triangle", L["Campaign.Book.Draft.Problems"])
+        ("problems", "alert-triangle", L["Campaign.Book.Draft.Problems"]),
+        ("cheats", "book-open", L["Campaign.Book.Cheats.Title"])
     ];
 
     /// <summary>What the Problems tab lists: blocks too tall and breaks not placed (Fit pages), pages printed cut off, web addresses not fetched, and

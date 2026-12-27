@@ -65,6 +65,7 @@ export async function open(host, frame, book, dotnet, labels) {
   editors.set(id, state);
   state.id = id;
   state.dm = !!book.assist?.dm;
+  state.shell = book.shell;
 
   const language = new Compartment();
   const locked = new Compartment();
@@ -800,63 +801,77 @@ function pageStatus(state) {
   out.textContent = (state.labels.pageOf || 'Page {0} of {1}').replace('{0}', String(at + 1)).replace('{1}', String(dom.pages.length));
 }
 
-// What a snippet writes. A block wraps the selection (or a line of placeholder text); a break is a line of its own. Written as the draft's own
-// Markdown, with no address in it (the renderer's cleaner would drop one).
-const BLOCKS = { note: ['{{note', '##### {title}\n', '}}'], aloud: ['{{descriptive', '', '}}'], secret: ['{{secret', '', '}}'], wide: ['{{wide', '', '}}'],
-  stat: ['{{monster,frame', '## {name}\n*{type}*\n___\n**{label}** {value}\n', '}}'], picture: ['{{portrait,torn'] };
-
 /**
- * Puts a snippet in at the cursor, or around the selection, as one edit (it saves and undoes like typing). `kind`: note, aloud, secret, stat, table,
- * picture, wide, column, page. False when the editor does not take one (a stylesheet, a locked editor).
+ * Puts a snippet in at the cursor, on lines of its own, as one edit (it saves and undoes like typing). `markup` is a BookSnippet's: `{title}` and the
+ * like become the placeholder words, and what is selected takes the place of `{text}`, or of a picture's `{caption}`. A snippet with neither goes in
+ * after the selection. False when the editor does not take one (a stylesheet, a locked editor).
  */
-export function snippet(id, kind) {
+export function snippet(id, markup) {
   const state = editors.get(id);
   if (!state || state.mode !== 'md' || state.review || state.view.state.readOnly) return false;
-  // The party edition has no secret block; the bar does not offer one, and the editor refuses one.
-  if (kind === 'secret' && !state.dm) return false;
+  // The party edition has no secret block; nothing there offers one, and the editor refuses one.
+  if (markup.startsWith('{{secret') && !state.dm) return false;
   const words = state.labels.snippet || {};
-  const fill = t => t.replace(/\{(\w+)\}/g, (_, k) => words[k] ?? k);
   const view = state.view;
   const range = view.state.selection.main;
-  const doc = view.state.doc;
-  const line = doc.lineAt(range.from);
-  const lead = range.from === line.from ? '' : '\n';
-  let insert, anchor;
-  if (kind === 'page' || kind === 'column') {
-    // A break is a line of its own, and never wraps what is selected.
-    const at = range.to;
-    const after = doc.lineAt(at);
-    const text = (at === after.from && after.from === range.from ? '' : '\n') + '\\' + kind + '\n';
-    view.dispatch({ changes: { from: at, insert: text }, selection: { anchor: at + text.length }, userEvent: 'input.snippet', scrollIntoView: true });
-    view.focus();
-    return true;
-  }
-  if (kind === 'table') {
-    insert = lead + fill('| {heading} | {heading} |\n|:--|:--|\n| {cell} | {cell} |\n');
-    view.dispatch({ changes: { from: range.from, to: range.to, insert }, selection: { anchor: range.from + insert.length }, userEvent: 'input.snippet', scrollIntoView: true });
-    view.focus();
-    return true;
-  }
-  const spec = BLOCKS[kind];
-  if (!spec) return false;
-  const [open, mid, close] = spec;
-  const picked = view.state.sliceDoc(range.from, range.to);
-  if (kind === 'picture') {
-    // The picture's key is the editor's to suggest (after "art:"), so the slot is chosen from this edition's own.
-    const text = lead + open + '\n![' + (picked || fill('{caption}')) + '](art:)\n}}\n';
-    const caret = range.from + lead.length + (open + '\n![' + (picked || fill('{caption}')) + '](art:').length;
-    view.dispatch({ changes: { from: range.from, to: range.to, insert: text }, selection: { anchor: caret }, userEvent: 'input.snippet', scrollIntoView: true });
-    view.focus();
-    if (state.assistOn) startCompletion(view);
-    return true;
-  }
-  const body = picked || (kind === 'stat' ? '' : fill('{text}'));
-  insert = lead + open + '\n' + fill(mid) + body + '\n' + close + '\n';
-  const start = range.from + lead.length + open.length + 1 + fill(mid).length;
-  view.dispatch({ changes: { from: range.from, to: range.to, insert }, selection: picked ? { anchor: range.from + insert.length } : { anchor: start, head: start + body.length },
-    userEvent: 'input.snippet', scrollIntoView: true });
+  const own = markup.includes('{text}') ? 'text' : markup.includes('{caption}') ? 'caption' : null;
+  const from = own ? range.from : range.to;
+  const line = view.state.doc.lineAt(from);
+  const lead = from === line.from ? '' : '\n';
+  const picked = own ? view.state.sliceDoc(range.from, range.to) : '';
+  const body = picked || (own && words[own]) || '';
+  const [head, tail = ''] = (own ? markup.split(`{${own}}`) : [markup]).map(t => t.replace(/\{(\w+)\}/g, (_, k) => words[k] ?? k));
+  const insert = lead + head + body + tail + '\n';
+  const start = from + lead.length + head.length;
+  // The picture's key is the editor's to suggest (after "art:"), so the slot is chosen from this edition's own.
+  const art = insert.indexOf('(art:)');
+  view.dispatch({ changes: { from, to: range.to, insert }, userEvent: 'input.snippet', scrollIntoView: true,
+    selection: art >= 0 ? { anchor: from + art + 5 } : own && !picked ? { anchor: start, head: start + body.length } : { anchor: from + insert.length } });
   view.focus();
+  if (art >= 0 && state.assistOn) startCompletion(view);
   return true;
+}
+
+/**
+ * The cheat sheet's example (docs/BOOK_EXPORT.md 66): `markdown` drawn in `frame` with this draft's theme and the GM's stylesheet, close up on the
+ * block, or the upper half of the page. A picture is the first this edition has, or the empty box a place without one shows.
+ */
+export async function example(id, frame, markdown, page) {
+  const state = editors.get(id);
+  if (!state) return;
+  const turn = frame.dataset.turn = String(Number(frame.dataset.turn || 0) + 1);
+  if (frame.dataset.editor !== id || !frame.contentDocument?.getElementById('brew')) {
+    if (!await loadShell(frame, state.shell)) return;
+    frame.dataset.editor = id;
+  }
+  if (frame.dataset.turn !== turn) return;
+  const doc = frame.contentDocument, root = doc.getElementById('brew');
+  const css = doc.getElementById('gm-css'), now = state.frame.contentDocument?.getElementById('gm-css');
+  if (css && now && css.textContent !== now.textContent) css.textContent = now.textContent;
+  const picture = Object.keys(state.art)[0];
+  await layout(doc, root, picture ? markdown.replace('(art:)', `(art:${picture})`) : markdown, state.art, shapes);
+  if (frame.dataset.turn !== turn) return;
+  const watched = fits.has(frame);
+  fits.set(frame, () => closeUp(frame, root, page));
+  fits.get(frame)();
+  if (!watched) new ResizeObserver(() => fits.get(frame)()).observe(frame);
+}
+// How each example's frame is fitted now; it is again when the panel is made taller.
+const fits = new WeakMap();
+
+function closeUp(frame, root, page) {
+  const doc = frame.contentDocument;
+  const sheet = root.querySelector('.page');
+  const el = page ? sheet : [...(sheet?.querySelectorAll('.columnWrapper > *') ?? [])].find(e => e.offsetHeight);
+  if (!el || !frame.clientWidth) return;
+  doc.documentElement.style.overflow = 'hidden';
+  root.style.transform = 'none';
+  const at = root.getBoundingClientRect(), box = el.getBoundingClientRect();
+  const margin = page ? 8 : 20;
+  const height = page ? box.height / 2 : box.height;
+  const scale = Math.min(1.15, (frame.clientWidth - 2 * margin) / box.width, (frame.clientHeight - 2 * margin) / height);
+  root.style.transformOrigin = '0 0';
+  root.style.transform = `translate(${(frame.clientWidth - box.width * scale) / 2 - at.left - (box.left - at.left) * scale}px, ${(frame.clientHeight - height * scale) / 2 - at.top - (box.top - at.top) * scale}px) scale(${scale})`;
 }
 
 /**

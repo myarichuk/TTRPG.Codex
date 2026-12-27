@@ -387,6 +387,13 @@ async function captureLanguage(browser, lang) {
     await settle(dm, 1000);
     await shoot(dm, lang, 'book-art');
 
+    // The cheat sheet, on the note the theme adds.
+    await dm.getByTestId('book-draft-tab-cheats').click();
+    await dm.getByTestId('book-cheat-scrap').click();
+    await dm.frameLocator('[data-testid=book-cheats-example]').locator('.scrap').waitFor();
+    await settle(dm, 1000);
+    await shoot(dm, lang, 'book-cheats');
+
     // What seems too short, in the GM's edition; the panel goes back to the tab the shots after it were taken with.
     await dm.setViewportSize({ width: 1100, height: 900 });
     await dm.goto(`/campaigns/${campaignId}/book/gm/overview`); await interactive(dm);

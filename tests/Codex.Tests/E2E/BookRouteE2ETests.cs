@@ -1437,6 +1437,9 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         await dm.Keyboard.PressAsync("ArrowRight");
         await Assertions.Expect(dm.GetByTestId("book-draft-tab-problems")).ToHaveAttributeAsync("aria-selected", "true");
         await Assertions.Expect(dm.GetByTestId("book-draft-fit-report")).ToBeVisibleAsync();
+        await dm.Keyboard.PressAsync("ArrowRight");
+        await Assertions.Expect(dm.GetByTestId("book-cheats")).ToBeVisibleAsync();
+        await dm.Keyboard.PressAsync("ArrowLeft");
 
         // Opened again after the page is loaded again, the editor is as it was left: the layout is kept in this browser.
         await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");

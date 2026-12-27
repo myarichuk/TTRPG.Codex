@@ -104,24 +104,46 @@ public partial class BookPage
 
     // ---- Snippets ----
 
-    /// <summary>The snippets the bar offers, in order: the kind the script takes, an icon, and the words on the button. Secret is the GM edition's only.</summary>
+    /// <summary>The snippets the bar offers, in order: the <see cref="BookSnippet"/> each writes, an icon, and the words on the button. Secret is the GM edition's only.</summary>
     internal (string Kind, string Icon, string Label)[] Snippets =>
     [
         ("note", "sticky-note", L["Campaign.Book.Snippet.Note"]),
-        ("aloud", "message-square-quote", L["Campaign.Book.Snippet.Aloud"]),
+        ("descriptive", "message-square-quote", L["Campaign.Book.Snippet.Aloud"]),
         .. edition == "dm" ? new[] { ("secret", "eye-off", L["Campaign.Book.Snippet.Secret"].ToString()) } : [],
-        ("stat", "swords", L["Campaign.Book.Snippet.Stat"]),
+        ("monster", "swords", L["Campaign.Book.Snippet.Stat"]),
         ("table", "table", L["Campaign.Book.Snippet.Table"]),
-        ("picture", "image", L["Campaign.Book.Snippet.Picture"]),
+        ("portrait", "image", L["Campaign.Book.Snippet.Picture"]),
         ("wide", "move-horizontal", L["Campaign.Book.Snippet.Wide"]),
         ("column", "columns-2", L["Campaign.Book.Snippet.Column"]),
         ("page", "file-plus", L["Campaign.Book.Snippet.Page"])
     ];
 
-    internal async Task SnippetAsync(string kind)
+    internal Task SnippetAsync(string id) => WriteAsync(BookSnippet.Common.First(s => s.Id == id), null);
+
+    /// <summary>Whether the open editor takes a snippet now: a chapter's text, with nothing under way.</summary>
+    internal bool CanWrite => module != null && editorId != null && !AiBusy && !working && sourceTab == "text" && state != SaveState.Conflict;
+
+    /// <summary>Writes a snippet at the cursor, or around the selection (docs/BOOK_EXPORT.md 52, 66).</summary>
+    internal async Task WriteAsync(BookSnippet snippet, string? word)
     {
-        if (module == null || editorId == null || AiBusy || working || sourceTab != "text" || state == SaveState.Conflict) return;
-        await module.InvokeVoidAsync("snippet", editorId, kind);
+        if (CanWrite) await module!.InvokeVoidAsync("snippet", editorId, snippet.Template(word));
+    }
+
+    /// <summary>The cheat sheet's example: the snippet drawn in <paramref name="frame"/> as this draft's theme draws it.</summary>
+    internal async Task ExampleAsync(Microsoft.AspNetCore.Components.ElementReference frame, BookSnippet snippet, string? word)
+    {
+        if (module == null || editorId == null) return;
+        try
+        {
+            await module.InvokeVoidAsync("example", editorId, frame, snippet.Sample(word, SnippetWords(), language), snippet.Page);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "Drawing a cheat sheet example failed");
+        }
     }
 
     /// <summary>The words a snippet puts in as placeholders, in the GM's language.</summary>

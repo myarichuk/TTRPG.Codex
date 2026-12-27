@@ -1245,6 +1245,28 @@
   <data name="Campaign.Book.Draft.Leak.Hint" xml:space="preserve"><value>Это только предупреждение: книгу можно скачать и так.</value></data>
   <data name="Campaign.Book.Draft.Leak.Anyway" xml:space="preserve"><value>Всё равно скачать</value></data>
   <data name="Campaign.Book.Draft.Ai.PickChapter" xml:space="preserve"><value>Выберите главу, чтобы спросить ИИ о ней; таблица стилей не отправляется.</value></data>
+  <data name="Campaign.Book.Cheats.Title" xml:space="preserve"><value>Шпаргалка</value></data>
+  <data name="Campaign.Book.Cheats.Theme" xml:space="preserve"><value>Добавляет «{0}»</value></data>
+  <data name="Campaign.Book.Cheats.Common" xml:space="preserve"><value>В любой теме</value></data>
+  <data name="Campaign.Book.Cheats.Words" xml:space="preserve"><value>Вариант</value></data>
+  <data name="Campaign.Book.Cheats.Markup" xml:space="preserve"><value>Разметка</value></data>
+  <data name="Campaign.Book.Cheats.Insert" xml:space="preserve"><value>Вставить</value></data>
+  <data name="Campaign.Book.Cheats.Example" xml:space="preserve"><value>Пример на странице: {0}</value></data>
+  <data name="Campaign.Book.Cheats.TextOnly" xml:space="preserve"><value>Вставка работает в тексте главы: откройте вкладку «Текст».</value></data>
+  <data name="Campaign.Book.Cheats.Name.note" xml:space="preserve"><value>Заметка</value></data>
+  <data name="Campaign.Book.Cheats.Name.descriptive" xml:space="preserve"><value>Читать вслух</value></data>
+  <data name="Campaign.Book.Cheats.Name.secret" xml:space="preserve"><value>Секрет</value></data>
+  <data name="Campaign.Book.Cheats.Name.monster" xml:space="preserve"><value>Блок характеристик</value></data>
+  <data name="Campaign.Book.Cheats.Name.quote" xml:space="preserve"><value>Цитата</value></data>
+  <data name="Campaign.Book.Cheats.Name.table" xml:space="preserve"><value>Таблица</value></data>
+  <data name="Campaign.Book.Cheats.Name.wide" xml:space="preserve"><value>На обе колонки</value></data>
+  <data name="Campaign.Book.Cheats.Name.portrait" xml:space="preserve"><value>Портрет</value></data>
+  <data name="Campaign.Book.Cheats.Name.place" xml:space="preserve"><value>Картинка места</value></data>
+  <data name="Campaign.Book.Cheats.Name.spot" xml:space="preserve"><value>Маленькая картинка</value></data>
+  <data name="Campaign.Book.Cheats.Name.column" xml:space="preserve"><value>Разрыв колонки</value></data>
+  <data name="Campaign.Book.Cheats.Name.page" xml:space="preserve"><value>Разрыв страницы</value></data>
+  <data name="Campaign.Book.Cheats.Name.scrap" xml:space="preserve"><value>Записка от руки</value></data>
+  <data name="Campaign.Book.Cheats.Name.page-border" xml:space="preserve"><value>Рамка страниц</value></data>
   <data name="Campaign.Book.Tab.Art" xml:space="preserve"><value>Картинки</value></data>
   <data name="Campaign.Book.Draft.Ai.InPane" xml:space="preserve"><value>Запрос к ИИ открыт над главой: отправьте или отмените его либо закончите проверку там.</value></data>
   <data name="Campaign.Book.Draft.Ai.Parts" xml:space="preserve"><value>По записям: {0} запросов — один на начало главы и по одному на каждую запись.</value></data>
@@ -1303,11 +1325,11 @@
   <data name="Campaign.Book.Snippet.Column" xml:space="preserve"><value>Разрыв колонки</value></data>
   <data name="Campaign.Book.Snippet.Page" xml:space="preserve"><value>Разрыв страницы</value></data>
   <data name="Campaign.Book.Snippet.Hint.note" xml:space="preserve"><value>Заметка в рамке с заголовком вокруг выделенного.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.aloud" xml:space="preserve"><value>Текст для чтения вслух вокруг выделенного.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.descriptive" xml:space="preserve"><value>Текст для чтения вслух вокруг выделенного.</value></data>
   <data name="Campaign.Book.Snippet.Hint.secret" xml:space="preserve"><value>Секрет мастера: печатается только в издании мастера.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.stat" xml:space="preserve"><value>Блок характеристик в рамке для заполнения.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.monster" xml:space="preserve"><value>Блок характеристик в рамке для заполнения.</value></data>
   <data name="Campaign.Book.Snippet.Hint.table" xml:space="preserve"><value>Небольшая таблица.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.picture" xml:space="preserve"><value>Блок с портретом; затем выберите одну из картинок этого издания.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.portrait" xml:space="preserve"><value>Блок с портретом; затем выберите одну из картинок этого издания.</value></data>
   <data name="Campaign.Book.Snippet.Hint.wide" xml:space="preserve"><value>Идёт через обе колонки.</value></data>
   <data name="Campaign.Book.Snippet.Hint.column" xml:space="preserve"><value>Начинает следующую колонку.</value></data>
   <data name="Campaign.Book.Snippet.Hint.page" xml:space="preserve"><value>Начинает новую страницу.</value></data>
