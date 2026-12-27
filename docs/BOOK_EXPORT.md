@@ -3383,7 +3383,7 @@ choice, the same day); a book made before keeps the theme stored with it.
   `{{page-border,NAME}}` above or under the title, which lasts to the chapter's end. It is told before the pages are fitted, because an opening page has more room at its head, and
   again after chapters have been put on shared pages. Any theme may use these; the others ignore them.
 - **The cheat sheet** (`BookCheatSheet`). A book in this theme opens with an HTML comment, in the book's language: what the theme adds (the borders and the
-  note, from `BookTheme.Additions` in its definition), then the boxes, picture shapes and breaks every theme prints (the user's idea: what a GM can write
+  note, from `BookTheme.Additions` in its definition; the tab in 66 shows the same, drawn), then the boxes, picture shapes and breaks every theme prints (the user's idea: what a GM can write
   should be where they write). A theme that declares no additions gets no comment. It never prints. It is put in when the
   draft is made, and comes and goes when the theme is changed; the generator knows nothing of it. `BookDraftText.Content` leaves it out, so deleting it
   or writing in it makes no chapter "edited", and a chapter that follows the campaign keeps whatever sheet it has, or none. A sheet the GM wrote in
@@ -3407,3 +3407,25 @@ Hebrew title come from the text face. Small capitals are drawn from
 capitals: most readers copy them as written, some as capitals.
 
 **Tests.** `BookDraftPdfTests.Folio_…`, and the tests every theme goes through (`EveryBlock_…`, `ADropCap_…`, `AHebrewPage_…`, font coverage).
+
+## 66. The Cheat sheet tab (2026-12-27)
+
+The user asked for the cheat sheet to be a feature of its own, defined with the theme, with small examples. What a GM can write is now one list of
+`BookSnippet` (Core): `Common` holds the blocks and breaks every theme prints, and a theme lists its own in `BookTheme.Snippets` (Folio: the page
+border and the handwritten note). The tab, the snippet buttons over the text, and the suggestions after `{{` all read it, so a theme's block is
+offered in that theme only. Its words are strings: `Campaign.Book.Cheats.Name.<id>`, and the help the suggestions already had.
+
+- **The tab** (`BookCheats.razor`, last in the dock). The theme's own blocks first; the one picked with its help, its variants, its markup and Insert.
+  The example is drawn by the same renderer in a frame with this draft's theme and the GM's own stylesheet (`example` in `editor.js`), close up on the
+  block, or the upper half of the page for a border and for a block across both columns (`Page`). It has sentences of the sample book in place of the
+  placeholder words, and the first picture this edition has. One frame is reused: it is loaded again only when the editor is (another theme, another
+  edition). A break has nothing to draw.
+- **Insert** and the snippet buttons are one function (`snippet`), which now takes the markup. A selection takes the place of `{text}`, or of a picture's
+  `{caption}`; a snippet with neither goes in after the selection and keeps it. It works in a chapter's text only. The editor refuses a secret in the
+  party edition, whose list has none.
+- **To add a block to a theme:** an entry in its `Snippets`, a name and a help text in the three languages, and its line in `Additions` for the comment.
+  `BookSnippetTests` holds the three together.
+
+**Fixed on the way**, because the examples showed them. In Folio a `torn` picture had straight edges. In Folio and Ashen Vellum a `round` picture of a
+place was an oval; now it is a circle, and the oval and round frames lose a theme's painted edge in every theme (46). The suggestions' list
+had pale letters on white in the dark look.

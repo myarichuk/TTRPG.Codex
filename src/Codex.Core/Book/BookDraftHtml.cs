@@ -125,6 +125,14 @@ public static class BookDraftThemes
         ],
         _ => FolioSheet)
     {
+        Snippets =
+        [
+            new("page-border", "{{page-border,{word}}}")
+            {
+                Words = ["vine", "star", "fern", "dungeon", "none"], Page = true, Example = "{{page-border,{word}}}\n\n{{chapter,#ch-example\n# {title}\n}}\n\n{prose}\n\n{prose}"
+            },
+            new("scrap", "{{note,scrap\n{text}\n}}")
+        ],
         Additions = new Dictionary<string, string>
         {
             ["en"] = """
@@ -263,8 +271,9 @@ public static class BookDraftThemes
             .page .block.small-print { display: block; width: auto; font-size: 6.8pt; line-height: 1.3; }
             .page .block.small-print p { margin: 0 0 1.5mm; text-indent: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }
             /* Picture frames (46), in every theme: a class on a picture's block. Shape only, so a theme's colours and borders stay its own. */
-            .page .block:is(.oval, .round) :is(img, .art-missing) { border-radius: 50%; }
+            .page .block:is(.oval, .round) :is(img, .art-missing) { border-radius: 50%; -webkit-mask: none; mask: none; }
             .page .block.round :is(img, .art-missing) { aspect-ratio: 1; object-fit: cover; }
+            .page .block.place.round :is(img, .art-missing) { display: block; width: 4.7cm; height: 4.7cm; margin-inline: auto; }
             /* No soft (gradient) frame: Chrome prints it as a soft mask that macOS's PDF viewer draws wrong (46). */
             .page .block.torn img { -webkit-mask: {{TornA}} 0 0 / 100% 100% no-repeat; mask: {{TornA}} 0 0 / 100% 100% no-repeat; }
             .page .block.torn:nth-child(2n of .torn) img { -webkit-mask: {{TornB}} 0 0 / 100% 100% no-repeat; mask: {{TornB}} 0 0 / 100% 100% no-repeat; }

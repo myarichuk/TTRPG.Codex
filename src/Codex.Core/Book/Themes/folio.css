@@ -352,8 +352,6 @@
 	-webkit-mask : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
 	mask         : url({{tile:folio-wash-wide.webp}}) 0 0 / 100% 100% no-repeat;
 }
-/* The frames a picture's block can name (46) are plain shapes. */
-.page .block:is(.oval, .round, .torn) :is(img, .art-missing) { -webkit-mask : none; mask : none; }
 .page :is(.portrait, .place, .spot, .chapter-art, .cover-art) p { margin : 0; }
 .page .artist { font-family : 'Alegreya Sans', sans-serif; color : var(--fo-soft); }
 

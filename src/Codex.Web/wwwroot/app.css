@@ -3300,6 +3300,9 @@ body.book-splitting .book-draft-frame { pointer-events: none; }
 .book-draft-codebox .cm-foldPlaceholder { background: var(--surface-3); border-color: var(--border); color: var(--text-2); }
 .book-draft-codebox .tok-heading, .book-draft-codebox .cm-header { color: var(--accent); }
 .book-draft-codebox .cm-matchingBracket { background: var(--accent-soft); }
+/* The suggestions: CodeMirror's own colours are for a light page. */
+.book-draft-codebox .cm-editor .cm-tooltip { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.book-draft-codebox .cm-editor .cm-tooltip.cm-tooltip-autocomplete ul li[aria-selected] { background: var(--surface-3); color: var(--accent); }
 .book-draft-review-code .cm-deletedChunk del, .book-draft-review-code .cm-deletedText { text-decoration: line-through; }
 .book-draft-review-code .cm-chunkButtons button { font-size: .8rem; padding: 0 .4rem; margin-inline-end: .25rem; }
 .book-draft-notice { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 .4rem; padding: .5rem .75rem; border: 1px solid var(--border); border-inline-start: 3px solid var(--danger, #8a1c1c); border-radius: 4px; background: var(--danger-soft, #fbf0f0); }
@@ -3324,6 +3327,28 @@ body.book-splitting.rows { cursor: row-resize; }
     .book-art-region { display: grid; grid-template-columns: 22rem minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; column-gap: var(--space-11); align-items: start; }
     .book-art-region > * { grid-column: 1; }
     .book-art-region > ul { grid-column: 2; grid-row: 1 / span 5; }
+}
+/* The cheat sheet: what there is to write, and the one picked beside it, drawn by the theme. */
+.book-draft-panel-body:has(> .book-cheats) { flex: 1; min-height: 0; }
+.book-cheats { container: book-cheats / inline-size; display: flex; gap: .75rem; height: 100%; }
+.book-cheats-list { flex: 0 0 12rem; overflow: auto; }
+.book-cheats-heading { padding: .3rem .5rem .1rem; font-size: .75rem; color: var(--text-3); }
+.book-cheat { display: block; width: 100%; padding: .25rem .5rem; text-align: start; font-size: .85rem; color: var(--text); background: none; border: 0; border-radius: 4px; }
+.book-cheat:hover { background: var(--surface-2); }
+.book-cheat[aria-pressed="true"], .book-cheat-word[aria-pressed="true"] { background: var(--surface-3); font-weight: 600; }
+.book-cheats-one { flex: 1; min-width: 0; display: flex; gap: .75rem; }
+.book-cheats-words { flex: 1 1 0; min-width: 0; overflow: auto; }
+.book-cheats-words h3 { margin: 0 0 .15rem; font-size: 1rem; }
+.book-cheats-words p { margin: 0 0 .4rem; }
+.book-cheats-options { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .4rem; }
+.book-cheat-word { padding: .1rem .5rem; font-size: .8rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.book-cheats-markup { margin: 0 0 .5rem; padding: .4rem .6rem; font-size: .8rem; white-space: pre-wrap; color: var(--text); background: var(--surface-2); border: 1px solid var(--rule); border-radius: 4px; }
+.book-cheats-example { flex: 1.2 1 0; min-width: 0; height: 100%; border: 0; border-radius: 4px; background: #5b5b5b; }
+@container book-cheats (max-width: 40rem) {
+    .book-cheats-list { flex-basis: 8.5rem; }
+    .book-cheats-one { flex-direction: column-reverse; justify-content: flex-end; overflow: auto; }
+    .book-cheats-words { flex: none; overflow: visible; }
+    .book-cheats-example { flex: none; height: 10rem; }
 }
 .book-draft-panel-tabs { display: flex; align-items: center; gap: .25rem; padding: 0 .5rem; background: var(--surface-2); }
 .book-draft-panel-body { position: relative; overflow: auto; padding: .5rem .75rem; font-size: .875rem; }

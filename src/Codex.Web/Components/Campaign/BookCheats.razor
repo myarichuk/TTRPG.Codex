@@ -1,0 +1,83 @@
+@inherits BookPart
+@using Codex.Core.Book
+
+@* The cheat sheet (docs/BOOK_EXPORT.md 66): what can be written in this theme, one at a time: drawn as the theme draws it, its markup, and Insert. *@
+<div class="book-cheats" data-testid="book-cheats">
+    <div class="book-cheats-list" role="group" aria-label="@L["Campaign.Book.Cheats.Title"]">
+        @foreach (var (heading, snippets) in Groups)
+        {
+            <div class="book-cheats-heading">@heading</div>
+            @foreach (var snippet in snippets)
+            {
+                <button type="button" class="book-cheat" aria-pressed="@(snippet.Id == Shown.Id ? "true" : "false")" @onclick="() => Pick(snippet)" data-testid="@("book-cheat-" + snippet.Id)">@Name(snippet)</button>
+            }
+        }
+    </div>
+    <section class="book-cheats-one" aria-labelledby="book-cheats-name">
+        <div class="book-cheats-words">
+            <h3 id="book-cheats-name">@Name(Shown)</h3>
+            <p>@L[HelpKey(Shown)]</p>
+            @if (Shown.Words.Count > 0)
+            {
+                <div class="book-cheats-options" role="group" aria-label="@L["Campaign.Book.Cheats.Words"]">
+                    @foreach (var option in Shown.Words)
+                    {
+                        <button type="button" class="book-cheat-word" aria-pressed="@(option == Word ? "true" : "false")" title="@L["Campaign.Book.Draft.Help.Frame." + option]" @onclick="() => word = option" data-testid="@("book-cheat-word-" + option)"><span dir="ltr">@option</span></button>
+                    }
+                </div>
+            }
+            <pre class="book-cheats-markup" dir="ltr" tabindex="0" aria-label="@L["Campaign.Book.Cheats.Markup"]" data-testid="book-cheats-markup">@Shown.Fill(Word, P.SnippetWords())</pre>
+            <CodexButton Small="true" OnClick="() => P.WriteAsync(Shown, Word)" Disabled="@(!P.CanWrite)" data-testid="book-cheats-insert">
+                <LucideIcon IconName="plus" Size="14" /> @L["Campaign.Book.Cheats.Insert"]
+            </CodexButton>
+            @if (P.sourceTab != "text")
+            {
+                <div class="small-muted">@L["Campaign.Book.Cheats.TextOnly"]</div>
+            }
+        </div>
+        <iframe class="book-cheats-example" @ref="example" hidden="@(!Shown.Drawn)" tabindex="-1" sandbox="allow-same-origin" title="@L["Campaign.Book.Cheats.Example", Name(Shown)]" data-testid="book-cheats-example"></iframe>
+    </section>
+</div>
+
+@code {
+    private ElementReference example;
+    private string? picked;
+    private string? word;
+    private (string? Editor, string Id, string? Word) drawn;
+
+    private BookTheme? Theme => view == null ? null : BookDraftThemes.Find(view.Theme);
+
+    private IEnumerable<(string Heading, IReadOnlyList<BookSnippet> Snippets)> Groups
+    {
+        get
+        {
+            if (Theme is { Snippets.Count: > 0 } theme) yield return (L["Campaign.Book.Cheats.Theme", L["Campaign.Book.Draft.Theme." + theme.Id]], theme.Snippets);
+            yield return (L["Campaign.Book.Cheats.Common"], [.. BookSnippet.For(null, edition == "dm")]);
+        }
+    }
+
+    // What was picked may be gone: another theme, or the party edition, which has no secret.
+    private BookSnippet Shown => BookSnippet.For(Theme, edition == "dm") is var all && all.FirstOrDefault(s => s.Id == picked) is { } still ? still : all.First();
+
+    private string? Word => Shown.Words.Contains(word) ? word : Shown.Words.FirstOrDefault();
+
+    private string Name(BookSnippet snippet) => L["Campaign.Book.Cheats.Name." + snippet.Id];
+
+    private static string HelpKey(BookSnippet snippet) => snippet.Id switch
+    {
+        "scrap" => "Campaign.Book.Draft.Help.Frame.scrap",
+        "table" => "Campaign.Book.Snippet.Hint.table",
+        "page" or "column" => "Campaign.Book.Draft.Help.Break." + snippet.Id,
+        var id => "Campaign.Book.Draft.Help.Block." + id
+    };
+
+    private void Pick(BookSnippet snippet) => (picked, word) = (snippet.Id, null);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var now = (P.editorId, Shown.Id, Word);
+        if (!panelOpen || panelTab != "cheats" || P.editorId == null || !Shown.Drawn || now == drawn) return;
+        drawn = now;
+        await P.ExampleAsync(example, Shown, Word);
+    }
+}

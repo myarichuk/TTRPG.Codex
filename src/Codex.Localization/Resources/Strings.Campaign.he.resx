@@ -1245,6 +1245,28 @@
   <data name="Campaign.Book.Draft.Leak.Hint" xml:space="preserve"><value>זו רק אזהרה: אפשר להוריד את הספר גם כך.</value></data>
   <data name="Campaign.Book.Draft.Leak.Anyway" xml:space="preserve"><value>להוריד בכל זאת</value></data>
   <data name="Campaign.Book.Draft.Ai.PickChapter" xml:space="preserve"><value>בחרו פרק כדי לשאול עליו את ה-AI; גיליון הסגנונות לא נשלח.</value></data>
+  <data name="Campaign.Book.Cheats.Title" xml:space="preserve"><value>דף עזר</value></data>
+  <data name="Campaign.Book.Cheats.Theme" xml:space="preserve"><value>מה ש"{0}" מוסיפה</value></data>
+  <data name="Campaign.Book.Cheats.Common" xml:space="preserve"><value>בכל ערכה</value></data>
+  <data name="Campaign.Book.Cheats.Words" xml:space="preserve"><value>וריאציה</value></data>
+  <data name="Campaign.Book.Cheats.Markup" xml:space="preserve"><value>קוד</value></data>
+  <data name="Campaign.Book.Cheats.Insert" xml:space="preserve"><value>הוספה</value></data>
+  <data name="Campaign.Book.Cheats.Example" xml:space="preserve"><value>דוגמה מצוירת: {0}</value></data>
+  <data name="Campaign.Book.Cheats.TextOnly" xml:space="preserve"><value>ההוספה פועלת בטקסט של הפרק: פתחו את הלשונית "טקסט".</value></data>
+  <data name="Campaign.Book.Cheats.Name.note" xml:space="preserve"><value>הערה</value></data>
+  <data name="Campaign.Book.Cheats.Name.descriptive" xml:space="preserve"><value>הקראה</value></data>
+  <data name="Campaign.Book.Cheats.Name.secret" xml:space="preserve"><value>סוד</value></data>
+  <data name="Campaign.Book.Cheats.Name.monster" xml:space="preserve"><value>גיליון נתונים</value></data>
+  <data name="Campaign.Book.Cheats.Name.quote" xml:space="preserve"><value>ציטוט</value></data>
+  <data name="Campaign.Book.Cheats.Name.table" xml:space="preserve"><value>טבלה</value></data>
+  <data name="Campaign.Book.Cheats.Name.wide" xml:space="preserve"><value>לרוחב שני הטורים</value></data>
+  <data name="Campaign.Book.Cheats.Name.portrait" xml:space="preserve"><value>דיוקן</value></data>
+  <data name="Campaign.Book.Cheats.Name.place" xml:space="preserve"><value>תמונה של מקום</value></data>
+  <data name="Campaign.Book.Cheats.Name.spot" xml:space="preserve"><value>תמונה קטנה</value></data>
+  <data name="Campaign.Book.Cheats.Name.column" xml:space="preserve"><value>מעבר טור</value></data>
+  <data name="Campaign.Book.Cheats.Name.page" xml:space="preserve"><value>מעבר עמוד</value></data>
+  <data name="Campaign.Book.Cheats.Name.scrap" xml:space="preserve"><value>פתק בכתב יד</value></data>
+  <data name="Campaign.Book.Cheats.Name.page-border" xml:space="preserve"><value>מסגרת עמוד</value></data>
   <data name="Campaign.Book.Tab.Art" xml:space="preserve"><value>תמונות</value></data>
   <data name="Campaign.Book.Draft.Ai.InPane" xml:space="preserve"><value>הבקשה ל-AI פתוחה מעל הפרק: שלחו או בטלו אותה, או סיימו שם את הבדיקה.</value></data>
   <data name="Campaign.Book.Draft.Ai.Parts" xml:space="preserve"><value>רשומה אחר רשומה: {0} בקשות, אחת לפתיחת הפרק ואחת לכל רשומה.</value></data>
@@ -1303,11 +1325,11 @@
   <data name="Campaign.Book.Snippet.Column" xml:space="preserve"><value>מעבר עמודה</value></data>
   <data name="Campaign.Book.Snippet.Page" xml:space="preserve"><value>מעבר עמוד</value></data>
   <data name="Campaign.Book.Snippet.Hint.note" xml:space="preserve"><value>הערה בתיבה עם כותרת, סביב הטקסט המסומן.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.aloud" xml:space="preserve"><value>טקסט להקראה בקול, סביב הטקסט המסומן.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.descriptive" xml:space="preserve"><value>טקסט להקראה בקול, סביב הטקסט המסומן.</value></data>
   <data name="Campaign.Book.Snippet.Hint.secret" xml:space="preserve"><value>סוד של המנחה, מודפס במהדורת המנחה בלבד.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.stat" xml:space="preserve"><value>גיליון נתונים במסגרת, למילוי.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.monster" xml:space="preserve"><value>גיליון נתונים במסגרת, למילוי.</value></data>
   <data name="Campaign.Book.Snippet.Hint.table" xml:space="preserve"><value>טבלה קטנה.</value></data>
-  <data name="Campaign.Book.Snippet.Hint.picture" xml:space="preserve"><value>תיבת דיוקן; לאחר מכן בחרו אחת מתמונות המהדורה.</value></data>
+  <data name="Campaign.Book.Snippet.Hint.portrait" xml:space="preserve"><value>תיבת דיוקן; לאחר מכן בחרו אחת מתמונות המהדורה.</value></data>
   <data name="Campaign.Book.Snippet.Hint.wide" xml:space="preserve"><value>נפרש על פני שתי העמודות.</value></data>
   <data name="Campaign.Book.Snippet.Hint.column" xml:space="preserve"><value>מתחיל את העמודה הבאה.</value></data>
   <data name="Campaign.Book.Snippet.Hint.page" xml:space="preserve"><value>מתחיל עמוד חדש.</value></data>

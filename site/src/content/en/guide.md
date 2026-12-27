@@ -386,7 +386,7 @@ To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle
 1. Open [[ui:Page.Campaign.Section.Book]], choose the edition and press [[ui:Campaign.Book.Page.Edit]].
 2. The page has three panes: the chapters on the left, the chapter's text in the middle and the printed pages on the right. Fold the chapters or the preview with the small button on their headers when you want more room.
 3. Type in the middle pane. It is Markdown, and the pages on the right follow as you type. Changes are saved on their own: the title says *Saved* when they are.
-4. Under the panes, the dock has three tabs: [[ui:Campaign.Book.Draft.Ai.Title]], [[ui:Campaign.Book.Tab.Art]] and [[ui:Campaign.Book.Draft.Problems]] (what needs your attention).
+4. Under the panes, the dock has four tabs: [[ui:Campaign.Book.Draft.Ai.Title]], [[ui:Campaign.Book.Tab.Art]], [[ui:Campaign.Book.Draft.Problems]] (what needs your attention) and [[ui:Campaign.Book.Cheats.Title]] (what you can write, with [drawn examples](#book-cheats)).
 5. The theme list in the toolbar sets the look: [[ui:Campaign.Book.Draft.Theme.folio]] (what a new book starts in), [[ui:Campaign.Book.Draft.Theme.ashen-vellum]] or [[ui:Campaign.Book.Draft.Theme.plain]]. Under the three dots, **[[ui:Campaign.Book.Theme.Open]]** brings in a Homebrewery theme of your own.
 
 ![The book editor: chapters, the Markdown of the Cast chapter, the printed pages beside it, and the Ask AI bar below.](shot:book-editor)
@@ -394,9 +394,19 @@ To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle
 > [!TIP]
 > The three dots also hold **[[ui:Campaign.Book.Draft.StartOver]]**, which throws away your edits and makes the book again from the campaign. It asks first.
 
+### See what you can write {#book-cheats}
+
+The [[ui:Campaign.Book.Cheats.Title]] tab under the panes lists every block: boxes, stat blocks, tables, picture shapes and breaks. What the book's theme adds comes first.
+
+1. Pick a block. It is drawn beside the list as this theme prints it, with the Markdown that makes it.
+2. Some blocks come in variants, such as `torn`, `oval` and `round` for a picture. Press one to see it.
+3. Put the cursor where the block should go and press **[[ui:Campaign.Book.Cheats.Insert]]**. If you selected some text first, the block goes around it.
+
+![The Cheat sheet tab: the list of blocks, the Markdown of a handwritten note, and the note drawn on the page.](shot:book-cheats)
+
 ### Handwritten notes and page borders {#book-folio}
 
-The [[ui:Campaign.Book.Draft.Theme.folio]] theme has two blocks of its own. Typing `{{` in the chapter's text offers both. A book in this theme also opens with a cheat sheet: a comment at the top of the first page's text that lists what you can write. It never prints, and you can delete it.
+The [[ui:Campaign.Book.Draft.Theme.folio]] theme has two blocks of its own. Typing `{{` in the chapter's text offers both, and the [[[ui:Campaign.Book.Cheats.Title]]](#book-cheats) tab draws them. A book in this theme also opens with a short list of the same: a comment at the top of the first page's text. It never prints, and you can delete it.
 
 - `{{note,scrap` prints a few handwritten words on a scrap of paper. Each note lies at a slight angle of its own. To set the angle yourself, write it: `{{note,scrap,rotate:4deg`.
 - Chapters take turns with three page borders: vines, stars and ferns. `{{page-border,dungeon}}` above or under a chapter's title changes the border from that page to the chapter's end. The names are `vine`, `star`, `fern`, `dungeon` and `none`.

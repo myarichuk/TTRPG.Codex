@@ -4,7 +4,7 @@
 @using Codex.Web.Book
 @using static Codex.Web.Components.Campaign.BookPage
 
-    <section id="book-dock" class="book-draft-panel @(panelOpen ? null : "closed") @(panelTab == "art" || panelTab == "problems" && Thin.Count > 0 ? "tall" : null)" style="@(P.dockHeight > 0 ? $"--book-dock:{P.dockHeight}px" : null)" data-testid="book-draft-dock">
+    <section id="book-dock" class="book-draft-panel @(panelOpen ? null : "closed") @(panelTab is "art" or "cheats" || panelTab == "problems" && Thin.Count > 0 ? "tall" : null)" style="@(P.dockHeight > 0 ? $"--book-dock:{P.dockHeight}px" : null)" data-testid="book-draft-dock">
         @if (panelOpen)
         {
             @* The panel's top edge: drag it, or Up and Down (24 px); a double click puts it back. *@
@@ -248,6 +248,10 @@
             @* The edition's picture slots (docs/BOOK_EXPORT.md 34 to 44): upload, suggest, draw. A picture put in or taken out shows in the preview at once. *@
             <BookArtTray Access="Access" Edition="@edition" Language="@language" Changed="ArtChangedAsync" Shown="@(panelOpen && panelTab == "art")"
                          Reload="P.artStamp" RunChanged="P.ChipsAsync" />
+        </div>
+
+        <div id="book-draft-tabpanel-cheats" role="tabpanel" aria-labelledby="book-draft-tab-cheats" class="book-draft-panel-body" hidden="@(!panelOpen || panelTab != "cheats")">
+            <BookCheats Stamp="Stamp" />
         </div>
     </section>
 
