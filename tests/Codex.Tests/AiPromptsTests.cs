@@ -57,6 +57,7 @@ public class AiPromptsTests
         Assert.Contains("Ask this once", prompt);
         Assert.Contains("needs no such questions", prompt);
         Assert.Contains("nor a slight variation of one", prompt);
+        Assert.Contains("name a published character, place or story, use it by its name", prompt); // the GM's own table: what they ask for is not refused
     }
 
     [Fact]
@@ -72,7 +73,7 @@ public class AiPromptsTests
         while (shared < Math.Min(one.Length, other.Length) && one[shared] == other[shared]) shared++;
 
         // Everything up to the instructions' last sentence is common; what differs is after it.
-        var last = one.IndexOf("Invent original names", StringComparison.Ordinal);
+        var last = one.IndexOf("Do not fall back on the names", StringComparison.Ordinal);
         Assert.True(last > 5_000, "the instructions are the bulk of the prompt");
         Assert.True(shared > last, $"the prompts part at {shared}, inside the instructions that end at {last}");
         foreach (var particular in new[] { "Fifth Edition", "Salt and Ash", "Outline of a place", "Homebrew types", "generic monster" })

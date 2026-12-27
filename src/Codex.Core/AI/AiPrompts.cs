@@ -256,7 +256,7 @@ public static class AiPrompts
     /// </summary>
     public static string WithSetting(string campaignContext, Codex.Plugin.Abstractions.SystemSetting? setting) =>
         SettingBrief(setting) is { } brief
-            ? $"{campaignContext}\nThe game's assumed setting, in general terms (where the campaign says otherwise, the campaign wins; invent names of your own, never those of a published setting): {brief}"
+            ? $"{campaignContext}\nThe game's assumed setting, in general terms (where the campaign says otherwise, the campaign wins; invent names of your own, and use those of a published setting only where the campaign or the game master does): {brief}"
             : $"{campaignContext}\n{NoSetting}";
 
     /// <summary>What a prompt says of a system with no <c>setting:</c>. Told nothing, a model takes any game for medieval fantasy.</summary>
@@ -691,7 +691,9 @@ public static class AiPrompts
             "Give every entry a \"pitch\" too: one or two plain sentences saying what it is, for lists and the review card. " +
             PlaceOutline + PersonOutline + FactionOutline + QuestOutline +
             "Add secrets only where a plot lives in them, never as a quota: write each in a GM block of the text it belongs to, and when the party can uncover it in play, also add it as a \"fact\" linked to the entries it is about. " +
-            "Invent original names; never use the names of published settings, products, or of characters, places, deities or creatures that belong to a company, nor a slight variation of one. " +
+            "What you invent yourself gets an original name: not one from a published setting, nor a slight variation of one. " +
+            "What the game master asks for is theirs to choose: when they, or the campaign's own words, name a published character, place or story, use it by its name and stay true to what you know of it, " +
+            "in your own words and never in passages copied from a book; when you are not sure of a detail, say so instead of making it up as if it were canon. " +
             "Do not fall back on the names and places that come to mind first, such as a port town named for salt or the sea: choose what this campaign's own words call for. ");
 
         // From here on, what belongs to this campaign and its game system.

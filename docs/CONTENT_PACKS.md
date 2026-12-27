@@ -158,7 +158,8 @@ Some systems ship rules and no content: no packs, no monsters, no lore. Their ru
 in a haunted city, a hard-science starship, a pastoral fairy tale). `setting` says what that world is like, in general
 terms, so a GM homebrewing for the system knows what fits. The AI features get it too: every prompt that writes content
 (descriptions, wiki pages, characters, the world-building chat) has it after the campaign's own description, with
-instructions that the campaign wins where they differ and that names are invented, never taken from a published setting.
+instructions that the campaign wins where they differ and that names are
+invented, unless the campaign or its GM names a published character or place.
 The About page shows it under the system.
 
 **Write at least `summary` and `enemies`.** A system without them still loads and plays, but the loader, the install check
