@@ -4,13 +4,7 @@ lead: Start with your first session or with joining a game. The other pages are 
 description: The TTRPG.Codex guide: how to run your first session, how to join a game as a player, and a page for each part of the app.
 ---
 
-New here? Start with one of these:
-
-- **You run the game:** [Your first session](/guide/first-session/) goes from an empty app to a running table.
-- **You play in someone else's game:** [Joining a game](/guide/join/) is the only page you need.
-- **You look after the server:** [Look after the server](/guide/server/) covers accounts, passwords and who can join.
-
-The other pages each cover one part of the app. Read them when you need them, or type a word in the search box to find the right spot. Button names are written exactly as the app shows them.
+Each page covers one part of the app. Read it when you need it, or type a word in the search box to find the right spot. Button names are written exactly as the app shows them.
 
 ## The big picture {#overview}
 

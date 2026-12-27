@@ -28,7 +28,11 @@
     "edit": "Suggest an edit to this page on GitHub",
     "search": "Search the guide",
     "searchNone": "Nothing found. Try fewer words.",
-    "searchFound": "Results: {0}"
+    "searchFound": "Results: {0}",
+    "openAll": "Open every section",
+    "closeAll": "Close every section",
+    "nextStep": "Next step",
+    "guideGroups": ["Start here", "Before the game", "At the table and after", "Behind the scenes"]
   },
   "callouts": {
     "note": "Note",
