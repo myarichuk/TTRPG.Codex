@@ -978,7 +978,7 @@
   <data name="Campaign.Book.Draft.Chapters" xml:space="preserve"><value>Главы</value></data>
   <data name="Campaign.Book.Draft.Front" xml:space="preserve"><value>Обложка и оглавление</value></data>
   <data name="Campaign.Book.Draft.Stylesheet" xml:space="preserve"><value>Стили</value></data>
-  <data name="Campaign.Book.Draft.StylesheetHint" xml:space="preserve"><value>Ваш собственный CSS, применяется поверх темы. Шрифты, картинки и импортированные таблицы стилей по адресам https сервер скачивает один раз и хранит вместе с книгой; сама страница ничего не загружает.</value></data>
+  <data name="Campaign.Book.Draft.StylesheetHint" xml:space="preserve"><value>Ваш собственный CSS, применяется поверх темы. Шрифты, картинки и импортированные таблицы стилей по адресам https сервер скачивает один раз и хранит вместе с книгой; сама страница ничего не загружает. Он действует на всю книгу, поэтому стили вставленного брю затронут каждую главу.</value></data>
   <data name="Campaign.Book.Draft.Web.Fetching" xml:space="preserve"><value>Скачиваем шрифты, картинки и таблицы стилей, указанные в этом CSS…</value></data>
   <data name="Campaign.Book.Draft.Web.Kept" xml:space="preserve"><value>{0, plural, one{С книгой хранится # копия} few{С книгой хранятся # копии} many{С книгой хранится # копий} other{С книгой хранится # копии}} веб-адресов ({1} МБ).</value></data>
   <data name="Campaign.Book.Draft.Web.Failed" xml:space="preserve"><value>{0, plural, one{Не удалось скачать # адрес} few{Не удалось скачать # адреса} many{Не удалось скачать # адресов} other{Не удалось скачать # адреса}}, книга обойдётся без них:</value></data>
@@ -1020,8 +1020,12 @@
   <data name="Campaign.Book.Draft.Saving" xml:space="preserve"><value>Сохранение…</value></data>
   <data name="Campaign.Book.Draft.Saved" xml:space="preserve"><value>Сохранено</value></data>
   <data name="Campaign.Book.Draft.Unsaved" xml:space="preserve"><value>Ещё не сохранено</value></data>
-  <data name="Campaign.Book.Draft.Conflict" xml:space="preserve"><value>Черновик изменён в другой вкладке, поэтому отсюда больше ничего не сохраняется. Закройте и снова откройте редактор.</value></data>
-  <data name="Campaign.Book.Draft.CloseUnsaved" xml:space="preserve"><value>Часть последних правок не сохранилась: черновик изменили в другой вкладке. Скопируйте их, если они нужны, или нажмите «Закрыть» ещё раз, чтобы закрыть без них.</value></data>
+  <data name="Campaign.Book.Draft.Conflict" xml:space="preserve"><value>Книгу изменили в другой вкладке, поэтому отсюда больше ничего не сохраняется. Перезагрузите страницу, чтобы продолжить с сохранённого текста; набранное здесь будет предложено вернуть.</value></data>
+  <data name="Campaign.Book.Draft.CloseUnsaved" xml:space="preserve"><value>Часть последних правок не сохранилась: черновик изменили в другой вкладке. Скопируйте их, если они нужны, и перезагрузите страницу.</value></data>
+  <data name="Campaign.Book.Draft.Reload" xml:space="preserve"><value>Перезагрузить</value></data>
+  <data name="Campaign.Book.Kept.Ask" xml:space="preserve"><value>Текст, набранный в «{0}», не был сохранён до перезагрузки страницы.</value></data>
+  <data name="Campaign.Book.Kept.Back" xml:space="preserve"><value>Вернуть</value></data>
+  <data name="Campaign.Book.Kept.Drop" xml:space="preserve"><value>Отбросить</value></data>
   <data name="Campaign.Book.Draft.SaveFailed" xml:space="preserve"><value>Не удалось сохранить. Ваш текст остался здесь.</value></data>
   <data name="Campaign.Book.Draft.TooLarge" xml:space="preserve"><value>Слишком длинно, чтобы сохранить.</value></data>
   <data name="Campaign.Book.Draft.NotAllowed" xml:space="preserve"><value>Редактировать книгу может только мастер кампании.</value></data>

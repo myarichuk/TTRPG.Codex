@@ -978,7 +978,7 @@
   <data name="Campaign.Book.Draft.Chapters" xml:space="preserve"><value>Chapters</value></data>
   <data name="Campaign.Book.Draft.Front" xml:space="preserve"><value>Cover and contents</value></data>
   <data name="Campaign.Book.Draft.Stylesheet" xml:space="preserve"><value>Stylesheet</value></data>
-  <data name="Campaign.Book.Draft.StylesheetHint" xml:space="preserve"><value>Your own CSS, applied after the theme. Fonts, pictures and imported stylesheets at https addresses are fetched once by the server and kept with the book; the page itself loads nothing.</value></data>
+  <data name="Campaign.Book.Draft.StylesheetHint" xml:space="preserve"><value>Your own CSS, applied after the theme. Fonts, pictures and imported stylesheets at https addresses are fetched once by the server and kept with the book; the page itself loads nothing. It styles the whole book, so a pasted brew's stylesheet reaches every chapter.</value></data>
   <data name="Campaign.Book.Draft.Web.Fetching" xml:space="preserve"><value>Fetching the fonts, pictures and stylesheets this CSS names…</value></data>
   <data name="Campaign.Book.Draft.Web.Kept" xml:space="preserve"><value>{0, plural, one{# copy} other{# copies}} of web addresses kept with the book ({1} MB).</value></data>
   <data name="Campaign.Book.Draft.Web.Failed" xml:space="preserve"><value>{0, plural, one{One address} other{# addresses}} could not be fetched, so the book goes without them:</value></data>
@@ -1020,8 +1020,12 @@
   <data name="Campaign.Book.Draft.Saving" xml:space="preserve"><value>Saving…</value></data>
   <data name="Campaign.Book.Draft.Saved" xml:space="preserve"><value>Saved</value></data>
   <data name="Campaign.Book.Draft.Unsaved" xml:space="preserve"><value>Not saved yet</value></data>
-  <data name="Campaign.Book.Draft.Conflict" xml:space="preserve"><value>This draft was changed in another tab, so nothing more is saved from here. Close and open the editor again.</value></data>
-  <data name="Campaign.Book.Draft.CloseUnsaved" xml:space="preserve"><value>Some of your last changes could not be saved, because the draft changed in another tab. Copy them now if you need them, or close again to close without them.</value></data>
+  <data name="Campaign.Book.Draft.Conflict" xml:space="preserve"><value>This book was changed in another tab, so nothing more is saved from here. Reload to carry on from the saved text; what you typed here is offered back.</value></data>
+  <data name="Campaign.Book.Draft.CloseUnsaved" xml:space="preserve"><value>Some of your last changes could not be saved, because the draft changed in another tab. Copy them now if you need them, then reload the page.</value></data>
+  <data name="Campaign.Book.Draft.Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Campaign.Book.Kept.Ask" xml:space="preserve"><value>Text you typed in {0} was not saved before the page loaded again.</value></data>
+  <data name="Campaign.Book.Kept.Back" xml:space="preserve"><value>Put it back</value></data>
+  <data name="Campaign.Book.Kept.Drop" xml:space="preserve"><value>Discard it</value></data>
   <data name="Campaign.Book.Draft.SaveFailed" xml:space="preserve"><value>Could not save. Your text is still here.</value></data>
   <data name="Campaign.Book.Draft.TooLarge" xml:space="preserve"><value>This is too long to save.</value></data>
   <data name="Campaign.Book.Draft.NotAllowed" xml:space="preserve"><value>Only the campaign's GM can edit its book.</value></data>

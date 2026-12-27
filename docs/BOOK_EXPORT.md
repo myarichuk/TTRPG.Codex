@@ -3461,3 +3461,38 @@ stored beside the Markdown. What it writes is what Homebrewery reads, so a brew 
 on the contents in the preview opened the app inside the frame; there it goes to the line, and in the finished pages to the chapter. After a click that
 opened another chapter, the title over the text named the last one. A picture with no file yet lost its written place. On a phone, folding the
 chapters away squeezed the pages and left nothing to open them with.
+
+
+## 68. Typed text is not lost, and the editor on a phone (2026-12-27)
+
+A review of authoring in the running app found sixteen things; this section is what changed. The first is the one that matters: text could be lost
+while the title said Saved.
+
+- **Unsaved is the editor's to know** (`tools/book-editor/src/editor.js`). A chapter used to leave `state.pending` when the editor told the server it
+  changed, and a call that went nowhere (the connection was down) was forgotten. Now a chapter stays pending until the server says `saved(id, section)`
+  after writing it, and only if nothing was typed since the text was read (`revs` against `readRevs`, recorded in `length`). While anything is
+  pending the editor tells the server again every five seconds (`resend`), so text typed through a dropped connection is saved when it returns. A
+  read that gets no answer gives up after twenty seconds (`ReadTimeout`) rather than a minute, since saves wait their turn behind it.
+- **The mark** (`[data-unsaved]` in `BookToolbar.razor`) is shown and hidden by the editor, because the server cannot say Unsaved over a connection
+  that is down. It takes the place of the server's status while it shows.
+- **A page that goes away.** The browser asks before a tab with unsaved text closes (`beforeunload`), and the text is sent at once when the tab is
+  hidden (`visibilitychange`, `pagehide`). The unsaved text is also copied to the tab's `sessionStorage` (`codex.book.unsaved:<book>#<chapter>`),
+  taken out when it is saved. A page that loads and finds a copy that differs from the chapter offers it: Put it back, or Discard it (`kept`,
+  `restoreKept`, the `book-kept` bar). It is offered, never applied, because the saved chapter may be newer. This is what makes true, for the book,
+  the reconnect dialog's promise that typed text is kept.
+- **A second tab.** When a save is refused because another tab saved first, the editor is locked and stops sending (`conflict`), the status is an
+  alert with a Reload button, and Reload does not ask whether to leave: the text is in the tab's storage and the page that loads offers it.
+- **Under 900 px** the finished pages get the whole height (they were in a grid row the reading view does not have). On a phone (600 px and under)
+  the editing page scrolls as a whole and the text and the pages each get most of a screen; the snippets and the dock's tabs are one row that
+  scrolls sideways.
+- **The More menu** takes the arrow keys, Home and End, closes on Escape with the focus back on its button, and closes on a click elsewhere
+  (`menuKeys`, one pair of listeners on the document).
+- **The Problems tab** opens itself only for an address that failed for the first time, and not for one that had already failed when the book opened.
+  The Cheat sheet tab is remembered like the other three.
+- **In a right-to-left book**, a link's address and a block's opening braces are isolated left-to-right in the editor (`markupIsolates`), so
+  `[שם](#address)` reads in the order it is written.
+- Smaller: a stain inserted from the cheat sheet is selected on the page; the run-on notice is not shown over the finished pages; the bar keeps
+  Download and More together and the theme list no longer takes the width of its longest name; the detail of a failure is cleared with its message;
+  the editor's `ResizeObserver` is disconnected on close; the Style tab's hint says a pasted brew's stylesheet styles the whole book.
+
+Tests: `BookSavingE2ETests`.

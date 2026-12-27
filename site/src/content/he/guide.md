@@ -385,7 +385,7 @@ description: מדריך שימוש ב-TTRPG.Codex: יצירת קמפיין, הז
 
 1. פותחים את [[ui:Page.Campaign.Section.Book]], בוחרים מהדורה ולוחצים על "[[ui:Campaign.Book.Page.Edit]]".
 2. בעמוד שלושה חלקים: הפרקים, טקסט הפרק באמצע והעמודים המודפסים. כשצריך יותר מקום, מקפלים את הפרקים או את התצוגה המקדימה בכפתור הקטן שבכותרת שלהם.
-3. מקלידים באמצע. זה Markdown, והעמודים מתעדכנים תוך כדי הקלדה. השינויים נשמרים מעצמם, והכותרת מודיעה כשהכול נשמר.
+3. מקלידים באמצע. זה Markdown, והעמודים מתעדכנים תוך כדי הקלדה. השינויים נשמרים מעצמם: בכותרת כתוב *[[ui:Campaign.Book.Draft.Unsaved]]* עד שנשמרו, ואז *[[ui:Campaign.Book.Draft.Saved]]*. אם החיבור נפל, ממשיכים להקליד: הטקסט נשמר כשהוא חוזר. אם העמוד נטען מחדש לפני כן, הוא מציע את הטקסט שלא נשמר בכפתור **[[ui:Campaign.Book.Kept.Back]]**. ספר שפתוח בשתי לשוניות נשמר מאחת מהן; השנייה מודיעה על כך ומפסיקה לקבל טקסט, ו־**[[ui:Campaign.Book.Draft.Reload]]** בה ממשיך מהספר השמור.
 4. מתחת לחלקים יש מגש עם ארבע לשוניות: "[[ui:Campaign.Book.Draft.Ai.Title]]", "[[ui:Campaign.Book.Tab.Art]]", "[[ui:Campaign.Book.Draft.Problems]]" (מה שדורש תשומת לב) ו"[[ui:Campaign.Book.Cheats.Title]]" (מה אפשר לכתוב, עם [דוגמאות](#book-cheats)).
 5. רשימת ערכות העיצוב בסרגל הכלים קובעת את המראה: "[[ui:Campaign.Book.Draft.Theme.folio]]" (בה מתחיל ספר חדש), "[[ui:Campaign.Book.Draft.Theme.ashen-vellum]]" או "[[ui:Campaign.Book.Draft.Theme.plain]]". בתפריט שלוש הנקודות, **"[[ui:Campaign.Book.Theme.Open]]"** מכניס ערכת עיצוב משלכם מ-Homebrewery.
 

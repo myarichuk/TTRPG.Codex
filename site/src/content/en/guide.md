@@ -385,7 +385,7 @@ To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle
 
 1. Open [[ui:Page.Campaign.Section.Book]], choose the edition and press [[ui:Campaign.Book.Page.Edit]].
 2. The page has three panes: the chapters on the left, the chapter's text in the middle and the printed pages on the right. Fold the chapters or the preview with the small button on their headers when you want more room.
-3. Type in the middle pane. It is Markdown, and the pages on the right follow as you type. Changes are saved on their own: the title says *Saved* when they are.
+3. Type in the middle pane. It is Markdown, and the pages on the right follow as you type. Changes are saved on their own: the title says *[[ui:Campaign.Book.Draft.Unsaved]]* until they are, then *[[ui:Campaign.Book.Draft.Saved]]*. If the connection drops, keep typing: the text is saved when it comes back. If the page has to load again before that, it offers the unsaved text with **[[ui:Campaign.Book.Kept.Back]]**. A book open in two tabs is saved from one of them; the other says so and stops taking text, and **[[ui:Campaign.Book.Draft.Reload]]** there carries on from the saved book.
 4. Under the panes, the dock has four tabs: [[ui:Campaign.Book.Draft.Ai.Title]], [[ui:Campaign.Book.Tab.Art]], [[ui:Campaign.Book.Draft.Problems]] (what needs your attention) and [[ui:Campaign.Book.Cheats.Title]] (what you can write, with [drawn examples](#book-cheats)).
 5. The theme list in the toolbar sets the look: [[ui:Campaign.Book.Draft.Theme.folio]] (what a new book starts in), [[ui:Campaign.Book.Draft.Theme.ashen-vellum]] or [[ui:Campaign.Book.Draft.Theme.plain]]. Under the three dots, **[[ui:Campaign.Book.Theme.Open]]** brings in a Homebrewery theme of your own.
 

@@ -978,7 +978,7 @@
   <data name="Campaign.Book.Draft.Chapters" xml:space="preserve"><value>פרקים</value></data>
   <data name="Campaign.Book.Draft.Front" xml:space="preserve"><value>כריכה ותוכן העניינים</value></data>
   <data name="Campaign.Book.Draft.Stylesheet" xml:space="preserve"><value>גיליון סגנונות</value></data>
-  <data name="Campaign.Book.Draft.StylesheetHint" xml:space="preserve"><value>CSS משלכם, שחל אחרי ערכת העיצוב. גופנים, תמונות וגיליונות סגנון מיובאים בכתובות https השרת מוריד פעם אחת ושומר עם הספר; הדף עצמו לא טוען דבר.</value></data>
+  <data name="Campaign.Book.Draft.StylesheetHint" xml:space="preserve"><value>CSS משלכם, שחל אחרי ערכת העיצוב. גופנים, תמונות וגיליונות סגנון מיובאים בכתובות https השרת מוריד פעם אחת ושומר עם הספר; הדף עצמו לא טוען דבר. הוא חל על כל הספר, ולכן גיליון סגנון של ברו מודבק משפיע על כל פרק.</value></data>
   <data name="Campaign.Book.Draft.Web.Fetching" xml:space="preserve"><value>מורידים את הגופנים, התמונות וגיליונות הסגנון שה-CSS הזה מציין…</value></data>
   <data name="Campaign.Book.Draft.Web.Kept" xml:space="preserve"><value>{0, plural, one{עותק אחד} two{שני עותקים} other{# עותקים}} של כתובות אינטרנט נשמרים עם הספר ({1} MB).</value></data>
   <data name="Campaign.Book.Draft.Web.Failed" xml:space="preserve"><value>{0, plural, one{כתובת אחת לא הורדה} two{שתי כתובות לא הורדו} other{# כתובות לא הורדו}}, והספר יסתדר בלעדיהן:</value></data>
@@ -1020,8 +1020,12 @@
   <data name="Campaign.Book.Draft.Saving" xml:space="preserve"><value>שומר…</value></data>
   <data name="Campaign.Book.Draft.Saved" xml:space="preserve"><value>נשמר</value></data>
   <data name="Campaign.Book.Draft.Unsaved" xml:space="preserve"><value>עוד לא נשמר</value></data>
-  <data name="Campaign.Book.Draft.Conflict" xml:space="preserve"><value>הטיוטה שונתה בלשונית אחרת, ולכן לא נשמר מכאן יותר דבר. סגרו ופתחו שוב את העורך.</value></data>
-  <data name="Campaign.Book.Draft.CloseUnsaved" xml:space="preserve"><value>חלק מהשינויים האחרונים לא נשמרו, כי הטיוטה שונתה בלשונית אחרת. העתיקו אותם אם הם נחוצים, או סגרו שוב כדי לסגור בלעדיהם.</value></data>
+  <data name="Campaign.Book.Draft.Conflict" xml:space="preserve"><value>הספר שונה בלשונית אחרת, ולכן לא נשמר מכאן יותר דבר. טענו את הדף מחדש כדי להמשיך מהטקסט השמור; מה שהקלדתם כאן יוצע בחזרה.</value></data>
+  <data name="Campaign.Book.Draft.CloseUnsaved" xml:space="preserve"><value>חלק מהשינויים האחרונים לא נשמרו, כי הטיוטה שונתה בלשונית אחרת. העתיקו אותם אם הם נחוצים, וטענו את הדף מחדש.</value></data>
+  <data name="Campaign.Book.Draft.Reload" xml:space="preserve"><value>טעינה מחדש</value></data>
+  <data name="Campaign.Book.Kept.Ask" xml:space="preserve"><value>טקסט שהקלדתם ב־{0} לא נשמר לפני שהדף נטען מחדש.</value></data>
+  <data name="Campaign.Book.Kept.Back" xml:space="preserve"><value>להחזיר</value></data>
+  <data name="Campaign.Book.Kept.Drop" xml:space="preserve"><value>לוותר עליו</value></data>
   <data name="Campaign.Book.Draft.SaveFailed" xml:space="preserve"><value>השמירה נכשלה. הטקסט שלכם עדיין כאן.</value></data>
   <data name="Campaign.Book.Draft.TooLarge" xml:space="preserve"><value>ארוך מכדי לשמור.</value></data>
   <data name="Campaign.Book.Draft.NotAllowed" xml:space="preserve"><value>רק המנחה של המערכה יכול לערוך את הספר.</value></data>

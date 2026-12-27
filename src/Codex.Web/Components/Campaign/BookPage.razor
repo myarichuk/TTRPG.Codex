@@ -18,7 +18,7 @@
 
 @* The book of one edition (docs/BOOK_EXPORT.md 49): it opens on the finished pages (54); Edit brings the outline and the Markdown beside them and
    a dock below. The page is the GM's alone. Leaving it with text the server does not have asks first. *@
-<NavigationLock OnBeforeInternalNavigation="LeavingAsync" ConfirmExternalNavigation="@Unsaved" />
+<NavigationLock OnBeforeInternalNavigation="LeavingAsync" ConfirmExternalNavigation="@(Unsaved && !leaveConfirmed)" />
 
 @if (view == null)
 {
@@ -58,6 +58,15 @@ else
                 <div class="book-draft-notice book-draft-infobar" role="status" data-testid="book-draft-template-note">
                     <span>@templateNote</span>
                     <CodexButton Small="true" OnClick="() => templateNote = null">@L["Common.Close"]</CodexButton>
+                </div>
+            }
+            @if (keptSections.Length > 0)
+            {
+                @* Typed before the page had to load again, and never saved: offered back, not put in unasked (the saved text may be newer). *@
+                <div class="book-draft-notice book-draft-infobar" role="alertdialog" aria-labelledby="book-kept-q" data-testid="book-kept">
+                    <span id="book-kept-q">@L["Campaign.Book.Kept.Ask", KeptNames]</span>
+                    <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" OnClick="() => KeptAsync(true)" data-testid="book-kept-back">@L["Campaign.Book.Kept.Back"]</CodexButton>
+                    <CodexButton Small="true" OnClick="() => KeptAsync(false)" data-testid="book-kept-drop">@L["Campaign.Book.Kept.Drop"]</CodexButton>
                 </div>
             }
             @if (confirmStartOver)

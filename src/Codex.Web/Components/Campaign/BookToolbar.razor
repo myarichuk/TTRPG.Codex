@@ -15,7 +15,19 @@
                     disabled="@(working || AiBusy)" data-testid="@("book-edition-" + id)">@label</button>
         }
     </div>
-    <span class="small-muted" role="status" aria-live="polite" data-testid="book-draft-save-state">@(!reading ? SaveText : P.FirstStale != null ? L["Campaign.Book.Page.Stale"] : null)</span>
+    @if (state == BookPage.SaveState.Conflict)
+    {
+        @* Nothing more is saved from this tab: said as an alert, with the way out beside it. *@
+        <span class="field-error book-save-conflict" role="alert" data-testid="book-draft-save-state">@SaveText
+            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" OnClick="P.ReloadAsync" data-testid="book-draft-reload"><LucideIcon IconName="refresh-cw" Size="14" /> @L["Campaign.Book.Draft.Reload"]</CodexButton>
+        </span>
+    }
+    else
+    {
+        @* The editor's script shows this from the first key to the save: the server hears of typing only once it rests. *@
+        <span class="small-muted book-save-unsaved" data-unsaved hidden data-testid="book-draft-unsaved">@L["Campaign.Book.Draft.Unsaved"]</span>
+        <span class="small-muted" role="status" aria-live="polite" data-testid="book-draft-save-state">@(!reading ? SaveText : P.FirstStale != null ? L["Campaign.Book.Page.Stale"] : null)</span>
+    }
     <span class="flex-grow-1"></span>
     <div class="book-draft-tools" role="toolbar" aria-label="@L["Campaign.Book.Draft.Tools"]">
         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="P.ReadOrEditAsync" Disabled="@AiBusy" data-testid="@(reading ? "book-edit" : "book-read")">
@@ -64,6 +76,7 @@
                 <LucideIcon IconName="layers" Size="14" /> @(fitting ? L["Campaign.Book.Draft.Fitting"] : L["Campaign.Book.Draft.Fit"])
             </CodexButton>
         }
+        <div class="book-draft-tools-end">
         <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" OnClick="() => DownloadAsync(false)" Disabled="@printing" data-testid="book-draft-download">
             <LucideIcon IconName="download" Size="14" /> @(printing ? L["Campaign.Book.Printing"] : L["Campaign.Book.Draft.Download"])
         </CodexButton>
@@ -138,6 +151,7 @@
                     </button>
                 </div>
             }
+        </div>
         </div>
     </div>
 </header>
