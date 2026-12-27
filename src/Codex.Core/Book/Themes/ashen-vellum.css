@@ -246,6 +246,8 @@
 	padding      : 0;
 	margin       : .02cm .1cm -.2cm -.02cm;
 	font-family  : 'Pirata One', serif;
+	font-style   : normal; /* one upright cut: over italic or bold text the browser would slant or thicken it into the next letter */
+	font-weight  : normal;
 	font-size    : 1.75cm;
 	line-height  : 1em;
 	color        : var(--gd-head);
@@ -819,6 +821,8 @@
 	margin        : .02cm .1cm -.2cm -.02cm;
 	padding       : 0;
 	font-family   : 'Pirata One', serif;
+	font-style    : normal;
+	font-weight   : normal;
 	font-size     : 1.9cm;
 	line-height   : 1em;
 	color         : var(--gd-head);

@@ -160,6 +160,49 @@ public class BookDraftScriptsTests
         }
     }
 
+    /// <summary>A drop cap is drawn the same over plain, italic and bold text. Its face has one upright cut, so an emphasised first word had the
+    /// browser slant or thicken the letter itself, and it ran into the text beside it.</summary>
+    [ChromiumTheory]
+    [InlineData("plain", "en")]
+    [InlineData("homebrewery", "en")]
+    [InlineData("ashen-vellum", "en")]
+    [InlineData("ashen-vellum", "ru")]
+    [InlineData("ashen-vellum", "he")]
+    public async Task ADropCap_StaysUpright_WhenItsParagraphIsItalicOrBold(string themeId, string language)
+    {
+        var words = language switch
+        {
+            "ru" => "Когда с брошенного корабля доносится крик, а туман не выпускает вас, остаётся только одно: узнать, что там случилось, и выжить.",
+            "he" => "כאשר צרחת כאב נשמעת מן הספינה הנטושה והערפל אינו מניח לכם לעזוב, אין ברירה אלא לברר מה קרה שם ולהישאר בחיים עד הבוקר.",
+            _ => "When a sudden scream of pain comes from a derelict ship and the mist won't let you leave, you must investigate to survive."
+        };
+        var (playwright, browser, page) = await DrawAsync(themeId, language);
+        try
+        {
+            foreach (var opening in new[] { "{{chapter,#ch-one\n# One\n}}\n\n", "# One\n\n" })
+            {
+                async Task<byte[]> CapAsync(string text)
+                {
+                    await page.EvaluateAsync("async md => { await CodexBook.layout(document, document.getElementById('brew'), md, {}); }", opening + text);
+                    // The text beside the letter is hidden: what is compared is the letter, its place and its shape.
+                    await page.AddStyleTagAsync(new() { Content = ".page p, .page p * { color: transparent !important; }" });
+                    return await page.Locator(".page").First.ScreenshotAsync(new() { Path = Environment.GetEnvironmentVariable("CAPS") is { } d ? $"{d}/{themeId}-{language}-{opening.Length}-{text.Length - words.Length}.png" : null });
+                }
+
+                var plain = await CapAsync(words);
+                var italic = await CapAsync($"*{words}*");
+                Assert.True(plain.AsSpan().SequenceEqual(italic), $"{themeId} ({language}): the drop cap changes when its paragraph is italic");
+                var bold = await CapAsync($"**{words}**");
+                Assert.True(plain.AsSpan().SequenceEqual(bold), $"{themeId} ({language}): the drop cap changes when its paragraph is bold");
+            }
+        }
+        finally
+        {
+            await browser.DisposeAsync();
+            playwright.Dispose();
+        }
+    }
+
     [ChromiumTheory]
     [InlineData("plain")]
     [InlineData("ashen-vellum")]
