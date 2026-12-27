@@ -202,6 +202,10 @@ html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.
 :is(.scene, .secrets) h2 { font-size: clamp(2rem, 3.8vw, 3rem); }
 .scene-head { max-width: 42rem; margin: 0 auto 2.2rem; text-align: center; }
 .scene-head p { margin: 0.9rem 0 0; }
+.needs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.6rem 2rem; }
+.needs > div { border-block-start: 2px solid var(--accent); padding-block-start: 0.7rem; }
+.needs h3 { font-size: 1.6rem; }
+.needs p { margin: 0.4rem 0 0; }
 .art-fight { width: min(100%, 1080px); margin: 0 auto 1rem; }
 .scene-head + .shot { max-width: 60rem; margin-inline: auto; }
 .duel { display: flex; justify-content: center; align-items: center; gap: 1rem; }

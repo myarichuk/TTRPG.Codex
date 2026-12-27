@@ -341,6 +341,11 @@ function homePage(lang) {
 <p>${esc(t.hero.note)}</p>
 </div></div></section>`;
 
+  const why = `<section class="scene" id="why"><div class="wrap">
+<div class="scene-head">${text(t.why)}</div>
+<div class="needs">${t.why.items.map((i) => `<div><h3>${esc(i.term)}</h3><p>${esc(i.text)}</p></div>`).join('')}</div>
+</div></section>`;
+
   const play = `<section class="scene" id="play"><div class="wrap">
 <div class="scene-head">${text(t.play)}</div>
 ${art('fight', '(max-width: 1120px) 100vw, 1080px')}
@@ -388,7 +393,7 @@ ${desk ? `${desk}<div class="stack">${text(t.plot)}${shot('wiki-page', t.plot.al
     operatingSystem: 'Windows, macOS, Linux', description: t.meta.description, url: `${SITE_URL}${dir}`, inLanguage: lang,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, license: 'https://polyformproject.org/licenses/noncommercial/1.0.0', image: `${SITE_URL}assets/og.jpg`,
   };
-  return shell({ lang, slug: '', title: t.meta.title, description: t.meta.description, jsonLd, body: [hero, play, notebook, plot, secrets, pocket, book, download].join('\n') });
+  return shell({ lang, slug: '', title: t.meta.title, description: t.meta.description, jsonLd, body: [hero, why, play, notebook, plot, secrets, pocket, book, download].join('\n') });
 }
 
 // The top of a long page: the title on a painting, or on plain paper while the page has none.
