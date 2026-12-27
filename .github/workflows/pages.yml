@@ -1,23 +1,23 @@
 name: Website
 
-# Builds the site in site/ and, on main, publishes it to GitHub Pages. Pull requests only build and check it.
+# Publishes the site in site/ to GitHub Pages when a release comes out, from that release's own files, so the guide always
+# describes the app people can download. Pull requests only build and check it; a merge to main publishes nothing.
+# A release starts this with release.yml or site-after-release.yml. By hand: Actions > Website > Run workflow.
 # One-time setup: Settings > Pages > Source: GitHub Actions.
 on:
-  push:
+  pull_request:
     branches: [main]
     paths:
       - 'site/**'
       - 'src/Codex.Localization/Resources/**'          # the site quotes the app's own button names
       - 'src/Codex.Web/Components/Layout/LucideIcon.razor'
       - '.github/workflows/pages.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'site/**'
-      - 'src/Codex.Localization/Resources/**'
-      - 'src/Codex.Web/Components/Layout/LucideIcon.razor'
-      - '.github/workflows/pages.yml'
-  workflow_dispatch: # also started after a release (release.yml, site-after-release.yml)
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or branch to publish the site from. Leave empty for the latest release.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -26,7 +26,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Find the release to publish
+        id: version
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          ref="${REF:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}"
+          test -n "$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.version.outputs.ref }} # empty on a pull request, which checks out the pull request
 
       - uses: actions/setup-node@v7
         with:

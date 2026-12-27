@@ -230,9 +230,9 @@ jobs:
           files: |
             dist/*
 
-      # The website's game systems page links this release's files. A draft is not public yet: site-after-release.yml does this
+      # The website is published only with a release, from its own files. A draft is not public yet: site-after-release.yml does this
       # when someone publishes it.
-      - name: Rebuild the website
+      - name: Publish the website
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.draft) }}
         env:
           GH_TOKEN: ${{ github.token }}

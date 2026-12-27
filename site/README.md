@@ -108,6 +108,11 @@ The home page has one look, paper with night scenes. The long pages open on pape
 
 ## Deployment
 
-`.github/workflows/pages.yml` builds, checks and deploys on every push to `main` that touches the site or the
-app's UI strings, and after each release, so the game systems page offers the new files. In the repository settings, set **Pages > Source** to **GitHub Actions** once. Pull requests build
-and check the site without deploying it.
+The site is published **only with a release**, and is built from that release's own files, so it never describes something
+people cannot download yet. `release.yml` starts `.github/workflows/pages.yml` when it publishes a release, and
+`site-after-release.yml` does when a draft is published by hand. A merge to `main` publishes nothing; pull requests build and
+check the site.
+
+To correct the published site between releases, run **Actions > Website > Run workflow** and give the branch or tag to publish
+from. An empty field publishes the latest release again. In the repository settings, set **Pages > Source** to
+**GitHub Actions** once.
