@@ -18,6 +18,8 @@ Use these terms everywhere so the interface reads consistently. Machine-drafted 
 | Cantrip | Заговор | לחשון (לחשונים) |
 | Spell slot | Ячейка заклинаний | תא לחשים |
 | Initiative | Инициатива | יוזמה |
+| Roll for initiative | Бросить кубик на инициативу (not «бросить инициативу», "give it up") | להטיל יוזמה |
+| Reveal a secret | Раскрыть тайну | לחשוף סוד (not לשתף סוד: לשתף takes the person) |
 | Saving throw | Спасбросок | זריקת הצלה (זריקות הצלה) |
 | Death saving throw | Спасбросок от смерти | זריקת הצלה ממוות |
 | Spell save DC | Сл спасброска от заклинаний | דרגת קושי להצלה נגד לחשים |
