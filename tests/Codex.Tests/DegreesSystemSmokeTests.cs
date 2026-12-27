@@ -113,12 +113,15 @@ public class DegreesSystemSmokeTests : IAsyncLifetime
     private static bool IsGuardPatternLine(string fileName, string text) =>
         fileName == "DegreesSystemSmokeTests.cs" && text.Contains("const string DeniedPattern", StringComparison.Ordinal);
 
+    /// <summary>The bytes of an embedded picture or font. They are not words, and base64 of any length spells every short word sooner or later.</summary>
+    private static readonly Regex PictureData = new("(?<=data:(image|font)/[a-z0-9+.-]+;base64,)[A-Za-z0-9+/=]+");
+
     internal static List<string> TrademarkMentions(string fileName, IEnumerable<string> lines)
     {
         var trademark = new Regex(TrademarkPattern, RegexOptions.IgnoreCase);
         return lines
             .Select((text, i) => (Text: text, Line: i + 1))
-            .Where(l => trademark.IsMatch(l.Text) && !IsCreditLine(fileName, l.Text) && !IsGuardPatternLine(fileName, l.Text))
+            .Where(l => trademark.IsMatch(PictureData.Replace(l.Text, "")) && !IsCreditLine(fileName, l.Text) && !IsGuardPatternLine(fileName, l.Text))
             .Select(l => $"{fileName}:{l.Line}: {l.Text.Trim()}")
             .ToList();
     }
@@ -165,6 +168,11 @@ public class DegreesSystemSmokeTests : IAsyncLifetime
         Assert.Single(TrademarkMentions("X.cs", new[] { "class " + short2.Replace("e", "") + "Helper {}" }));
         Assert.Single(TrademarkMentions("system.yaml", new[] { $"description: a {name.ToLowerInvariant()} system" }));
         Assert.Single(TrademarkMentions("LEGAL.md", new[] { $"The system is based on {name}." }));
+
+        // The bytes of a picture are not a mention; words around them, or a long word that only looks like them, are.
+        Assert.Empty(TrademarkMentions("shapes.json", new[] { $"\"data:image/webp;base64,UklG{short2}AAAA\"," }));
+        Assert.Single(TrademarkMentions("shapes.json", new[] { $"\"data:image/webp;base64,UklGAAAA\", \"{name}\"" }));
+        Assert.Single(TrademarkMentions("shapes.json", new[] { $"\"UklG{short2}AAAA\"" }));
 
         // The credit lines the ORC asks for pass: an `attribution:` key, a notice that opens with the ORC's own words, and a credit entry of degrees-books.yaml.
         var credit = $"This product is based on the following Licensed Material: {name} Player Core © 2023 Paizo Inc.";
