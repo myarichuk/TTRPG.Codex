@@ -84,6 +84,10 @@ public static class BookDraftThemes
         ],
         _ => AshenVellumSheet);
 
+    // Exactly the signs the title face has: any other in a title comes from the text face.
+    private const string FolioTitleSigns =
+        "U+0020-0022, U+0026-0029, U+002C-003B, U+003F, U+0041-005A, U+0061-007A, U+007C, U+00A0, U+00AB, U+00B7, U+00BB, U+00C0-00C5, U+00C7-00CF, U+00D1-00D6, U+00D9-00DD, U+00E0-00E5, U+00E7-00EF, U+00F1-00F6, U+00F9-00FD, U+00FF, U+0102-0103, U+0106-0109, U+0114-0115, U+011C-011F, U+0122-0125, U+0128-0129, U+012C-012D, U+0134-0137, U+0139-013C, U+0143-0146, U+014E-014F, U+0154-0157, U+015A-015F, U+0162-0163, U+0168-0169, U+016C-016F, U+0174-017A, U+0401, U+0410-044F, U+0451, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2018-201A, U+201C-201E, U+2026";
+
     /// <summary>
     /// The general fantasy theme (docs/BOOK_EXPORT.md 65): cream paper and washes, sepia corners that change with the chapter, illuminated initials,
     /// tinted boxes in thin frames, handwritten notes on scraps of paper (<c>Book/Themes/folio.css</c>). Crimson Text, Alegreya Sans,
@@ -97,9 +101,9 @@ public static class BookDraftThemes
             new("Alegreya Sans", 400, "normal", "alegreya-sans/alegreya-sans-latin-400-normal.woff2", BookThemes.Latin),
             new("Alegreya Sans", 400, "italic", "alegreya-sans/alegreya-sans-latin-400-italic.woff2", BookThemes.Latin),
             new("Alegreya Sans", 700, "normal", "alegreya-sans/alegreya-sans-latin-700-normal.woff2", BookThemes.Latin),
-            // Exactly the signs it has: any other in a title comes from the text face.
-            new("Folio Title", 400, "normal", "folio/folio-title.woff2",
-                "U+0020-0022, U+0026-0029, U+002C-003B, U+003F, U+0041-005A, U+0061-007A, U+007C, U+00A0, U+00AB, U+00B7, U+00BB, U+00C0-00C5, U+00C7-00CF, U+00D1-00D6, U+00D9-00DD, U+00E0-00E5, U+00E7-00EF, U+00F1-00F6, U+00F9-00FD, U+00FF, U+0102-0103, U+0106-0109, U+0114-0115, U+011C-011F, U+0122-0125, U+0128-0129, U+012C-012D, U+0134-0137, U+0139-013C, U+0143-0146, U+014E-014F, U+0154-0157, U+015A-015F, U+0162-0163, U+0168-0169, U+016C-016F, U+0174-017A, U+0401, U+0410-044F, U+0451, U+05BE, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2018-201A, U+201C-201E, U+2026"),
+            new("Folio Title", 400, "normal", "folio/folio-title.woff2", FolioTitleSigns),
+            // Without the gold edge, for the section titles.
+            new("Folio Title Plain", 400, "normal", "folio/folio-title-plain.woff2", FolioTitleSigns),
             new("Folio Hand", 400, "normal", "patrick-hand/patrick-hand-latin-400-normal.woff2", BookThemes.Latin),
             // A chapter's first letter, as a picture; the ones a book's language does not use stay out of it. The space is there because the
             // browser takes a line's height and foot from the first face that has one.

@@ -6,7 +6,7 @@
 SHEETS holds four JPEGs made in Gemini for this theme (not in the repository): title-swash1 (A to M) and title-swash2 (N to Z), the capitals;
 title-small, the plain letters, which are the small capitals; title-marks, the figures and marks. The Russian letters are the shapes under the
 paint of the two sheets of Russian initials, caps-ru1 and caps-ru2; caps-he has the Hebrew ones. Writes
-wwwroot/fonts/folio/folio-title.woff2. Needs numpy, opencv-python-headless, potracer, fonttools and brotli.
+wwwroot/fonts/folio/folio-title.woff2, and folio-title-plain.woff2, the same without the gold edge. Needs numpy, opencv-python-headless, potracer, fonttools and brotli.
 """
 import itertools
 import pathlib
@@ -23,6 +23,8 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.subset import Options, Subsetter
+from fontTools.ttLib import TTFont
 
 SHEETS = pathlib.Path(sys.argv[1])
 OUT = pathlib.Path(__file__).resolve().parents[4] / 'src/Codex.Web/wwwroot/fonts/folio/folio-title.woff2'
@@ -302,5 +304,14 @@ fb.setupCOLR({n: [*((n + e, i) for i, e in enumerate(EDGES)), (n, 0xFFFF)] for n
 fb.setupCPAL([[tuple(v / 255 for v in c) for c in COLOURS]])
 fb.font.flavor = 'woff2'
 fb.save(OUT)
+
+# Section titles have no gold edge. A file of their own, not font-palette with the edge made transparent: that crashes Chromium's page on Windows.
+plain = TTFont(OUT)
+del plain['COLR'], plain['CPAL']
+keep = Subsetter(Options(layout_features=['*'], notdef_outline=True, glyph_names=True))
+keep.populate(unicodes=plain.getBestCmap())
+keep.subset(plain)
+plain.flavor = 'woff2'
+plain.save(OUT.with_name('folio-title-plain.woff2'))
 print(f'{len(name)} letters and marks, {rules.count("pos")} pairs, {OUT.stat().st_size / 1024:.0f} KB')
 print(' '.join(sorted(name)))
