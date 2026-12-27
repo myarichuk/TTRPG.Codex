@@ -248,5 +248,6 @@ Server, RavenDB, YamlDotNet and DynamicExpresso. Build the same packages locally
 `packaging/package.sh <rid> <version>` or `pwsh packaging/package.ps1 -Version <version>`, and check
 one with `packaging/smoke-test.sh dist/<rid>/app`.
 
-Without an explicit version, conventional commit titles (`feat:`, `fix:`, `chore:`…) drive the
-version number through GitVersion.
+Without an explicit version, GitVersion takes the newest release and raises it once: a new minor version when a `feat:` commit
+came since, a new major one for a breaking change (`feat!:`), and a patch otherwise (`GitVersion.yml`). The release and the
+website are public as soon as the run ends, unless you tick **draft**; then both wait until you publish the draft by hand.

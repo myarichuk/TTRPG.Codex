@@ -27,8 +27,9 @@ const DIST = join(here, 'dist');
 const REPO = 'https://github.com/myarichuk/TTRPG.Codex';
 const SITE_URL = (process.env.SITE_URL || 'https://myarichuk.github.io/TTRPG.Codex/').replace(/\/?$/, '/');
 const LANGS = ['en', 'ru', 'he'];
-// The guide's pages, in reading order. The first is its front page; the others live under it.
-const GUIDE = ['guide', ...['first-session', 'join', 'characters', 'world', 'library', 'encounters', 'table', 'book', 'ai', 'settings', 'server'].map((p) => `guide/${p}`)];
+// The guide's pages, in reading order, in the groups that `ui.guideGroups` names. Its front page comes before them.
+const GUIDE_GROUPS = [['first-session', 'join'], ['characters', 'world', 'library', 'encounters'], ['table', 'book'], ['ai', 'settings', 'server']].map((g) => g.map((p) => `guide/${p}`));
+const GUIDE = ['guide', ...GUIDE_GROUPS.flat()];
 const DOCS = ['install', ...GUIDE, 'make-a-system'];
 // Code is coloured here, at build time (highlight.js, pinned in package.json); the page ships no script for it.
 hljs.registerLanguage('yaml', hljsYaml);
@@ -446,6 +447,29 @@ const render = (lang, slug) => {
   return rendered.get(key);
 };
 
+const plain = (html) => html.replace(/<figure[\s\S]*?<\/figure>|<button[\s\S]*?<\/button>/g, ' ').replace(/<\/?(?:span|strong|em|a|code|bdi)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+// The guide's sections fold: a closed one shows its heading and how its text begins. On a page with `layout: steps` they are
+// numbered steps, all but the last section: the first is open, and a button leads to the next. site.js opens the section a link points into.
+function fold(html, t, steps) {
+  const wrap = (part, level, inner) => {
+    const [h] = new RegExp(`^<h${level} id="[^"]+">[\\s\\S]*?</h${level}>`).exec(part);
+    const body = part.slice(h.length);
+    return { h, body: inner(body), hint: `<span class="hint" aria-hidden="true">${esc(plain(body.split('<h3 id=')[0]).slice(0, 160))}</span>` };
+  };
+  const parts = html.split(/(?=<h2 id=")/);
+  const intro = parts[0].startsWith('<h2 id="') ? '' : parts.shift();
+  return intro + parts.map((part, i) => {
+    const { h, body, hint } = wrap(part, 2, (rest) => {
+      const [start, ...subs] = rest.split(/(?=<h3 id=")/);
+      return start + subs.map((sub) => { const s = wrap(sub, 3, (x) => x); return `<details class="fold fold-sub"><summary>${s.h}${s.hint}</summary><div class="fold-body">${s.body}</div></details>`; }).join('');
+    });
+    const next = steps && i < parts.length - 2 ? `<p><button class="btn btn-small" type="button" data-next-step hidden>${esc(t.ui.nextStep)}</button></p>` : '';
+    return `<details class="fold"${steps && i === 0 ? ' open' : ''}><summary>${h}${hint}</summary><div class="fold-body">${body}${next}</div></details>`;
+  }).join('\n');
+}
+
 function docPage(lang, slug) {
   const { t, docs } = content[lang];
   const dir = dirOf(lang, slug);
@@ -454,7 +478,11 @@ function docPage(lang, slug) {
   const inGuide = GUIDE.includes(slug);
   const sections = `<ol>${toc.map((h) => `<li${h.level === 3 ? ' class="sub"' : ''}><a href="#${h.id}">${h.text}</a></li>`).join('')}</ol>`;
   // Inside the guide the sidebar lists its pages, with the open one's sections under it.
-  const pages = `<ol class="pages">${GUIDE.map((d) => `<li${d === slug ? ' class="open"' : ''}><a href="${link(dir, dirOf(lang, d))}"${d === slug ? ' aria-current="page"' : ''}>${esc(docs[d].meta.title)}</a>${d === slug && toc.length ? sections : ''}</li>`).join('')}</ol>`;
+  const pageItem = (d) => `<li${d === slug ? ' class="open"' : ''}><a href="${link(dir, dirOf(lang, d))}"${d === slug ? ' aria-current="page"' : ''}>${esc(docs[d].meta.title)}</a>${d === slug && toc.length ? sections : ''}</li>`;
+  const pages = `<ol class="pages">${pageItem('guide')}</ol>${GUIDE_GROUPS.map((g, n) => `<p class="group">${esc(t.ui.guideGroups[n])}</p><ol class="pages">${g.map(pageItem).join('')}</ol>`).join('')}`;
+  const cards = slug === 'guide' ? GUIDE_GROUPS.map((g, n) => `<h2 class="cards-title">${esc(t.ui.guideGroups[n])}</h2><ul class="cards${n === 0 ? ' cards-start' : ''}">${g.map((d) => `<li><a href="${link(dir, dirOf(lang, d))}"><strong>${esc(docs[d].meta.title)}</strong><span>${esc(docs[d].meta.lead)}</span></a></li>`).join('')}</ul>`).join('\n') : '';
+  const steps = meta.layout === 'steps';
+  const foldAll = inGuide && toc.length > 2 && !steps ? `<p class="fold-all"><button class="btn btn-small" type="button" data-fold-all data-close="${esc(t.ui.closeAll)}" hidden>${esc(t.ui.openAll)}</button></p>` : '';
   const search = (id) => `<form class="search" role="search" hidden data-search="${link(dir, '')}assets/search/${lang}.json" data-base="${link(dir, dirOf(lang, ''))}" data-none="${esc(t.ui.searchNone)}" data-found="${esc(t.ui.searchFound)}"><label for="${id}">${esc(t.ui.search)}</label><input id="${id}" type="search" autocomplete="off" spellcheck="false"><p class="visually-hidden" role="status"></p><ul></ul></form>`;
   const i = DOCS.indexOf(slug);
   const neighbour = (d, label) => (d ? `<a href="${link(dir, dirOf(lang, d))}"><small>${esc(label)}</small>${esc(docs[d].meta.title)}</a>` : '<span></span>');
@@ -464,10 +492,10 @@ function docPage(lang, slug) {
   const bodyHtml = `${docHead(lang, slug, meta.title, meta.lead)}
 <div class="wrap doc-layout"${moved}>
 <aside class="toc" aria-label="${esc(label)}">${inGuide ? search('search') : ''}<h2>${esc(label)}</h2>${inGuide ? pages : sections}</aside>
-<article class="prose">
+<article class="prose${steps ? ' steps' : ''}">
 ${inGuide ? `<div class="search-mobile">${search('search-mobile')}</div>` : ''}
 <details class="toc-mobile"><summary>${esc(label)}</summary>${inGuide ? pages : sections}</details>
-${html}
+${cards}${foldAll}${inGuide ? fold(html, t, steps) : html}
 <div class="doc-nav">${neighbour(DOCS[i - 1], t.ui.previous)}${neighbour(DOCS[i + 1], t.ui.next)}</div>
 <p class="muted" style="margin-block-start:2rem"><a href="${REPO}/edit/main/site/src/content/${lang}/${slug}.md" rel="noopener">${esc(t.ui.edit)}</a></p>
 </article>
@@ -477,8 +505,6 @@ ${html}
 
 // What the search box reads: one entry for each section of every long page, as [page, heading, address, text].
 function searchIndex(lang) {
-  const plain = (html) => html.replace(/<figure[\s\S]*?<\/figure>|<button[\s\S]*?<\/button>/g, ' ').replace(/<\/?(?:span|strong|em|a|code|bdi)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   return DOCS.flatMap((d) => render(lang, d).html.split(/(?=<h[23] id=")/).map((part) => {
     const h = /^<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/.exec(part);
     return [content[lang].docs[d].meta.title, h ? plain(h[2]) : '', dirOf('en', d) + (h ? `#${h[1]}` : ''), plain(h ? part.slice(h[0].length) : part)];

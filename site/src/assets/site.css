@@ -329,6 +329,8 @@ html[lang="he"] .stat-block .kind { font-style: normal; }
 .toc .pages > li > a { border: 0; margin: 0; padding-inline: 0; }
 .toc .pages > li > a[aria-current="page"] { color: var(--text); font-weight: 700; }
 .toc .pages ol { margin-block: 0.2rem 0.6rem; }
+:is(.toc, .toc-mobile) .group { margin: 0.9rem 0 0.2rem; color: var(--text-3); font-size: 0.95rem; }
+.toc-mobile .group { padding-inline: 1rem; }
 .search { margin-block-end: 1.25rem; padding: 4px; margin-inline: -4px; }
 .search label { display: block; font-size: 1rem; color: var(--text-2); margin-block-end: 0.3rem; }
 .search input { width: 100%; min-height: 2.75rem; padding: 0.4rem 0.7rem; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px; }
@@ -392,6 +394,43 @@ html[lang="he"] .stat-block .kind { font-style: normal; }
 .prose figure.shot-phone { margin-inline: auto; }
 .prose figure.shot-phone figcaption { text-align: center; }
 .prose .shot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 36rem; margin-inline: auto; }
+
+/* the guide's folding sections: a row to skim, opened when it is needed */
+.fold-all { text-align: end; }
+.fold { border-block-start: 1px solid var(--rule); }
+.fold:last-of-type { border-block-end: 1px solid var(--rule); }
+.fold > summary { position: relative; cursor: pointer; list-style: none; padding: 0.95rem 0.4rem; padding-inline-end: 2.6rem; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:hover { background: var(--accent-soft); }
+.fold > summary::after { content: ""; position: absolute; inset-inline-end: 1rem; inset-block-start: 1.55rem; width: 0.6rem; height: 0.6rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 160ms var(--ease); }
+.fold[open] > summary::after { transform: translateY(0.3rem) rotate(225deg); }
+.fold > summary :is(h2, h3) { margin: 0; padding: 0; border: 0; }
+.fold > summary h2 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); }
+.fold .hint { display: block; margin-block-start: 0.25rem; color: var(--text-3); font-size: 1rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold[open] > summary .hint { display: none; }
+.fold-body { padding: 0.3rem 0.4rem 1.6rem; }
+.fold-body > :last-child { margin-block-end: 0; }
+.fold-sub > .fold-body { padding-inline-start: 1.2rem; }
+
+/* a page followed from top to bottom: numbered, one step open at a time */
+.steps { counter-reset: step; }
+.steps > .fold { counter-increment: step; }
+.steps > .fold:not(:last-of-type) > summary { padding-inline-start: 3.6rem; }
+.steps > .fold:not(:last-of-type) > summary::before { content: counter(step); position: absolute; inset-inline-start: 0.4rem; inset-block-start: 0.85rem; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border: 2px solid var(--accent); border-radius: 50%; color: var(--accent); font: 700 1.1rem/1 var(--font-body); }
+.steps > .fold[open] > summary::before { background: var(--accent); color: var(--on-accent); }
+.steps > .fold:not(:last-of-type) > .fold-body { padding-inline-start: 3.6rem; }
+@media (max-width: 520px) { .steps > .fold:not(:last-of-type) > .fold-body { padding-inline-start: 0.4rem; } }
+
+.prose .cards-title { font-size: 1.5rem; margin-block: 2.2rem 0.8rem; padding: 0; border: 0; }
+.prose .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.9rem; }
+.prose .cards + p { margin-block-start: 1.8rem; }
+.prose .cards li { margin: 0; }
+.cards a { display: block; height: 100%; padding: 1rem 1.2rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2); color: var(--text); text-decoration: none; }
+.cards a:hover { border-color: var(--accent); background: var(--surface); }
+.cards strong { display: block; font: 400 1.35rem/1.2 var(--font-display); margin-block-end: 0.35rem; }
+html[lang="he"] .cards strong { font-weight: 700; }
+.cards span { color: var(--text-2); font-size: 1.05rem; line-height: 1.45; }
+.cards-start a { border-inline-start: 4px solid var(--accent); }
 
 .callout { border: 1px solid var(--border); border-inline-start: 4px solid var(--accent); background: var(--surface-2); border-radius: 3px; padding: 0.9rem 1.1rem; }
 .callout > :last-child { margin-block-end: 0; }

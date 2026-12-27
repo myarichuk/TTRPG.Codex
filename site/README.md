@@ -37,6 +37,8 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
   keeps the reader's place; the build checks this.
 - Link to a section of the guide with its id alone, `[Conditions](#conditions)`: the build finds the page it is on. Ids
   are therefore unique across the guide. Other pages are `/install/#players`, from the site's root in the same language.
+- The guide's sections fold. A closed one shows its heading and how its text begins, so begin with the point. `layout: steps`
+  in the front matter numbers the sections and shows one at a time; the last one is not a step ("What can wait").
 - Write for someone who has not used the app: plain and friendly, neither a brochure nor a story. Say GM, not DM.
 - Code blocks are coloured at build time by highlight.js (pinned in `package.json`; `yaml` and `bash`, with `sh`, `shell`
   and `zsh` as aliases). Tag a fence with its language; the page ships no script for it. The colours are in `site.css`

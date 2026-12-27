@@ -30,7 +30,8 @@ for (const lang of langs) for (const slug of pages) for (const [w, h] of widths)
   page.on('response', (r) => r.status() >= 400 && r.url().startsWith(base) && errors.push(`${r.status()}: ${r.url()}`));
   await page.goto(url, { waitUntil: 'networkidle' });
 
-  // lazy images only load near the viewport: walk the page, then ask each one
+  // open the guide's sections; lazy images only load near the viewport: walk the page, then ask each one
+  await page.evaluate(() => document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }));
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 40)); } });
   await page.waitForTimeout(500);
   const state = await page.evaluate(() => ({
@@ -77,6 +78,18 @@ for (const lang of langs) {
   if (!(await page.locator('.toc .search li a').first().waitFor({ timeout: 5000 }).then(() => true, () => false))) problems.push(`/${lang}: search did not find "${heading}"`);
   await page.fill('#search', 'zzzzqq');
   if (!(await page.locator('.toc .search [role="status"]').textContent())?.trim()) problems.push(`/${lang}: search says nothing when nothing is found`);
+  // the guide's sections fold: closed at first, opened by a link into them (a nested one too) and by the button for all
+  await page.goto(at('guide/characters'), { waitUntil: 'networkidle' });
+  if (await page.locator('details.fold[open]').count()) problems.push(`/${lang}: the guide's sections are not closed at first`);
+  await page.locator('.toc a[href="#sheet-slots"]').click();
+  if (!(await page.waitForFunction(() => document.getElementById('sheet-slots').closest('details').open, null, { timeout: 5000 }).then(() => true, () => false))) problems.push(`/${lang}: a link did not open its section`);
+  await page.locator('[data-fold-all]').click();
+  if (await page.locator('details.fold:not([open])').count()) problems.push(`/${lang}: the button did not open every section`);
+  // the first session goes one step at a time
+  await page.goto(at('guide/first-session'), { waitUntil: 'networkidle' });
+  await page.locator('[data-next-step]:visible').click();
+  if ((await page.locator('details.fold[open] h2').evaluateAll((hs) => hs.map((h) => h.id).join())) !== 'fs-campaign') problems.push(`/${lang}: the next step did not open`);
+
   // an old link into the one-page guide goes on to the section's own page
   await page.goto(`${at('guide')}#sheet`, { waitUntil: 'networkidle' });
   await page.waitForURL(/guide\/characters\/#sheet$/, { timeout: 5000 }).catch(() => {});

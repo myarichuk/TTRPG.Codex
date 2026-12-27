@@ -58,13 +58,53 @@
         $$('button.zoom').forEach((btn) => { btn.style.cursor = 'default'; });
     }
 
+    // ---- the guide's folding sections ----------------------------------------------------------
+    const folds = $$('details.fold');
+    if (folds.length) {
+        const reveal = () => {
+            const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            if (!target?.closest('details.fold')) return;
+            for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+            target.scrollIntoView();
+        };
+        reveal();
+        window.addEventListener('hashchange', reveal);
+        // a second press on the same link changes no address
+        document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) setTimeout(reveal); });
+
+        const all = $('[data-fold-all]');
+        if (all) {
+            const label = all.textContent;
+            const everyOpen = () => folds.every((d) => d.open);
+            const name = () => { all.textContent = everyOpen() ? all.dataset.close : label; };
+            all.hidden = false;
+            all.addEventListener('click', () => { const open = !everyOpen(); folds.forEach((d) => { d.open = open; }); name(); });
+            folds.forEach((d) => d.addEventListener('toggle', name));
+        }
+        $$('[data-next-step]').forEach((btn) => {
+            btn.hidden = false;
+            btn.addEventListener('click', () => {
+                const here = btn.closest('details'), next = here.nextElementSibling;
+                here.open = false;
+                next.open = true;
+                $('summary', next).focus({ preventScroll: true });
+                next.scrollIntoView();
+            });
+        });
+
+        // paper has nothing to press
+        let closed = [];
+        window.addEventListener('beforeprint', () => { closed = folds.filter((d) => !d.open); closed.forEach((d) => { d.open = true; }); });
+        window.addEventListener('afterprint', () => closed.forEach((d) => { d.open = false; }));
+    }
+
     // ---- table of contents: mark the section being read --------------------------------------
     const tocLinks = $$('.toc a[href^="#"]');
     if (tocLinks.length && 'IntersectionObserver' in window) {
         const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
         const visible = new Set();
         const mark = () => {
-            const first = [...byId.keys()].find((id) => visible.has(id)) ?? [...byId.keys()].filter((id) => document.getElementById(id).getBoundingClientRect().top < 120).pop();
+            const first = [...byId.keys()].find((id) => visible.has(id)) ?? [...byId.keys()].filter((id) => { const box = document.getElementById(id).getClientRects()[0]; return box && box.top < 120; }).pop();
             tocLinks.forEach((a) => a.toggleAttribute('aria-current', a === byId.get(first)));
             if (first) byId.get(first).setAttribute('aria-current', 'true');
         };
