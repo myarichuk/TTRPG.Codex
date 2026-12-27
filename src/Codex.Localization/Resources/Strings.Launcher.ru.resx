@@ -83,8 +83,14 @@
   <data name="Launcher.Help.Room3" xml:space="preserve"><value>Они открывают ссылку в браузере на телефоне, планшете или ноутбуке. Устройство должно быть в той же сети Wi-Fi, что и ваше.</value></data>
   <data name="Launcher.Help.Room4" xml:space="preserve"><value>В своей кампании скопируйте ссылку-приглашение на странице «Обзор» и тоже отправьте её. Игроки создают аккаунт — и они в игре.</value></data>
   <data name="Launcher.Help.Head.Away" xml:space="preserve"><value>Игроки в другом месте</value></data>
-  <data name="Launcher.Help.AwayIntro" xml:space="preserve"><value>Ваш компьютер не доступен из интернета, поэтому игрокам в другом месте нужна приватная ссылка на него. Проще всего бесплатно сделать это через Tailscale (tailscale.com):</value></data>
-  <data name="Launcher.Help.Away1" xml:space="preserve"><value>Вы и каждый игрок устанавливаете Tailscale и входите в аккаунт (несколько минут, для небольших групп бесплатно).</value></data>
+  <data name="Launcher.Help.AwayIntro" xml:space="preserve"><value>Оба способа ниже используют Tailscale (tailscale.com), бесплатный для личного использования. Сначала установите его на этот компьютер и войдите.</value></data>
+  <data name="Launcher.Help.AwayLink" xml:space="preserve"><value>Одна ссылка для всех: проще всего, игрокам ничего не нужно устанавливать</value></data>
+  <data name="Launcher.Help.AwayLink1" xml:space="preserve"><value>Сначала создайте свою учётную запись в приложении, если её ещё нет.</value></data>
+  <data name="Launcher.Help.AwayLink2" xml:space="preserve"><value>Включите «{0}» и нажмите «{1}». В первый раз в браузере может открыться страница, где это нужно одобрить.</value></data>
+  <data name="Launcher.Help.AwayLink3" xml:space="preserve"><value>В кампании скопируйте ссылку-приглашение на странице «Обзор» и отправьте её. Она работает из любой сети.</value></data>
+  <data name="Launcher.Help.AwayLink4" xml:space="preserve"><value>Ссылка открыта, пока вы не нажмёте «{0}». В следующий раз включите её снова.</value></data>
+  <data name="Launcher.Help.AwayPrivate" xml:space="preserve"><value>Закрытая ссылка: только для тех, кому вы открыли доступ к этому компьютеру</value></data>
+  <data name="Launcher.Help.Away1" xml:space="preserve"><value>Каждый игрок тоже устанавливает Tailscale и входит.</value></data>
   <data name="Launcher.Help.Away2" xml:space="preserve"><value>В Tailscale откройте каждому игроку доступ к этому компьютеру.</value></data>
   <data name="Launcher.Help.Away3" xml:space="preserve"><value>Включите «{0}». Появится ссылка «{1}»: скопируйте её и отправьте игрокам. Они открывают её в браузере при включённом Tailscale.</value></data>
   <data name="Launcher.Help.Head.Trouble" xml:space="preserve"><value>Если игрок не может подключиться</value></data>

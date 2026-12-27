@@ -1,7 +1,7 @@
 name: Website after a release
 
-# The website's game systems page is built from the newest release. When a draft release is published by hand, rebuild the site.
-# It starts pages.yml on main, because the Pages environment does not deploy from a tag. A release that release.yml publishes
+# The website is published only with a release. When a draft release is published by hand, publish the site for it.
+# It starts pages.yml on main (which then checks out the release), because the Pages environment does not deploy from a tag. A release that release.yml publishes
 # itself does not get here (GitHub starts no workflow for what a workflow's own token publishes), so its last step does the same.
 on:
   release:
@@ -14,7 +14,7 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Rebuild the website
+      - name: Publish the website
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

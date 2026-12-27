@@ -26,7 +26,7 @@ The repository has four systems you can read while you work. They are the best e
 - the Four Degrees system: `content/systems/four-degrees/system.yaml`, with a small sandboxed script, `rules.js`, for the rules data cannot say
 - the Black Flag Reference Document system: `content/systems/bfrd/system.yaml`, a d20 system like the first one with a resource of its own, Luck
 
-The app's own release includes the first one. The other three are released beside it, and the server's admin installs them from the app ([more game systems](../install/#systems)). Your own system goes in from a zip (see [Load it in the app](#load)).
+The app's own release includes the first one. The other three are released beside it, and the server's admin installs them from the app ([more game systems](/install/#systems)). Your own system goes in from a zip (see [Load it in the app](#load)).
 
 The snippets below come from them where they fit, and from a small made-up game called **Lantern Run** that we build together.
 
@@ -63,11 +63,11 @@ license:
 
 The first line is a comment, and it is worth keeping. An editor with a YAML language server (VS Code with the YAML extension, or a JetBrains editor) reads it, completes keys as you type and underlines a misspelt one.
 
-Only `id` and `name` are required. The `id` is the system's key: lower-case letters, digits, `-` or `_`. Campaigns remember it, so pick it once and never change it. The `version` is the one to change: when the rules change, raise it, and each campaign's DM is told what is different.
+Only `id` and `name` are required. The `id` is the system's key: lower-case letters, digits, `-` or `_`. Campaigns remember it, so pick it once and never change it. The `version` is the one to change: when the rules change, raise it, and each campaign's GM is told what is different.
 
 ## Describe the world and its enemies {#world}
 
-A few lines on the world your rules assume. DMs read them on the [[ui:Layout.Nav.About]] page, and the AI features get them with every request, so a cyberpunk game does not get wizards and taverns:
+A few lines on the world your rules assume. GMs read them on the [[ui:Layout.Nav.About]] page, and the AI features get them with every request, so a cyberpunk game does not get wizards and taverns:
 
 ```yaml
 setting:
@@ -95,7 +95,7 @@ conditions: [Shaken, Lost]
 
 `folder` is where entries of that type live inside a pack. `playerFacing: true` lets players see them in their pickers. `conditions` fills the condition picker at the live table. One type may also say `campaignConditions: true`. A GM's homebrew entries of that type then become conditions of their campaign, shown in the same picker (the SRD system and Four Degrees do this for their condition type).
 
-Lantern Run has no type for creatures, so the app adds a plain one: a DM can still write a tunnel robber, keep it in the Bestiary and add it to the cast. For a stat block of your own, add a type with `actorBlueprint: true` and the fields your game uses.
+Lantern Run has no type for creatures, so the app adds a plain one: a GM can still write a tunnel robber, keep it in the Bestiary and add it to the cast. For a stat block of your own, add a type with `actorBlueprint: true` and the fields your game uses.
 
 The Forged in the Dark SRD system does the same, with extra fields on some types:
 
@@ -511,13 +511,13 @@ Then press [[ui:Page.Home.New]], give the campaign a name and choose your system
 3. Add **Specialist** and pick a skill when the sheet asks.
 4. Add **Second wind**, use it, then press **Camp** and see it come back.
 
-When you change the rules, raise `version`. The campaign's DM sees what changed the next time they open it.
+When you change the rules, raise `version`. The campaign's GM sees what changed the next time they open it.
 
 ## Common mistakes {#mistakes}
 
 - **A misspelt key is silently ignored.** `moddifiers` does not fail; it just does nothing. Run the checker after every change, and use the schema comment so your editor catches it first.
 - **Changing the `id`.** Campaigns find their system by it. Change `name` as often as you like, never `id`.
-- **Forgetting to raise `version`.** Players and DMs cannot tell the rules changed.
+- **Forgetting to raise `version`.** Players and GMs cannot tell the rules changed.
 - **A modifier that nothing reads.** A feature's `target` has to be the key of a value, and a value only picks up modifiers when it names its own key in `modifiers`, as `packMax` does above. Without that line the talent loads fine and changes nothing.
 - **Creature modifiers read as scores.** If your game's characters have scores but its stat blocks print modifiers (`+5`), add `attributesAreModifiers: true` to the creature type. Without it, a printed +5 is treated as a score of 5.
 - **Declaring a moment but never using it, or using one you never declared.** `recovers: [{ on: camp }]` needs `camp` in `moments` (or a rest of that name).
@@ -531,5 +531,5 @@ When you change the rules, raise `version`. The campaign's DM sees what changed 
 
 - The [full `system.yaml` reference](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/SYSTEM_YAML_REFERENCE.md), every key and type.
 - [Systems and content packs](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md), the pack format and how loading and versions work.
-- The three systems above, which use almost everything described here.
+- The systems above, which use almost everything described here.
 - A [new issue](https://github.com/myarichuk/TTRPG.Codex/issues) if a rule you want can be written neither as data nor as a small script.

@@ -1,10 +1,10 @@
 ---
 title: Install TTRPG.Codex
-lead: Download, start, share a link with your players. No account in the cloud, no runtime to install.
+lead: Download, start, share a link with your players. No cloud account, and nothing else to install.
 description: How to install TTRPG.Codex on Windows, macOS or Linux, let players join from their own devices, install it on a phone, back up your campaigns and run it from source.
 ---
 
-TTRPG.Codex runs on **your computer**, as the DM. Your players open it in an ordinary web browser, so there is nothing for them to install. Everything below takes about five minutes.
+TTRPG.Codex runs on **your computer**, the GM's. Your players open it in an ordinary web browser, so there is nothing for them to install. Everything below takes about five minutes.
 
 ## Choose a download {#download}
 
@@ -55,14 +55,14 @@ The first start takes a little longer while the database is prepared. Then:
 
 1. A welcome window asks who will be playing. Choose [[ui:Launcher.Welcome.HostTitle]] to let players on your Wi-Fi join, or [[ui:Launcher.Welcome.SoloTitle]] to keep it to this computer for now. You can change this at any time.
 2. Your browser opens the app at `http://localhost:5080`.
-3. Create an account. **The first account becomes the server administrator.**
-4. Press [[ui:Page.Home.New]], name your campaign and pick a game system.
+3. Create an account. **The first account becomes the server administrator.** The app then asks who can sign up and make campaigns. The answers already chosen are safe, and you can [change them later](/guide/server/#sign-up).
+4. Press [[ui:Page.Home.New]], name your campaign and pick a game system. [Your first session](/guide/first-session/) takes you from there to the table.
 
 TTRPG.Codex now lives in your system tray (the menu bar on macOS). Its menu starts and stops the server, copies the link for your players and opens the log. Closing the launcher window does **not** stop the game; use [[ui:Launcher.Quit]] for that.
 
 ## Let your players join {#players}
 
-Your computer is not on the internet, so players need a link that reaches it.
+The app runs on your computer, so players need a link that reaches it. If they are new to this, send them [Joining a game](/guide/join/) too.
 
 ### In the same room, or on the same Wi-Fi {#wifi}
 
@@ -74,14 +74,24 @@ Keep the computer awake and plugged in while you play: if it sleeps, everyone is
 
 ### Players somewhere else {#remote}
 
-Players outside your network need a private route to your computer. The easiest free one is [Tailscale](https://tailscale.com):
+Both ways below use [Tailscale](https://tailscale.com), which is free for personal use. Install it on your computer and sign in first.
 
-1. You and each player install Tailscale and sign in.
+**One link that works anywhere.** This is the easier way, because your players install nothing.
+
+1. Create your own account in the app first. Once the link is open, a new account needs an invite.
+2. In the launcher, turn on [[ui:Launcher.Funnel.Toggle]] and press [[ui:Launcher.Funnel.Confirm]]. The first time, a page opens where you approve it.
+3. Copy the **invite link** from your campaign's Overview and send it. It now works from any network.
+
+While this is on, anyone who finds the address can reach your sign-in page, but a new account needs an invite to a campaign. It switches itself off when you press [[ui:Launcher.Quit]] in the launcher, so turn it on again next time.
+
+**A private link.** Only people you share your computer with can reach it.
+
+1. Each player installs Tailscale too, and signs in.
 2. In Tailscale, share your computer with each player.
-3. Turn on [[ui:Launcher.Lan.Toggle]]. A link labelled [[ui:Launcher.Link.Tailscale]] appears. Send it to them; they open it in their browser while Tailscale is on.
+3. In the launcher, turn on [[ui:Launcher.Lan.Toggle]]. A link labelled [[ui:Launcher.Link.Tailscale]] appears. Send it to them. They open it in their browser while Tailscale is on.
 
 > [!WARNING]
-> Do not forward a port on your router to put TTRPG.Codex on the open internet. It is built for a private table, not for public hosting.
+> Do not forward a port on your router instead. That puts the app on the internet without the encryption and the invite rule you get from the switch in the launcher.
 
 ### If a player cannot connect {#cant-join}
 
@@ -124,13 +134,13 @@ To update, install the newer package over the old one. To uninstall, use *Apps &
 
 ## More game systems {#systems}
 
-The app comes with the SRD game system. Other systems are released beside each version as separate downloads, so you install only the ones you use. The [Game systems](../systems/) page shows what there is.
+The app comes with the SRD game system. Other systems are released beside each version as separate downloads, so you install only the ones you use. The [Game systems](/systems/) page shows what there is.
 
 1. Sign in as the server administrator and press [[ui:Page.Home.New]]. The systems you do not have are listed under the game system. The [[ui:Page.Library.Title]] lists them too, and [[ui:Page.Systems.GetLink]] on the [[ui:Page.About.Title]] page has them all, with updates.
 2. Press [[ui:Page.Systems.Install]] beside one. It is downloaded and checked, and then shown with what it will add.
 3. Press [[ui:Page.About.InstallConfirm]]. A campaign can use the system from then on.
 
-The list is read from the project's release page, so it needs an internet connection. With no connection, download the system from the [Game systems](../systems/) page on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](../make-a-system/).
+The list is read from the project's release page, so it needs an internet connection. With no connection, download the system from the [Game systems](/systems/) page on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](/make-a-system/).
 
 ## Run it from source {#source}
 
@@ -161,5 +171,7 @@ ASPNETCORE_URLS=http://0.0.0.0:5183 dotnet run --project src/Codex.Web
 **Something looks wrong after an update.** Hard-refresh the page (Ctrl+F5, or Cmd+Shift+R on a Mac).
 
 **Printing a book says there is no browser.** The book is printed by Chrome, Edge or Chromium on the machine that runs the server. Install one, or set `CODEX_BOOK_BROWSER` to the path of its program, and press [[ui:Campaign.Book.Draft.Download]] again.
+
+**Someone forgot their password.** In the launcher, press [[ui:Launcher.Reset]] and choose who. See [Forgotten passwords](/guide/server/#passwords).
 
 Still stuck? [Open an issue](https://github.com/myarichuk/TTRPG.Codex/issues) and attach the log.

@@ -2,7 +2,7 @@
   "locale": "en_US",
   "meta": {
     "title": "TTRPG.Codex — a self-hosted companion for tabletop campaigns",
-    "description": "One GM, any number of players, one browser tab each: a live table with initiative and hit points, campaign prep, a rules Library with homebrew, and optional AI on your own key. Free for personal and noncommercial use. English, Russian and Hebrew."
+    "description": "Run a tabletop role-playing campaign from your own computer: initiative, character sheets, maps, notes, a rules Library and a printable book. Players join from a phone with a link. Free for personal and noncommercial use. English, Russian and Hebrew."
   },
   "nav": {
     "home": "Home",
@@ -25,7 +25,10 @@
     "toc": "On this page",
     "previous": "Previous",
     "next": "Next",
-    "edit": "Suggest an edit to this page on GitHub"
+    "edit": "Suggest an edit to this page on GitHub",
+    "search": "Search the guide",
+    "searchNone": "Nothing found. Try fewer words.",
+    "searchFound": "Results: {0}"
   },
   "callouts": {
     "note": "Note",
@@ -39,47 +42,47 @@
   },
   "wip": "Work in progress: features and file formats may still change. Back up your campaigns with “{{ui:Campaign.Settings.Export}}”.",
   "hero": {
-    "title": "Three nights now, the drowned bell has rung.",
-    "lead": "Your players want to know who pulls the rope. TTRPG.Codex keeps the initiative, the sheets, the maps and the secrets, so you can tell them.",
+    "title": "Run your tabletop campaign from one place",
+    "lead": "Initiative, character sheets, maps, notes and secrets, in one app on your own computer. Your players join from their phones with a link.",
     "primary": "Download for free",
     "secondary": "See it in play",
-    "note": "Runs on the GM's own computer: Windows, macOS or Linux. Players only need a browser."
+    "note": "Windows, macOS or Linux. Players only need a browser."
   },
   "play": {
     "title": "Roll for initiative",
-    "text": "Turn order, hit points, conditions that count themselves down. When the GM deals the damage, every player sees it land.",
+    "text": "The app keeps the turn order, the hit points and the conditions. When you deal damage, every player sees it at once.",
     "alt": "The live table in the sample campaign: Aria Stonehelm's turn, with drowned sailors and a brine wraith in the order."
   },
   "plot": {
-    "title": "All week, you plot",
-    "text": "Write the harbour, the guild that runs it and the ledger someone hid. Type two brackets and the pages link themselves. When you go looking for that name from session three, it is where you left it.",
+    "title": "Prepare between sessions",
+    "text": "Write down the places, people and groups of your world, and link them as you type. When a player asks about a name from three months ago, you will find it in seconds.",
     "alt": "A wiki page about Saltmere Harbour, with a secret only the GM sees and a preview card on a link."
   },
   "secrets": {
-    "title": "Secrets stay secret until you say so",
-    "text": "Strangers go by the name you give them. The players' screens never receive what they are not meant to know.",
+    "title": "Secrets stay secret until you share them",
+    "text": "You decide what the players see. Anything hidden never reaches their screens, so nobody stumbles on it.",
     "players": {
       "label": "What the players see",
       "name": "A figure in a wet cloak",
-      "text": "Tall, soaked through, and always on the quay at dusk. Never speaks first."
+      "text": "Only the name and description you chose for a stranger. Nothing hints that there is more."
     },
     "gm": {
       "label": "What the GM knows",
-      "name": "The Bell-Ringer",
-      "text": "Odessa's brother, drowned with the last ferry. Captain Marrow's ledger keeps him from rest."
+      "name": "The same figure, with everything",
+      "text": "The real name, the history, the numbers and your own notes. Reveal them when the time comes."
     }
   },
   "pocket": {
-    "title": "Every hero in a pocket",
-    "text": "Players open a link on the phone they already have. Their own card sits on top, their sheet does the arithmetic, and nobody has to find an eraser.",
+    "title": "Players join from their phones",
+    "text": "They open a link, and there is nothing to install. Their own character is at the top of the screen, and the sheet does the sums.",
     "altTable": "A player's phone showing their own character's card above the initiative order.",
     "altSheet": "A character sheet on a phone."
   },
   "block": {
-    "kind": "Medium companion, loyal to the GM",
+    "kind": "At a glance",
     "facts": [
       {
-        "term": "Lair",
+        "term": "Runs on",
         "text": "your own computer; nothing leaves it unless you ask"
       },
       {
@@ -87,8 +90,8 @@
         "text": "English, Russian and Hebrew (right to left)"
       },
       {
-        "term": "Knows",
-        "text": "the Fifth Edition SRD 5.2.1; learns others from the app, or from files you write",
+        "term": "Game systems",
+        "text": "the Fifth Edition SRD 5.2.1 is included; you can add others for free, or write your own",
         "link": {
           "href": "systems/",
           "label": "See the game systems"
@@ -96,32 +99,32 @@
       },
       {
         "term": "Cost",
-        "text": "none, for personal and noncommercial use",
+        "text": "free for personal and noncommercial use",
         "link": {
           "href": "https://github.com/myarichuk/TTRPG.Codex/blob/main/LEGAL.md",
           "label": "Read the legal notices"
         }
       }
     ],
-    "actionsTitle": "Actions",
+    "actionsTitle": "Also in the app",
     "actions": [
       {
-        "term": "Recall.",
-        "text": "Every roll and hit lands in the session log, ready for the recap."
+        "term": "Session log.",
+        "text": "Rolls and hits are written down as you play, ready for the recap."
       },
       {
         "term": "Homebrew.",
-        "text": "Clone any spell, creature or item in the Library, and make it yours."
+        "text": "Copy any spell, creature or item in the Library, and make it yours."
       },
       {
-        "term": "Summon familiar (optional).",
-        "text": "Connect an AI model with your own key. It drafts, and you decide what stays."
+        "term": "AI, if you want it.",
+        "text": "Connect a model with your own key. It writes drafts, and you decide what stays."
       }
     ]
   },
   "book": {
-    "title": "And when it ends, a book",
-    "text": "Print the campaign with its cover, its cast and the places you wrecked. One edition for the players. Another, with all the secrets, for you.",
+    "title": "Print the campaign as a book",
+    "text": "With a cover, the cast and the places you visited. Make one edition for the players, and another with all the secrets for yourself.",
     "alt": "Pages from a printed campaign book: the cover with the sunken bell tower, a chapter that opens under a painted sea serpent with read-aloud text, a sidebar and a table, and a page with a creature's numbers and a tavern scene."
   },
   "gameSystems": {
@@ -196,7 +199,7 @@
   },
   "download": {
     "title": "Install it, start a campaign, send the link",
-    "lead": "The app sits in your system tray and opens in your browser. The first account becomes the server admin; everyone else joins from your invite link. The packages carry everything they need.",
+    "lead": "The app sits in your system tray and opens in your browser. The first account becomes the server admin; everyone else joins from your invite link. There is nothing else to install.",
     "latest": "Latest release",
     "published": "published",
     "recommended": "For your system",

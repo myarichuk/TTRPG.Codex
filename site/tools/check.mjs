@@ -44,7 +44,17 @@ for (const file of pages) {
     if (hash && real.endsWith('.html') && !(await idsOf(real)).has(decodeURIComponent(hash))) bad(file, `missing anchor "${ref}"`);
   }
 }
-for (const required of ['index.html', 'ru/index.html', 'he/index.html', 'install/index.html', 'guide/index.html', 'ru/install/index.html', 'he/guide/index.html', 'systems/index.html', 'ru/systems/index.html', 'he/systems/index.html', 'make-a-system/index.html', 'ru/make-a-system/index.html', 'he/make-a-system/index.html', 'sitemap.xml', 'robots.txt', '404.html', 'assets/og.jpg']) {
+// Every address in the search index leads to a section, too.
+for (const lang of ['en', 'ru', 'he']) {
+  const file = join(dist, 'assets', 'search', `${lang}.json`);
+  if (!(await exists(file))) { problems.push(`missing assets/search/${lang}.json`); continue; }
+  for (const [, , url] of JSON.parse(await readFile(file, 'utf8'))) {
+    const [dir, hash] = url.split('#');
+    const page = join(dist, lang === 'en' ? '' : lang, dir, 'index.html');
+    if (!(await exists(page)) || (hash && !(await idsOf(page)).has(hash))) problems.push(`search/${lang}.json: broken address "${url}"`);
+  }
+}
+for (const required of ['index.html', 'ru/index.html', 'he/index.html', 'install/index.html', 'guide/index.html', 'ru/install/index.html', 'he/guide/index.html', 'guide/first-session/index.html', 'ru/guide/join/index.html', 'he/guide/server/index.html', 'systems/index.html', 'ru/systems/index.html', 'he/systems/index.html', 'make-a-system/index.html', 'ru/make-a-system/index.html', 'he/make-a-system/index.html', 'sitemap.xml', 'robots.txt', '404.html', 'assets/og.jpg']) {
   if (!(await exists(join(dist, required)))) problems.push(`missing ${required}`);
 }
 

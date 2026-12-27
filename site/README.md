@@ -19,6 +19,7 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 |---|---|
 | `src/content/<lang>/site.json` | Navigation, footer and every section of the home page. All languages share one shape; the build fails if a key is missing. |
 | `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md` | The long pages, in Markdown with a small front matter. |
+| `src/content/<lang>/guide/*.md` | The pages of the guide. `GUIDE` in `build.mjs` sets their order; a new page goes there and in `tools/audit.mjs`. |
 | `src/systems-sample.json` | The game systems page's list for a build that cannot read the newest release. |
 | `src/assets/` | CSS, JS, fonts, the app's icon, the paper texture and brush edge, the screenshots, and the paintings (`art/`). |
 | `tools/` | Screenshot capture, optimiser, preview server, checks. |
@@ -34,6 +35,9 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 - `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` make callouts.
 - Every `##` and `###` heading ends in `{#id}`. The ids must be identical in every language, so switching language
   keeps the reader's place; the build checks this.
+- Link to a section of the guide with its id alone, `[Conditions](#conditions)`: the build finds the page it is on. Ids
+  are therefore unique across the guide. Other pages are `/install/#players`, from the site's root in the same language.
+- Write for someone who has not used the app: plain and friendly, neither a brochure nor a story. Say GM, not DM.
 - Code blocks are coloured at build time by highlight.js (pinned in `package.json`; `yaml` and `bash`, with `sh`, `shell`
   and `zsh` as aliases). Tag a fence with its language; the page ships no script for it. The colours are in `site.css`
   (`--hl-*`) and are at least 4.5:1 on the code background in both themes. Keep code blocks identical in every language.
@@ -108,6 +112,11 @@ The home page has one look, paper with night scenes. The long pages open on pape
 
 ## Deployment
 
-`.github/workflows/pages.yml` builds, checks and deploys on every push to `main` that touches the site or the
-app's UI strings, and after each release, so the game systems page offers the new files. In the repository settings, set **Pages > Source** to **GitHub Actions** once. Pull requests build
-and check the site without deploying it.
+The site is published **only with a release**, and is built from that release's own files, so it never describes something
+people cannot download yet. `release.yml` starts `.github/workflows/pages.yml` when it publishes a release, and
+`site-after-release.yml` does when a draft is published by hand. A merge to `main` publishes nothing; pull requests build and
+check the site.
+
+To correct the published site between releases, run **Actions > Website > Run workflow** and give the branch or tag to publish
+from. An empty field publishes the latest release again. In the repository settings, set **Pages > Source** to
+**GitHub Actions** once.

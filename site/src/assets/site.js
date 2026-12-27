@@ -59,7 +59,7 @@
     }
 
     // ---- table of contents: mark the section being read --------------------------------------
-    const tocLinks = $$('.toc a');
+    const tocLinks = $$('.toc a[href^="#"]');
     if (tocLinks.length && 'IntersectionObserver' in window) {
         const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
         const visible = new Set();
@@ -74,6 +74,53 @@
         }, { rootMargin: '-80px 0px -65% 0px' });
         byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
     }
+
+    // ---- the guide used to be one page: send guide/#table to the page that holds it now ----------
+    const moved = $('[data-moved]');
+    if (moved) {
+        const goOn = () => { const to = JSON.parse(moved.dataset.moved)[decodeURIComponent(location.hash.slice(1))]; if (to) location.replace(to); };
+        goOn();
+        window.addEventListener('hashchange', goOn);
+    }
+
+    // ---- search the guide --------------------------------------------------------------------
+    $$('form.search').forEach((form) => {
+        const input = $('input', form), list = $('ul', form), status = $('[role="status"]', form);
+        const fold = (s) => s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
+        let index;
+        const load = () => (index ??= fetch(form.dataset.search).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+            .then((rows) => rows.map(([page, heading, url, text]) => ({ page, heading, url, text, title: fold(`${page} ${heading}`), all: fold(`${page} ${heading} ${text}`) }))));
+        const show = async () => {
+            const query = input.value;
+            const words = fold(query).split(/\s+/).filter(Boolean);
+            if (words.join('').length < 2) { list.replaceChildren(); status.textContent = ''; return; }
+            let rows;
+            try { rows = await load(); } catch { index = undefined; return; }
+            if (query !== input.value) return;
+            const inTitle = (row) => words.filter((w) => row.title.includes(w)).length;
+            const hits = rows.filter((row) => words.every((w) => row.all.includes(w))).sort((a, b) => inTitle(b) - inTitle(a)).slice(0, 12);
+            list.replaceChildren(...hits.map((row) => {
+                const item = document.createElement('li'), a = document.createElement('a'), page = document.createElement('small'), text = document.createElement('span');
+                a.href = form.dataset.base + row.url;
+                a.textContent = row.heading || row.page;
+                page.textContent = row.heading ? row.page : '';
+                // letter by letter, so a place in the folded text is the same place in the original (й folds to и)
+                const at = Math.max(0, row.text.replace(/./g, (c) => fold(c)[0] ?? ' ').indexOf(words[0]) - 30);
+                const from = at ? row.text.indexOf(' ', at) + 1 : 0;
+                text.textContent = `${from ? '… ' : ''}${row.text.slice(from, from + 90)}…`;
+                a.append(page, text);
+                item.append(a);
+                return item;
+            }));
+            status.textContent = hits.length ? form.dataset.found.replace('{0}', hits.length) : form.dataset.none;
+            status.classList.toggle('visually-hidden', hits.length > 0);
+        };
+        form.hidden = false;
+        input.addEventListener('focus', () => load().catch(() => { index = undefined; }), { once: true });
+        input.addEventListener('input', show);
+        form.addEventListener('submit', (e) => { e.preventDefault(); $('a', list)?.click(); });
+        form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; show(); input.focus(); } });
+    });
 
     // ---- suggest the visitor's language, once, without redirecting ---------------------------
     $$('[data-lang-link]').forEach((a) => a.addEventListener('click', () => store.set('codex-site-lang', 'chosen')));

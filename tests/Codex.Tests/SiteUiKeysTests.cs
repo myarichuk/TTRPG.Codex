@@ -26,7 +26,7 @@ public class SiteUiKeysTests
         var neutral = KeysIn(f => !Regex.IsMatch(f, @"\.(ru|he)\.resx$"));
         var translated = lang == "en" ? neutral : KeysIn(f => f.EndsWith($".{lang}.resx", StringComparison.Ordinal));
 
-        var missing = Directory.GetFiles(Path.Combine(Content, lang))
+        var missing = Directory.GetFiles(Path.Combine(Content, lang), "*", SearchOption.AllDirectories)
             .Where(f => f.EndsWith(".md", StringComparison.Ordinal) || Path.GetFileName(f) == "site.json")
             .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(?:\[\[|\{\{)ui:([A-Za-z0-9_.]+)(?:\]\]|\}\})")
                 .Select(m => m.Groups[1].Value)
