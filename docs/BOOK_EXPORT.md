@@ -360,7 +360,7 @@ NPC name lays out left to right; it needs an explicit `dir` per block from the b
 `BookHeading.Text` is plain decoded text and the TOC and outline code must escape it (to be covered by a test there).
 
 ### Theme decision (same review)
-**Changed 2026-12-22 (Michael):** a new book starts in **Ashen Vellum** (`BookDraftThemes.Default`), so that a book looks like one before
+**Changed 2026-12-27 (Michael):** a new book starts in **Folio** (63). Before that, from 2026-12-22, it started in **Ashen Vellum** (`BookDraftThemes.Default`), so that a book looks like one before
 anything is set. The language reason below went away when the theme got Russian and Hebrew faces (41.21). Plain is one pick away for a printer
 short of ink. A book made before the change keeps the theme it was saved with, and a campaign theme deleted since still falls back to Plain.
 Ship a **plain default**; "Ashen Vellum" is a **selectable** theme. Reasons: its fonts are Latin only so a Russian or Hebrew book
@@ -3305,8 +3305,8 @@ The Homebrewery layout prints English only. The fetch was tried with copies serv
 The user wanted a third theme beside the specialised ones (Ashen Vellum, their Planar Ink): bright, painted, for any fantasy campaign. They made six
 sample pages, an alphabet of initials, note papers and a fourth border in Gemini; the theme is cut out of those (`tools/book-editor/themes/folio/
 make-art.py`; the sheets are not in the repository). Look: cream paper with a wash in a corner, sepia corners, dark red titles, watercolour picture
-edges, tinted boxes in thin frames, handwriting on scraps. The sheet is `Book/Themes/folio.css`. **New books still start in Ashen Vellum**; making
-Folio the default is the user's to confirm.
+edges, tinted boxes in thin frames, handwriting on scraps. The sheet is `Book/Themes/folio.css`. **New books start in it** (the user's
+choice, the same day); a book made before keeps the theme stored with it.
 
 - **The initials are a font.** `::first-letter` cannot show a picture for each letter, and a picture in the text would take the letter out of it. So the
   26 drawings are a colour font (`sbix`, PNG at 250 px) that `::first-letter` uses: the letter stays text to copy, search and read aloud, Chrome

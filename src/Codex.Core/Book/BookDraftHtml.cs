@@ -124,7 +124,7 @@ public static class BookDraftThemes
     public static IReadOnlyList<BookTheme> All { get; } = [Plain, HomebreweryLayout, Folio, AshenVellum];
 
     /// <summary>The theme a new book starts in. It prints every language the app has; a book already made keeps the theme it was saved with.</summary>
-    public static BookTheme Default => AshenVellum;
+    public static BookTheme Default => Folio;
 
     public static BookTheme? Find(string? id) => All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
 

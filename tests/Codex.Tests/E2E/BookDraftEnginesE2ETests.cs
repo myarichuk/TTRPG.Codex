@@ -145,8 +145,9 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         step("changing the theme");
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("plain");
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
-        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
-        await Assertions.Expect(preview.Locator("body.theme-ashen-vellum")).ToHaveCountAsync(1);
+        // Back to the theme the book started in.
+        await dm.GetByTestId("book-draft-theme").SelectOptionAsync(Codex.Core.Book.BookDraftThemes.Default.Id);
+        await Assertions.Expect(preview.Locator("body.theme-" + Codex.Core.Book.BookDraftThemes.Default.Id)).ToHaveCountAsync(1);
         var again = "";
         for (var tries = 0; tries < 50 && (again = await dm.EvaluateAsync<string>(PageStarts)) != first; tries++) await dm.WaitForTimeoutAsync(100);
         Assert.Equal(first, again);

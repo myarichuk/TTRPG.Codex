@@ -425,7 +425,7 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
     {
         var (dm, _) = await SeedAsync();
         var view = (await _drafts.OpenAsync(dm, "party", "en"))!;
-        Assert.Equal("ashen-vellum", view.Theme);
+        Assert.Equal("folio", view.Theme);
         var before = view.Chapters.Select(c => (c.Section, c.Markdown, c.Version)).ToList();
 
         var (unknown, _) = await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "../phb", true, view.Version);

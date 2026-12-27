@@ -157,6 +157,7 @@
 	font-size   : 1.3cm;
 	line-height : 1em;
 	text-align  : center;
+	word-spacing: .12em; /* the stand-in title face kerns some words together */
 	text-wrap   : balance;
 }
 .page :is(h2, h3) { display : flow-root; } /* its rule stops at a picture */
