@@ -1,0 +1,36 @@
+[
+ {
+  "file": "00-desktop.jpg",
+  "name": "desktop",
+  "target": null,
+  "click": false
+ },
+ {
+  "file": "01-for-me.jpg",
+  "name": "for-me",
+  "target": [
+   763,
+   455,
+   434,
+   52
+  ],
+  "click": true
+ },
+ {
+  "file": "02-language.jpg",
+  "name": "language",
+  "target": [
+   756,
+   497,
+   487,
+   33
+  ],
+  "click": false
+ },
+ {
+  "file": "03-failed.jpg",
+  "name": "failed",
+  "target": null,
+  "click": false
+ }
+]
