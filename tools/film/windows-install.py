@@ -6,12 +6,12 @@ from pathlib import Path
 
 ctypes.windll.shcore.SetProcessDpiAwareness(2)
 from PIL import ImageGrab
-from pywinauto import Desktop, mouse
+from pywinauto import Desktop, keyboard, mouse
 
 setup, lang, out = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3])
 out.mkdir(parents=True, exist_ok=True)
 steps = []
-LANGUAGE = {"en": "English", "he": "עברית", "ru": "Русский"}[lang]
+LANGUAGE = {"en": 0, "ru": 1, "he": 2}[lang]  # the order in the installer's list
 FORWARD = re.compile(r"next|install|finish|הבא|התקן|התקנה|סיום|סיים|далее|установить|завершить", re.I)
 
 
@@ -63,8 +63,13 @@ def top(cls, backend="win32"):
 def main():
     subprocess.run(["powershell", "-c", "(New-Object -ComObject Shell.Application).MinimizeAll()"])
     # The machine's own message about its paging file is not part of the lesson.
-    for w in Desktop(backend="win32").windows():
-        if w.window_text() == "System Properties": w.close()
+    for _ in range(4):
+        for w in Desktop(backend="win32").windows():
+            if w.window_text() in ("System Properties", "Performance Options"): w.close()
+        time.sleep(1)
+    subprocess.run(["reg", "add", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "/v", "HideIcons", "/t", "REG_DWORD", "/d", "1", "/f"])
+    subprocess.run(["taskkill", "/f", "/im", "explorer.exe"])  # Windows starts it again by itself
+    time.sleep(8)
     # 150% scaling, as on most laptops: the windows come out sharp when the video zooms in.
     print("scaling", ctypes.windll.user32.SystemParametersInfoW(0x009F, 2, 0, 1))
     time.sleep(4)
@@ -77,7 +82,7 @@ def main():
     combo = next(c for c in dialog.descendants() if "ComboBox" in c.class_name())
     snap("language", combo)
     print(combo.item_texts())
-    combo.select(next(t for t in combo.item_texts() if LANGUAGE in t))
+    combo.select(LANGUAGE)
     click(next(c for c in dialog.descendants() if "Button" in c.class_name()), "language-ok")
 
     end = time.time() + 600
@@ -86,8 +91,6 @@ def main():
         if form is None:
             time.sleep(0.5)
             if steps and steps[-1]["name"] == "wizard-finish": break
-            other = top("TTaskDialogForm") or top("#32770")
-            if other is not None: tree("win32"); snap("dialog"); 
             continue
         time.sleep(0.8)
         shown = [c for c in form.descendants() if c.is_visible() and c.is_enabled()]
@@ -104,7 +107,21 @@ def main():
         if last: break
 
     welcome = wait_for(lambda: next((w for w in Desktop(backend="uia").windows() if "TTRPG.Codex" in w.window_text() and w.is_visible()), None), 60, "launcher")
-    time.sleep(3); snap("launcher"); tree("uia")
+    time.sleep(3); snap("launcher")
+    parts = lambda: [c for c in welcome.descendants() if c.is_visible()]
+    for c in parts(): print("   >", c.friendly_class_name(), c.class_name(), repr(c.window_text())[:70], c.rectangle())
+    dialog = next((c for c in parts() if c.class_name() == "WelcomeWindow"), welcome)
+    if lang != "en":
+        box = next(c for c in dialog.descendants() if "ComboBox" in c.friendly_class_name())
+        click(box, "launcher-language")
+        time.sleep(1); snap("launcher-languages"); tree("uia")
+        keyboard.send_keys({"ru": "{DOWN}", "he": "{DOWN 2}"}[lang] + "{ENTER}")
+        time.sleep(1.5); snap("launcher-translated")
+    host = max((c for c in dialog.descendants() if c.friendly_class_name() == "Button"), key=lambda c: (c.rectangle().width() > 300, -c.rectangle().top))
+    click(host, "host")
+    for seconds in (4, 8, 12, 20, 30):
+        time.sleep(seconds); snap("started")
+    tree("uia")
 
 
 try: main()
