@@ -1,0 +1,43 @@
+@using Codex.Persistence
+
+@* A faction's plans on its page, for the GM: what it wants and hides, its people, and how it stands with the others. *@
+<section class="panel" aria-labelledby="faction-view-heading" data-testid="faction-view">
+    <div class="panel-title"><h3 id="faction-view-heading" class="h6"><LucideIcon IconName="shield" Size="14" Class="title-icon" /> @L["Campaign.Wiki.Faction.Title"]</h3></div>
+    <p class="small-muted">@L["Campaign.Wiki.Mystery.OnlyYou"]</p>
+    @Said(L["Campaign.Wiki.Faction.Wants"], Faction.Wants)
+    @Said(L["Campaign.Wiki.Faction.Hides"], Faction.Hides)
+    @if (Faction.People.Where(p => Things.Of(p.Who) != null).ToList() is { Count: > 0 } people)
+    {
+        <h4 class="field-label mystery-view-title">@L["Campaign.Book.Label.People"]</h4>
+        <ul class="mystery-view-clues">
+            @foreach (var person in people)
+            {
+                <li>
+                    <a href="@Things.Of(person.Who)!.Href">@Things.Of(person.Who)!.Name</a>@if (person.Role.Length > 0) { <span class="small-muted"> · @person.Role</span> }
+                    @Said(L["Campaign.Wiki.Faction.Wants"], person.Wants)
+                    @Said(L["Campaign.Wiki.Faction.Hides"], person.Hides)
+                </li>
+            }
+        </ul>
+    }
+    @if (Faction.Ties.Where(t => Things.Of(t.With) != null).ToList() is { Count: > 0 } ties)
+    {
+        <h4 class="field-label mystery-view-title">@L["Campaign.Wiki.Faction.Ties"]</h4>
+        <ul class="mystery-view-clues mb-0">
+            @foreach (var tie in ties)
+            {
+                <li>
+                    <a href="@Things.Of(tie.With)!.Href">@Things.Of(tie.With)!.Name</a>@if (tie.Stands.Length > 0) { <span class="small-muted"> · @tie.Stands</span> }
+                    @Said(L["Campaign.Wiki.Faction.Holds"], tie.Holds)
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public WikiFaction Faction { get; set; } = null!;
+    [Parameter, EditorRequired] public ChapterThings Things { get; set; } = null!;
+
+    private static RenderFragment Said(string label, string text) => text.Length == 0 ? @<text></text> : @<div class="faction-said"><span class="small-muted">@label:</span> @text</div>;
+}

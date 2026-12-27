@@ -30,7 +30,9 @@ public static class BookComposer
             ChapterGlance: words["Campaign.Book.Label.ChapterGlance"], Levels: words["Campaign.Wiki.Chapter.Levels"],
             ComesAfter: words["Campaign.Wiki.Chapter.ComesAfter"], LeadsTo: words["Campaign.Wiki.Chapter.LeadsTo"],
             Conclusions: words["Campaign.Wiki.Mystery.Conclusions"], Conclusion: words["Campaign.Wiki.Mystery.Conclusion"], Clue: words["Campaign.Wiki.Mystery.Clue"],
-            Suspects: words["Campaign.Wiki.Mystery.Suspects"], Says: words["Campaign.Wiki.Mystery.Says"], InTruth: words["Campaign.Wiki.Mystery.Truth"], CluesHere: words["Campaign.Book.Label.CluesHere"])
+            Suspects: words["Campaign.Wiki.Mystery.Suspects"], Says: words["Campaign.Wiki.Mystery.Says"], InTruth: words["Campaign.Wiki.Mystery.Truth"], CluesHere: words["Campaign.Book.Label.CluesHere"],
+            WhoWants: words["Campaign.Book.Label.WhoWants"], Role: words["Campaign.Book.Label.Role"], Wants: words["Campaign.Wiki.Faction.Wants"], Hides: words["Campaign.Wiki.Faction.Hides"],
+            Ties: words["Campaign.Wiki.Faction.Ties"], Stands: words["Campaign.Book.Label.Stands"], HoldsOver: words["Campaign.Wiki.Faction.Holds"], FoundHere: words["Campaign.Book.Label.FoundHere"])
         {
             Introduction = contents => Introduction(words, contents),
             HomebrewType = type => types?.FirstOrDefault(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase)) is { } found

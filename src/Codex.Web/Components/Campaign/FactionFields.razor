@@ -1,0 +1,100 @@
+@using Codex.Persistence
+@inject IJSRuntime JS
+
+@* What a faction wants and hides, who is in it, and how it stands with the others. Part of the page's editor, saved with it.
+   The boxes name a form that is not there, so that Enter in one does not save the page and leave it. *@
+<details class="mystery" open="@open" data-testid="faction-fields">
+    <summary data-testid="faction-toggle"><LucideIcon IconName="shield" Size="14" /> @L["Campaign.Wiki.Faction.Title"]</summary>
+    <p class="field-hint">@L["Campaign.Wiki.Faction.Hint"]</p>
+    <div class="faction-aims">
+        <div>
+            <label class="field-label" for="faction-wants">@L["Campaign.Wiki.Faction.Wants"]</label>
+            @Box(L["Campaign.Wiki.Faction.WantsPlaceholder"], null, Faction.Wants, text => Faction.Wants = text, "faction-wants", "faction-wants")
+        </div>
+        <div>
+            <label class="field-label" for="faction-hides">@L["Campaign.Wiki.Faction.Hides"]</label>
+            @Box(L["Campaign.Wiki.Faction.HidesPlaceholder"], null, Faction.Hides, text => Faction.Hides = text, "faction-hides", "faction-hides")
+        </div>
+    </div>
+
+    <h4 id="faction-people" class="field-label mystery-suspects">@L["Campaign.Book.Label.People"]</h4>
+    @if (Things.People.Count == 0 && Faction.People.Count == 0)
+    {
+        <p class="small-muted mb-0">@L["Campaign.Wiki.Faction.NoPeople"]</p>
+    }
+    else
+    {
+        <ul class="mystery-clues" aria-labelledby="faction-people">
+            @for (var i = 0; i < Faction.People.Count; i++)
+            {
+                var (at, member) = (i, Faction.People[i]);
+                <li @key="member" class="mystery-line faction-person" data-testid="faction-person">
+                    <ThingPick Id="@($"faction-p{at}")" Label="@L["Campaign.Wiki.Faction.PersonNumber", at + 1]" None="@L["Campaign.Wiki.Chapter.AddPlaceholder"]" Groups="Things.People" Things="Things"
+                               Chosen="@member.Who" OnPick="key => SetAsync(() => member.Who = key)" TestId="faction-person-who" />
+                    @Box(L["Campaign.Wiki.Faction.RolePlaceholder"], L["Campaign.Wiki.Faction.PersonRole", at + 1], member.Role, text => member.Role = text, "faction-person-role")
+                    @Box(L["Campaign.Wiki.Faction.PersonWantsPlaceholder"], L["Campaign.Wiki.Faction.PersonWants", at + 1], member.Wants, text => member.Wants = text, "faction-person-wants")
+                    @Box(L["Campaign.Wiki.Faction.PersonHidesPlaceholder"], L["Campaign.Wiki.Faction.PersonHides", at + 1], member.Hides, text => member.Hides = text, "faction-person-hides")
+                    <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Campaign.Wiki.Faction.RemovePerson", at + 1]" OnClick="@(() => SetAsync(() => Faction.People.Remove(member), "faction-add-person"))" data-testid="faction-person-remove" />
+                </li>
+            }
+        </ul>
+        <CodexButton id="faction-add-person" Small="true" Icon="plus" OnClick="@(() => SetAsync(() => Faction.People.Add(new FactionMember()), $"faction-p{Faction.People.Count}"))" data-testid="faction-add-person">@L["Campaign.Wiki.Faction.AddPerson"]</CodexButton>
+    }
+
+    <h4 id="faction-ties" class="field-label mystery-suspects">@L["Campaign.Wiki.Faction.Ties"]</h4>
+    @if (Things.Parties.Count == 0 && Faction.Ties.Count == 0)
+    {
+        <p class="small-muted mb-0">@L["Campaign.Wiki.Faction.NoParties"]</p>
+    }
+    else
+    {
+        <ul class="mystery-clues" aria-labelledby="faction-ties">
+            @for (var i = 0; i < Faction.Ties.Count; i++)
+            {
+                var (at, tie) = (i, Faction.Ties[i]);
+                <li @key="tie" class="mystery-line mystery-suspect" data-testid="faction-tie">
+                    <ThingPick Id="@($"faction-t{at}")" Label="@L["Campaign.Wiki.Faction.TieNumber", at + 1]" None="@L["Campaign.Wiki.Chapter.AddPlaceholder"]" Groups="Things.Parties" Things="Things"
+                               Chosen="@tie.With" OnPick="key => SetAsync(() => tie.With = key)" TestId="faction-tie-with" />
+                    @Box(L["Campaign.Wiki.Faction.StandsPlaceholder"], L["Campaign.Wiki.Faction.TieStands", at + 1], tie.Stands, text => tie.Stands = text, "faction-tie-stands")
+                    @Box(L["Campaign.Wiki.Faction.HoldsPlaceholder"], L["Campaign.Wiki.Faction.TieHolds", at + 1], tie.Holds, text => tie.Holds = text, "faction-tie-holds")
+                    <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Campaign.Wiki.Faction.RemoveTie", at + 1]" OnClick="@(() => SetAsync(() => Faction.Ties.Remove(tie), "faction-add-tie"))" />
+                </li>
+            }
+        </ul>
+        <CodexButton id="faction-add-tie" Small="true" Icon="plus" OnClick="@(() => SetAsync(() => Faction.Ties.Add(new FactionTie()), $"faction-t{Faction.Ties.Count}"))" data-testid="faction-add-tie">@L["Campaign.Wiki.Faction.AddTie"]</CodexButton>
+    }
+</details>
+
+@code {
+    private const string NoForm = "faction-no-form";
+
+    /// <summary>What is edited, in place.</summary>
+    [Parameter, EditorRequired] public WikiFaction Faction { get; set; } = null!;
+    [Parameter, EditorRequired] public ChapterThings Things { get; set; } = null!;
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private bool open;
+    // Where the focus goes once the row that was added, or the one after the row that is gone, is drawn.
+    private string? focus;
+
+    protected override void OnInitialized() => open = Faction.Tidied() != null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focus is not { } id) return;
+        focus = null;
+        await JS.InvokeVoidAsync("codex.focus", id);
+    }
+
+    private Task SetAsync(Action change, string? then = null)
+    {
+        change();
+        focus = then;
+        // It was open for that to happen; without this, drawing the first row would leave the attribute as it was.
+        open = true;
+        return Changed.InvokeAsync();
+    }
+
+    private RenderFragment Box(string placeholder, string? label, string text, Action<string> set, string testId, string? id = null) =>
+        @<input id="@id" form="@NoForm" class="field-input" maxlength="300" placeholder="@placeholder" aria-label="@label" value="@text" @oninput="e => SetAsync(() => set(e.Value as string ?? string.Empty))" data-testid="@testId" />;
+}

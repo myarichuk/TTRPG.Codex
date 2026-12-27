@@ -1610,4 +1610,35 @@
   <data name="Campaign.Direction.investigation.Hint" xml:space="preserve"><value>Правда, которую раскрывают улика за уликой.</value></data>
   <data name="Campaign.Direction.intrigue.Hint" xml:space="preserve"><value>Фракции, тайны и услуги.</value></data>
   <data name="Campaign.Book.Template.Fits" xml:space="preserve"><value>Направлению этой кампании подходит структура «{0}».</value></data>
+  <data name="Campaign.Book.Template.intrigue" xml:space="preserve"><value>Интриги</value></data>
+  <data name="Campaign.Book.Label.WhoWants" xml:space="preserve"><value>Кто чего хочет</value></data>
+  <data name="Campaign.Book.Label.Role" xml:space="preserve"><value>Роль</value></data>
+  <data name="Campaign.Book.Label.Stands" xml:space="preserve"><value>Отношения</value></data>
+  <data name="Campaign.Book.Label.FoundHere" xml:space="preserve"><value>Здесь можно встретить</value></data>
+  <data name="Campaign.Wiki.Faction.Title" xml:space="preserve"><value>Цели, люди и связи</value></data>
+  <data name="Campaign.Wiki.Faction.Hint" xml:space="preserve"><value>Чего добивается эта фракция, кто в ней состоит и чем она держит других. Игроки этого не видят. В книге это станет таблицами, а в статье о каждом человеке будет сказано, с кем и как он связан.</value></data>
+  <data name="Campaign.Wiki.Faction.Wants" xml:space="preserve"><value>Хочет</value></data>
+  <data name="Campaign.Wiki.Faction.WantsPlaceholder" xml:space="preserve"><value>Например: забрать себе портовые сборы</value></data>
+  <data name="Campaign.Wiki.Faction.Hides" xml:space="preserve"><value>Скрывает</value></data>
+  <data name="Campaign.Wiki.Faction.HidesPlaceholder" xml:space="preserve"><value>Например: это она потопила паром</value></data>
+  <data name="Campaign.Wiki.Faction.NoPeople" xml:space="preserve"><value>Во фракции могут состоять персонажи и люди, о которых есть страница в вики.</value></data>
+  <data name="Campaign.Wiki.Faction.PersonNumber" xml:space="preserve"><value>Человек {0}</value></data>
+  <data name="Campaign.Wiki.Faction.RolePlaceholder" xml:space="preserve"><value>Роль во фракции</value></data>
+  <data name="Campaign.Wiki.Faction.PersonRole" xml:space="preserve"><value>Роль человека {0}</value></data>
+  <data name="Campaign.Wiki.Faction.PersonWantsPlaceholder" xml:space="preserve"><value>Чего хочет</value></data>
+  <data name="Campaign.Wiki.Faction.PersonWants" xml:space="preserve"><value>Чего хочет человек {0}</value></data>
+  <data name="Campaign.Wiki.Faction.PersonHidesPlaceholder" xml:space="preserve"><value>Что скрывает</value></data>
+  <data name="Campaign.Wiki.Faction.PersonHides" xml:space="preserve"><value>Что скрывает человек {0}</value></data>
+  <data name="Campaign.Wiki.Faction.AddPerson" xml:space="preserve"><value>Добавить человека</value></data>
+  <data name="Campaign.Wiki.Faction.RemovePerson" xml:space="preserve"><value>Убрать человека {0}</value></data>
+  <data name="Campaign.Wiki.Faction.Ties" xml:space="preserve"><value>Связи и рычаги</value></data>
+  <data name="Campaign.Wiki.Faction.NoParties" xml:space="preserve"><value>Когда в кампании появятся другие фракции или люди, запишите здесь, как эта к ним относится.</value></data>
+  <data name="Campaign.Wiki.Faction.TieNumber" xml:space="preserve"><value>Связь {0}: с кем</value></data>
+  <data name="Campaign.Wiki.Faction.StandsPlaceholder" xml:space="preserve"><value>Отношения: союзники, соперники, должники</value></data>
+  <data name="Campaign.Wiki.Faction.TieStands" xml:space="preserve"><value>Связь {0}: отношения</value></data>
+  <data name="Campaign.Wiki.Faction.HoldsPlaceholder" xml:space="preserve"><value>Чем она их держит</value></data>
+  <data name="Campaign.Wiki.Faction.TieHolds" xml:space="preserve"><value>Связь {0}: чем держит</value></data>
+  <data name="Campaign.Wiki.Faction.Holds" xml:space="preserve"><value>Чем держит</value></data>
+  <data name="Campaign.Wiki.Faction.AddTie" xml:space="preserve"><value>Добавить связь</value></data>
+  <data name="Campaign.Wiki.Faction.RemoveTie" xml:space="preserve"><value>Убрать связь {0}</value></data>
 </root>

@@ -3333,3 +3333,31 @@ that relies on the PHB theme's own colours and frames gets them only from its CS
 The Homebrewery layout prints English only. The fetch was tried with copies served from disk, because the development machine has no direct internet.
 
 **Tests.** `test.mjs`; `BookDraftTests.TheTextsWebPictures_…`; `BookDraftPdfTests.StainsAndMaskedPictures_…` and the parity test; `BookSourceE2ETests`.
+
+## 64. Factions' plans and the Intrigue (2026-12-27)
+
+The user chose this next, for social campaigns: a book that opens with factions and people, what each wants, hides and holds over the others. (63 is
+the number of a theme on another branch.)
+
+**The plans are on the faction's page**, as a mystery's are on its quest (62): `WikiPageDocument.Faction` (`WikiFaction`) holds what the faction *wants*
+and *hides*; its *people*, each a character or a page about a person, with their role and what they want and hide themselves; and its *ties*, each
+with a faction or a person: how they stand, and what it holds over them. Each is one line; the story stays in the page's text. A row that names nobody
+is not stored. *The players get none of it*: `RedactForPlayer` clears it, and the compiler prints it for the GM's audience only.
+
+**In every template** a faction prints two tables where a mystery has its own: **Who wants what**, the faction and then its people, with the place each is
+found at where the layout knows it, and **Ties and leverage**. At a person's or a faction's own entry a note says what others' plans say of them: their
+part in a faction, and what is held over them.
+
+**The template `intrigue`** (`BookCompiler.Intrigue.cs`) is the World book with one chapter, `factions`, in front. It opens with a table of all the
+factions' aims (from two on), then has each faction by title with its people under it. Someone in several is printed with the first of them. The place
+they are found at lists them (**Found here**), so whoever runs the place knows whom to turn to. One chapter, not one for each: most factions come to less
+than a page.
+
+*The party's Intrigue* has the chapter too, with the pages of the factions they may read and no people: whose people they are is the GM's to know, so
+everyone stands where they are found. *Automatic never picks it*; the campaign's direction "intrigue" suggests it in the settings. Investigation
+wins over it in a mix, and One-shot over both.
+
+**Known limits.** Nothing records what a faction does next or how it stands with the party: the page's text can. Someone in no faction has no line for
+their aims, unless they are given a page of their own as a faction. The AI does not write plans. The Russian and Hebrew words are model-written.
+
+**Tests.** `BookIntrigueTests`, `BookAdventureStoreTests.APlayer_IsNotGivenAFactionsPlans_…`, `BookDraftE2ETests.AFactionGivenPeopleAndTies_OpensTheIntrigue`.

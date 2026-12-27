@@ -1038,7 +1038,7 @@
   <data name="Campaign.Book.Label.Appendix" xml:space="preserve"><value>נספח {0}: {1}</value></data>
   <data name="Campaign.Book.Label.AppendixLetters" xml:space="preserve"><value>אב</value></data>
   <data name="Campaign.Book.Label.Quests" xml:space="preserve"><value>משימות</value></data>
-  <data name="Campaign.Book.Label.Factions" xml:space="preserve"><value>סיעות</value></data>
+  <data name="Campaign.Book.Label.Factions" xml:space="preserve"><value>פלגים</value></data>
   <data name="Campaign.Book.Label.People" xml:space="preserve"><value>אנשים</value></data>
   <data name="Campaign.Book.Label.Places" xml:space="preserve"><value>מקומות</value></data>
   <data name="Campaign.Book.Label.OtherPages" xml:space="preserve"><value>דפים נוספים</value></data>
@@ -1610,4 +1610,35 @@
   <data name="Campaign.Direction.investigation.Hint" xml:space="preserve"><value>אמת שנחשפת רמז אחר רמז.</value></data>
   <data name="Campaign.Direction.intrigue.Hint" xml:space="preserve"><value>סיעות, סודות וטובות הנאה.</value></data>
   <data name="Campaign.Book.Template.Fits" xml:space="preserve"><value>לכיוון של הקמפיין הזה מתאים המבנה „{0}”.</value></data>
+  <data name="Campaign.Book.Template.intrigue" xml:space="preserve"><value>תככים</value></data>
+  <data name="Campaign.Book.Label.WhoWants" xml:space="preserve"><value>מי רוצה מה</value></data>
+  <data name="Campaign.Book.Label.Role" xml:space="preserve"><value>תפקיד</value></data>
+  <data name="Campaign.Book.Label.Stands" xml:space="preserve"><value>היחסים</value></data>
+  <data name="Campaign.Book.Label.FoundHere" xml:space="preserve"><value>אפשר לפגוש כאן</value></data>
+  <data name="Campaign.Wiki.Faction.Title" xml:space="preserve"><value>מטרות, אנשים וקשרים</value></data>
+  <data name="Campaign.Wiki.Faction.Hint" xml:space="preserve"><value>מה הפלג הזה רוצה, מי חבר בו, ובמה הוא מחזיק את האחרים. השחקנים לא רואים דבר מזה. בספר זה הופך לטבלאות, וליד כל דמות רשום עם מי היא קשורה ואיך.</value></data>
+  <data name="Campaign.Wiki.Faction.Wants" xml:space="preserve"><value>מטרה</value></data>
+  <data name="Campaign.Wiki.Faction.WantsPlaceholder" xml:space="preserve"><value>למשל: לגבות בעצמו את דמי הנמל</value></data>
+  <data name="Campaign.Wiki.Faction.Hides" xml:space="preserve"><value>סוד</value></data>
+  <data name="Campaign.Wiki.Faction.HidesPlaceholder" xml:space="preserve"><value>למשל: אנשיו הטביעו את המעבורת</value></data>
+  <data name="Campaign.Wiki.Faction.NoPeople" xml:space="preserve"><value>לפלג יכולות להשתייך דמויות מהקמפיין ואנשים שיש עליהם דף בוויקי.</value></data>
+  <data name="Campaign.Wiki.Faction.PersonNumber" xml:space="preserve"><value>דמות {0}</value></data>
+  <data name="Campaign.Wiki.Faction.RolePlaceholder" xml:space="preserve"><value>תפקיד בפלג</value></data>
+  <data name="Campaign.Wiki.Faction.PersonRole" xml:space="preserve"><value>התפקיד של דמות {0}</value></data>
+  <data name="Campaign.Wiki.Faction.PersonWantsPlaceholder" xml:space="preserve"><value>המטרה האישית</value></data>
+  <data name="Campaign.Wiki.Faction.PersonWants" xml:space="preserve"><value>המטרה של דמות {0}</value></data>
+  <data name="Campaign.Wiki.Faction.PersonHidesPlaceholder" xml:space="preserve"><value>הסוד האישי</value></data>
+  <data name="Campaign.Wiki.Faction.PersonHides" xml:space="preserve"><value>הסוד של דמות {0}</value></data>
+  <data name="Campaign.Wiki.Faction.AddPerson" xml:space="preserve"><value>הוספת דמות</value></data>
+  <data name="Campaign.Wiki.Faction.RemovePerson" xml:space="preserve"><value>הסרת דמות {0}</value></data>
+  <data name="Campaign.Wiki.Faction.Ties" xml:space="preserve"><value>קשרים ומנופי לחץ</value></data>
+  <data name="Campaign.Wiki.Faction.NoParties" xml:space="preserve"><value>כשיהיו בקמפיין פלגים או דמויות נוספים, אפשר יהיה לרשום כאן מה היחסים שלו איתם.</value></data>
+  <data name="Campaign.Wiki.Faction.TieNumber" xml:space="preserve"><value>קשר {0}: עם מי</value></data>
+  <data name="Campaign.Wiki.Faction.StandsPlaceholder" xml:space="preserve"><value>היחסים: בעלי ברית, יריבים, חייבים</value></data>
+  <data name="Campaign.Wiki.Faction.TieStands" xml:space="preserve"><value>קשר {0}: היחסים</value></data>
+  <data name="Campaign.Wiki.Faction.HoldsPlaceholder" xml:space="preserve"><value>במה הוא מחזיק אותם</value></data>
+  <data name="Campaign.Wiki.Faction.TieHolds" xml:space="preserve"><value>קשר {0}: במה הוא מחזיק אותם</value></data>
+  <data name="Campaign.Wiki.Faction.Holds" xml:space="preserve"><value>מנוף לחץ</value></data>
+  <data name="Campaign.Wiki.Faction.AddTie" xml:space="preserve"><value>הוספת קשר</value></data>
+  <data name="Campaign.Wiki.Faction.RemoveTie" xml:space="preserve"><value>הסרת קשר {0}</value></data>
 </root>

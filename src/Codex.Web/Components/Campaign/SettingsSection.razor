@@ -446,7 +446,7 @@
 
     /// <summary>The book layout the stored directions suggest, when the campaign's setting is another. Automatic already comes to the World book, and to the Adventure path once there are chapters.</summary>
     private string? FittingLayout => CampaignDirections.BookTemplate(Ctx.Campaign.Directions) is { } fits
-        && (BookTemplates.Known(Ctx.Campaign.BookTemplate) is { } set ? set != fits : fits is BookTemplates.OneShot or BookTemplates.Investigation) ? fits : null;
+        && (BookTemplates.Known(Ctx.Campaign.BookTemplate) is { } set ? set != fits : fits is not (BookTemplates.World or BookTemplates.Adventure)) ? fits : null;
 
     private bool IsActive(string packId) => activePacks.Contains(packId);
 

@@ -14,7 +14,7 @@ public static partial class BookCompiler
     private static void OneShot(Draft book)
     {
         var (source, labels) = (book.Source, book.Labels);
-        var world = new WorldPlan(book);
+        var world = book.World = new WorldPlan(book);
         var regions = source.Regions.Where(r => Size(book, sb => Region(book, world, sb, 2, r, goingOn: false)) > 0).ToList();
         var told = book.About.Values.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var afoot = source.Wiki.Where(p => p.Kind is WikiPageKind.Quest or WikiPageKind.Faction && !told.Contains(p.Id))
