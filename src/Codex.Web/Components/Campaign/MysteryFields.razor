@@ -114,22 +114,6 @@
         return Changed.InvokeAsync();
     }
 
-    // A list to choose one thing from. What was chosen and is gone since is said as such, and stays until the GM picks another.
     private RenderFragment Pick(string label, string none, IReadOnlyList<(string Label, IReadOnlyList<(ChapterThing Thing, string Shown)> Things)> groups, string chosen, Action<string> set, string testId, string? id = null) =>
-        @<select id="@id" class="field-select" aria-label="@label" value="@chosen" @onchange="e => SetAsync(() => set(Text(e)))" data-testid="@testId">
-            <option value="">@none</option>
-            @if (chosen.Length > 0 && Things.Of(chosen) == null)
-            {
-                <option value="@chosen">@L["Campaign.Wiki.Mystery.Gone"]</option>
-            }
-            @foreach (var (group, things) in groups)
-            {
-                <optgroup label="@group">
-                    @foreach (var (thing, shown) in things)
-                    {
-                        <option value="@thing.Key">@shown</option>
-                    }
-                </optgroup>
-            }
-        </select>;
+        @<ThingPick Id="@id" Label="@label" None="@none" Groups="groups" Things="Things" Chosen="@chosen" OnPick="key => SetAsync(() => set(key))" TestId="@testId" />;
 }

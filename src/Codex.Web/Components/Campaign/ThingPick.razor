@@ -1,0 +1,30 @@
+@* A list to choose one thing of the campaign from, for the GM's plans on a page (a clue's place, a faction's people). What was chosen and is gone
+   since is said as such, and stays until the GM picks another. *@
+<select id="@Id" class="field-select" aria-label="@Label" value="@Chosen" @onchange="e => OnPick.InvokeAsync(e.Value as string ?? string.Empty)" data-testid="@TestId">
+    <option value="">@None</option>
+    @if (Chosen.Length > 0 && Things.Of(Chosen) == null)
+    {
+        <option value="@Chosen">@L["Campaign.Wiki.Mystery.Gone"]</option>
+    }
+    @foreach (var (group, things) in Groups)
+    {
+        <optgroup label="@group">
+            @foreach (var (thing, shown) in things)
+            {
+                <option value="@thing.Key">@shown</option>
+            }
+        </optgroup>
+    }
+</select>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    /// <summary>What the first choice, nothing, is called.</summary>
+    [Parameter, EditorRequired] public string None { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public IReadOnlyList<(string Label, IReadOnlyList<(ChapterThing Thing, string Shown)> Things)> Groups { get; set; } = [];
+    [Parameter, EditorRequired] public ChapterThings Things { get; set; } = null!;
+    [Parameter, EditorRequired] public string Chosen { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> OnPick { get; set; }
+    [Parameter] public string? TestId { get; set; }
+}

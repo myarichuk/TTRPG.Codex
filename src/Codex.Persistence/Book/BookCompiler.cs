@@ -26,7 +26,7 @@ public static partial class BookCompiler
     public static BookDocument Compile(BookSource source, string language, BookLabels? labels, out IReadOnlyList<BookEntryPosition> entries)
     {
         var book = new Draft(source, labels ?? new BookLabels(), language);
-        if (source.Template is BookTemplates.World or BookTemplates.Adventure or BookTemplates.Investigation) World(book);
+        if (source.Template is BookTemplates.World or BookTemplates.Adventure or BookTemplates.Investigation or BookTemplates.Intrigue) World(book);
         else if (source.Template == BookTemplates.OneShot) OneShot(book);
         else Classic(book);
         entries = book.Positions;
@@ -57,6 +57,18 @@ public static partial class BookCompiler
         /// <summary>The clues of every mystery by the key of where they are (<see cref="MysteryClue.Where"/>), with what each points to. The GM's only.</summary>
         public ILookup<string, (MysteryClue Clue, MysteryConclusion Conclusion, WikiPageDocument Page)> Clues { get; } = source.Wiki.Where(p => IsMystery(source, p))
             .SelectMany(p => p.Mystery!.Conclusions.SelectMany(c => c.Clues.Select(k => (k, c, p)))).Where(x => x.k.Where.Length > 0).ToLookup(x => x.k.Where, StringComparer.Ordinal);
+
+        /// <summary>What the factions' plans say of someone, by the key of who it is about: their part in one, or what one holds over them. The GM's only.</summary>
+        public ILookup<string, (WikiPageDocument Page, FactionMember? Member, string Holds)> Stands { get; } = source.Wiki.Where(p => HasPlans(source, p))
+            .SelectMany(p => p.Faction!.People.Select(m => (Key: m.Who, Said: (p, (FactionMember?)m, string.Empty)))
+                .Concat(p.Faction.Ties.Where(t => t.Holds.Length > 0).Select(t => (Key: t.With, Said: (p, (FactionMember?)null, t.Holds)))))
+            .ToLookup(x => x.Key, x => x.Said, StringComparer.Ordinal);
+
+        /// <summary>Where everything goes, in a layout that places people and pages; null in the Classic one.</summary>
+        public WorldPlan? World { get; set; }
+
+        /// <summary>Whether a table of all the factions' aims stands before them (<see cref="Intrigue"/>).</summary>
+        public bool FactionsTold { get; set; }
 
         // The heading of an entry, and its position. The chapter is "# title", a blank line, then this builder's text: two lines in.
         // Level 0 is the entry its chapter is about: the chapter's title is its heading, so only its place is noted, on an empty line.
@@ -231,7 +243,9 @@ public static partial class BookCompiler
             book.Text(sb, source.Audience == BookAudience.Dm && text == seen && !text.Contains(":::", StringComparison.Ordinal) ? ":::players\n" + text + "\n:::" : text);
         }
 
-        CluesHere(book, sb, [WikiMystery.Person(actor.Id), .. copies.Select(c => WikiMystery.Person(c.Id)), .. Keys(page)]);
+        string[] keys = [WikiMystery.Person(actor.Id), .. copies.Select(c => WikiMystery.Person(c.Id)), .. Keys(page)];
+        Stands(book, sb, keys);
+        CluesHere(book, sb, keys);
     }
 
     // By the system's types (its creatures, its items), each under the name the system gives it.

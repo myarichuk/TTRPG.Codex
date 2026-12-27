@@ -28,11 +28,12 @@ public static partial class BookCompiler
         }
     }
 
-    // A page's text. A mystery's tables stand after the first secret, which is where a quest says what is really going on; without one, after the
-    // opening paragraph.
+    // A page's text. A mystery's tables, and a faction's, stand after the first secret, which is where a page says what is really going on; without one, after
+    // the opening paragraph.
     private static void PageText(Draft book, StringBuilder sb, WikiPageDocument page)
     {
-        if (!IsMystery(book.Source, page))
+        Action? tables = IsMystery(book.Source, page) ? () => MysteryTables(book, sb, page.Mystery!) : HasPlans(book.Source, page) ? () => FactionTables(book, sb, page) : null;
+        if (tables == null)
         {
             foreach (var text in Texts(page.Title, page.Body)) book.Text(sb, text);
         }
@@ -41,10 +42,11 @@ public static partial class BookCompiler
             var text = string.Join("\n\n", Texts(page.Title, page.Body));
             var at = AfterFirstSecret(text) ?? Lead(text);
             book.Text(sb, text[..at]);
-            MysteryTables(book, sb, page.Mystery!);
+            tables();
             book.Text(sb, text[at..]);
         }
 
+        Stands(book, sb, [WikiChapter.Page(page.Id)]);
         CluesHere(book, sb, [WikiChapter.Page(page.Id)]);
     }
 
@@ -64,25 +66,25 @@ public static partial class BookCompiler
     private static void MysteryTables(Draft book, StringBuilder sb, WikiMystery mystery)
     {
         var labels = book.Labels;
-        Table(labels.Conclusions, [labels.Conclusion, labels.Clue, labels.Where, labels.LeadsTo], mystery.Conclusions.SelectMany(c =>
+        Table(book, sb, labels.Conclusions, [labels.Conclusion, labels.Clue, labels.Where, labels.LeadsTo], mystery.Conclusions.SelectMany(c =>
             // The conclusion is said once, beside its first clue; one nothing points to yet still has its row.
             c.Clues.DefaultIfEmpty(new MysteryClue()).Select((clue, i) => new[]
             {
                 i == 0 && c.Text.Length > 0 ? "**" + Escape(c.Text) + "**" : string.Empty, Escape(clue.Text), Subject(book, clue.Where), i == 0 ? Subject(book, c.LeadsTo) : string.Empty
             })));
-        Table(labels.Suspects, [labels.Who, labels.Says, labels.InTruth],
+        Table(book, sb, labels.Suspects, [labels.Who, labels.Says, labels.InTruth],
             mystery.Suspects.Select(s => new[] { Subject(book, s.Who), Escape(s.Says), Escape(s.Truth) }).Where(r => r[0].Length > 0));
+    }
 
-        // A column nothing is written in is left out, and so is a table with no row.
-        void Table(string title, string[] heads, IEnumerable<string[]> all)
-        {
-            var rows = all.ToList();
-            if (rows.Count == 0) return;
-            var columns = Enumerable.Range(0, heads.Length).Where(i => i == 0 || rows.Any(r => r[i].Length > 0)).ToList();
-            string Line(IEnumerable<string> cells) => "| " + string.Join(" | ", cells) + " |";
-            book.Text(sb, "{{glance,clues,wide\n**" + Escape(title) + "**\n\n" + string.Join('\n', rows.Select(r => Line(columns.Select(i => r[i])))
-                .Prepend(Line(columns.Select(_ => ":---"))).Prepend(Line(columns.Select(i => Escape(heads[i]))))) + "\n}}");
-        }
+    // A column nothing is written in is left out, and so is a table with no row.
+    private static void Table(Draft book, StringBuilder sb, string title, string[] heads, IEnumerable<string[]> all)
+    {
+        var rows = all.ToList();
+        if (rows.Count == 0) return;
+        var columns = Enumerable.Range(0, heads.Length).Where(i => i == 0 || rows.Any(r => r[i].Length > 0)).ToList();
+        string Line(IEnumerable<string> cells) => "| " + string.Join(" | ", cells) + " |";
+        book.Text(sb, "{{glance,clues,wide\n**" + Escape(title) + "**\n\n" + string.Join('\n', rows.Select(r => Line(columns.Select(i => r[i])))
+            .Prepend(Line(columns.Select(_ => ":---"))).Prepend(Line(columns.Select(i => Escape(heads[i]))))) + "\n}}");
     }
 
     // The clues to be found at an entry, in it, each with what it points to: whoever runs the place need not turn back to the table.

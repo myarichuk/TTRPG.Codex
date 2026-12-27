@@ -1348,10 +1348,18 @@ ul.mystery-clues { padding: 0; }
 .mystery-leads > span { white-space: nowrap; }
 .mystery-leads select { min-width: 0; }
 .mystery-suspects { margin-top: var(--space-6); }
+.faction-aims { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+.faction-person { display: grid; grid-template-columns: 1fr 1fr auto; }
+.faction-person > .cx-btn { grid-column: 3; grid-row: 1 / span 2; }
+.faction-said { overflow-wrap: anywhere; }
 .mystery-view-title { margin-top: var(--space-4); overflow-wrap: anywhere; }
 .mystery-view-clues { padding-inline-start: var(--space-6); overflow-wrap: anywhere; }
 @media (max-width: 640px) {
+    .faction-aims { grid-template-columns: 1fr; gap: var(--space-3); }
     .mystery-line { flex-wrap: wrap; }
+    .faction-person { grid-template-columns: 1fr auto; }
+    .faction-person > :is(select, input) { grid-column: 1; }
+    .faction-person > .cx-btn { grid-column: 2; grid-row: 1; }
     .mystery-clues .mystery-line { border-bottom: 1px solid var(--border); padding-bottom: var(--space-3); }
     .mystery-clues .mystery-line:not(.mystery-suspect) > input { flex-basis: 100%; }
     .mystery-line > input { flex: 1 1 60%; }

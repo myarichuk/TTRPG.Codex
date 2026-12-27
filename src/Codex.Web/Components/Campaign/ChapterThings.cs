@@ -23,6 +23,9 @@ public sealed class ChapterThings
     /// <summary>The people among them: the cast, and the pages about a person.</summary>
     public IReadOnlyList<(string Label, IReadOnlyList<(ChapterThing Thing, string Shown)> Things)> People { get; }
 
+    /// <summary>Whom a faction can stand with: the factions, then the people.</summary>
+    public IReadOnlyList<(string Label, IReadOnlyList<(ChapterThing Thing, string Shown)> Things)> Parties { get; }
+
     public ChapterThings(Localizer l, string basePath, IEnumerable<RegionDocument> regions, IEnumerable<PreparedEncounterDocument> encounters, IEnumerable<WikiPageDocument> pages,
         IEnumerable<ActorDocument>? cast = null)
     {
@@ -59,9 +62,11 @@ public sealed class ChapterThings
                 .Select(p => Keep(WikiChapter.Page(p.Id), p.Title, WikiPageText.KindIcon(p.Kind), "/wiki/" + p.Slug)).Select(t => (t, t.Name)), who: kind.Key == WikiPageKind.Person);
         }
 
+        var factions = pages.Where(p => p.Kind == WikiPageKind.Faction).Select(p => WikiChapter.Page(p.Id)).ToHashSet(StringComparer.Ordinal);
         Groups = groups;
         WithCast = [.. actors, .. groups];
         People = people;
+        Parties = [.. groups.Where(g => g.Item2.All(t => factions.Contains(t.Item1.Key))), .. people];
     }
 
     public ChapterThing? Of(string key) => _all.GetValueOrDefault(key);
