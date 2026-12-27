@@ -212,4 +212,10 @@ public class BookFontCoverageTests
         // The rest are counted, not dropped: a chapter's first alphabet does not hide an emoji further on.
         Assert.Equal(19, more);
     }
+
+    /// <summary>On Windows Chromium's page crashed on a web font with colour layers under <c>font-palette</c>, and the GM's book with it. Only main's
+    /// Windows run draws a book there, so a theme that uses it again is stopped here.</summary>
+    [Fact]
+    public void NoThemeUsesFontPalette() =>
+        Assert.All(BookDraftThemes.All, t => Assert.DoesNotMatch(@"font-palette(-values)?\s*[:-]", t.Css(BookLayout.For("he", "Letter"))));
 }
