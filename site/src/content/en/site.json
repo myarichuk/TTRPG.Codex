@@ -52,10 +52,37 @@
     "secondary": "See it in play",
     "note": "Windows, macOS or Linux. Players only need a browser."
   },
+  "why": {
+    "title": "Made by a GM with too many apps open",
+    "text": "Running a game meant a notes app (after trying several), an AI chat and a search engine for quick checks, and the characters on yet another site. TTRPG.Codex puts all of that in one window.",
+    "items": [
+      {
+        "term": "Notes",
+        "text": "Write while you play, beside whatever page is open."
+      },
+      {
+        "term": "Rules",
+        "text": "Look up a spell, a creature or a condition in the Library. The Fifth Edition SRD is included."
+      },
+      {
+        "term": "Characters",
+        "text": "Players keep their sheets here. Damage at the table shows on the sheet at once."
+      },
+      {
+        "term": "AI, if you want it",
+        "text": "Ask for ideas and drafts from a model that can read your campaign, so you don't explain it every time."
+      }
+    ]
+  },
   "play": {
     "title": "Roll for initiative",
     "text": "The app keeps the turn order, the hit points and the conditions. When you deal damage, every player sees it at once.",
     "alt": "The live table in the sample campaign: Aria Stonehelm's turn, with drowned sailors and a brine wraith in the order."
+  },
+  "notebook": {
+    "title": "Take notes without leaving the scene",
+    "text": "While you play, the notebook opens beside any page of the campaign, so you can look someone up and keep writing. In a fight, each note keeps the round and whose turn it was. For a conversation, choose who is talking and write down each line as it is said.",
+    "alt": "The session notebook open beside Odessa Vale's page: a note being written, and below it a clue and a short conversation."
   },
   "plot": {
     "title": "Prepare between sessions",
