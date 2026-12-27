@@ -195,6 +195,7 @@ public class QuickAddPanelTests : ComponentTestBase
     public void ASystemWithNoCreaturesInItsPacks_IsNotSaidToHaveNone_WhenTheTableWroteItsOwn()
     {
         Services.AddSingleton<IContentRegistry>(new ContentRegistry());
+        Services.AddSingleton(NSubstitute.Substitute.For<ISystemCatalog>());
         IRenderedComponent<QuickAddPanel> Panel(params IActorDefinition[] own) => Render<QuickAddPanel>(p => p.Add(x => x.SystemId, "t").Add(x => x.OnAdd, _ => Task.FromResult(true))
             .Add(x => x.LoadHomebrew, () => Task.FromResult<IReadOnlyList<IActorDefinition>>(own)));
 
