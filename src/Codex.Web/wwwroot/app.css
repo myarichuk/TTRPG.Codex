@@ -1332,6 +1332,31 @@ a.user-chip:active { transform: scale(0.97); }
 .chapter-add .cx-btn { flex: none; }
 .chapter-leads { border: 0; padding: 0; margin: 0; min-width: 0; }
 .chapter-leads label { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.mystery { margin-block: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); }
+.mystery > summary { cursor: pointer; font-weight: 600; }
+.mystery[open] > summary { margin-bottom: var(--space-4); }
+.mystery-part { min-width: 0; border: 0; border-inline-start: 2px solid var(--border); padding: 0; padding-inline-start: var(--space-5); margin: 0 0 var(--space-6); }
+.mystery-line { display: flex; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); }
+.mystery-line > input { flex: 3 1 0; min-width: 0; }
+.mystery-line > select { flex: 2 1 0; min-width: 0; }
+.mystery-suspect > select { flex-grow: 3; }
+.mystery-line > .cx-btn { flex: none; }
+.mystery-clues { list-style: none; padding: 0; padding-inline-start: var(--space-5); margin: 0; }
+ul.mystery-clues { padding: 0; }
+.mystery-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); margin-bottom: var(--space-3); }
+.mystery-leads { display: flex; align-items: center; gap: var(--space-3); color: var(--text-3); min-width: 0; max-width: 100%; }
+.mystery-leads > span { white-space: nowrap; }
+.mystery-leads select { min-width: 0; }
+.mystery-suspects { margin-top: var(--space-6); }
+.mystery-view-title { margin-top: var(--space-4); overflow-wrap: anywhere; }
+.mystery-view-clues { padding-inline-start: var(--space-6); overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+    .mystery-line { flex-wrap: wrap; }
+    .mystery-clues .mystery-line { border-bottom: 1px solid var(--border); padding-bottom: var(--space-3); }
+    .mystery-clues .mystery-line:not(.mystery-suspect) > input { flex-basis: 100%; }
+    .mystery-line > input { flex: 1 1 60%; }
+    .mystery-suspect > :is(select, input) { flex: 1 1 75%; }
+}
 .feature-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); }
 .feature-grid li { display: flex; gap: var(--space-6); align-items: flex-start; }
 .feature-grid .lucide-icon { color: var(--accent); flex: 0 0 auto; margin-top: 2px; }

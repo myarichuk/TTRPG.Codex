@@ -119,6 +119,7 @@ public static class SystemArchive
         }
 
         if (unknownKeys.Count > 0) warnings.Add(PluginLoader.UnknownKeysMessage(unknownKeys));
+        if (SystemDefinitionLoader.SettingProblem(definition) is { } unsaid) warnings.Add(unsaid);
         warnings.AddRange(PluginLoader.ProblemsOf(definition));
 
         var packs = 0;

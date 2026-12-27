@@ -40,4 +40,14 @@ public class ImageStyleGuideTests
         Assert.NotEqual(BookArtDrawing.InputsOf("portrait", "a keeper", "tense", style), BookArtDrawing.InputsOf("portrait", "a keeper", "tense", style, "Ink wash."));
         Assert.NotEqual(BookArtDrawing.InputsOf("portrait", "a keeper", "tense", style, "Ink wash."), BookArtDrawing.InputsOf("portrait", "a keeper", "tense", style, "Oil."));
     }
+
+    [Fact]
+    public void WithoutAGuide_ThePictureIsInTheGamesOwnGenre()
+    {
+        var prompt = AiPrompts.Image("Vex", "foe", null, ArtShape.Tall, null, new[] { "cyberpunk", "near-future crime" });
+
+        Assert.Contains("Painterly cyberpunk, near-future crime illustration", prompt);
+        Assert.DoesNotContain("fantasy", prompt);
+        Assert.DoesNotContain("cyberpunk", AiPrompts.Image("Vex", "foe", null, ArtShape.Tall, "Ink on paper", new[] { "cyberpunk" })); // the user's own style is the whole style
+    }
 }

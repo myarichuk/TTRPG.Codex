@@ -1341,7 +1341,7 @@ when the campaign has changed since it was edited, with Regenerate and "Bring up
   picture, note, read-aloud, secret (GM draft only), stat block, table, cover, contents. Section 40 showed why: the same Markdown under another
   theme's rules was a mess, and grimdark's rule for every picture put a portrait over the text. A theme that styles only some blocks is not a theme.
 - **Pictures go in only as `art:` references** (`![](art:<slot>)`), resolved when the page is drawn, and only to pictures tagged for the draft's
-  edition. The generator writes no outside links or `data:` pictures; the GM may paste a picture's https address (62). The GM can still pick any of the edition's slots or upload into one.
+  edition. The generator writes no outside links or `data:` pictures; the GM may paste a picture's https address (63). The GM can still pick any of the edition's slots or upload into one.
 - Themes: Plain first (on Blank's layout CSS, without its 5e fonts and pictures), then Ashen Vellum (the grimdark sheet, fonts bundled, stains as
   a small tile, positions as variables), then Parchment. No theme copies a published book's look.
 
@@ -1484,7 +1484,7 @@ The GM asked for option 1 of the phase-1 report: themes on Homebrewery's Blank l
 
 - **Blank** (`tools/book-editor/themes/blank.less`): Homebrewery's `themes/V3/Blank/style.less` at commit `3e600a0` (MIT, notice in
   `THIRD-PARTY-NOTICES.txt` and `LEGAL.md`), with only removals: its `@import`s (the 5e and Journal fonts, Homebrewery's picture assets, icon
-  fonts) and its watercolor, image-mask and credits blocks (they draw Homebrewery's pictures from `/assets` URLs; back since 62, with our own shapes). The build compiles it with
+  fonts) and its watercolor, image-mask and credits blocks (they draw Homebrewery's pictures from `/assets` URLs; back since 63, with our own shapes). The build compiles it with
   `less` into `src/Codex.Core/Book/Themes/blank.css`, embedded. Every theme's page is Blank, then the book's page (paper size over Blank's Letter,
   every page laid out rather than only those on screen, the screen around the pages), then the theme (`BookDraftThemes.PageCss`).
 - **Homebrewery's blocks where it has them:** the generator writes `{{frontCover}}` (with our `{{cover-art` for its picture), `{{toc,wide`
@@ -1621,7 +1621,7 @@ Not done, or not verified:
   for its Journal and Unearthed Arcana themes or its snippets' markup beyond what the brew uses. (DMG and a community theme: 41.13.)
 - **Pictures a brew's CSS loads from the web** (imgur, a CDN): the server fetches a copy since 41.14. Homebrewery's own `/assets/...`
   addresses are relative to its site and still load nothing (there is no address to fetch); uploads are not built. The pictures its **text**
-  names are fetched since 62.
+  names are fetched since 63.
 - **Markdown parity** beyond variables (41.13): icon shortcodes, definition-list and spacing syntax are not audited.
 - Russian and Hebrew: the layer's faces are Latin; the layout-only theme is English only (Plain and Ashen Vellum print both since 41.21).
 - The layer's greys and the layout-only theme's contrast were looked at, not measured; Plain on the layer was looked at for one chapter.
@@ -1683,7 +1683,7 @@ still fetches nothing.
   the IPv6 forms that carry an IPv4 address: IPv4-mapped, 6to4, Teredo, NAT64). Redirects are followed by hand, 4 at most, each checked
   again. It sends a browser's User-Agent (Google Fonts answers a browser with woff2) and nothing about the server or the GM.
 - **Bounds**: a sheet 3 MB, a font 4 MB, a picture 6 MB, read to the bound whatever the site says its length is; 16 MB and 120 copies a
-  draft (24 MB since 62); 20 seconds an address. The 512 KB cap stays on the GM's own text.
+  draft (24 MB since 63); 20 seconds an address. The 512 KB cap stays on the GM's own text.
 - **A copy is what its bytes say**, not what the site says (raw GitHub serves fonts as `text/plain`, imgur can answer a picture with a
   page): woff2, woff, TrueType, OpenType, a collection or EOT for a face's source; PNG, JPEG, GIF, WebP or AVIF for a picture (not SVG, as
   uploads do not take it); for a sheet, text with no control characters that is not an HTML page.
@@ -3267,7 +3267,41 @@ listed: they stand where their place is, or in the cast. The app does not know w
 
 **Tests.** `BookAdventureTests`, `BookAdventureStoreTests`, `BookDraftE2ETests.AChapterWrittenInTheWiki_IsAChapterOfTheBook`.
 
-## 62. A pasted Homebrewery brew (2026-12-27)
+## 62. Clues and the Investigation (2026-12-27)
+
+The user chose this as the next template: a book built around the mystery, with what really happened, the clues and where each is found, and the
+suspects before the places.
+
+**A mystery is a quest with clues**, not a kind of page of its own: quests have the hook, the truth in a secret, sharing and a template already, and one
+that turns out to be a mystery need not be written again. `WikiPageDocument.Mystery` (`WikiMystery`) holds:
+
+- *Conclusions*, what the party must work out. Each has its clues and, optionally, where knowing it leads.
+- *Clues*, a line each, and where it is found: a place, a region, a character, an encounter or a page, or anywhere. The keys are those of 61, with
+  `actor:` added.
+- *Suspects*, a character or a page about a person, with what they say and what is true.
+
+Lines nothing was written in are not stored, and a quest with none left is a quest again. While a conclusion has fewer than three clues, the editor says
+so ("Clues so far: 2. Players miss clues, so 3 for each conclusion is safer."). It is advice, and is not in the book.
+
+*The players get none of it*, nor that it exists: `RedactForPlayer` clears it, and the compiler prints it for the GM's audience only.
+
+**In every template** a mystery prints two tables with its text, **What the party must work out** and **Suspects** (`{{glance,clues,wide`), after its first
+`:::dm` block, where a quest says what is really going on, or after the opening paragraph when it has none. A column nothing is written in is left out.
+The entry a clue is found at lists it too, in a **Clues here** note, each with the conclusion it points to and a link to the mystery.
+
+**The template `investigation`** (`BookCompiler.Investigation.cs`) is the World book with the mysteries in front, by title, each a chapter that its page
+opens (`chapter-` and its key, as in 61, so the GM's edits follow a quest that becomes a mystery). Without a mystery, and so always for the party, it is
+the World book. *Automatic never picks it*: one quest with clues does not make a campaign about solving it.
+The campaign's direction "investigation" does, so the settings then suggest this layout (`CampaignDirections.BookTemplate`).
+
+**Known limits.** Clues and conclusions are plain text, with no mentions or pictures, so there are no handouts; a picture on the page a clue is found at is
+printed there. There is no timeline: a table in the quest's text is one. The app does not track which clues the party has found. The AI does not write
+clues. The Russian and Hebrew words are model-written.
+
+**Tests.** `BookInvestigationTests`, `BookAdventureStoreTests.APlayer_IsNotGivenAQuestsClues_…` and `…AQuestThatBecomesAMystery_…`,
+`BookDraftE2ETests.AQuestGivenClues_IsAMysteryInTheBook`.
+
+## 63. A pasted Homebrewery brew (2026-12-27)
 
 The user: "any copy-pasted homebrewery markup and css should work". Tried with a 14-page brew of theirs (covers, contents, chapter openings, stains,
 eight masked pictures, two imported font sheets). Before this it lost every picture and stain, ran long and spilled. Now it previews and prints as 14

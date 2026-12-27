@@ -57,6 +57,22 @@ actorFields:
   - { key: training,         label: Other Training,     type: TagList, category: Combat, description: "Armor and weapon training beyond your class's, such as Martial Weapons or Heavy Armor. Features that give training fill it in; add what a feat gives you." }
   - { key: notes,            label: Notes,              type: LongText, category: Notes }
 
+# The kind of world the rules assume, for the AI features and for a GM homebrewing. A campaign's own description wins where it differs.
+setting:
+  summary: >-
+    Adventurers with unusual gifts travel a world of old ruins, wild country and scattered towns, where magic is real and monsters are
+    a fact of life, and take on dangers that ordinary people cannot.
+  genres: [heroic fantasy, adventure]
+  tone: [heroic, wondrous, dangerous]
+  themes: [courage against the odds, old power in the wrong hands, fellowship]
+  technology: "medieval to renaissance: steel, sail and stone, with magic in place of machines"
+  supernatural: "common and open: spells, gods who answer, other planes, creatures of every kind"
+  factions: [kingdoms and city councils, temples and knightly orders, guilds of thieves and of mages, cults of forbidden powers]
+  places: [market towns and walled cities, dungeons and ruined temples, deep forests and mountain passes]
+  enemies: [bandits and corrupt guards, cultists and their summoned servants, roving monsters, the walking dead, dragons and their followers]
+  play: [the party explores, talks and fights its way through an adventure, levels and treasure mark how far they have come]
+  notes: The rules name no world of their own. A campaign may be set anywhere, and what it says about itself comes first.
+
 # What AI prompts call this system's things. Prompts carry no game's words of their own; they take them from here.
 ai:
   creature: monster

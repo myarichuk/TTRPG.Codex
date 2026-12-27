@@ -43,7 +43,7 @@ public sealed class ProposalEntry
     [JsonPropertyName("pitch"), Description("One or two plain sentences, at most 300 characters, saying what the entry is: shown in lists and on the review card, and as a place's short description.")]
     public string? Pitch { get; set; }
 
-    [JsonPropertyName("target"), Description("For an edit: the key of what to change, as search_world, get_page, list_places or search_library show it: existing:<slug> (a page's text), existing:place:<id> (a place's short description), existing:actor:<id> (a cast member's history) or existing:homebrew:<type>/<id> (a homebrew entry), existing:region:<id> (a region), existing:fact:<id> (a secret in Lore) or existing:sheet:<id> (a character's sheet values; see \"sheet\") or existing:encounter:<id> (a prepared encounter, from list_encounters; it takes \"rename\", \"place\", \"creatures\", \"text\" (its notes), \"tags\" and \"status\", each replacing what it names in full). When the edit changes the text of a page, place or cast member, the \"text\" is the COMPLETE new text, replacing the old; an edit may instead (or also) rename, move or retype a place, or delete.")]
+    [JsonPropertyName("target"), Description("For an edit: the key of what to change, as search_world, get_page, list_places or search_library show it: existing:<slug> (a page's text), existing:place:<id> (a place's short description), existing:actor:<id> (a cast member's history) or existing:homebrew:<type>/<id> (a homebrew entry), existing:region:<id> (a region), existing:fact:<id> (a secret in Lore) or existing:sheet:<id> (a character's sheet values; see \"sheet\") or existing:campaign:settings (the campaign itself; see \"campaign\") or existing:encounter:<id> (a prepared encounter, from list_encounters; it takes \"rename\", \"place\", \"creatures\", \"text\" (its notes), \"tags\" and \"status\", each replacing what it names in full). When the edit changes the text of a page, place or cast member, the \"text\" is the COMPLETE new text, replacing the old; an edit may instead (or also) rename, move or retype a place, or delete.")]
     public string? Target { get; set; }
 
     [JsonPropertyName("rename"), Description("For an edit: its new name, when it should get one (a place, a cast member, a page's title or a homebrew entry).")]
@@ -106,6 +106,9 @@ public sealed class ProposalEntry
     [JsonPropertyName("sheet"), Description("For an edit of a character's sheet (target existing:sheet:<id>, read it with get_page): the sheet keys to set, as {\"key\": value}; null clears a key. Only the keys get_page lists; a Library reference (class, background, inventory items) must be an id search_library lists. Never invent gear or values: set only what the game master asked for, or what the issue's own rule and the Library's text state. The app checks the values against the system's rules and refuses what would break them.")]
     public Dictionary<string, JsonElement>? Sheet { get; set; }
 
+    [JsonPropertyName("campaign"), Description("For an edit of the campaign itself (target existing:campaign:settings): what the campaign is. Give only what changes.")]
+    public ProposalCampaign? Campaign { get; set; }
+
     [JsonPropertyName("place"), Description("For an encounter, or an edit of one: where it is set: the ref of a place entry in this proposal, or existing:place:<id>. Leave it out for no place. In an edit, \"none\" takes the place away; leave it out (or empty) to keep it.")]
     public string? Place { get; set; }
 
@@ -125,6 +128,25 @@ public sealed class ProposalEntry
     public Dictionary<string, JsonElement>? Properties { get; set; }
 }
 
+
+/// <summary>What an edit of the campaign itself sets, read by <see cref="CampaignChange"/>.</summary>
+public sealed class ProposalCampaign
+{
+    [JsonPropertyName("tagline"), Description("One line, at most 160 characters. Players read it.")]
+    public string? Tagline { get; set; }
+
+    [JsonPropertyName("description"), Description("The COMPLETE new write-up in markdown: the setting, the premise, what to expect. Players read it, so no secrets.")]
+    public string? Description { get; set; }
+
+    [JsonPropertyName("worldNotes"), Description("The COMPLETE new notes for the game master and you, at most 4000 characters; players never see them: genre, tone, main places and powers, what to avoid, which published setting it follows.")]
+    public string? WorldNotes { get; set; }
+
+    [JsonPropertyName("directions"), Description("One or several of: one-shot, adventure, sandbox, investigation, intrigue.")]
+    public List<string>? Directions { get; set; }
+
+    [JsonPropertyName("bookLayout"), Description("How the campaign's book is laid out: world (suits a sandbox), adventure, one-shot or classic (a reference book).")]
+    public string? BookLayout { get; set; }
+}
 
 /// <summary>One line of an encounter's lineup, read by <see cref="WorldBundleParser.ReadLines"/>.</summary>
 public sealed class ProposalCreature

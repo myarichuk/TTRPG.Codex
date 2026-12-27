@@ -227,6 +227,47 @@ public class BookAdventureStoreTests : IClassFixture<RavenDbFixture>
     }
 
     [Fact]
+    public async Task APlayer_IsNotGivenAQuestsClues_NorToldThatThereAreAny()
+    {
+        var (dm, _) = await SeedAsync();
+        var page = new WikiPageDocument
+        {
+            Title = "The Fifth Diver", Body = "Four divers are missing.", Kind = WikiPageKind.Quest, Visibility = WikiVisibility.Party,
+            Mystery = new WikiMystery { Conclusions = [new MysteryConclusion { Text = "Maud did it", Clues = [new MysteryClue { Text = "Salt", Where = "place:l1" }, new MysteryClue()] }] }
+        };
+        Assert.Equal(SaveOutcome.Saved, await _wiki.TrySaveAsync(page, dm));
+        page = (await _wiki.GetVisibleByIdAsync(page.Id, dm))!;
+        // What nothing was written in is not stored.
+        Assert.Equal("place:l1", Assert.Single(Assert.Single(page.Mystery!.Conclusions).Clues).Where);
+
+        var player = new CampaignAccess(dm.CampaignId, "player", CampaignRole.Player);
+        foreach (var seen in new[] { (await _wiki.GetVisibleForCampaignAsync(player)).Single(), await _wiki.GetVisibleBySlugAsync(page.Slug, player), await _wiki.GetVisibleByIdAsync(page.Id, player) }) Assert.Null(seen!.Mystery);
+        Assert.Null((await _reader.ReadAsync(dm, BookAudience.Party))!.Wiki.Single().Mystery);
+
+        page.Kind = WikiPageKind.General;
+        await _wiki.TrySaveAsync(page, dm);
+        Assert.Null((await _wiki.GetVisibleByIdAsync(page.Id, dm))!.Mystery);
+    }
+
+    [Fact]
+    public async Task AQuestThatBecomesAMystery_TakesTheGmsEditsToItsChapter()
+    {
+        var (dm, region) = await SeedAsync();
+        var page = new WikiPageDocument { Title = "The Fifth Diver", Body = "Four divers are missing.", Kind = WikiPageKind.Quest };
+        await _wiki.TrySaveAsync(page, dm);
+        Assert.True(await _drafts.SetTemplateAsync(dm, "dm", BookTemplates.Investigation));
+        var view = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+        var chapter = view.Chapters.Single(c => c.Section == BookSlots.RegionSection(region.Id));
+        Assert.Equal(BookDraftSave.Saved, (await _drafts.SaveChapterAsync(dm, "dm", "en", chapter.Section, chapter.Markdown.Replace("Four divers are missing.", "GM_DIVERS"), chapter.Version)).Result);
+
+        page = (await _wiki.GetVisibleByIdAsync(page.Id, dm))!;
+        page.Mystery = new WikiMystery { Conclusions = [new MysteryConclusion { Text = "Maud did it" }] };
+        await _wiki.TrySaveAsync(page, dm);
+        view = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+        Assert.Equal(BookSlots.ChapterSection(page.Id), Assert.Single(view.Chapters, c => c.Markdown.Contains("GM_DIVERS", StringComparison.Ordinal)).Section);
+    }
+
+    [Fact]
     public async Task ThePartysBook_IsLaidOutByTheChaptersTheyMayRead()
     {
         var (dm, _) = await SeedAsync();

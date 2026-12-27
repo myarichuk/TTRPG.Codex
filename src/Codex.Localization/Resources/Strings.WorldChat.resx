@@ -227,4 +227,9 @@
   <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>Read the party's histories and suggest additions to the world that take the characters into account: people, places, factions and secrets that grow out of what their histories leave open. Give each character something of their own, and look for a thread that ties two of them together.</value></data>
   <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>Read the history of {0} and suggest additions to the world that grow out of it: people, places, factions or a secret that the history leaves open. Tie them to what the campaign already has.</value></data>
   <data name="WorldChat.Tool.Party" xml:space="preserve"><value>Read the party</value></data>
+  <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>changes the campaign settings</value></data>
+  <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>Players read this</value></data>
+  <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>Only game masters see this</value></data>
+  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>Applied: {0}. Players can read some of what changed.</value></data>
+  <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>automatic</value></data>
 </root>

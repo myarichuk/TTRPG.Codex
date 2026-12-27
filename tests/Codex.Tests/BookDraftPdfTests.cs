@@ -389,7 +389,7 @@ public class BookDraftPdfTests
         Assert.True(off.Count == 0, $"{pageSize} {onTop}: {off.Count} of {theirs.Count} words moved:\n" + string.Join("\n", off.Take(20)));
     }
 
-    /// <summary>Homebrewery's stains and picture masks (docs/BOOK_EXPORT.md 62) print as plain pictures with transparency: cut before printing, with no
+    /// <summary>Homebrewery's stains and picture masks (docs/BOOK_EXPORT.md 63) print as plain pictures with transparency: cut before printing, with no
     /// soft mask over the page (some viewers draw those wrong). A picture at a web address prints from the server's copy, in the size the brew gives.</summary>
     [ChromiumFact]
     public async Task StainsAndMaskedPictures_AreCutIntoPictures_AndAWebPicturePrintsItsCopy()

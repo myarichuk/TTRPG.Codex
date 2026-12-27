@@ -179,7 +179,8 @@ public class ContentTypeDefinition
 
     /// <summary>
     /// True when entries of this type describe creatures the DM can drop into an encounter. They are
-    /// registered as actor blueprints as well as library entries.
+    /// registered as actor blueprints as well as library entries. A system with no such type gets a plain one from the app
+    /// (Codex.Rules.Systems.DefaultCreatureType), so every game can have homebrew creatures.
     /// </summary>
     public bool ActorBlueprint { get; set; }
 
@@ -668,8 +669,9 @@ public class AiVocabulary
 /// <summary>
 /// What kind of world a system's play assumes, in general terms (<c>setting:</c> in system.yaml): genre, tone, the kinds of
 /// factions and places it is built for. It is for systems that ship no setting content of their own, or whose rules
-/// presume one, so a GM (and the AI features) can homebrew in its spirit. Write genre words, never a published setting's
-/// names or text: "criminal crews in a haunted industrial city", not the city's name. Every part is optional.
+/// presume one, so a GM (and the AI features) can homebrew in its spirit. A system without a <see cref="Summary"/> or <see cref="Enemies"/> still
+/// loads, with a load problem that says so. Write genre words, never a published setting's
+/// names or text: "criminal crews in a haunted industrial city", not the city's name.
 /// </summary>
 public class SystemSetting
 {
@@ -697,6 +699,9 @@ public class SystemSetting
     /// <summary>Kinds of places ("a crowded port city", "slums along the canals").</summary>
     public List<string> Places { get; set; } = new();
 
+    /// <summary>Kinds of enemies, never named ones ("a constable", "a gang enforcer", "a security drone"): what a homebrew creature of this game may be.</summary>
+    public List<string> Enemies { get; set; } = new();
+
     /// <summary>What play looks like ("a crew takes jobs, then deals with the fallout").</summary>
     public List<string> Play { get; set; } = new();
 
@@ -708,7 +713,7 @@ public class SystemSetting
 
     public bool IsEmpty =>
         string.IsNullOrWhiteSpace(Summary) && string.IsNullOrWhiteSpace(Technology) && string.IsNullOrWhiteSpace(Supernatural)
-        && string.IsNullOrWhiteSpace(Notes) && Genres.Count + Tone.Count + Themes.Count + Factions.Count + Places.Count + Play.Count + Avoid.Count == 0;
+        && string.IsNullOrWhiteSpace(Notes) && Genres.Count + Tone.Count + Themes.Count + Factions.Count + Places.Count + Enemies.Count + Play.Count + Avoid.Count == 0;
 }
 
 /// <summary>A moment the system declares: a named time at which feature counters refill (<c>recovers: [{ on: downtime }]</c>) and

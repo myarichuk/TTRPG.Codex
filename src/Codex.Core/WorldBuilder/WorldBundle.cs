@@ -66,7 +66,9 @@ public enum EditTarget
     /// <summary>A character's sheet: the sheet keys the system declares, set or cleared (<c>existing:sheet:&lt;actorId&gt;</c>; <see cref="SheetProposal"/>).</summary>
     Sheet,
     /// <summary>A prepared encounter: its name, place, lineup, notes, tags and status, or deleting it (<c>existing:encounter:&lt;id&gt;</c>, the id a GUID).</summary>
-    Encounter
+    Encounter,
+    /// <summary>The campaign itself: its tagline, description, world notes, directions and book layout (<c>existing:campaign:settings</c>; <see cref="CampaignChange"/>).</summary>
+    Campaign
 }
 
 /// <summary>One line of a proposed encounter's lineup: a Library or homebrew creature with a count, or a cast member. <see cref="Entry"/> is what the model wrote;
@@ -276,6 +278,12 @@ public sealed class WorldDraft
     /// review card and to see at apply time that the sheet is still as reviewed. Filled in when the proposal is checked.</summary>
     public Dictionary<string, string>? BeforeSheet { get; set; }
 
+    /// <summary>For an edit of the campaign itself: what it sets. Null for every other entry.</summary>
+    public CampaignChange? Campaign { get; set; }
+
+    /// <summary>For an edit of the campaign itself: what the campaign holds now, for the review card and to see at apply time that it is still as reviewed. Filled in by the check.</summary>
+    public CampaignChange? BeforeCampaign { get; set; }
+
     /// <summary>What the check found worth the game master's eye on this entry (a homebrew hazard's numbers far from its level), shown on its card. Warnings, not refusals.</summary>
     public List<string> Concerns { get; set; } = new();
 
@@ -393,6 +401,9 @@ public sealed class WorldBundle
     /// <summary>The prefix of an existing prepared encounter, after <see cref="ExistingPrefix"/>: <c>existing:encounter:&lt;id&gt;</c>, the id a GUID (the part of a plan's id after <c>preparedencounters/</c>).</summary>
     public const string EncounterPrefix = "encounter:";
 
+    /// <summary>The campaign itself, after <see cref="ExistingPrefix"/>: <c>existing:campaign:settings</c>. The colon keeps it apart from a page called "Campaign".</summary>
+    public const string CampaignKey = "campaign:settings";
+
     /// <summary>What an <c>existing:</c> key points at: a place (<c>existing:place:id</c>), a cast member (<c>existing:actor:id</c>)
     /// or, otherwise, a wiki page by slug. <paramref name="id"/> is the key without its prefixes.</summary>
     public static EditTarget ParseTarget(string key, out string id)
@@ -439,6 +450,12 @@ public sealed class WorldBundle
         {
             id = rest[EncounterPrefix.Length..];
             return EditTarget.Encounter;
+        }
+
+        if (rest.Equals(CampaignKey, StringComparison.OrdinalIgnoreCase))
+        {
+            id = CampaignKey;
+            return EditTarget.Campaign;
         }
 
         id = rest;
@@ -1046,6 +1063,8 @@ public static class WorldBundleParser
     private static bool ReadEdit(WorldDraft draft, JsonElement element, string label, Dictionary<string, string> pages, ProposalRules rules, WorldBundle bundle, List<string> errors, List<string> warnings, int textLength)
     {
         var key = FieldCoercion.String(element, "target")?.Trim();
+        // "campaign" can only mean the campaign itself.
+        if (string.IsNullOrEmpty(key) && element.TryGetProperty("campaign", out var campaign) && campaign.ValueKind == JsonValueKind.Object) key = WorldBundle.ExistingPrefix + WorldBundle.CampaignKey;
         if (string.IsNullOrEmpty(key))
         {
             errors.Add($"{label}: an edit needs a \"target\": the key of what to change (existing:<slug> for a page, existing:place:<id> for a place's description, existing:actor:<id> for a cast member's history, existing:homebrew:<type>/<id> for a homebrew entry).");
@@ -1053,6 +1072,8 @@ public static class WorldBundleParser
         }
 
         var kind = WorldBundle.ParseTarget(key, out var id);
+        if (kind == EditTarget.Campaign) return ReadCampaignEdit(draft, element, label, bundle, errors);
+
         // An encounter is addressed by the GUID of its id and nothing else: no other kind of document, and no other campaign's, can be named through this.
         if (kind == EditTarget.Encounter && !Guid.TryParse(id, out _))
         {
@@ -1220,6 +1241,29 @@ public static class WorldBundleParser
             };
         }
 
+        draft.OutlineName = draft.Name;
+        return true;
+    }
+
+    /// <summary>Reads an edit of the campaign itself. It holds its texts in "campaign", so nothing else of an edit applies to it.</summary>
+    private static bool ReadCampaignEdit(WorldDraft draft, JsonElement element, string label, WorldBundle bundle, List<string> errors)
+    {
+        if (bundle.Drafts.Any(d => d.Campaign != null))
+        {
+            errors.Add($"{label}: the campaign is already changed by another entry; put every change to it in one.");
+            return false;
+        }
+
+        if (element.TryGetProperty("delete", out var delete) && delete.ValueKind == JsonValueKind.True || draft.Body != null || FieldCoercion.String(element, "rename") is { Length: > 0 })
+        {
+            errors.Add($"{label}: an edit of the campaign has no text, rename or delete; its changes go in \"campaign\".");
+            return false;
+        }
+
+        if (CampaignChange.Read(element, label, errors) is not { } change) return false;
+        draft.Campaign = change;
+        draft.Target = WorldBundle.ExistingPrefix + WorldBundle.CampaignKey;
+        draft.Name = draft.Name.Length > 0 ? draft.Name : draft.Target;
         draft.OutlineName = draft.Name;
         return true;
     }

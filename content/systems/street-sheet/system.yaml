@@ -20,6 +20,57 @@ license:
     Street Sheet is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by
     RTG. This content references materials that are the property of R. Talsorian Games and its licensees.
 
+# In general terms only: genre words, none of the publisher's places, people or companies.
+setting:
+  summary: >-
+    People on the edge of a sprawling near-future city sell their skills to whoever pays, with machines in their bodies and debts at their
+    backs, while companies richer than governments decide who matters.
+  genres: [cyberpunk, near-future crime]
+  tone: [gritty, fast, stylish, cynical]
+  themes: [what a body and a self are worth, money against loyalty, making a name before it all burns down]
+  technology: "near future: implants, networks, drones, smart weapons and fast vehicles, much of it second-hand"
+  supernatural: none
+  factions: [rival megacorporations, street gangs, private security firms, fixers and black markets, a bought city government]
+  places: [neon streets and night markets, corporate towers, abandoned industrial zones, crowded housing blocks, highways and wastes outside the city]
+  enemies: [a motorbike gang member, a corporate security guard, a hired killer, a netrunner, a rogue drone, a gang boss with military implants]
+  play: [a crew takes a job, the job is not what it seemed, someone has to be paid or silenced]
+  avoid: [magic and monsters, medieval trappings, clean endings]
+  notes: Invent the city, its companies and its gangs for each campaign.
+
+ai:
+  creature: foe
+  creatureExamples: [a gang member, a security guard, a hired killer, a drone]
+
+entityTypes:
+  # The rulebook's enemies are not here (the policy allows no stat blocks): this is the shape for a campaign's own. Its stats are the sheet's, so hit points follow
+  # from Body and Willpower, and armorBody and armorHead are the sheet's own values.
+  - type: foe
+    label: Foe
+    pluralLabel: Foes
+    folder: foes
+    description: A kind of enemy, such as a gang member or a security drone.
+    actorBlueprint: true
+    playerFacing: false
+    summaryFields: [threat]
+    fields:
+      - { key: threat, label: Threat, type: Dropdown, options: [mook, lieutenant, boss], description: "How much of a fight it is." }
+      - { key: wants, label: Wants, type: Text, description: "What it is after, and what it will not risk." }
+      - { key: int, label: Intelligence, type: Number, min: 0, max: 10 }
+      - { key: ref, label: Reflexes, type: Number, min: 0, max: 10 }
+      - { key: dex, label: Dexterity, type: Number, min: 0, max: 10 }
+      - { key: tech, label: Technique, type: Number, min: 0, max: 10 }
+      - { key: cool, label: Cool, type: Number, min: 0, max: 10 }
+      - { key: will, label: Willpower, type: Number, min: 0, max: 10 }
+      - { key: luck, label: Luck, type: Number, min: 0, max: 10 }
+      - { key: move, label: Movement, type: Number, min: 0, max: 10 }
+      - { key: body, label: Body, type: Number, min: 0, max: 10 }
+      - { key: emp, label: Empathy, type: Number, min: 0, max: 10 }
+      - { key: armorBody, label: Body armor SP, type: Number, min: 0 }
+      - { key: armorHead, label: Head armor SP, type: Number, min: 0 }
+      - { key: moves, label: Moves, type: Collection, description: "One row for each weapon, implant or trick: a name, then its dice and what happens." }
+      - { key: weakness, label: Weakness, type: Text, description: "What works well against it." }
+    attributeProperties: { int: int, ref: ref, dex: dex, tech: tech, cool: cool, will: will, luck: luck, move: move, body: body, emp: emp }
+
 attributes:
   - { key: int, label: Intelligence, abbreviation: INT, default: 5, min: 0, max: 10 }
   - { key: ref, label: Reflexes, abbreviation: REF, default: 5, min: 0, max: 10 }

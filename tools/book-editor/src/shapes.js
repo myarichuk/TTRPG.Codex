@@ -1,5 +1,5 @@
 // Homebrewery's stains ({{watercolor3}}) and picture masks ({{imageMaskEdge2}}, {{imageMaskCorner5}}, {{imageMaskCenter1}}) by their own names
-// (docs/BOOK_EXPORT.md 62). Blank's rules for them are Homebrewery's; the shapes are ours, drawn by tools/book-editor/shapes/draw.py, because
+// (docs/BOOK_EXPORT.md 63). Blank's rules for them are Homebrewery's; the shapes are ours, drawn by tools/book-editor/shapes/draw.py, because
 // Homebrewery's pictures have no licence. A shape is a picture whose transparency is the mask. blank.less reads each as a variable
 // (`--book-watercolor3`), so a brew's own CSS that gives a name another mask still wins.
 

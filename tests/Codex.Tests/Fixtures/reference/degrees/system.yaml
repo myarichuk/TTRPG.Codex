@@ -10,6 +10,7 @@ version: 0.1.0
 description: >-
   Ranks worth level plus a fixed step, four degrees of success with a natural 20 or 1 moving the result one step, typed bonuses that
   keep the highest, penalties that keep the worst, and conditions with a value that drop at the end of a turn.
+setting: { summary: Adventurers explore a world of magic and ruins., enemies: [a bandit, a monster in its lair] }
 license:
   name: CC0-1.0
   attribution: Test fixture released to the public domain by the TTRPG.Codex project.

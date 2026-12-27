@@ -294,6 +294,7 @@
   <data name="Page.About.Setting.Supernatural" xml:space="preserve"><value>Сверхъестественное</value></data>
   <data name="Page.About.Setting.Factions" xml:space="preserve"><value>Виды фракций</value></data>
   <data name="Page.About.Setting.Places" xml:space="preserve"><value>Виды мест</value></data>
+  <data name="Page.About.Setting.Enemies" xml:space="preserve"><value>Виды врагов</value></data>
   <data name="Page.About.Setting.Play" xml:space="preserve"><value>Как проходит игра</value></data>
   <data name="Page.About.Setting.Avoid" xml:space="preserve"><value>Не к месту</value></data>
   <data name="Page.About.Setting.Notes" xml:space="preserve"><value>Ещё</value></data>

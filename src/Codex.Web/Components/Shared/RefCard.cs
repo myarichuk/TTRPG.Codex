@@ -7,7 +7,10 @@ namespace Codex.Web.Components.Shared;
 public static class RefCard
 {
     public static string? Text(ContentEntry entry, string key) =>
-        entry.Properties.TryGetValue(key, out var v) && v is IConvertible && !string.IsNullOrWhiteSpace(v.ToString()) ? v.ToString() : null;
+        entry.Properties.TryGetValue(key, out var v) && v is IConvertible && Plain(v) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
+
+    // The database hands whole numbers back as 5.0.
+    private static string? Plain(object value) => value is decimal or double ? ((IFormattable)value).ToString("0.###", null) : value.ToString();
 
     /// <summary>A row's cell as text; null when it is missing or not a plain value (a nested map or list has no text of its own,
     /// and its <c>ToString()</c> is a type name).</summary>

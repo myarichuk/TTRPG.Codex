@@ -10,7 +10,7 @@ namespace Codex.Web.Book;
 public sealed record BookWebReport(int Fetched, int Kept, long KeptBytes, IReadOnlyList<BookWebFailure> Failed, bool Changed);
 
 /// <summary>
-/// Keeps a draft's copies of the web addresses its stylesheet and its text name in step with them (docs/BOOK_EXPORT.md 41.14, 62): every address it
+/// Keeps a draft's copies of the web addresses its stylesheet and its text name in step with them (docs/BOOK_EXPORT.md 41.14, 63): every address it
 /// names that has no copy is fetched, the sheets those import are read for theirs, and a copy whose address the sheet no longer names is let go.
 /// What to fetch is what <see cref="BookCss.Clean(string, out IReadOnlyList{string}, BookCssWeb?)"/> asked for and did not have, so the server
 /// fetches exactly what the page would have written. Nothing is fetched while printing: the book prints from the copies.
@@ -38,7 +38,7 @@ public sealed class BookDraftWebs(IBookDraftRepository store, BookWebFetcher fet
         RefreshAsync($"{dm.CampaignId}/theme/{themeKey}", () => store.ThemeWebAsync(dm, themeKey),
             (added, keep) => store.SaveThemeWebAsync(dm, themeKey, added, keep), web => BookCss.Clean(css, out _, web), BookCssWeb.MaxTotalBytes, cancel);
 
-    /// <summary>The same for the pictures the draft's text names (docs/BOOK_EXPORT.md 62), kept apart from the stylesheet's copies.
+    /// <summary>The same for the pictures the draft's text names (docs/BOOK_EXPORT.md 63), kept apart from the stylesheet's copies.
     /// <paramref name="addresses"/> comes from the preview, whose renderer read the text: the one that will ask for the copies. An address that
     /// is not a whole https one is passed over.</summary>
     public Task<BookWebReport?> RefreshPicturesAsync(CampaignAccess dm, string edition, string language, IEnumerable<string> addresses, CancellationToken cancel)

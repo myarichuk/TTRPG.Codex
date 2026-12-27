@@ -43,7 +43,7 @@ public sealed class SystemReloadTests : IDisposable
     }
 
     private void System(string id, string version = "1.0.0", string extra = "") =>
-        Write($"{id}/system.yaml", $"id: {id}\nname: {id} rules\nversion: {version}\nentityTypes:\n  - {{ type: calling, label: Calling, folder: callings }}\n{extra}");
+        Write($"{id}/system.yaml", $"id: {id}\nname: {id} rules\nversion: {version}\nsetting: {{ summary: A test world., enemies: [a rival] }}\nentityTypes:\n  - {{ type: calling, label: Calling, folder: callings }}\n{extra}");
 
     private void Pack(string system, string pack, params string[] entries)
     {

@@ -315,6 +315,11 @@ public class PluginLoader(
                         Warn(new LoadProblem(LoadProblemSource.System, definition.Id, UnknownKeysMessage(unknownKeys), definition.Id, systemFile));
                     }
 
+                    if (SystemDefinitionLoader.SettingProblem(definition) is { } unsaid)
+                    {
+                        Warn(new LoadProblem(LoadProblemSource.System, definition.Id, unsaid, definition.Id, systemFile));
+                    }
+
                     foreach (var problem in ProblemsOf(definition))
                     {
                         Warn(new LoadProblem(LoadProblemSource.System, definition.Id, problem, definition.Id, systemFile));

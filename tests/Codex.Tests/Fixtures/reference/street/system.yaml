@@ -8,6 +8,7 @@ version: 0.1.0
 description: >-
   A trait plus a skill plus a twelve-sided die against a difficulty, vigor from might and grit, a battered state that
   hinders every action, a guard per body location that wears down, and composure that implants strain.
+setting: { summary: People with implants and debts take jobs on hard streets., enemies: [a gang member, a security guard] }
 license:
   name: CC0-1.0
   attribution: Test fixture released to the public domain by the TTRPG.Codex project.
