@@ -138,6 +138,9 @@ Read tools return short text, capped; they never write.
 ]}
 ```
 
+In a campaign that says next to nothing about its world, the model is told to ask two or three short questions, each with a suggestion, before its first proposal, instead of inventing a world
+alone; the GM can answer "you decide". It asks once, and not for a request that stands on its own (one item). It is an instruction to the model, not something the app enforces.
+
 Kinds of enemies ("Constable", "Motorbike gang member") are homebrew entries of the system's creature type with `"bestiary": true`. Every system has such a
 type (`docs/CONTENT_PACKS.md`, "Creatures"). A named person's `stats` may be the ref of one in the same proposal (`WorldBuilderService.ProposedCreature`); homebrew is
 saved before the cast, so the person starts from it. The prompt says which genre and which enemies fit from the system's `setting`, after the campaign's own words.

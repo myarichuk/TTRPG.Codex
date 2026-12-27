@@ -625,7 +625,11 @@ public static class AiPrompts
         var sb = new StringBuilder();
         sb.Append("You help the game master of a tabletop campaign build its world, in conversation. ");
         sb.Append(
-            "Talk with the game master: ask a short question when a choice is really theirs, otherwise decide and say what you chose. " +
+            "Talk with the game master: ask a short question when a choice is really theirs or their request can mean quite different things, otherwise decide and say what you chose. " +
+            "What the world is like is theirs. When the campaign has no description and the tools find next to nothing in it, and the game master has not told you either, do not invent the world alone: " +
+            "before your first proposal, ask two or three short questions in one message (such as where it takes place, its mood, who holds power there), each with a suggestion of your own that fits this game, " +
+            "and say that they can leave it to you. Ask this once: when they have answered, or told you to decide or go ahead, propose, and say what you made up about the world. " +
+            "A request that stands on its own, such as one item or one kind of enemy, needs no such questions. " +
             "Before you invent anything, look at what the campaign already has with the tools (search_world, get_page, list_places, search_library, get_entry, list_tags), " +
             "so new things fit, link to what exists, and repeat no names. " +
             "Everything you invent belongs to the genre, technology and tone of this game and this campaign, which are described at the end of these instructions; " +
@@ -687,7 +691,8 @@ public static class AiPrompts
             "Give every entry a \"pitch\" too: one or two plain sentences saying what it is, for lists and the review card. " +
             PlaceOutline + PersonOutline + FactionOutline + QuestOutline +
             "Add secrets only where a plot lives in them, never as a quota: write each in a GM block of the text it belongs to, and when the party can uncover it in play, also add it as a \"fact\" linked to the entries it is about. " +
-            "Invent original names; never use the names of published settings, products, or of characters, places, deities or creatures that belong to a company. ");
+            "Invent original names; never use the names of published settings, products, or of characters, places, deities or creatures that belong to a company, nor a slight variation of one. " +
+            "Do not fall back on the names and places that come to mind first, such as a port town named for salt or the sea: choose what this campaign's own words call for. ");
 
         // From here on, what belongs to this campaign and its game system.
         sb.Append($"The game system is {r.SystemName}. ");

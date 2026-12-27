@@ -49,6 +49,17 @@ public class AiPromptsTests
     }
 
     [Fact]
+    public void WorldChat_AsksAboutAWorldItKnowsNothingOf_Once_AndAvoidsStockNames()
+    {
+        var prompt = AiPrompts.WorldChat(new WorldChatRequest("Forged in the Dark", "fitd test", Array.Empty<string>()));
+
+        Assert.Contains("do not invent the world alone", prompt);
+        Assert.Contains("Ask this once", prompt);
+        Assert.Contains("needs no such questions", prompt);
+        Assert.Contains("nor a slight variation of one", prompt);
+    }
+
+    [Fact]
     public void WorldChat_KeepsWhatDiffersByCampaignAtTheEnd_SoTheStartIsTheSameForEveryCampaign()
     {
         // A provider's prompt cache reuses a prompt only as far as it is unchanged from the start; the instructions are long and the same
