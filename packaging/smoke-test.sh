@@ -9,6 +9,14 @@ app="${1:?usage: smoke-test.sh <app-dir>}"
 # bundled runtime alone (no DOTNET_ROOT, no installed .NET) and finds the server, runtime and content.
 env -u DOTNET_ROOT -u DOTNET_ROOT_X64 "$app/launcher/ttrpg-codex-tray" --self-test
 
+# The Mac app has to start the launcher binary itself: through a wrapper script, macOS refuses its menu
+# bar icon (see package.sh).
+mac_app="$(dirname "$app")/pkgroot/TTRPG.Codex/TTRPG.Codex.app/Contents/MacOS/TTRPG.Codex"
+if [ "$(uname)" = Darwin ]; then
+    file -bL "$mac_app" | grep -q "Mach-O" || { echo "TTRPG.Codex.app does not start the launcher binary directly" >&2; exit 1; }
+    env -u DOTNET_ROOT -u DOTNET_ROOT_X64 "$mac_app" --self-test
+fi
+
 log="$(mktemp -d)/smoke.log"
 data="$(mktemp -d)"
 

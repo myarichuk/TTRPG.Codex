@@ -125,12 +125,9 @@ if [ "$os" = osx ]; then
     # runtime and the server. The .command file stays as the plain-server fallback.
     bundle="$root/TTRPG.Codex/TTRPG.Codex.app/Contents"
     mkdir -p "$bundle/MacOS" "$bundle/Resources"
-    cat > "$bundle/MacOS/TTRPG.Codex" <<'EOF'
-#!/bin/sh
-here=$(cd "$(dirname "$0")" && pwd)
-exec "$here/../../../launcher/ttrpg-codex-tray" "$@"
-EOF
-    chmod +x "$bundle/MacOS/TTRPG.Codex"
+    # A link, not a script that execs the launcher: exec changes the process macOS registered at launch,
+    # and Control Center then refuses its menu bar icon, which AppKit retries every second.
+    ln -s ../../../launcher/ttrpg-codex-tray "$bundle/MacOS/TTRPG.Codex"
     pkg_short=$(echo "$version" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
     cp "$repo/packaging/assets/ttrpg-codex.icns" "$bundle/Resources/ttrpg-codex.icns"
     cat > "$bundle/Info.plist" <<EOF
