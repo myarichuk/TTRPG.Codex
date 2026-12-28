@@ -14,7 +14,7 @@
   <data name="Combat.Console.WaitingDm" xml:space="preserve"><value>ממתינים לשליט המבוך</value></data>
   <data name="Combat.Console.WaitingDmHint" xml:space="preserve"><value>הדף יתעדכן מעצמו כששליט המבוך יפעיל את השולחן.</value></data>
   <data name="Combat.Status.Planned" xml:space="preserve"><value>מתוכנן</value></data>
-  <data name="Combat.Status.Live" xml:space="preserve"><value>בשידור חי</value></data>
+  <data name="Combat.Status.Live" xml:space="preserve"><value>פעיל</value></data>
   <data name="Combat.Status.Completed" xml:space="preserve"><value>הושלם</value></data>
   <data name="Combat.Initiative" xml:space="preserve"><value>יוזמה</value></data>
   <data name="Combat.InitiativeRound" xml:space="preserve"><value>יוזמה - סבב {0}</value></data>

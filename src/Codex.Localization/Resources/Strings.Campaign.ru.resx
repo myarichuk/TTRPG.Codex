@@ -180,7 +180,7 @@
   <data name="Campaign.Lore.Empty.NoMatch" xml:space="preserve"><value>Подходящих преданий нет</value></data>
   <data name="Campaign.Lore.Empty.Dm" xml:space="preserve"><value>Запишите первый факт в разделе «Новый факт».</value></data>
   <data name="Campaign.Lore.Empty.Player" xml:space="preserve"><value>Вам пока ничего не раскрыто.</value></data>
-  <data name="Campaign.Lore.Nobody" xml:space="preserve"><value>пока никому</value></data>
+  <data name="Campaign.Lore.Nobody" xml:space="preserve"><value>пока никто</value></data>
   <data name="Campaign.Lore.RevealTo" xml:space="preserve"><value>Кому раскрыть</value></data>
   <data name="Campaign.Lore.HowWell" xml:space="preserve"><value>Насколько хорошо</value></data>
   <data name="Campaign.Lore.Level.None" xml:space="preserve"><value>Ничего</value></data>

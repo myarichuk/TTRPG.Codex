@@ -12,7 +12,7 @@
   <data name="Session.Campaigns" xml:space="preserve"><value>קמפיינים</value></data>
   <data name="Session.Sessions" xml:space="preserve"><value>מפגשים</value></data>
   <data name="Session.Status.Planned" xml:space="preserve"><value>מתוכנן</value></data>
-  <data name="Session.Status.Live" xml:space="preserve"><value>בשידור חי</value></data>
+  <data name="Session.Status.Live" xml:space="preserve"><value>פעיל</value></data>
   <data name="Session.Status.Completed" xml:space="preserve"><value>הושלם</value></data>
   <data name="Session.Events" xml:space="preserve"><value>{0, plural, one{אירוע אחד} two{שני אירועים} other{# אירועים}}</value></data>
   <data name="Session.GoToTable" xml:space="preserve"><value>מעבר לשולחן</value></data>

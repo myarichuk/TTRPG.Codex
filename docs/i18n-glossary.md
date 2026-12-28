@@ -24,8 +24,10 @@ Use these terms everywhere so the interface reads consistently. Machine-drafted 
 | Spell | Заклинание | לחש |
 | Cantrip | Заговор | לחשון (לחשונים) |
 | Spell slot | Ячейка заклинаний | תא לחשים |
-| Initiative (to roll it) | Инициатива (бросок инициативы, не «бросить инициативу») | יוזמה |
-| Dice | Кости (не «кубики») | קוביות |
+| Initiative | Инициатива | יוזמה |
+| Roll for initiative | Сделать бросок инициативы (not «бросить инициативу», "give it up"; the website's home page says «Бросайте кубик на инициативу») | להטיל יוזמה |
+| Dice | Кости (not «кубики») | קוביות |
+| Reveal a secret | Раскрыть тайну | לחשוף סוד (not לשתף סוד: לשתף takes the person) |
 | Saving throw | Спасбросок | זריקת הצלה (זריקות הצלה) |
 | Death saving throw | Спасбросок от смерти | זריקת הצלה ממוות |
 | Spell save DC | Сл спасброска от заклинаний | דרגת קושי להצלה נגד לחשים |
