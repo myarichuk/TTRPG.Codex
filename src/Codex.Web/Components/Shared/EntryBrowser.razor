@@ -16,7 +16,7 @@
             <LucideIcon IconName="search" Size="18" Class="search-icon" />
             <label for="@(id)-search" class="visually-hidden">@L["Library.Entries.FilterByName", LabelText]</label>
             <input id="@(id)-search" type="search" class="field-input field-sm" placeholder="@(Disabled ? DisabledTextValue : L["Library.Entries.FilterPlaceholder", LabelText.ToLowerInvariant()])"
-                   disabled="@Disabled" value="@query" @oninput="e => { query = e.Value?.ToString() ?? string.Empty; visible = PageSize; }" autocomplete="off" data-testid="@TestId-search" />
+                   disabled="@Disabled" @bind="query" @bind:event="oninput" @bind:after="() => visible = PageSize" autocomplete="off" data-testid="@TestId-search" />
         </div>
         @foreach (var facet in facets)
         {

@@ -18,7 +18,7 @@
         <LucideIcon IconName="search" Size="18" Class="search-icon" />
         <label for="@searchId" class="visually-hidden">@L["Library.Browser.Search", TypeLabel(selectedType) ?? L["Library.Browser.Content"]]</label>
         <input id="@searchId" type="search" class="field-input" placeholder="@L["Library.Browser.SearchPlaceholder"]"
-               value="@query" @oninput="OnQueryChanged" autocomplete="off" data-testid="library-search" />
+               @bind="query" @bind:event="oninput" @bind:after="OnQueryChanged" autocomplete="off" data-testid="library-search" />
     </div>
     @if (ShowResultCount)
     {
@@ -325,9 +325,9 @@
         return entry == null ? null : new LibraryItem(Registry.Localize(entry, L.Culture.Name), Registry.GetPack(entry.PackId), null);
     }
 
-    private async Task OnQueryChanged(ChangeEventArgs e)
+    // The box is bound, not value= with @oninput: Blazor then knows what the box holds, and does not write an older text back over letters typed since.
+    private async Task OnQueryChanged()
     {
-        query = e.Value?.ToString() ?? string.Empty;
         debounce?.Cancel();
         debounce = new CancellationTokenSource();
         var token = debounce.Token;
