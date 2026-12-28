@@ -212,7 +212,7 @@ else
             {
                 <EncounterNotesPanel Campaign="Campaign" Access="Access" PreparedEncounterId="@snapshot.Encounter?.PreparedEncounterId" />
 
-                <QuickAddPanel RollsInitiative="UsesInitiative" SystemId="@Campaign.SystemId" Campaign="Campaign" CreatureType="@(Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster")" OnAdd="QuickAddMonsterAsync" LoadHomebrew="HomebrewCreaturesAsync" OnAddHazard="QuickAddHazardAsync" HazardType="HazardType" PlaceHazards="placeHazards" PlaceName="@placeHazardsName" />
+                <QuickAddPanel RollsInitiative="UsesInitiative" SystemId="@Campaign.SystemId" Campaign="Campaign" CreatureType="@(Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster")" CreatureDefinition="Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)" OnAdd="QuickAddMonsterAsync" LoadHomebrew="HomebrewCreaturesAsync" OnAddHazard="QuickAddHazardAsync" HazardType="HazardType" PlaceHazards="placeHazards" PlaceName="@placeHazardsName" />
 
                 <HazardsTable Campaign="Campaign" Access="Access" CurrentUserId="@CurrentUserId" Runtime="runtime" Snapshot="snapshot" Actors="Actors" Definition="Definition" />
 
@@ -785,9 +785,10 @@ else
 
     /// <summary>The system's initiative bonus for an actor: the named derived field (DEX modifier in
     /// the SRD), evaluated from their sheet. Zero when the system has none or the rules are not loaded.</summary>
-    private int InitiativeBonus(string actorId) =>
-        engine != null && Definition?.Dice.InitiativeBonus != null && ActorsById.GetValueOrDefault(actorId) is { } actor
-            ? TableInitiative.Bonus(Definition, engine, () => LiveSheetOf(actor), Linked) : 0;
+    private int InitiativeBonus(string actorId) => ActorsById.GetValueOrDefault(actorId) is { } actor ? InitiativeBonus(actor) : 0;
+
+    private int InitiativeBonus(ActorDocument actor) =>
+        engine != null && Definition?.Dice.InitiativeBonus != null ? TableInitiative.Bonus(Definition, engine, () => LiveSheetOf(actor), Linked) : 0;
 
     private string InitiativeBonusText(string actorId) => string.IsNullOrEmpty(actorId) ? "" : TableInitiative.BonusText(InitiativeBonus(actorId));
 
@@ -797,7 +798,9 @@ else
 
     /// <summary>The advantages and disadvantages the actor's conditions and features give their initiative roll.</summary>
     private IReadOnlyList<RollEdgeSource> InitiativeEdges(string actorId) =>
-        ActorsById.GetValueOrDefault(actorId) is { } actor ? TableInitiative.Edges(Definition, engine, () => LiveSheetOf(actor), Linked) : Array.Empty<RollEdgeSource>();
+        ActorsById.GetValueOrDefault(actorId) is { } actor ? InitiativeEdges(actor) : Array.Empty<RollEdgeSource>();
+
+    private IReadOnlyList<RollEdgeSource> InitiativeEdges(ActorDocument actor) => TableInitiative.Edges(Definition, engine, () => LiveSheetOf(actor), Linked);
 
     private string InitiativeEdgeText(string actorId)
     {
@@ -1056,7 +1059,15 @@ else
             return false;
         }
 
-        await OnMessage.InvokeAsync(Flash.Success(L[UsesInitiative ? "Combat.CreatureAdded" : "Combat.CreatureAdded.NoInitiative", shown, actor.PublicName]));
+        // A creature that comes into a fight already under way gets its place in the order at once. Before anyone has rolled, the GM adds everyone together.
+        var fighting = UsesInitiative && snapshot.Encounter is { Participants.Count: > 0 };
+        if (fighting)
+        {
+            var roll = RollEdges.Apply(TableInitiative.Expression(InitiativeDice, InitiativeBonus(actor)), RollEdges.Net(RollMode.Normal, InitiativeEdges(actor).Select(e => e.Edge)));
+            await SendAsync(new RollInitiativeCommand(actor.Id, roll, CurrentUserId, TableInitiative.TieBreak(Definition, actor.Sheet)));
+        }
+
+        await OnMessage.InvokeAsync(Flash.Success(L[fighting ? "Combat.CreatureAdded.InOrder" : UsesInitiative ? "Combat.CreatureAdded" : "Combat.CreatureAdded.NoInitiative", shown, actor.PublicName]));
 
         if (OnActorAdded.HasDelegate)
         {

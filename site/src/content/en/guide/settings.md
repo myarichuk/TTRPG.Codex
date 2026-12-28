@@ -8,7 +8,7 @@ description: Managing a campaign in TTRPG.Codex: creating it, invite links, camp
 
 1. Sign in and press [[ui:Page.Home.New]]. Give the campaign a name and choose a game system. Systems you do not have yet are listed under it, with [[ui:Page.Systems.Install]] beside each for a server administrator. The system decides which character sheet, conditions and Library content you get.
 2. Open [[ui:Page.Campaign.Section.Settings]] to add a tagline, a description players will see on the overview, and cover art.
-3. Copy the **invite link** from the Overview (or from Settings) and send it to your players.
+3. Copy the **invite link** from the Overview (or from Settings) and send it to your players. If a note under the link says it opens only on this computer, turn on [[ui:Launcher.Lan.Toggle]] in the launcher first.
 
 Until the campaign is set up, the Overview shows you a [[ui:Campaign.Setup.Title]] list: describe the campaign, invite players, add a character, write a page, put a place on the map and plan a session. Each step ticks itself off when it is done, however it got done: the pages, places and cast members you accept from the [[ui:Page.Campaign.Section.Build]] count too.
 

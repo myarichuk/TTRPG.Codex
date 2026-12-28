@@ -43,7 +43,7 @@
            AlreadyMember. Either way the membership is in place. *@
         <div class="empty-icon"><LucideIcon IconName="check" Size="28" /></div>
         <h1 class="h4">@L["Page.Join.InTitle"]</h1>
-        <p>@L["Page.Join.InText"]</p>
+        <p>@(campaignName == null ? L["Page.Join.InText"] : L["Page.Join.InTextNamed", campaignName])</p>
         <a href="/campaigns/@joinedCampaignId" class="cx-btn cx-plaque">@L["Page.Join.Go"]</a>
     }
 </div>
@@ -54,6 +54,7 @@
 
     private CampaignJoinResult? result;
     private string? joinedCampaignId;
+    private string? campaignName;
 
     protected override async Task OnInitializedAsync()
     {
@@ -67,6 +68,7 @@
         }
 
         (result, joinedCampaignId) = await CampaignRepo.JoinByInviteCodeAsync(InviteCode, userId);
+        if (joinedCampaignId != null) campaignName = (await CampaignRepo.GetAsync(joinedCampaignId))?.Name;
         if (result is CampaignJoinResult.Joined or CampaignJoinResult.AlreadyMember && ServerAccess.IsWaiting(authState.User))
         {
             await ApproveByInviteAsync(userId);

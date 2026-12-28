@@ -50,9 +50,20 @@ public class NpcSheetTests
     }
 
     [Fact]
+    public void NewSheet_OfANonPlayerCharacter_StartsAverage_NotAtThePointBuyFloor()
+    {
+        var actor = new ActorDocument { Kind = ActorKind.NonPlayerCharacter };
+
+        Cast().NewSheet(actor, "srd5e", Srd());
+
+        Assert.Equal("manual", actor.Sheet[SheetRuleEngine.MethodKey]);
+        Assert.Equal((10L, 10L), (actor.Sheet["base_str"], actor.Sheet["str"]));
+    }
+
+    [Fact]
     public void NewSheet_WithoutADraft_StartsAtPointBuy()
     {
-        var actor = new ActorDocument();
+        var actor = new ActorDocument { Kind = ActorKind.PlayerCharacter };
 
         Cast().NewSheet(actor, "srd5e", Srd(), null);
 

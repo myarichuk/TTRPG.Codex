@@ -9,7 +9,7 @@ This is the part you use at the table.
 ## An evening, step by step {#table-steps}
 
 1. Open [[ui:Page.Campaign.Section.Table]] and press [[ui:Combat.Console.StartTable]]. Every player's page attaches to the running table; until then they see “[[ui:Combat.Console.WaitingDm]]”. Players press [[ui:Campaign.Overview.JoinTable]].
-2. Add combatants with [[ui:Combat.AddToInitiative]]: pick someone, then either roll a d20 for them or type their total and press [[ui:Combat.Set]]. One button above the list rolls for the whole party at once. Use [[ui:Combat.QuickAdd]] to search the Library and drop a monster straight in.
+2. Add combatants with [[ui:Combat.AddToInitiative]]: pick someone, then either roll a d20 for them or type their total and press [[ui:Combat.Set]]. One button above the list rolls for the whole party at once. Use [[ui:Combat.QuickAdd]] to search the Library and drop a monster straight in. While a fight is on, it rolls initiative and takes its place in the order by itself.
 
    A player can also roll for their own character ([how](#players-view)). To bring in a whole fight you prepared earlier, press [[ui:Combat.Prepared.Open]] instead ([how that works](#encounters-run)). In a system without initiative, such as Forged in the Dark, nothing is rolled: whoever you add joins at the end of the order.
 

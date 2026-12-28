@@ -58,7 +58,7 @@ At the table, press [[ui:Combat.Challenge]] and pick it under [[ui:Combat.Challe
 
 4. Player characters are not rolled for you: add them with [[ui:Combat.AddToInitiative]], where one button rolls for the whole party.
 
-The encounter is then marked as run, and the list says when. You can run it again. From the editor, [[ui:Encounters.Start]] does the same while a table is running; save your changes first.
+The encounter is then marked as run, and the list says when. You can run it again. From the editor, [[ui:Encounters.Start]] does the same while a table is running; save your changes first. If a fight is already on, the encounter joins it.
 
 To bring another prepared encounter into a fight that is already running, press [[ui:Combat.Prepared.OpenAdd]]. The fight keeps its place.
 

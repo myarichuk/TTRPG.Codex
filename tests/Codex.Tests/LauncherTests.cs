@@ -81,6 +81,9 @@ public class LauncherTests
         Assert.Null(new LauncherSettings().PlayerUrl("192.168.1.20", null));
         Assert.Equal("http://192.168.1.20:5080/campaigns/join/abc", Codex.Web.Services.InviteLinks.Build("http://localhost:5080/", "http://192.168.1.20:5080/", "abc"));
         Assert.Equal("http://localhost:5080/campaigns/join/abc", Codex.Web.Services.InviteLinks.Build("http://localhost:5080/", null, "abc"));
+        // Codex for this computer alone: the link is no use to a player, and the page says so.
+        Assert.True(Codex.Web.Services.InviteLinks.OnlyHere("http://localhost:5080/campaigns/join/abc"));
+        Assert.False(Codex.Web.Services.InviteLinks.OnlyHere("http://192.168.1.20:5080/campaigns/join/abc"));
     }
 
     [Fact]

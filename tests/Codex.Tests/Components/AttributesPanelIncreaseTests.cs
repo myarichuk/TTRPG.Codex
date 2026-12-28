@@ -17,6 +17,21 @@ public class AttributesPanelIncreaseTests : ComponentTestBase
         public IEnumerable<ContentEntry> Candidates(string type) => type == "feat" ? [feat] : [];
     }
 
+    /// <summary>A sheet that stores its scores and no base scores (a demo or imported character) showed 10 in every box under the right modifiers, and the first edit counted from it.</summary>
+    [Fact]
+    public void ASheetWithScoresAlone_ShowsThem()
+    {
+        Services.AddSingleton<IContentRegistry>(new ContentRegistry());
+        var system = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems/srd5e/system.yaml"));
+        var engine = new SheetRuleEngine(system, NullEntryResolver.Instance);
+        var sheet = new Dictionary<string, object> { ["str"] = 16L, [SheetRuleEngine.MethodKey] = "manual" };
+
+        var cut = Render<AttributesPanel>(p => p.Add(x => x.Definition, system).Add(x => x.Evaluation, engine.Evaluate(sheet)).Add(x => x.Sheet, sheet).Add(x => x.CanEdit, true));
+
+        Assert.Equal("16", cut.Find("#attr-input-str").GetAttribute("value"));
+        Assert.Equal("10", cut.Find("#attr-input-dex").GetAttribute("value"));
+    }
+
     [Fact]
     public void TheSecondPoint_WaitsForTheFirst()
     {

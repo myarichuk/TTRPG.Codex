@@ -22,7 +22,7 @@ Open [[ui:Page.Campaign.Section.Cast]] and press [[ui:Campaign.Cast.NewPlayer]].
 - [[ui:Campaign.Cast.CreateSheet]] opens an empty sheet, which is quicker when you copy a character from paper.
 - [[ui:Campaign.Vault.Bring]], next to them, uses a character you already keep [in the app](#vault).
 
-You can change the sheet later. Press [[ui:Actor.Sheet.SaveChanges]] when you are done.
+You can change the sheet later. Press [[ui:Actor.Sheet.SaveChanges]] when you are done. After that, [[ui:Page.Campaign.MySheet]] in the menu, or at the bottom of the screen on a phone, opens it from anywhere in the campaign.
 
 ## Play {#join-table}
 

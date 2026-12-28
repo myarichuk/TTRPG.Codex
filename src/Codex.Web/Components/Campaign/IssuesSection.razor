@@ -95,10 +95,14 @@ else
                         <div>
                             <span data-testid="issue-text">@IssueText.Message(L, issue)</span>
                             <div class="small-muted">
+                                @if (NameOf(issue) is { } about)
+                                {
+                                    <strong data-testid="issue-about"><bdi>@about</bdi></strong><text> · </text>
+                                }
                                 @L[$"Campaign.Issues.Kind.{issue.EntityKind}"]
                                 @if (Href(issue) is { } href)
                                 {
-                                    <text> · </text><a href="@href" data-testid="issue-open">@L["Campaign.Issues.Open"]</a>
+                                    <text> · </text><a href="@href" data-testid="issue-open">@L["Campaign.Issues.Open"]@if (NameOf(issue) is { } opens) { <span class="visually-hidden">: @opens</span> }</a>
                                 }
                             </div>
                         </div>
@@ -158,7 +162,7 @@ else
 
     private ConsistencyReport? report;
     private List<IssueDismissal> dismissed = new();
-    private Dictionary<string, string> slugs = new();
+    private Dictionary<string, WikiPageDocument> pages = new();
     private bool failed;
     private bool noise;
     private bool recheckHidden;
@@ -189,7 +193,7 @@ else
             var result = await Issues.CheckAsync(Ctx.Campaign, Ctx.Access, noise);
             report = result;
             dismissed = (await Issues.DismissalsAsync(Ctx.Access)).ToList();
-            slugs = (await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First().Slug);
+            pages = (await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First());
             failed = false;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -239,12 +243,20 @@ else
         await LoadAsync();
     }
 
+    // Which character or page the issue is about: most sentences say "this character", and a list of those is no use without the name.
+    private string? NameOf(Issue issue) => issue.EntityKind switch
+    {
+        "actor" => Ctx.AllActors.FirstOrDefault(a => a.Id == issue.EntityId)?.Name,
+        "page" => pages.GetValueOrDefault(issue.EntityId)?.Title,
+        _ => null
+    };
+
     // Where the thing an issue is about can be opened; null when it has no page of its own.
     private string? Href(Issue issue) => issue.EntityKind switch
     {
         "actor" => $"{Ctx.BasePath}/actors/{issue.EntityId}",
         "place" => $"{Ctx.BasePath}/world#place-{issue.EntityId}",
-        "page" when slugs.TryGetValue(issue.EntityId, out var slug) => $"{Ctx.BasePath}/wiki/{slug}",
+        "page" when pages.TryGetValue(issue.EntityId, out var page) => $"{Ctx.BasePath}/wiki/{page.Slug}",
         "homebrew" => $"{Ctx.BasePath}/library/{issue.EntityId}?{LibraryLinks.HomebrewFlag}=1",
         _ => null
     };

@@ -121,6 +121,11 @@ public sealed class CastService(CampaignRuntimeManager runtimes, IContentRegistr
         {
             ApplyDraft(actor.Sheet, system, draft);
         }
+        else if (actor.Kind != ActorKind.PlayerCharacter && YamlValues.GetString(actor.Sheet, SheetRuleEngine.MethodKey) == "point-buy")
+        {
+            // Nobody spends a point-buy budget on an innkeeper: they start average and typed in, not at the 8 (and −1) a player builds up from.
+            ApplyDraft(actor.Sheet, system, new CharacterDraft(actor.Name, new Dictionary<string, object>(), null));
+        }
     }
 
     /// <summary>Lays a model's <paramref name="draft"/> over a new sheet. Also how the drafter itself sees the sheet the draft

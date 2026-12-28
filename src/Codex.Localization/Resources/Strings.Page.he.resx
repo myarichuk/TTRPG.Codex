@@ -43,6 +43,7 @@
   <data name="Page.Join.TooManyText" xml:space="preserve"><value>פתחתם כמה קישורי הזמנה שלא עבדו. המתינו כמה דקות, ואז השתמשו בקישור ששלח לכם שליט המבוך.</value></data>
   <data name="Page.Join.InTitle" xml:space="preserve"><value>הצטרפתם!</value></data>
   <data name="Page.Join.InText" xml:space="preserve"><value>כעת אתם שחקנים בקמפיין הזה.</value></data>
+  <data name="Page.Join.InTextNamed" xml:space="preserve"><value>כעת אתם שחקנים בקמפיין ״{0}״.</value></data>
   <data name="Page.Join.Go" xml:space="preserve"><value>מעבר לקמפיין</value></data>
   <data name="Page.Library.Title" xml:space="preserve"><value>ספרייה</value></data>
   <data name="Page.Library.Subtitle" xml:space="preserve"><value>עיינו בתוכן העזר של כל מערכת שנטענה. בתוך קמפיין, הספרייה כוללת גם את התוכן הביתי של אותו שולחן.</value></data>
@@ -63,6 +64,8 @@
   <data name="Page.Login.Continue" xml:space="preserve"><value>המשיכו עם {0}</value></data>
   <data name="Page.Login.NoMethod" xml:space="preserve"><value>לא הוגדרה שיטת התחברות. פנו למי שמפעיל את השרת הזה.</value></data>
   <data name="Page.Login.NewHere" xml:space="preserve"><value>חדשים כאן? </value></data>
+  <data name="Page.Login.Invited" xml:space="preserve"><value>הוזמנתם לקמפיין. צרו חשבון כדי להצטרף, או התחברו אם כבר יש לכם חשבון.</value></data>
+  <data name="Page.Login.InvitedSignIn" xml:space="preserve"><value>הוזמנתם לקמפיין. התחברו כדי להצטרף.</value></data>
   <data name="Page.Login.CreateAccount" xml:space="preserve"><value>יצירת חשבון</value></data>
   <data name="Page.Login.Stale" xml:space="preserve"><value>יש לשלוח את טופס ההתחברות מדף שנטען זה עתה. טענו מחדש ונסו שוב.</value></data>
   <data name="Page.Login.Invalid" xml:space="preserve"><value>שם המשתמש או הסיסמה שגויים.</value></data>
@@ -141,6 +144,7 @@
   <data name="Page.Campaign.Group.Reference" xml:space="preserve"><value>עיון</value></data>
   <data name="Page.Campaign.Section.Overview" xml:space="preserve"><value>סקירה</value></data>
   <data name="Page.Campaign.Section.Table" xml:space="preserve"><value>שולחן</value></data>
+  <data name="Page.Campaign.MySheet" xml:space="preserve"><value>הדמות שלי</value></data>
   <data name="Page.Campaign.Section.Sessions" xml:space="preserve"><value>מפגשים</value></data>
   <data name="Page.Campaign.Section.Items" xml:space="preserve"><value>חפצים</value></data>
   <data name="Page.Campaign.Section.Requests" xml:space="preserve"><value>בקשות</value></data>

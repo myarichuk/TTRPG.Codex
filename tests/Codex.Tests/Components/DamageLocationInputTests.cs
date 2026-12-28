@@ -61,6 +61,13 @@ public class DamageLocationInputTests : ComponentTestBase
         cut.Find(Id("damage-input")).Input("4");
         cut.Find(Id("damage-location-select")).Change("head");
         cut.Find(Id("damage-btn")).Click();
+
+        // The amount is spent with the blow: "+5" for the next one starts from nothing, and a second press sends nothing.
+        Assert.Equal("0", cut.Find(Id("damage-input")).GetAttribute("value"));
+        cut.Find(Id("damage-btn")).Click();
+        Assert.Single(sent);
+
+        cut.Find(Id("damage-input")).Input("4");
         cut.Find(Id("damage-btn")).Click();
 
         Assert.Equal(new[] { "head", "torso" }, sent.Cast<ApplyDamageCommand>().Select(c => c.Location));

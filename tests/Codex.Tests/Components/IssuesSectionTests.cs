@@ -107,6 +107,7 @@ public class IssuesSectionTests : ComponentTestBase
         Assert.Equal(new[] { "dangling-mention:page:wikipages/1-A:body:actor:actors/gone", Mere, "empty-body:page:wikipages/2-A:body" },
             cut.FindAll(Id("issue")).Select(i => i.GetAttribute("data-issue-id")).ToArray());
         Assert.Contains("The link [[The Mere]] points to no page.", cut.Markup);
+        Assert.Equal(["Road", "Road", "Empty"], cut.FindAll(Id("issue-about")).Select(a => a.TextContent));
         Assert.Contains("3 open: 1 errors, 1 warnings, 1 info", cut.Find(Id("issues-counts")).TextContent);
         // The noisy checks are off until asked for: the lonely page is not in the list.
         Assert.DoesNotContain("Nothing links to the page", cut.Markup);

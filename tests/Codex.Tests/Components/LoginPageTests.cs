@@ -45,6 +45,21 @@ public sealed class LoginPageTests : ComponentTestBase
     }
 
     [Fact]
+    public void SomeoneWithAnInvite_IsToldSo_AndOfferedAnAccountThatLeadsBackToIt()
+    {
+        const string invite = "/campaigns/join/kew5qpcf4sydq5h7ztoa7tjnwi";
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/login?returnUrl=" + Uri.EscapeDataString(invite));
+
+        var page = Render<Login>(p => p.AddCascadingValue<HttpContext>(new DefaultHttpContext()));
+
+        Assert.Contains("invited", page.Find(Id("login-invited")).TextContent);
+        Assert.Equal("/register?returnUrl=" + Uri.EscapeDataString(invite), page.Find(Id("login-create-invited")).GetAttribute("href"));
+
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/login");
+        Assert.Empty(Render<Login>(p => p.AddCascadingValue<HttpContext>(new DefaultHttpContext())).FindAll(Id("login-invited")));
+    }
+
+    [Fact]
     public void ANameNoAccountCouldHave_IsNeitherLookedUpNorCounted()
     {
         var name = new string('a', 100_000);

@@ -16,9 +16,9 @@
 <div class="page-header mb-3">
     <div>
         <h2 class="mb-0">@L["Campaign.Journal.Title"]</h2>
-        <p class="page-subtitle">@L["Campaign.Journal.Subtitle"]</p>
+        <p class="page-subtitle">@L[Ctx.IsDm ? "Campaign.Journal.Subtitle.Gm" : "Campaign.Journal.Subtitle"]</p>
     </div>
-    <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="StartNew" data-testid="journal-new"><LucideIcon IconName="plus" Size="18" /> @L["Campaign.Journal.NewEntry"]</CodexButton>
+    <CodexButton Variant="@(entries is { Count: 0 } && editing == null ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" OnClick="StartNew" data-testid="journal-new"><LucideIcon IconName="plus" Size="18" /> @L["Campaign.Journal.NewEntry"]</CodexButton>
 </div>
 
 @if (entries == null)
@@ -101,7 +101,7 @@ else
             else
             {
                 <section class="panel panel-plain">
-                    <p class="small-muted mb-0"><LucideIcon IconName="lock" Size="14" /> @L["Campaign.Journal.PrivacyNote"]</p>
+                    <p class="small-muted mb-0"><LucideIcon IconName="lock" Size="14" /> @L[Ctx.IsDm ? "Campaign.Journal.PrivacyNote.Gm" : "Campaign.Journal.PrivacyNote"]</p>
                 </section>
             }
         </div>

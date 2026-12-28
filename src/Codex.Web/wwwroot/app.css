@@ -773,6 +773,7 @@ hr { border-color: var(--border); opacity: 1; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; margin-bottom: var(--space-8); }
 .search { position: relative; }
+.search input { width: 100%; }
 .toolbar .search { flex: 1; min-width: 220px; }
 .wiki-sort .field-select { width: auto; }
 .chip-count { font-size: 0.78em; color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -808,6 +809,9 @@ fieldset.field-group { border: 0; padding: 0; margin: 0 0 var(--space-9); min-wi
 fieldset.field-group legend { margin-bottom: var(--space-5); float: none; width: auto; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-7) var(--space-8); }
 .field-grid .field-wide { grid-column: 1 / -1; }
+.field-grid.is-narrow { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-4) var(--space-6); align-items: end; }
+.field-grid.is-narrow label { display: block; margin-inline-end: 0; }
+.field-grid.is-narrow .field-input, .field-grid.is-narrow .field-select { width: 100%; }
 .attr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-5); }
 .attr-box {
     text-align: center; background: var(--surface-2); border: 1px solid var(--rule);
@@ -835,8 +839,8 @@ fieldset.field-group legend { margin-bottom: var(--space-5); float: none; width:
 .status-error { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
 .status-error > .lucide-icon { color: var(--danger); }
 .status .icon-btn { margin-inline-start: auto; width: 30px; height: 30px; }
-.status > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.status > .cx-btn { flex: none; align-self: center; }
+.status > span:not(.live-dot) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.status > .cx-btn, .status > .live-dot { flex: none; align-self: center; }
 /* The page's status as a toast (StatusMessage Toast): over the top of the screen, wherever the page is scrolled to. */
 .status-toast-region {
     position: fixed; inset-inline: 0; top: calc(env(safe-area-inset-top) + 0.75rem); z-index: var(--z-overlay);
@@ -868,7 +872,7 @@ dialog.codex-dialog::backdrop {
 }
 .dialog-body { padding: var(--space-10) var(--space-10) var(--space-9); }
 .dialog-body h2 { margin-top: 0; font-size: var(--fs-xl); }
-.dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-4); padding: 0 var(--space-10) var(--space-10); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-4); padding: 0 var(--space-10) var(--space-10); }
 
 /* ---------------------------------------------------------------------------
    Rules text (rendered Markdown subset) and attribution
@@ -959,6 +963,11 @@ dialog.codex-dialog::backdrop {
 .stat-numeral { font-size: var(--fs-4xl); line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
 .console-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-top: var(--space-6); }
 .console-row .field-input, .console-row .field-select { width: auto; }
+/* A condition's fields: each label over its box, in columns, with the button on a line of its own. */
+.cond-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-5) var(--space-6); align-items: start; }
+.cond-form .field-label { display: block; margin-inline-end: 0; }
+.cond-form .field-input, .cond-form .field-select { width: 100% !important; }
+.cond-form-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-4) var(--space-6); }
 .w-5 { width: 5.5rem !important; }
 .w-8 { width: 9rem !important; }
 .roll-note { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
@@ -1080,7 +1089,11 @@ dialog.codex-dialog::backdrop {
     /* The text keeps beside its portrait and takes the rest of the line; the buttons follow it, or go below when they don't fit.
        Long words (licence URLs) wrap instead of widening the page. */
     .list-row .row-main { flex-basis: 60%; overflow-wrap: anywhere; }
-    .list-row:not(:has(> .row-main)) { flex-direction: column; align-items: flex-start; }
+    .list-row:not(:has(> .row-main)):not(.picker-results > .list-row) { flex-direction: column; align-items: flex-start; }
+    /* A row that ends in a word, not in buttons (a member's role), keeps it beside the name. */
+    .list-row:has(> .row-actions > .pill:only-child) .row-main { flex-basis: 6rem; }
+    .status:has(> .cx-btn) { flex-wrap: wrap; }
+    .status:has(> .cx-btn):not(:has(> .live-dot)) > span { flex-basis: 70%; }
     .list-row > .row-actions { margin-inline-start: 0; }
     .row-actions { justify-content: flex-start; }
     .dialog-body { padding: var(--space-9) var(--space-9) var(--space-8); }
@@ -1632,6 +1645,7 @@ dialog.codex-dialog::after {
 /* A label over (or beside) its box keeps a small gap from the box's frame. */
 .field-label:has(+ .field-input, + .field-select) { display: inline-block; margin-block-end: var(--space-2); margin-inline-end: var(--space-3); }
 .field-hint { font-size: var(--fs-md); color: var(--text-3); }
+.field-input + .field-hint, .field-select + .field-hint { margin-top: var(--space-2); }
 input[type="file"]::file-selector-button {
     margin-inline-end: var(--space-5); padding: var(--space-2) var(--space-6); font: inherit; font-weight: 600; color: var(--text);
     background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
@@ -1747,6 +1761,8 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .plate-conditions .cond-strip { margin: 0 !important; }
 .plate-dice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-inline-start: auto; }
 .plate-dice .field-select { width: auto; }
+/* The notes on what holds wrap under the controls; they never make the group so wide that it leaves the line. */
+.plate-dice > .roll-edges { flex: 1 0 100%; width: 0; min-width: 100%; }
 .plate-dice .field-input { width: 5rem; }
 .plate-menu > summary.pill { min-height: 32px; }
 .plate-panel { inset-inline: 0 auto; width: max-content; max-width: min(34rem, calc(100vw - 2 * var(--gutter))); max-height: 60vh; overflow-y: auto; }
@@ -1817,7 +1833,7 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .guide-head-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .guide-head h2 { margin: 0; width: fit-content; outline-offset: 4px; }
 .guide-hint { color: var(--text-2); margin: var(--space-3) 0 0; max-width: 65ch; }
-.guide-left-here { margin: 0 0 var(--space-6); min-height: 1.5em; }
+.guide-left-here { flex: 1 1 14rem; min-width: 0; margin: 0; align-self: center; font-size: var(--fs-md); }
 .guide-review .row-sub.guide-left, .guide-left { color: var(--text); font-weight: 600; }
 .guide-foot {
     position: sticky; bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom)); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--space-4);

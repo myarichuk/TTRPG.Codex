@@ -62,12 +62,6 @@
     else
     {
         @ChildContent
-        <p class="guide-left-here" role="status" data-testid="guide-left">
-            @if (Steps[Current].Left.Count > 0)
-            {
-                <span><strong>@L["Actor.Guide.LeftHere"]</strong> @string.Join(" · ", Steps[Current].Left)</span>
-            }
-        </p>
     }
 
     <div class="guide-foot">
@@ -75,6 +69,16 @@
         @if (Current > 0)
         {
             <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => OnGo.InvokeAsync(Current - 1)" data-testid="guide-back">@L["Actor.Guide.Back"]</CodexButton>
+        }
+        @if (!InReview)
+        {
+            @* Beside Next, which stays in view: what a step still needs is no use at the end of a long page. *@
+            <p class="guide-left-here" role="status" data-testid="guide-left">
+                @if (Steps[Current].Left.Count > 0)
+                {
+                    <span><strong>@L["Actor.Guide.LeftHere"]</strong> @string.Join(" · ", Steps[Current].Left)</span>
+                }
+            </p>
         }
         @if (InReview)
         {

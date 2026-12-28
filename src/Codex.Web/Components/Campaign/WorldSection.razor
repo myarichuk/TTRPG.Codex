@@ -234,17 +234,17 @@ else
                 <section class="panel" aria-labelledby="new-region-heading">
                     <div class="panel-title"><h3 id="new-region-heading">@L["Campaign.World.NewRegion"]</h3></div>
                     <form @onsubmit="CreateRegionAsync" @onsubmit:preventDefault="true">
-                        <label for="new-region" class="field-label">@L["Campaign.World.Name"]</label>
-                        <div class="input-group input-group-sm">
-                            <input id="new-region" class="field-input" @bind="newRegionName" required data-testid="new-region-name" />
+                        <label for="new-region" class="field-label d-block">@L["Campaign.World.Name"]</label>
+                        <input id="new-region" class="field-input field-sm w-100 mb-2" @bind="newRegionName" required data-testid="new-region-name" />
+                        <div class="d-flex gap-2">
                             <label for="new-region-kind" class="visually-hidden">@L["Campaign.Regions.Kind"]</label>
-                            <select id="new-region-kind" class="field-select" @bind="newRegionKind" data-testid="new-region-kind">
+                            <select id="new-region-kind" class="field-select field-sm" @bind="newRegionKind" data-testid="new-region-kind">
                                 @foreach (var kind in Enum.GetValues<RegionKind>())
                                 {
                                     <option value="@kind">@L[$"Campaign.Regions.Kind.{kind}"]</option>
                                 }
                             </select>
-                            <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="new-region-add">@L["Campaign.World.Add"]</CodexButton>
+                            <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Small="true" data-testid="new-region-add">@L["Campaign.World.Add"]</CodexButton>
                         </div>
                     </form>
                 </section>
@@ -253,13 +253,20 @@ else
                     <section class="panel" aria-labelledby="pack-places-heading">
                         <div class="panel-title"><h3 id="pack-places-heading">@L["Campaign.World.PackPlaces"]</h3></div>
                         <p class="small-muted">@L["Campaign.World.PackPlacesHint"]</p>
-                        <label for="pack-target-region" class="field-label">@L["Campaign.World.AddInto"]</label>
-                        <select id="pack-target-region" class="field-select field-sm mb-2" @bind="packTargetRegionId">
-                            @foreach (var region in regions)
-                            {
-                                <option value="@region.Id">@region.Name</option>
-                            }
-                        </select>
+                        @if (regions.Count == 0)
+                        {
+                            <p class="mb-2" data-testid="pack-places-no-region">@L["Campaign.World.PackNeedsRegion"]</p>
+                        }
+                        else
+                        {
+                            <label for="pack-target-region" class="field-label d-block">@L["Campaign.World.AddInto"]</label>
+                            <select id="pack-target-region" class="field-select field-sm w-100 mb-2" @bind="packTargetRegionId">
+                                @foreach (var region in regions)
+                                {
+                                    <option value="@region.Id">@region.Name</option>
+                                }
+                            </select>
+                        }
                         <ul class="list-unstyled mb-0">
                             @foreach (var location in packLocations)
                             {

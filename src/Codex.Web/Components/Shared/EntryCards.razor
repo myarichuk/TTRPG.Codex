@@ -117,8 +117,15 @@
                          || o.Original.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
             .OrderBy(o => GmWords?.Rank(o.Original.Type, o.Original.Id)).ToList();
 
-    private string Summary(ContentEntry entry) =>
-        string.Join(" · ", (Type?.SummaryFields ?? new List<string>()).Select(key => ValueOf(entry, Type, key, id => ReferenceName(entry, key, id))).Where(v => v.Length > 0));
+    private string Summary(ContentEntry entry) => Summary(entry, Type, (key, id) => ReferenceName(entry, key, id));
+
+    /// <summary>The entry's summary fields on one line. A bare number says what it is a number of: "Speed 30", "Challenge Rating 2".</summary>
+    public static string Summary(ContentEntry entry, ContentTypeDefinition? type, Func<string, string, string?>? nameOf = null) =>
+        string.Join(" · ", (type?.SummaryFields ?? new List<string>()).Select(key =>
+        {
+            var text = ValueOf(entry, type, key, nameOf == null ? null : id => nameOf(key, id));
+            return text.Length > 0 && text.All(c => char.IsAsciiDigit(c) || c is '/' or '.') && type!.Fields.FirstOrDefault(f => f.Key == key)?.Label is { } label ? $"{label} {text}" : text;
+        }).Where(v => v.Length > 0));
 
     /// <summary>An entry's property as the reader's system words it; a list is joined.</summary>
     /// <param name="nameOf">The name of an entry a reference property holds the id of; null leaves the id.</param>

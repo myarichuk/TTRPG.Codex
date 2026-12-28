@@ -24,7 +24,7 @@
     </div>
     @if (mayCreate)
     {
-        <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="OpenNewDialogAsync" data-testid="new-campaign">
+        <CodexButton Variant="@(campaigns is { Count: 0 } ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" OnClick="OpenNewDialogAsync" data-testid="new-campaign">
             <LucideIcon IconName="plus" Size="18" /> @L["Page.Home.New"]
         </CodexButton>
     }

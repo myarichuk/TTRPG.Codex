@@ -149,7 +149,7 @@
         </div>
     }
 
-    <div class="console-row">
+    <div class="console-row cond-form">
         <div>
             <label for="cond-@ActorId" class="field-label">@L["Combat.Condition"]</label>
             <input id="cond-@ActorId" class="field-input field-sm w-8" list="conditions-@ActorId" data-testid="condition-input"
@@ -277,9 +277,11 @@
                 </select>
             </div>
         }
+        <div class="cond-form-foot">
         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="condition-add-btn" OnClick="AddConditionAsync" aria-label="@(L["Combat.AddConditionTo", Name])">@L["Combat.AddCondition"]</CodexButton>
         <ConditionSteppers Definition="Definition" Name="@Name" Values="Pools" Sheet="LiveSheet"
                            OnAdjust="step => Send(new AdjustConditionCommand(ActorId, step.Condition, step.Delta))" />
+        </div>
     </div>
 
     @if (IsDm && Library != null && Definition?.SheetRules?.Inventory is { } inventory && ActorsById.GetValueOrDefault(ActorId) is { } carrier)
@@ -650,6 +652,7 @@
     private async Task ApplyDamageAsync()
     {
         if (await AmountAsync() is not { } amount) return;
+        damage = 0;
         var wasCritical = critical;
         var wasNonlethal = nonlethal && Vitals?.Nonlethal != null;
         critical = false;
@@ -671,12 +674,14 @@
     private async Task ApplyHealingAsync()
     {
         if (await AmountAsync() is not { } amount) return;
+        damage = 0;
         await Send(new ApplyHealingCommand(ActorId, PrimaryKey, amount, NoSource));
     }
 
     private async Task GrantTempHpAsync()
     {
         if (await AmountAsync() is not { } amount) return;
+        damage = 0;
         await Send(new GrantTemporaryHitPointsCommand(ActorId, amount, NoSource));
     }
 

@@ -11,6 +11,9 @@ public static class InviteLinks
         return $"{root.TrimEnd('/')}/campaigns/join/{inviteCode}";
     }
 
+    /// <summary>The link names this very computer (<c>localhost</c>), so nobody else can open it: Codex runs for one person, or was opened that way.</summary>
+    public static bool OnlyHere(string link) => Uri.TryCreate(link, UriKind.Absolute, out var uri) && uri.IsLoopback;
+
     /// <summary>The one-time link that sets an account's new password (docs/SERVER_ACCESS_AND_VAULT.md 17), at the same address as
     /// <see cref="Build"/>.</summary>
     public static string BuildPasswordReset(string baseUri, string? publicUrl, string userId, string code) =>

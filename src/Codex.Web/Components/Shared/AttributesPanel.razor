@@ -43,7 +43,7 @@
         @foreach (var attr in Definition.Attributes.Select(a => SheetRuleEngine.OnSheet(a, Sheet)))
         {
             var total = summary?.Totals.GetValueOrDefault(attr.Key) ?? (YamlValues.GetInt(Sheet, attr.Key) ?? attr.Default);
-            var baseScore = attributeRules != null ? (YamlValues.GetInt(Sheet, SheetRuleEngine.BasePrefix + attr.Key) ?? attr.Default) : total;
+            var baseScore = attributeRules != null ? BaseOf(attr) : total;
             var bonus = summary?.Bonuses.GetValueOrDefault(attr.Key) ?? 0;
             var increase = summary?.Increases.GetValueOrDefault(attr.Key) ?? 0;
             var modifier = attr.ModifierFor(total);
@@ -421,6 +421,12 @@
         return string.Join(" + ", parts) + " = " + total;
     }
 
+    /// <summary>The base score the rules engine counts from: a sheet that stores only its scores (an imported one, say) has no base of its own.</summary>
+    private int BaseOf(AttributeDefinition attribute) =>
+        YamlValues.GetInt(Sheet, SheetRuleEngine.BasePrefix + attribute.Key)
+        ?? (AttrMethod == SheetRuleEngine.BoostsMethod ? null : YamlValues.GetInt(Sheet, attribute.Key))
+        ?? attribute.Default;
+
     private Task SetMethod(string? method)
     {
         // Only a method the picker offers: the value comes from the browser, and "manual" or "printed" from a player would step
@@ -431,7 +437,7 @@
         {
             foreach (var attr in Definition.Attributes)
             {
-                var current = YamlValues.GetInt(Sheet, SheetRuleEngine.BasePrefix + attr.Key) ?? attr.Default;
+                var current = BaseOf(attr);
                 Sheet[SheetRuleEngine.BasePrefix + attr.Key] = (long)Math.Clamp(current, pointBuy.Min, pointBuy.Max);
             }
         }
