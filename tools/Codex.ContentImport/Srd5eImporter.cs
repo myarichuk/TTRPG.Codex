@@ -77,6 +77,9 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
         var coverage = _grants.Apply(entries, columns, system);
         if (!_grants.IsEmpty) await log.WriteLineAsync($"Grants: {coverage}");
 
+        // Written by another tool (tools/omnisgm-import/import_glossary.py), from a source this one does not read: kept as it is.
+        var glossaryPath = Path.Combine(outputDirectory, "rules", "glossary.yaml");
+        var glossary = File.Exists(glossaryPath) ? await File.ReadAllBytesAsync(glossaryPath) : null;
         if (Directory.Exists(outputDirectory))
         {
             Directory.Delete(outputDirectory, recursive: true);
@@ -86,6 +89,7 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
         await exporter.ExportToDirectoryAsync(manifest, Array.Empty<AbilityDefinition>(), Array.Empty<ActorDefinition>(), Array.Empty<LocationDefinition>(), outputDirectory, entries, system);
 
         await File.WriteAllTextAsync(Path.Combine(outputDirectory, "LEGAL.md"), LegalText(), new UTF8Encoding(false));
+        if (glossary != null) await File.WriteAllBytesAsync(glossaryPath, glossary);
 
         var counts = entries.GroupBy(e => e.Type).ToDictionary(g => g.Key, g => g.Count());
         return new ImportResult(entries.Count, counts);
@@ -142,7 +146,7 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
             // Where the text the transcription got wrong, and the class-table numbers, came from.
             manifest.License!.Notices.Insert(2, "Eleven spell descriptions that the transcription ran together or spliced (augury, confusion, control water, control weather, creation, divine word, prismatic spray, prismatic wall, reincarnate, scrying, teleport) were replaced with the wording of the SRD 5.2.1 itself (tools/Codex.ContentImport/SpellTextFixes.cs).");
             manifest.License.Notices.Insert(3, "The class feature tables' numbers were read from the Markdown transcription at https://github.com/downfallx/dnd-5e-srd-markdown (CC-BY-4.0): numbers only, no rules text.");
-            // tools/omnisgm-import/import_glossary.py adds that file after this importer has written the pack.
+            // That file is import_glossary.py's; this importer only keeps it.
             manifest.License.Notices.Insert(4, "The rule entries in rules/glossary.yaml (the rules glossary and parts of Playing the Game) were read from the Markdown transcription by OmnisGM (© 2026 Petr Radilov, CC BY 4.0, https://github.com/OmnisGM-App/OmnisGM-Rules) by tools/omnisgm-import/import_glossary.py; references to other chapters were left out.");
         }
 
@@ -906,7 +910,8 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
         foreach (var condition in All("Conditions"))
         {
             var entry = Entry("condition", condition);
-            entry.Description = MergeUnclosedBold(entry.Description);
+            // Upstream has three of Petrified's paragraphs twice.
+            entry.Description = MergeUnclosedBold(entry.Description) is { } text ? string.Join('\n', text.Split('\n').Distinct()) : null;
             yield return entry;
         }
     }

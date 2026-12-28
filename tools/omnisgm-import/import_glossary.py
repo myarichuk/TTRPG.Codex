@@ -8,7 +8,7 @@ usage: import_glossary.py <omnisgm srd-5.2 dir> <srd-5.2.1 pack dir> <srd-5.2.1-
 The English and Russian files are line for line the same, so everything is paired by position. "See also" sentences are left out: half of
 them name chapters the pack does not have. The Hebrew pack's rule/glossary.yaml is translated by hand from the English output.
 
-Run it after Codex.ContentImport, which empties the English pack's folder first.
+Codex.ContentImport keeps the file this writes when it makes the English pack again.
 """
 import os, re, sys
 
