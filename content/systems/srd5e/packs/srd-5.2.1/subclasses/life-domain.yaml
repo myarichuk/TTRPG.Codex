@@ -66,6 +66,7 @@ properties:
     spends:
       key: cleric-channel-divinity
       amount: 1
+    takes: Action
   - name: Blessed Healer
     level: 6
     description: The healing spells you cast on others heal you as well. Immediately after you cast a spell with a spell slot that restores Hit Points to one or more creatures other than yourself, you regain Hit Points equal to 2 plus the spell slot's level.

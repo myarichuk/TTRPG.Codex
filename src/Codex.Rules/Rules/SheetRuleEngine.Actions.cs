@@ -159,6 +159,18 @@ public sealed record SheetAction(
     /// <summary>The damage it leaves on its target besides the roll, from the entry's <c>use.lasting</c> (persistent fire), with what the character's level adds; null for none.</summary>
     public LastingDamage? Lasting { get; init; }
 
+    /// <summary>The conditions it puts on its target, from the entry's <c>use.conditions</c>: offered to the GM with the roll, never put on by themselves.</summary>
+    public IReadOnlyList<ImposedCondition> Conditions { get; init; } = Array.Empty<ImposedCondition>();
+
+    /// <summary>What lasts of it is held up by the user's concentration (the entry's own <c>concentration</c>).</summary>
+    public bool Concentrates { get; init; }
+
+    /// <summary>What it costs of a turn, or how long it takes (<see cref="ActionSource.TimeProperty"/>), in the system's words; null when the source names no time.</summary>
+    public string? Takes { get; init; }
+
+    /// <summary>Its whole point is a condition: nothing is rolled to use it, neither an attack nor dice.</summary>
+    public bool OnlyConditions => Conditions.Count > 0 && Attack == null && Alternatives.Count == 0 && !HasDice(Damage) && Costs.All(c => !HasDice(c.Damage));
+
     /// <summary>The label of the other way this attack is made (<see cref="ActionSource.Ways"/>: a hatchet <c>thrown</c>), the system's own word; null for the entry's own attack.</summary>
     public string? Way { get; init; }
 
@@ -442,6 +454,9 @@ public sealed partial class SheetRuleEngine
                     CriticalDice = criticalDice,
                     OnSave = saveAttribute == null ? null : use.GetValueOrDefault("onSave")?.ToString(),
                     Lasting = LastingAt(grown),
+                    Conditions = heals ? Array.Empty<ImposedCondition>() : ImposedCondition.Read(system, use.GetValueOrDefault("conditions")),
+                    Concentrates = Property(entry, "concentration")?.ToString()?.Equals("true", StringComparison.OrdinalIgnoreCase) == true,
+                    Takes = source.TimeProperty == null ? null : TimeOf(Property(entry, source.TimeProperty)?.ToString()),
                     Way = way?.Label,
                     AttackAttribute = attackAttribute,
                     DamageAttribute = damageVariant?.Attribute,
@@ -450,6 +465,16 @@ public sealed partial class SheetRuleEngine
                 });
             }
         }
+    }
+
+    // "Reaction, which you take when..." is a reaction, "1 bonus action" a bonus action; "10 minutes" is said as it is.
+    private string? TimeOf(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var bare = text.Trim();
+        var named = bare.StartsWith("1 ", StringComparison.Ordinal) ? bare[2..] : bare;
+        return Rules?.ActionCosts.Where(c => named.StartsWith(c, StringComparison.OrdinalIgnoreCase) && (named.Length == c.Length || !char.IsLetter(named[c.Length])))
+            .MaxBy(c => c.Length) ?? bare.Split(',')[0].Trim();
     }
 
     /// <summary>The entry's technique, when the sheet's pick allows it. A word no entry explains (a homebrew one) is shown by itself.</summary>

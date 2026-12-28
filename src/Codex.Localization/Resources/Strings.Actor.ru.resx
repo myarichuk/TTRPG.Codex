@@ -1036,4 +1036,27 @@
   <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{# уровень} few{# уровня} many{# уровней} other{# уровня}}: {2}</value></data>
   <data name="Actor.Inv.ShieldHp" xml:space="preserve"><value>ОЗ из {0}</value></data>
   <data name="Actor.Actions.Times" xml:space="preserve"><value>Атак: {0}, у каждой свой бросок и урон</value></data>
+  <data name="Actor.Sheet.OfferSent" xml:space="preserve"><value>{0}: использовано. Теперь Мастер может применить это из журнала бросков.</value></data>
+  <data name="Actor.Sheet.OfferNoTable" xml:space="preserve"><value>{0}: использовано. За живым столом Мастер сейчас выбрал бы, кто получает состояние.</value></data>
+  <data name="Actor.Grants.Imposes" xml:space="preserve"><value>Накладывает состояние на цель</value></data>
+  <data name="Actor.Grants.AddImposes" xml:space="preserve"><value>Добавить состояние для цели</value></data>
+  <data name="Actor.Grants.RemoveImposes" xml:space="preserve"><value>Убрать состояния</value></data>
+  <data name="Actor.Grants.ImposesSave" xml:space="preserve"><value>Спасбросок цели</value></data>
+  <data name="Actor.Grants.ImposesNoSave" xml:space="preserve"><value>Без спасброска</value></data>
+  <data name="Actor.Grants.ImposesDc" xml:space="preserve"><value>Сложность</value></data>
+  <data name="Actor.Grants.ImposesDcHint" xml:space="preserve"><value>Число или формула. Можно использовать mod(attribute) и: {0}.</value></data>
+  <data name="Actor.Grants.SumImposes" xml:space="preserve"><value>накладывает состояние</value></data>
+  <data name="Actor.Grants.Takes" xml:space="preserve"><value>Требует</value></data>
+  <data name="Actor.Grants.TakesNothing" xml:space="preserve"><value>Не указано</value></data>
+  <data name="Actor.Grants.TakesHint" xml:space="preserve"><value>Показывается рядом с кнопкой. Подсчёт остаётся за вами.</value></data>
+  <data name="Actor.Imposed.Title" xml:space="preserve"><value>Состояния, которые получает цель</value></data>
+  <data name="Actor.Imposed.Hint" xml:space="preserve"><value>После использования Мастер выбирает цели и подтверждает. Само ничего не накладывается.</value></data>
+  <data name="Actor.Imposed.Row" xml:space="preserve"><value>Состояние {0}</value></data>
+  <data name="Actor.Imposed.Condition" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Actor.Imposed.Value" xml:space="preserve"><value>Значение</value></data>
+  <data name="Actor.Imposed.RepeatSave" xml:space="preserve"><value>Цель может повторить спасбросок, чтобы закончить действие</value></data>
+  <data name="Actor.Imposed.Remove" xml:space="preserve"><value>Убрать состояние {0}</value></data>
+  <data name="Actor.Imposed.Add" xml:space="preserve"><value>Добавить состояние</value></data>
+  <data name="Actor.Imposed.RoundsHint" xml:space="preserve"><value>Раунды считаются по ходам самой цели; пусто означает «пока не снято».</value></data>
+  <data name="Actor.Imposed.OutcomesHint" xml:space="preserve"><value>Сколько даёт каждый результат спасброска; 0 означает «нисколько».</value></data>
 </root>

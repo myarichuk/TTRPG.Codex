@@ -79,13 +79,38 @@ public static class FeatureGrantGuide
 
         sb.AppendLine("- \"spends\": {\"key\": pool key, \"amount\": number or formula or \"ask\"}: the feature gets a Use button that spends from a pool another feature owns (its \"uses\".\"key\"), disabled when too little is left; " +
                       "\"ask\" lets the player choose how much each time. The pool must exist on the same sheet." + Slots(system) + " Example: {\"spends\": {\"key\": \"focus\", \"amount\": 1}}.");
-        sb.AppendLine("- \"options\" with \"choose\": for \"choose one of the following\" inside a feature. \"options\": [{\"name\": .., \"description\": .., and any of the keys above: \"modifiers\", \"adds\", \"uses\", \"spends\"}] are the things to choose between; " +
+        if (system.Conditions.Count > 0)
+        {
+            var saves = system.Attributes.Where(a => a.Save != null).ToList() is { Count: > 0 } some ? some : system.Attributes;
+            sb.AppendLine("- \"imposes\": {\"save\": attribute key, \"dc\": number or formula, \"conditions\": [..]}: using the feature offers the conditions to the game master, who picks the targets, rolls their saves and confirms. " +
+                          "It goes with the feature's \"uses\" or \"spends\", or stands alone for one used at will. Leave \"save\" and \"dc\" out when nothing is saved against. " +
+                          $"The save is with one of {string.Join(", ", saves.Select(a => a.Key))}; the formula may also read {string.Join(", ", vocabulary.DcNames)}.");
+            sb.AppendLine("  - " + ConditionRows(system));
+        }
+
+        if (vocabulary.ActionCosts.Count > 0)
+        {
+            sb.AppendLine($"- \"takes\": {string.Join(" or ", vocabulary.ActionCosts.Select(c => $"\"{c}\""))}: what using the feature costs of a turn, shown beside its button. Give it whenever the text says so.");
+        }
+
+        sb.AppendLine("- \"options\" with \"choose\": for \"choose one of the following\" inside a feature. \"options\": [{\"name\": .., \"description\": .., and any of the keys above: \"modifiers\", \"adds\", \"uses\", \"spends\", \"imposes\", \"takes\"}] are the things to choose between; " +
                       "\"choose\": {\"id\": required, unique in the entry, \"count\": how many the player picks (default 1), \"onChange\": \"keep\" | \"refill\" | \"empty\", \"changesOn\": [" + (rests.Count > 0 ? $"\"{rests[0]}\"" : "rest names") + "]}. " +
                       "Only the options picked become features, named \"<feature>: <option>\"; the others give nothing. \"onChange\" says what happens to counters when the pick changes: \"keep\" (default) keeps what was spent of a counter both options name with the same \"uses\".\"key\", " +
                       "\"refill\" starts the new option's counters full, \"empty\" at 0. \"changesOn\" only says when the pick is usually changed; it is never a limit. " +
                       "Always write the options as rows, never only in the description, and never without \"choose\" and its \"id\". " +
                       "This \"choose\" belongs to the feature and is an object; the \"choose\" of an \"adds\" item is a number.");
         return sb.ToString().TrimEnd();
+    }
+
+    /// <summary>How a condition for a target is written, in a feature's <c>imposes</c> and in an entry's roll map alike.</summary>
+    public static string ConditionRows(SystemDefinition system)
+    {
+        var valued = system.Conditions.FirstOrDefault(c => SheetConditions.EffectOf(system, c)?.Effect.Value != null);
+        var degrees = system.Dice.SaveDamage.Count > 0 ? system.Rolls.FirstOrDefault(r => r.Key == system.Dice.CheckRoll)?.Outcomes.Select(o => o.Name).ToList() : null;
+        return "A condition is {\"name\": one of the system's own, \"rounds\": how many of the target's turns it lasts (leave out: until removed), \"repeatSave\": true when the target repeats the save each turn to end it}." +
+               (valued != null ? $" One with a value has \"value\": {{\"name\": \"{valued}\", \"value\": 2}}." : "") +
+               (degrees != null ? $" When the results of the save give different amounts, say each: \"on\": {{{string.Join(", ", degrees.Select((d, i) => $"\"{d}\": {i}"))}}}; 0 is none." : "") +
+               $" Names: {string.Join(", ", system.Conditions.Concat(system.Effects).Distinct(StringComparer.OrdinalIgnoreCase))}.";
     }
 
     /// <summary>How an ability spends a slot, on this system's own pools; empty when it has none.</summary>

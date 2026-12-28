@@ -121,3 +121,4 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Action

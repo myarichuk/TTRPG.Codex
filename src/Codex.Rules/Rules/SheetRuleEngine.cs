@@ -544,6 +544,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         {
             // A sheet kind's own feature sources: counters, spenders and row choices, as for sheetRules (the model has the modifiers).
             if (SheetLayout.KindOf(system, sheet) is { Features.Count: > 0 }) EvaluateFeatures(sheet, result, linked);
+            EvaluateImposed(result);
             // The kind's own actions (a companion's attacks), worked out from the values the model has just put in result.Derived.
             if (KindActionSources(sheet) is { Count: > 0 } kindActions) EvaluateActions(sheet, result, kindActions, linked, links);
             return result;
@@ -557,6 +558,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         EvaluateMulticlass(sheet, result);
         EvaluateFeatures(sheet, result, linked);
         EvaluateRankedLists(sheet, result);
+        EvaluateImposed(result);
 
         foreach (var constraint in Rules.Constraints)
         {

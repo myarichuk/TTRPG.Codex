@@ -34,3 +34,11 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    imposes:
+      save: wis
+      dc: 8 + proficiencyBonus + mod(str)
+      conditions:
+      - name: Frightened
+        rounds: 10
+        repeatSave: true
+    takes: Bonus Action

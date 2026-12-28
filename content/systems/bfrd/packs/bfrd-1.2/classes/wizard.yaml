@@ -162,6 +162,7 @@ properties:
       max: proficiencyBonus + 1
       recoversOn:
       - Long Rest
+    takes: Action
   - name: Wizard Subclass
     level: 3
     description: Choose a subclass that reflects your specialized field of magical study, either Battle Mage or Cantrip Adept (detailed at the end of this class). Your choice grants you features at 3rd, 7th, 11th, and 15th level.

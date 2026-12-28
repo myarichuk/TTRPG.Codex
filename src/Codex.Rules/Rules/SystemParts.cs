@@ -42,8 +42,18 @@ public static class SystemParts
     public static string? HintOf(FieldDefinition field) =>
         field.Columns is { Count: > 0 } columns ? $"{field.Description} Keys of a row: {string.Join(", ", columns.Select(c => c.Key))}.".Trim() : field.Description;
 
+    /// <summary>The numbers of the character sheet that something of the system's is paid with, after a roll (Luck, hero points) or by an action (focus points): an ability may
+    /// be paid with them too. Hit points and the like are tracks nobody spends, and no pool.</summary>
+    /// <param name="sheet">Only those of this sheet's kind; null: of every kind.</param>
+    public static IReadOnlyList<TrackDefinition> SpendableTracks(SystemDefinition system, IReadOnlyDictionary<string, object>? sheet = null)
+    {
+        var spent = system.RollSpends.Select(s => s.Spend?.Track).Concat((system.SheetRules?.Actions ?? new List<ActionSource>()).Select(a => a.SpendsPool?.Key)).ToHashSet();
+        var kinds = sheet == null ? system.SheetKinds : SheetLayout.KindOf(system, sheet) is { } kind ? new List<SheetKindDefinition> { kind } : new List<SheetKindDefinition>();
+        return kinds.SelectMany(k => k.Tracks).Where(t => t.Each == null && t.Holds == null && spent.Contains(t.Key)).DistinctBy(t => t.Key).ToList();
+    }
+
     /// <summary>What the features of <paramref name="proposed"/> spend from that nothing has: not another feature of <paramref name="entries"/>
-    /// or of the proposal, not a resource and not a slot level. The sheet gives such a feature no button.</summary>
+    /// or of the proposal, not a resource, a track that is spent or a slot level. The sheet gives such a feature no button.</summary>
     public static IReadOnlyList<(string Feature, string Key)> UnknownPools(SystemDefinition system, ContentEntry proposed, IEnumerable<ContentEntry> entries)
     {
         if (FeatureGrantVocabulary.For(system) is not { } vocabulary) return Array.Empty<(string, string)>();
@@ -51,7 +61,7 @@ public static class SystemParts
         if (spends.Count == 0) return Array.Empty<(string, string)>();
         var owned = entries.Append(proposed).SelectMany(e => Rows(vocabulary, e)).Select(r => Text(Map(r.Data, "uses"), "key")).Where(k => k.Length > 0)
             .Select(SheetRuleEngine.Slug).ToHashSet(StringComparer.Ordinal);
-        return spends.Where(s => !owned.Contains(SheetRuleEngine.Slug(s.Key)) && system.Resources.All(r => r.Key != s.Key)
+        return spends.Where(s => !owned.Contains(SheetRuleEngine.Slug(s.Key)) && system.Resources.All(r => r.Key != s.Key) && SpendableTracks(system).All(t => t.Key != s.Key)
             && system.SheetRules!.SlotPools.All(p => !p.OwnsLevel(s.Key))).Distinct().ToList();
     }
 
@@ -61,6 +71,15 @@ public static class SystemParts
         if (FeatureGrantVocabulary.For(system) is not { } vocabulary) return Array.Empty<(string, string)>();
         return Rows(vocabulary, proposed).SelectMany(r => Maps(r.Data, "modifiers").Select(m => (Feature: r.Name, Target: Text(m, "target"))))
             .Where(m => m.Target.Length > 0 && !vocabulary.Targets.Any(t => t.Key.Equals(m.Target, StringComparison.OrdinalIgnoreCase))).Distinct().ToList();
+    }
+
+    /// <summary>The conditions <paramref name="proposed"/> puts on a target, by a feature or by its own roll map, that the system has none of. They are left out, so nothing is offered.</summary>
+    public static IReadOnlyList<string> UnknownConditions(SystemDefinition system, ContentEntry proposed)
+    {
+        var features = FeatureGrantVocabulary.For(system) is { } vocabulary ? Rows(vocabulary, proposed).Select(r => Map(r.Data, "imposes")) : Array.Empty<IDictionary<string, object>?>();
+        var rolled = (system.SheetRules?.Actions ?? new List<ActionSource>()).Select(a => a.Property).Distinct().Select(p => proposed.Properties.GetValueOrDefault(p) as IDictionary<string, object>);
+        return features.Concat(rolled).OfType<IDictionary<string, object>>()
+            .SelectMany(m => m.TryGetValue("conditions", out var conditions) ? ImposedCondition.Unknown(system, conditions) : Array.Empty<string>()).Distinct().ToList();
     }
 
     /// <summary>The parts as text, or null when the system reads no features from entries.</summary>
@@ -108,6 +127,12 @@ public static class SystemParts
                           (notes.TryGetValue(SheetRuleEngine.Slug(pool.Key), out var note) ? " " + note.Trim() : ""));
         }
 
+        foreach (var track in SpendableTracks(system))
+        {
+            sb.AppendLine($"- \"{track.Key}\" ({track.Label ?? track.Key}): a number every character of the kind that has it holds{(track.Max is { } most && most.All(char.IsDigit) ? $", maximum {most}" : "")}; any ability may \"spends\" it." +
+                          (notes.TryGetValue(SheetRuleEngine.Slug(track.Key), out var note) ? " " + note.Trim() : ""));
+        }
+
         static bool Given(IDictionary<string, object> add) => add.ContainsKey("entries") && !add.ContainsKey("free") && !add.ContainsKey("rank") && !add.ContainsKey("choice");
         bool HoldsEntries(IDictionary<string, object> add) => vocabulary.Lists.Any(l => l.EntityType != null && l.Key.Equals(Text(add, "to"), StringComparison.OrdinalIgnoreCase));
 
@@ -117,6 +142,7 @@ public static class SystemParts
             ("uses that come back on a rest or a moment", r => Map(r.Data, "uses") is { } u && !u.ContainsKey("heals") ? ("uses", u) : null),
             ("a use that heals whoever uses it (temporary: true for temporary hit points)", r => Map(r.Data, "uses") is { } u && u.ContainsKey("heals") ? ("uses", u) : null),
             ("spending from a pool", r => Map(r.Data, "spends") is { } s ? ("spends", s) : null),
+            ("a use that puts a condition on its target, which the game master confirms", r => Map(r.Data, "imposes") is { } i ? ("imposes", i) : null),
             ("a number that changes", r => Maps(r.Data, "modifiers").FirstOrDefault(m => !m.ContainsKey("optIn")) is { } m ? ("modifiers", new[] { m }) : null),
             ("a bonus the player ticks at the roll", r => Maps(r.Data, "modifiers").FirstOrDefault(m => m.ContainsKey("optIn")) is { } m ? ("modifiers", new[] { m }) : null),
             ("one more of something on the sheet, such as a save or a skill", r => Maps(r.Data, "adds").FirstOrDefault(a => Given(a) && !HoldsEntries(a)) is { } a ? ("adds", new[] { a }) : null),

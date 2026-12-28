@@ -46,3 +46,8 @@ properties:
   higherLevel: You can target one additional creature for each spell slot level above 1.
   use:
     save: wis
+    conditions:
+    - name: Prone
+    - name: Incapacitated
+      rounds: 10
+      repeatSave: true

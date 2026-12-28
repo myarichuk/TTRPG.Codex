@@ -1250,7 +1250,7 @@ else
     // The GM deals a damage roll from the roll itself: to whom, with their saves.
     private RenderFragment<RollLogEntry> DealOf => entry => __builder =>
     {
-        if (!Access.IsDm || Definition is not { } system || entry is not { Harm: not null, Total: > 0, RerolledBy: null }) return;
+        if (!Access.IsDm || Definition is not { } system || entry is not { Harm: { } harm, RerolledBy: null } || (harm.NoDamage || entry.Total <= 0 ? harm.Conditions.Count == 0 : false)) return;
         <DealDamage Entry="entry" Definition="system" Targets="ChallengeActors(CardActors(snapshot.Encounter))" CurrentUserId="@CurrentUserId" ShieldOf="ShieldOf" Send="TrySendAsync" OnMessage="OnMessage" />
     };
 

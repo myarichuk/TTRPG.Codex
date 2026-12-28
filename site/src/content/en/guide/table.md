@@ -56,6 +56,12 @@ A lasso or a net can hold someone until they get out: choose a check under [[ui:
 
 You can also set one up before the session: see [Prepare a challenge](#encounters-challenges).
 
+## Conditions a spell or an ability gives {#conditions-offered}
+
+Hold Person paralyzes, Slow slows, a Monk's Stunning Strike stuns. When one of them is used at the table, its line in the roll log has a button that names the condition, such as “Give Paralyzed”. The GM presses it, picks the targets and rolls their saves, or sets by hand what the players rolled. Whoever failed has the condition ticked; change any of it, then confirm. A spell that also deals damage does both in one box.
+
+The condition counts its rounds, ends when the caster loses concentration, and gets a button for the repeated save where the spell allows one. A condition with a value, such as Frightened 2, never lowers one that is already higher. Its rounds are shown but not counted, so take it off by hand. Nobody gets a condition until the GM confirms it.
+
 ## Controls that come from the system {#system-controls}
 
 A system can add controls to a creature's panel, and they appear only when they apply.

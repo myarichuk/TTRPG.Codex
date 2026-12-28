@@ -42,3 +42,10 @@ properties:
   - Wizard
   use:
     save: wis
+    conditions:
+    - name: Incapacitated
+      rounds: 1
+    - name: Unconscious
+      rounds: 10
+      on:
+        failure: 0

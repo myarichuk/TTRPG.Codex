@@ -120,6 +120,7 @@ properties:
       - on: Long Rest
       - on: Short Rest
         when: classLevel >= 5
+    takes: Bonus Action
   - name: Spellcasting
     level: 1
     description: >-
@@ -304,6 +305,7 @@ properties:
         max: 1
         recoversOn:
         - Long Rest
+      takes: Bonus Action
     - name: Spirit Guardian
       description: You gain a +1 bonus to saves for each active witch implement currently within 60 feet of you.
     - name: Spirit Keeper

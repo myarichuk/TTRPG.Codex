@@ -558,4 +558,7 @@
   <data name="Combat.ShieldState" xml:space="preserve"><value>{0}: {1} из {2} очков здоровья</value></data>
   <data name="Combat.ShieldBroken" xml:space="preserve"><value>Щит «{0}» сломан: {1} из {2} очков здоровья. Он не помогает, пока его не починят в листе.</value></data>
   <data name="Combat.ShieldDestroyed" xml:space="preserve"><value>Щит «{0}» уничтожен.</value></data>
+  <data name="Combat.Impose" xml:space="preserve"><value>Наложить: {0}</value></data>
+  <data name="Combat.Impose.Apply" xml:space="preserve"><value>Применить</value></data>
+  <data name="Combat.Impose.ByHand" xml:space="preserve"><value>длится {0}, снимите вручную</value></data>
 </root>

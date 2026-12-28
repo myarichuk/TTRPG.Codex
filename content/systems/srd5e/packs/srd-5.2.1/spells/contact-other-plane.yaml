@@ -40,3 +40,5 @@ properties:
     save: int
     damage: 6d6
     damageType: Psychic
+    conditions:
+    - name: Incapacitated

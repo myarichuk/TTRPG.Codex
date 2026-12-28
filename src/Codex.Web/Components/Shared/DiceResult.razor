@@ -57,7 +57,10 @@
         {
             <span class="small-muted">@Text</span>
         }
-        <span class="dice-total" aria-label="@L["Actor.Dice.Total", Total]">@Total</span>
+        @if (Kept.Count > 0 || Dropped.Count > 0 || !string.IsNullOrEmpty(Text) || !string.IsNullOrEmpty(Expression))
+        {
+            <span class="dice-total" aria-label="@L["Actor.Dice.Total", Total]">@Total</span>
+        }
     </div>
     @if (CriticalEffect is { } effect)
     {

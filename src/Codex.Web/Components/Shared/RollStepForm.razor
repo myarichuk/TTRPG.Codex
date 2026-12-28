@@ -135,6 +135,12 @@
                 }
             </div>
         }
+        @if (System.Conditions.Count > 0 && !Flag("heals"))
+        {
+            <div class="field-wide">
+                <ImposedConditionRows System="System" Conditions="@Map?.GetValueOrDefault("conditions")" Saved="@(Kind == Save || (Kind == Dice && ReadsDefense))" Changed="@(rows => SetAsync("conditions", rows))" />
+            </div>
+        }
     }
 </div>
 

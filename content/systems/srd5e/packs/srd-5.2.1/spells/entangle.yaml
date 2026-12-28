@@ -38,3 +38,6 @@ properties:
   - Ranger
   use:
     save: str
+    conditions:
+    - name: Restrained
+      rounds: 10

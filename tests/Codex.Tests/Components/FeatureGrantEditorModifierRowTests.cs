@@ -95,4 +95,26 @@ public class FeatureGrantEditorModifierRowTests : ComponentTestBase
         Assert.Equal(other, modifier.Target);
         Assert.Equal("3", modifier.Amount);
     }
+
+    [Fact]
+    public void ACostAndACondition_ArePickedFromWhatTheSystemHas()
+    {
+        FeatureGrantData? said = null;
+        var feature = new Dictionary<string, object> { ["spends"] = new Dictionary<string, object> { ["key"] = "focus-points", ["amount"] = 1L } };
+        var cut = Render<FeatureGrantEditor>(p => p.Add(x => x.Vocabulary, FeatureGrantVocabulary.For(Srd)!).Add(x => x.Feature, feature)
+            .Add(x => x.Changed, Microsoft.AspNetCore.Components.EventCallback.Factory.Create<FeatureGrantData>(this, d => said = d)));
+
+        cut.Find(Id("grant-takes")).Change("Bonus Action");
+        cut.Find(Id("grant-imposes-add")).Click();
+        cut.Find(Id("grant-imposes-save")).Change("con");
+        cut.Find(Id("grant-imposes-dc")).Change("8 + proficiencyBonus + mod(wis)");
+        if (cut.FindAll(Id("imposed-name")).Count == 0) cut.Find(Id("imposed-add")).Click();
+        cut.Find(Id("imposed-name")).Change("Stunned");
+        cut.Find(Id("imposed-rounds")).Change("1");
+        cut.Find(Id("imposed-repeat")).Change(true);
+
+        Assert.Equal("Bonus Action", said!.Takes);
+        Assert.Equal(("con", "8 + proficiencyBonus + mod(wis)"), (said.Imposes!.Save, said.Imposes.Dc));
+        Assert.True(Assert.Single(ImposedCondition.Read(Srd, said.Imposes.Conditions)) is { Name: "Stunned", Rounds: 1, RepeatSave: true });
+    }
 }

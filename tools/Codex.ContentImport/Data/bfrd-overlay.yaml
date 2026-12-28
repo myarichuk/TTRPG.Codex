@@ -14,6 +14,7 @@ class:
       Rage:
         # "Unlimited" at 20th level: nothing left to count.
         uses: { key: rage, max: "classLevel >= 20 ? 0 : classLevel >= 17 ? 6 : classLevel >= 12 ? 5 : classLevel >= 6 ? 4 : classLevel >= 3 ? 3 : 2", recoversOn: [Long Rest] }
+        takes: Bonus Action
       Multiattack (2/Attack Action):
         modifiers: [{ target: attacks, amount: 2, type: base }]
   bard:
@@ -28,8 +29,10 @@ class:
     rows:
       Bardic Inspiration (d6):
         uses: { key: bardic-inspiration, max: "max(0, mod(cha))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] }
+        takes: Bonus Action
       "Bardic Performance: Celebrate Life":
         uses: { key: bardic-performance, label: Bardic Performance, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Action
       Expertise (2):
         adds: [{ to: skills, choice: expertise-2, choose: 2, minRank: proficient, rank: expert }]
       Expertise (4):
@@ -50,6 +53,7 @@ class:
             adds: [{ to: grantedSpells, choice: miracle-cantrip, choose: 1, where: [{ property: level, equals: 0 }] }]
       "Channel Divinity: Turn the Profane (1/Rest)":
         uses: { key: cleric-channel-divinity, label: Channel Divinity, max: "classLevel >= 18 ? 4 : classLevel >= 13 ? 3 : classLevel >= 6 ? 2 : 1", recoversOn: [Short Rest, Long Rest] }
+        takes: Action
       Divine Intervention:
         uses: { key: divine-intervention, max: 1, recoversOn: [Long Rest] }
       Heroic Boon:
@@ -71,6 +75,7 @@ class:
     rows:
       Nature’s Gift:
         uses: { key: natures-gift, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Bonus Action
       "Wild Shape: Beast Form":
         uses: { key: wild-shape, label: Wild Shape, max: "classLevel >= 18 ? 4 : classLevel >= 13 ? 3 : classLevel >= 6 ? 2 : 1", recoversOn: [Short Rest, Long Rest] }
       Heroic Boon:
@@ -103,12 +108,15 @@ class:
         modifiers: [{ target: attacks, amount: 2, type: base }]
       Rapid Augment:
         uses: { key: rapid-augment, max: "max(0, mod(int))", recoversOn: [Long Rest] }
+        takes: Bonus Action
       Heroic Boon:
         options:
           Curse of Unmaking:
             uses: { key: curse-of-unmaking, max: 1, recoversOn: [Long Rest] }
+            takes: Action
           Mend the Broken:
             uses: { key: mend-the-broken, max: 1, recoversOn: [Long Rest] }
+            takes: Action
   monk:
     casterType: none
     talentLists: [martial]
@@ -124,6 +132,7 @@ class:
         modifiers: [{ target: attacks, amount: 2, type: base }]
       Stunning Strike:
         spends: { key: technique-points, amount: 1 }
+        imposes: { save: con, dc: 8 + proficiencyBonus + mod(wis), conditions: [{ name: Stunned, rounds: 1, repeatSave: true }] }
       Heroic Boon:
         options:
           Purity of Body:
@@ -131,11 +140,13 @@ class:
             adds: [{ to: immunities, entries: [poison] }]
       Astral Teachings:
         spends: { key: technique-points, amount: 2 }
+        takes: Action
       Diamond Soul:
         adds: [{ to: saves, entries: [str, dex, con, int, wis, cha] }]
         spends: { key: technique-points, amount: 1 }
       Empty Body:
         spends: { key: technique-points, amount: 4 }
+        takes: Action
   paladin:
     casterType: half
     spellcastingAbility: CHA
@@ -155,8 +166,10 @@ class:
         modifiers: [{ target: attacks, amount: 2, type: base }]
       Cleansing Touch:
         uses: { key: cleansing-touch, max: "max(1, mod(cha))", recoversOn: [Long Rest] }
+        takes: Action
       Epic Boon:
         uses: { key: aura-of-salvation, label: Aura of Salvation, max: 1, recoversOn: [Long Rest] }
+        takes: Action
   ranger:
     casterType: half
     spellcastingAbility: WIS
@@ -171,6 +184,7 @@ class:
         modifiers: [{ target: attacks, amount: 2, type: base }]
       Stalker’s Step:
         uses: { key: stalkers-step, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Bonus Action
       Heroic Boon:
         options:
           Path of the Sage:
@@ -201,6 +215,7 @@ class:
     rows:
       Font of Magic:
         uses: { key: sorcery-points, label: Sorcery Points, max: classLevel + 1, recoversOn: [Long Rest] }
+        takes: Bonus Action
         spends: { key: sorcery-points, amount: ask }
       Heroic Boon:
         options:
@@ -210,8 +225,10 @@ class:
             adds: [{ to: grantedSpells, choice: innate-spell, choose: 1, where: [{ property: level, in: [1, 2] }, { property: sources, contains: Arcane, or: { property: sources, contains: Primordial, or: { property: sources, contains: Wyrd } } }] }]
       Devour Spell:
         uses: { key: devour-spell, max: 1, recoversOn: [Long Rest] }
+        takes: Reaction
       Epic Boon:
         uses: { key: arcane-conjunction, label: Arcane Conjunction, max: 1, recoversOn: [Short Rest, Long Rest] }
+        takes: Reaction
   # The document's multiclassing tables have no rows for the theurge, the vanguard and the witch.
   theurge:
     casterType: full
@@ -221,6 +238,7 @@ class:
     rows:
       Spell Nexus:
         uses: { key: spell-nexus, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Bonus Action
       Spellcraft (d6):
         uses: { key: spellcraft, max: "max(1, mod(int))", recoversOn: [Short Rest, Long Rest] }
       Spell Synthesis:
@@ -237,6 +255,7 @@ class:
             adds: [{ to: skills, entries: [persuasion], raise: 1 }]
       War Banner:
         uses: { key: war-banner, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Action
       Stratagems:
         uses: { key: stratagems, max: "max(0, mod(cha))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] }
       Multiattack (2/Attack Action):
@@ -274,10 +293,12 @@ class:
     rows:
       Hex (d6):
         uses: { key: hex, max: "max(0, mod(wis))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] }
+        takes: Bonus Action
       Epic Boon:
         options:
           Spirit Avenger:
             uses: { key: spirit-avenger, max: 1, recoversOn: [Long Rest] }
+            takes: Bonus Action
   wizard:
     casterType: full
     spellcastingAbility: INT
@@ -288,6 +309,7 @@ class:
     rows:
       Magic Sense:
         uses: { key: magic-sense, max: proficiencyBonus + 1, recoversOn: [Long Rest] }
+        takes: Action
 
 subclass:
   berserker:
@@ -298,12 +320,15 @@ subclass:
     rows:
       Metabolize:
         uses: { key: metabolize, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Reaction
       Nullify:
         uses: { key: nullify, max: 1, recoversOn: [Long Rest] }
+        takes: Action
   devotion:
     rows:
       Holy Nimbus:
         uses: { key: holy-nimbus, max: 1, recoversOn: [Long Rest] }
+        takes: Action
   draconic:
     rows:
       Draconic Resilience:
@@ -359,6 +384,7 @@ subclass:
         spends: { key: sorcery-points, amount: 1 }
       Draconian Vengeance:
         uses: { key: draconian-vengeance, max: 1, recoversOn: [Long Rest] }
+        takes: Action
   fiend:
     rows:
       Dark One’s Own Luck:
@@ -385,8 +411,10 @@ subclass:
     rows:
       Killer Instinct:
         uses: { key: killer-instinct, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Bonus Action
       Predator’s Shield:
         uses: { key: predators-shield, max: 1, recoversOn: [Long Rest] }
+        takes: Reaction
   lore:
     talentLists: [magic, technical]
     rows:
@@ -398,14 +426,18 @@ subclass:
     rows:
       "Augment: Absorbing":
         uses: { key: absorbing, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Reaction
       Full Metal:
         uses: { key: full-metal, max: 1, recoversOn: [Long Rest] }
+        takes: Bonus Action
   open-hand:
     rows:
       Focus Intent:
         uses: { key: focus-intent, max: "max(0, mod(wis))", recoversOn: [Long Rest] }
+        takes: Reaction
       Tranquil Soul:
         spends: { key: technique-points, amount: 3 }
+        takes: Action
       Quivering Palm:
         spends: { key: technique-points, amount: 4 }
   shifter:
@@ -416,8 +448,10 @@ subclass:
     rows:
       Ephemeral Shroud:
         uses: { key: ephemeral-shroud, max: proficiencyBonus, recoversOn: [Long Rest] }
+        takes: Reaction
       Soul Sanctum:
         uses: { key: soul-sanctum, max: 1, recoversOn: [Long Rest] }
+        takes: Action
   war-domain:
     talentLists: [magic, martial]
     rows:

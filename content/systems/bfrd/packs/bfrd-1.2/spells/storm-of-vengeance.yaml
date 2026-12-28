@@ -37,3 +37,6 @@ properties:
     damage: 2d6
     damageType: Thunder
     onSave: half
+    conditions:
+    - name: Deafened
+      rounds: 50

@@ -87,11 +87,32 @@ public partial class ActorSheet
     /// <summary>An action's roll: an attack is a check like any other (the sheet's roll mode counts); damage is its own dice.</summary>
     private async Task RollActionAsync(ActionRoll roll)
     {
+        if (roll.Offer is { } harm)
+        {
+            await OfferAsync(roll, harm);
+            return;
+        }
+
         await RollWithBonusesAsync(roll.Expression ?? CheckDie + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, roll.Key, roll.Action), false, roll.Dc,
             // A Strike or its damage with a weapon that has the system's nonlethal trait is noted in the roll log, as on the table card.
             roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && system?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true,
             roll.CriticalEffect, roll.Kind, roll.Action?.Critical, roll.Expression == null ? rollMode : null, roll.About, roll);
         criticalNext.After(system, roll, lastRoll);
+    }
+
+    // What only puts a condition on is the GM's to confirm at the table; away from one there is nobody to put it on, and the sheet says so.
+    private async Task OfferAsync(ActionRoll roll, RollHarm harm)
+    {
+        if (actor == null || currentUserId == null) return;
+        if (TableOfActor() is not { } live)
+        {
+            flash = Flash.Info(L["Actor.Sheet.OfferNoTable", roll.Label]);
+            return;
+        }
+
+        var (done, problem) = await SendFromSheetAsync(live, new OfferConditionsCommand(actor.Id, currentUserId, roll.Label, harm) { About = roll.About });
+        if (problem != null) flash = problem;
+        else if (done) flash = Flash.Info(L["Actor.Sheet.OfferSent", roll.Label]);
     }
 
     // Whether the next damage roll is a critical hit's.

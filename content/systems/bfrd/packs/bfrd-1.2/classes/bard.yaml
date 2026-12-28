@@ -116,6 +116,7 @@ properties:
       - on: Long Rest
       - on: Short Rest
         when: classLevel >= 5
+    takes: Bonus Action
   - name: Spellcasting
     level: 1
     description: >-
@@ -216,6 +217,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Action
   - name: 'Bardic Performance: Cutting Words'
     level: 2
     description: 'See Bardic Performance: Celebrate Life.'

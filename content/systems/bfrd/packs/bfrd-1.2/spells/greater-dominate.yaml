@@ -34,3 +34,6 @@ properties:
   concentration: true
   use:
     save: wis
+    conditions:
+    - name: Charmed
+      repeatSave: true

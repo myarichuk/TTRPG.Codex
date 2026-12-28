@@ -22,3 +22,14 @@ properties:
   concentration: false
   use:
     save: con
+    conditions:
+    - name: Blinded
+      rounds: 10
+      repeatSave: true
+      on:
+        failure: 0
+    - name: Deafened
+      rounds: 10
+      repeatSave: true
+      on:
+        failure: 0

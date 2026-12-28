@@ -106,7 +106,7 @@ public sealed class TranslationChecker
     }
 
     /// <summary>What a feature row's grants are written as: the keys the sheet rules read, which no translation may copy.</summary>
-    private static readonly string[] GrantKeys = { "uses", "adds", "modifiers", "spends", "choose" };
+    private static readonly string[] GrantKeys = { "uses", "adds", "modifiers", "spends", "imposes", "takes", "choose" };
 
     /// <summary>The grant keys found in a translated table: on its rows, and on the options inside them.</summary>
     private static IEnumerable<string> GrantKeysIn(object? table)

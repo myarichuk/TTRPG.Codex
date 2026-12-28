@@ -24,3 +24,8 @@ properties:
   concentration: true
   use:
     save: wis
+    conditions:
+    - name: Prone
+    - name: Incapacitated
+      rounds: 10
+      repeatSave: true

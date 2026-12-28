@@ -154,6 +154,7 @@ properties:
       heals:
         plus: classLevel
         temporary: true
+    takes: Bonus Action
   - name: Wild Companion
     level: 2
     description: >-
@@ -163,6 +164,7 @@ properties:
     spends:
       key: wild-shape
       amount: 1
+    takes: Action
   - name: Druid Subclass
     level: 3
     description: You gain a Druid subclass of your choice. A subclass is a specialization that grants you features at certain Druid levels. For the rest of your career, you gain each of your subclass's features that are of your Druid level or lower.

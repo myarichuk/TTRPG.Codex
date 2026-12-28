@@ -6,7 +6,7 @@
    offers only what the system's vocabulary holds, and checks formulas with the engine's parser. Changes are reported as a
    FeatureGrantData for the owner to put into the feature's dictionary. *@
 
-@if (!ReadOnly || data.Modifiers.Count > 0 || data.Adds.Count > 0 || data.Uses != null || data.Spends != null || data.Options.Count > 0)
+@if (!ReadOnly || data.Modifiers.Count > 0 || data.Adds.Count > 0 || data.Uses != null || data.Spends != null || data.Imposes != null || data.Takes.Length > 0 || data.Options.Count > 0)
 {
 <details class="grants" data-testid="feature-grants">
     <summary class="grants-summary">
@@ -14,6 +14,15 @@
         <span class="small-muted grants-sum" data-testid="feature-grants-summary">@Summary()</span>
     </summary>
     <div class="grants-body">
+        @if (!ReadOnly)
+        {
+            <datalist id="@(id)-pools" data-testid="grant-pools">
+                @foreach (var pool in Vocabulary.Pools)
+                {
+                    <option value="@pool.Key">@pool.Label</option>
+                }
+            </datalist>
+        }
         @if (data.Modifiers.Count > 0 || !ReadOnly)
         {
             <fieldset class="grants-group" aria-labelledby="@(id)-mods">
@@ -56,7 +65,7 @@
                                     </div>
                                     <div class="grants-cell">
                                         <label for="@(id)-m@(n)-optin-pool" class="field-label">@L["Actor.Grants.OptInSpends"]</label>
-                                        <input id="@(id)-m@(n)-optin-pool" type="text" class="field-input field-sm" disabled="@ReadOnly" value="@optIn.SpendKey" data-testid="grant-optin-pool"
+                                        <input id="@(id)-m@(n)-optin-pool" type="text" list="@(id)-pools" class="field-input field-sm" disabled="@ReadOnly" value="@optIn.SpendKey" data-testid="grant-optin-pool"
                                                placeholder="@L["Actor.Grants.OptInSpendsPlaceholder"]"
                                                @onchange="@(e => EditModifierAsync(index, m => { if (m.OptIn != null) m.OptIn.SpendKey = e.Value?.ToString()?.Trim() ?? string.Empty; }))" />
                                     </div>
@@ -415,7 +424,7 @@
                     <div class="grants-row" data-testid="grant-spends">
                         <div class="grants-cell">
                             <label for="@(id)-spend-key" class="field-label">@L["Actor.Grants.SpendKey"]</label>
-                            <input id="@(id)-spend-key" type="text" class="field-input field-sm" disabled="@ReadOnly" value="@spends.Key" placeholder="@L["Actor.Grants.SpendKeyPlaceholder"]"
+                            <input id="@(id)-spend-key" type="text" list="@(id)-pools" class="field-input field-sm" disabled="@ReadOnly" value="@spends.Key" placeholder="@L["Actor.Grants.SpendKeyPlaceholder"]"
                                    @onchange="@(e => EditSpendAsync(s => s.Key = e.Value?.ToString()?.Trim() ?? string.Empty))" />
                         </div>
                         <div class="grants-cell">
@@ -436,6 +445,70 @@
                     </CodexButton>
                 }
             </fieldset>
+        }
+        @if (Vocabulary.System.Conditions.Count > 0 && (data.Imposes != null || !ReadOnly))
+        {
+            <fieldset class="grants-group" aria-labelledby="@(id)-imposes" data-testid="grant-imposes">
+                <legend id="@(id)-imposes" class="label-caps">@L["Actor.Grants.Imposes"]</legend>
+                @if (data.Imposes is { } imposes)
+                {
+                    var dcError = Vocabulary.CheckFormula(imposes.Dc);
+                    <div class="grants-row">
+                        <div class="grants-cell">
+                            <label for="@(id)-imposes-save" class="field-label">@L["Actor.Grants.ImposesSave"]</label>
+                            <select id="@(id)-imposes-save" class="field-select field-sm" disabled="@ReadOnly" data-testid="grant-imposes-save"
+                                    @onchange="@(e => EditImposesAsync(i => i.Save = e.Value?.ToString() ?? string.Empty))">
+                                <option value="" selected="@(imposes.Save.Length == 0)">@L["Actor.Grants.ImposesNoSave"]</option>
+                                @foreach (var option in Options(Vocabulary.System.Attributes.Where(a => a.Save != null || Vocabulary.System.Attributes.All(x => x.Save == null)).Select(a => (a.Key, a.SaveLabel)), imposes.Save))
+                                {
+                                    <option value="@option.Key" selected="@(option.Key == imposes.Save)">@option.Label</option>
+                                }
+                            </select>
+                        </div>
+                        @if (imposes.Save.Length > 0)
+                        {
+                            <div class="grants-cell grants-wide">
+                                <label for="@(id)-imposes-dc" class="field-label">@L["Actor.Grants.ImposesDc"]</label>
+                                <input id="@(id)-imposes-dc" type="text" class="field-input field-sm" dir="ltr" disabled="@ReadOnly" value="@imposes.Dc" data-testid="grant-imposes-dc"
+                                       aria-invalid="@(dcError != null ? "true" : null)" aria-describedby="@(id)-imposes-dc-hint @(dcError != null ? id + "-imposes-dc-error" : null)"
+                                       @onchange="@(e => EditImposesAsync(i => i.Dc = e.Value?.ToString()?.Trim() ?? string.Empty))" />
+                                <span id="@(id)-imposes-dc-hint" class="field-hint mt-0">@L["Actor.Grants.ImposesDcHint", string.Join(", ", Vocabulary.DcNames)]</span>
+                                <FieldError Id="@(id + "-imposes-dc-error")" Message="@FormulaMessage(dcError)" TestId="grant-imposes-dc-error" />
+                            </div>
+                        }
+                    </div>
+                    <ImposedConditionRows System="Vocabulary.System" Conditions="imposes.Conditions" Saved="@(imposes.Save.Length > 0)" ReadOnly="ReadOnly"
+                                          Changed="@(rows => EditImposesAsync(i => i.Conditions = rows ?? new()))" />
+                    @if (!ReadOnly)
+                    {
+                        <CodexButton Variant="CodexButtonVariant.Link" Small="true" data-testid="grant-imposes-remove" OnClick="() => ChangeAsync(() => data.Imposes = null)">
+                            <LucideIcon IconName="x" Size="14" /> @L["Actor.Grants.RemoveImposes"]
+                        </CodexButton>
+                    }
+                }
+                else if (!ReadOnly)
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="grant-imposes-add"
+                                 OnClick="@(() => ChangeAsync(() => data.Imposes = new GrantImposes { Conditions = { new Dictionary<string, object> { ["name"] = string.Empty } } }))">
+                        <LucideIcon IconName="plus" Size="14" /> @L["Actor.Grants.AddImposes"]
+                    </CodexButton>
+                }
+            </fieldset>
+        }
+        @if ((Vocabulary.ActionCosts.Count > 0 && !ReadOnly) || data.Takes.Length > 0)
+        {
+            <div class="grants-cell">
+                <label for="@(id)-takes" class="field-label">@L["Actor.Grants.Takes"]</label>
+                <select id="@(id)-takes" class="field-select field-sm" disabled="@ReadOnly" data-testid="grant-takes" aria-describedby="@(id)-takes-hint"
+                        @onchange="@(e => ChangeAsync(() => data.Takes = e.Value?.ToString() ?? string.Empty))">
+                    <option value="" selected="@(data.Takes.Length == 0)">@L["Actor.Grants.TakesNothing"]</option>
+                    @foreach (var option in Options(Vocabulary.ActionCosts.Select(c => (c, Vocabulary.System.DisplayValue(c))), data.Takes))
+                    {
+                        <option value="@option.Key" selected="@(string.Equals(option.Key, data.Takes, StringComparison.OrdinalIgnoreCase))">@option.Label</option>
+                    }
+                </select>
+                <span id="@(id)-takes-hint" class="field-hint mt-0">@L["Actor.Grants.TakesHint"]</span>
+            </div>
         }
         @if (!Nested && (data.Options.Count > 0 || !ReadOnly))
         {
@@ -628,6 +701,9 @@
     private Task EditSpendAsync(Action<GrantSpend> edit) =>
         ChangeAsync(() => { if (data.Spends is { } spends) edit(spends); });
 
+    private Task EditImposesAsync(Action<GrantImposes> edit) =>
+        ChangeAsync(() => { if (data.Imposes is { } imposes) edit(imposes); });
+
     private Task AddModifierAsync() => ChangeAsync(() => data.Modifiers.Add(new GrantModifier { Amount = "1" }));
 
     private Task AddAddAsync() => ChangeAsync(() => data.Adds.Add(new GrantAdd()));
@@ -642,6 +718,7 @@
         if (adds > 0) parts.Add(L["Actor.Grants.SumAdds", adds]);
         if (counters > 0) parts.Add(L["Actor.Grants.SumCounter"]);
         if (data.HasSpend) parts.Add(L["Actor.Grants.SumSpends"]);
+        if (data.Imposes != null) parts.Add(L["Actor.Grants.SumImposes"]);
         if (data.Options.Count > 0) parts.Add(L["Actor.Grants.SumOptions", data.Options.Count]);
         return parts.Count == 0 ? L["Actor.Grants.None"] : string.Join(", ", parts);
     }

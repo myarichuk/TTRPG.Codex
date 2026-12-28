@@ -43,7 +43,7 @@ public static class ActionUseGuide
         var sb = new StringBuilder();
         sb.AppendLine($"What it rolls on the sheet. Put it under the property \"{property}\", a map of the keys below; the sheet adds the character's own numbers " +
                       "when it is used, so state only the entry's own dice and kinds. " +
-                      $"Leave \"{property}\" out when the entry rolls nothing, and write only dice that its text states.");
+                      $"Leave \"{property}\" out when the entry rolls nothing and puts no condition on anyone, and write only dice that its text states.");
         if (attacks) sb.AppendLine("- \"attack\": \"melee\" or \"ranged\" when it starts with an attack roll.");
         if (abilities && attributes.Count > 0) sb.AppendLine($"- \"abilities\": [attribute keys] the attack or the damage may use; the best one counts. Attributes: {string.Join(", ", attributes)}.");
         if (saves && attributes.Count > 0) sb.AppendLine($"- \"save\": the attribute of the saving throw it asks for. Attributes: {string.Join(", ", attributes)}.");
@@ -55,6 +55,7 @@ public static class ActionUseGuide
         if (sources.Any(s => s.Inventory != null)) sb.AppendLine("- \"bonus\": 1 for an item that adds that number to both its attack rolls and its damage (a +1 sword); never write it into the dice as well.");
         if (spends) sb.AppendLine("- \"perSlot\": dice added for each slot level above the entry's own, \"1d6\"; \"slotStep\": 2 when it grows only every second level.");
         if (LastingDamage.ConditionOf(system) is { } lasting) sb.AppendLine($"- \"lasting\": {{\"damage\": \"1d6\", \"type\": \"{damageTypes.FirstOrDefault()}\"}}: damage it leaves on the target each turn ({lasting}), beside \"damage\", never added into it.");
+        if (system.Conditions.Count > 0) sb.AppendLine("- \"conditions\": [..]: the conditions a hit or a failed save puts on the target, dice or none; the game master confirms who gets them. " + FeatureGrantGuide.ConditionRows(system));
         if (scaleBy != null) sb.AppendLine($"- \"atLevels\": {{\"5\": \"2d10\"}}: the dice from that value of \"{scaleBy}\" on, in place of \"damage\".");
         if (attacks && scaleBy != null) sb.AppendLine($"- \"timesAtLevels\": {{\"5\": 2}}: how many separate attacks one use makes from that value of \"{scaleBy}\" on, each with the same dice.");
         sb.AppendLine("- \"alternatives\": {\"two-handed\": \"1d10\"}: other dice it may roll, by name.");
@@ -99,6 +100,9 @@ public static class ActionUseGuide
             Add("modifiers", "Modifiers", "what it changes on the sheet; see the guide below");
             Add("adds", "Adds", "entries it adds to a list; see the guide below");
             Add("uses", "Uses", "its counter of uses; see the guide below");
+            Add("spends", "Spends", "the pool a use is paid from; see the guide below");
+            Add("imposes", "Imposes", "the conditions a use puts on its target; see the guide below");
+            if (system.SheetRules!.ActionCosts.Count > 0) Add("takes", "Takes", "what a use costs of a turn; see the guide below");
         }
 
         return specs;

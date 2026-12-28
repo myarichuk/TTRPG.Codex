@@ -34,3 +34,7 @@ properties:
   concentration: true
   use:
     save: wis
+    conditions:
+    - name: Charmed
+      rounds: 10
+      repeatSave: true

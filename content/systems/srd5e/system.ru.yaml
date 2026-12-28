@@ -418,6 +418,9 @@ entityTypes:
         description: История, религия, фракция, легенда...
 
 values:
+  # What a use costs of a turn (sheetRules.actionCosts).
+  "Bonus Action": "Бонусное действие"
+  "Reaction": "Реакция"
   "Ending the Grappled condition": "Избавление от состояния «Схваченный»"
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Class": "Класс"

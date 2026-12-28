@@ -45,3 +45,6 @@ properties:
     damage: 8d8
     onSave: none
     perSlot: 1d8
+    conditions:
+    - name: Restrained
+      repeatSave: true

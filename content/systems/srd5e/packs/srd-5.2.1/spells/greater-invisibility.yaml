@@ -36,3 +36,7 @@ properties:
   - Bard
   - Sorcerer
   - Wizard
+  use:
+    conditions:
+    - name: Invisible
+      rounds: 10

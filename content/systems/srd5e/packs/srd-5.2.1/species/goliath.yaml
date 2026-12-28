@@ -56,6 +56,7 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Powerful Build
     description: You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity.
     modifiers:
@@ -78,6 +79,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: "Giant Ancestry: Fire's Burn"
     description: "**Giant Ancestry: Fire's Burn.** When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target."
     uses:
@@ -110,6 +112,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Reaction
   - name: "Giant Ancestry: Storm's Thunder"
     description: "**Giant Ancestry: Storm's Thunder.** When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature."
     uses:
@@ -118,3 +121,4 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Reaction

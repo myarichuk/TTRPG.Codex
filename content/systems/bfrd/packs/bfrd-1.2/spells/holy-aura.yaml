@@ -19,3 +19,6 @@ properties:
   concentration: true
   use:
     save: con
+    conditions:
+    - name: Blinded
+      rounds: 10

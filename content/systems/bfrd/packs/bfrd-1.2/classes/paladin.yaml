@@ -289,6 +289,7 @@ properties:
       max: max(1, mod(cha))
       recoversOn:
       - Long Rest
+    takes: Action
   - name: Aura Improvements
     level: 17
     description: The range of your Aura of Protection and Aura of Courage features (and any auras granted by your paladin subclass) increases to 30 feet.
@@ -308,6 +309,7 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Action
   spellcasting:
   - level: 1
     maxSpellLevel: 0

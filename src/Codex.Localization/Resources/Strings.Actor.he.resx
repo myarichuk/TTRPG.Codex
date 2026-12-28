@@ -1036,4 +1036,27 @@
   <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{דרגה אחת} two{שתי דרגות} other{# דרגות}}: {2}</value></data>
   <data name="Actor.Inv.ShieldHp" xml:space="preserve"><value>נ״ח מתוך {0}</value></data>
   <data name="Actor.Actions.Times" xml:space="preserve"><value>{0} התקפות, לכל אחת הטלה ונזק משלה</value></data>
+  <data name="Actor.Sheet.OfferSent" xml:space="preserve"><value>{0}: נעשה שימוש. עכשיו שליט המבוך יכול להחיל את זה מיומן ההטלות.</value></data>
+  <data name="Actor.Sheet.OfferNoTable" xml:space="preserve"><value>{0}: נעשה שימוש. בשולחן פעיל שליט המבוך היה בוחר עכשיו מי מקבל את המצב.</value></data>
+  <data name="Actor.Grants.Imposes" xml:space="preserve"><value>שם מצב על המטרה</value></data>
+  <data name="Actor.Grants.AddImposes" xml:space="preserve"><value>הוספת מצב למטרה</value></data>
+  <data name="Actor.Grants.RemoveImposes" xml:space="preserve"><value>הסרת המצבים</value></data>
+  <data name="Actor.Grants.ImposesSave" xml:space="preserve"><value>המטרה עושה הצלה עם</value></data>
+  <data name="Actor.Grants.ImposesNoSave" xml:space="preserve"><value>ללא הצלה</value></data>
+  <data name="Actor.Grants.ImposesDc" xml:space="preserve"><value>המספר שצריך להגיע אליו</value></data>
+  <data name="Actor.Grants.ImposesDcHint" xml:space="preserve"><value>מספר או נוסחה. אפשר להשתמש ב־mod(attribute) וב: {0}.</value></data>
+  <data name="Actor.Grants.SumImposes" xml:space="preserve"><value>שם מצב על מטרה</value></data>
+  <data name="Actor.Grants.Takes" xml:space="preserve"><value>דורש</value></data>
+  <data name="Actor.Grants.TakesNothing" xml:space="preserve"><value>לא צוין</value></data>
+  <data name="Actor.Grants.TakesHint" xml:space="preserve"><value>מוצג ליד הכפתור. שום דבר לא סופר את זה בשבילכם.</value></data>
+  <data name="Actor.Imposed.Title" xml:space="preserve"><value>מצבים שהוא שם על המטרה</value></data>
+  <data name="Actor.Imposed.Hint" xml:space="preserve"><value>אחרי השימוש שליט המבוך בוחר את המטרות ומאשר. שום מצב לא מוחל מעצמו.</value></data>
+  <data name="Actor.Imposed.Row" xml:space="preserve"><value>מצב {0}</value></data>
+  <data name="Actor.Imposed.Condition" xml:space="preserve"><value>מצב</value></data>
+  <data name="Actor.Imposed.Value" xml:space="preserve"><value>ערך</value></data>
+  <data name="Actor.Imposed.RepeatSave" xml:space="preserve"><value>המטרה יכולה לחזור על ההצלה כדי לסיים אותו</value></data>
+  <data name="Actor.Imposed.Remove" xml:space="preserve"><value>הסרת מצב {0}</value></data>
+  <data name="Actor.Imposed.Add" xml:space="preserve"><value>הוספת מצב</value></data>
+  <data name="Actor.Imposed.RoundsHint" xml:space="preserve"><value>הסבבים הם התורות של המטרה עצמה; ריק פירושו עד להסרה.</value></data>
+  <data name="Actor.Imposed.OutcomesHint" xml:space="preserve"><value>כמה ממנו נותנת כל תוצאה של ההצלה; 0 פירושו כלום.</value></data>
 </root>

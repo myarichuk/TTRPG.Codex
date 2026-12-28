@@ -34,10 +34,24 @@ public sealed record ActionRoll(string Label, int? CheckBonus, string? Expressio
     /// <summary>The damage it leaves on its target besides the roll (<see cref="RollHarm.Lasting"/>).</summary>
     public LastingDamage? Lasting { get; init; }
 
-    /// <summary>What the damage does to whoever it hits, for the roll log (<see cref="RollLogEntry.Harm"/>); null for a roll that is no damage, and for persistent damage, which a condition deals.</summary>
+    /// <summary>What a use that rolls nothing puts on its targets, already as the log keeps it (<see cref="OfferConditionsCommand"/>): the host makes no roll then. Null for a roll.</summary>
+    public RollHarm? Offer { get; init; }
+
+    /// <summary>What a feature's use puts on its targets, for the GM to confirm; null for a feature that puts nothing on.</summary>
+    /// <param name="log">The feature's name as the log says it to every reader.</param>
+    public static ActionRoll? Offering(string label, EventTerm log, ImposedOnUse? imposed) => imposed == null ? null
+        : new ActionRoll(label, null, null, About: EventMessage.Of("Roll.Name.Use", log))
+        {
+            Offer = new RollHarm { NoDamage = true, Save = imposed.SaveDc == null ? null : imposed.Save, SaveDc = imposed.Save == null ? null : imposed.SaveDc, Conditions = imposed.Conditions.ToList() }
+        };
+
+    /// <summary>What the damage does to whoever it hits, for the roll log (<see cref="RollLogEntry.Harm"/>); null for a roll that is no damage, and for persistent damage, which a condition deals.
+    /// An attack that puts a condition on and has no damage to roll carries it on the attack.</summary>
     public RollHarm? HarmOf(SystemDefinition? system, bool critical)
     {
-        if (Kind != RollKind.Damage || system == null) return null;
+        if (system == null) return null;
+        var bare = Kind == RollKind.WeaponAttack && Action is { Conditions.Count: > 0, Alternatives.Count: 0 } && !SheetAction.HasDice(Action.Damage);
+        if (Kind != RollKind.Damage && !bare) return null;
         var type = Action?.DamageType ?? DamageType;
         if (type != null && type.StartsWith("persistent", StringComparison.OrdinalIgnoreCase)) return null;
         return new RollHarm
@@ -49,6 +63,9 @@ public sealed record ActionRoll(string Label, int? CheckBonus, string? Expressio
             OnSave = Action?.OnSave,
             Lasting = Lasting is { } left && LastingDamage.ConditionOf(system) != null
                 ? left with { Type = system.Vitals?.Damage?.Types.FirstOrDefault(t => string.Equals(t, left.Type, StringComparison.OrdinalIgnoreCase)) } : null,
+            Conditions = Action?.Conditions.ToList() ?? new(),
+            Concentration = Action?.Concentrates == true,
+            NoDamage = bare,
             Critical = critical
         };
     }

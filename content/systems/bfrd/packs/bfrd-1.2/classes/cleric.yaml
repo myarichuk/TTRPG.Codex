@@ -158,6 +158,7 @@ properties:
       recoversOn:
       - Short Rest
       - Long Rest
+    takes: Action
   - name: Cleric Subclass
     level: 3
     description: >-

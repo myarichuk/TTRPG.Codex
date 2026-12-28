@@ -7,7 +7,7 @@ namespace Codex.Rules;
 /// <summary>
 /// What a system's table does by itself, for every character, homebrew ones too: what happens at zero hit points, concentration, rests, the outcomes of a roll, the penalty
 /// for repeated attacks, points spent on a roll, what each condition does and when a script acts. A writer of homebrew (the world builder's model) reads it so that an ability
-/// neither repeats a rule nor promises to change one that no homebrew reaches. All of it is read from system.yaml; a script is only named by its event, since what it does is code.
+/// neither repeats a rule nor promises to change one that no homebrew reaches. All of it is read from system.yaml; a script says it in its own words (<c>events.&lt;name&gt;.about</c>), since what it does is code.
 /// </summary>
 public static class SystemRuleText
 {
@@ -75,7 +75,7 @@ public static class SystemRuleText
 
     private static IEnumerable<string> Tracks(SystemDefinition system)
     {
-        // A track is a number of the sheet, no pool: a feature's "spends" does not reach it. Hit points and the like are tracks of nobody's spending and are left out.
+        // Hit points and the like are tracks nobody spends, and are left out.
         var spent = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         void Spent(string track, string how)
         {
@@ -95,7 +95,7 @@ public static class SystemRuleText
         foreach (var (key, ways) in spent)
         {
             var track = system.SheetKinds.SelectMany(k => k.Tracks).FirstOrDefault(t => t.Key == key);
-            yield return $"\"{key}\" ({track?.Label ?? key}{(track?.Max is { } max && max.All(char.IsDigit) ? $", at most {max}" : "")}) is no pool: no ability's \"spends\" can draw on it. What spends it: {string.Join("; ", ways)}.";
+            yield return $"\"{key}\" ({track?.Label ?? key}{(track?.Max is { } max && max.All(char.IsDigit) ? $", at most {max}" : "")}) may be spent by an ability too (\"spends\" with this key). What the rules spend it on: {string.Join("; ", ways)}.";
         }
     }
 
@@ -107,13 +107,13 @@ public static class SystemRuleText
         foreach (var moment in system.Moments.Where(m => m.Scope != "party"))
             yield return $"Button \"{moment.Label}\"{(moment.While is { } held ? $", while {held}" : "")}{(moment.Note is { Length: > 0 } note ? $": {note}" : "")}.";
 
-        var scripts = system.Events.Where(e => IsScript(e.Value)).Select(e => e.Key).ToList();
-        foreach (var (name, handlers) in system.Events.Where(e => !scripts.Contains(e.Key))) yield return $"On {name}: {JsonSerializer.Serialize(handlers, Json)}.";
-        if (scripts.Count > 0)
-            yield return $"The game's own script also acts on: {string.Join(", ", scripts)}. The Library's rules and conditions say what happens then.";
+        foreach (var (name, handler) in system.Events)
+        {
+            var script = YamlValues.Normalize(handler) as IDictionary<string, object>;
+            yield return script?.ContainsKey("script") != true ? $"On {name}: {JsonSerializer.Serialize(handler, Json)}."
+                : $"On {name} the game's own script acts: {(script.TryGetValue("about", out var about) && about?.ToString() is { Length: > 0 } said ? said : "the Library's rules and conditions say what happens then.")}";
+        }
     }
-
-    private static bool IsScript(object? handler) => handler is System.Collections.IDictionary map ? map.Contains("script") : handler is IEnumerable<object> list && list.Any(IsScript);
 
     private static IEnumerable<string> Conditions(SystemDefinition system)
     {
@@ -122,7 +122,7 @@ public static class SystemRuleText
         if (names.Count == 0) yield break;
         var plain = names.Where(n => !system.ConditionEffects.ContainsKey(n)).ToList();
         var acting = names.Where(system.ConditionEffects.ContainsKey).Select(n => $"{n} ({Effect(system.ConditionEffects[n])})");
-        yield return "Conditions, named in an ability's text by these names; the game master or the player puts one on a creature, an ability never does it by itself. What the sheet counts for each: " +
+        yield return "Conditions, named in an ability's text by these names; an ability or a spell offers them (\"conditions\"), and the game master confirms who gets one. What the sheet counts for each: " +
                      string.Join("; ", acting) + (plain.Count > 0 ? $". Only text: {string.Join(", ", plain)}" : "") + ".";
     }
 

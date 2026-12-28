@@ -170,6 +170,7 @@ properties:
     spends:
       key: wild-shape
       amount: 1
+    takes: Action
   - name: Natural Recovery
     level: 6
     description: >-
@@ -208,3 +209,4 @@ properties:
     spends:
       key: wild-shape
       amount: 1
+    takes: Action

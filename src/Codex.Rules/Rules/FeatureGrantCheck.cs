@@ -40,6 +40,7 @@ public static class FeatureGrantCheck
         {
             OptionsProblems(name, data, used);
             ModifierProblems(name, data);
+            UseProblems(name, data);
             var earlier = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // the choices of this feature written so far, which a later condition may read
             foreach (var add in AddsOf(data))
             {
@@ -120,6 +121,26 @@ public static class FeatureGrantCheck
                     var rank = Text(add, key);
                     if (rank.Length > 0 && !IsRank(list, rank)) problems.Add($"{shown}: \"{rank}\" is not a rank of {list.Key} ({string.Join(", ", list.Ranks!.Select(r => r.Key))}).");
                 }
+            }
+        }
+
+        // What a use costs of a turn is one of the system's words, and what it imposes needs a condition; a save without a number is the GM's to decide.
+        void UseProblems(string name, IDictionary<string, object> data)
+        {
+            var shown = string.IsNullOrWhiteSpace(name) ? entry.Name : name;
+            if (Text(data, "takes") is { Length: > 0 } takes && vocabulary.ActionCosts.Count > 0 && !vocabulary.ActionCosts.Contains(takes, StringComparer.OrdinalIgnoreCase))
+            {
+                problems.Add($"{shown}: \"takes\" is one of {string.Join(", ", vocabulary.ActionCosts)}, not \"{takes}\".");
+            }
+
+            if (!data.TryGetValue("imposes", out var raw) || raw == null) return;
+            if (raw is not IDictionary<string, object> imposes || !imposes.TryGetValue("conditions", out var conditions) || ImposedCondition.Read(system, conditions).Count == 0)
+            {
+                problems.Add($"{shown}: \"imposes\" needs \"conditions\", at least one of the system's own ({string.Join(", ", system.Conditions.Take(5))}...).");
+            }
+            else if (Text(imposes, "save") is { Length: > 0 } save && system.Attributes.All(a => !a.Key.Equals(save, StringComparison.OrdinalIgnoreCase)))
+            {
+                problems.Add($"{shown}: \"imposes\" saves with \"{save}\", which is none of {string.Join(", ", system.Attributes.Select(a => a.Key))}.");
             }
         }
 

@@ -363,4 +363,6 @@
   <data name="Event.Damage.ShieldTook" xml:space="preserve"><value>{0}: {1} נזק (נותרו {2} מתוך {3}).</value></data>
   <data name="Event.Damage.ShieldBroken" xml:space="preserve"><value>{0}: {1} נזק, והוא נשבר (נותרו {2} מתוך {3}).</value></data>
   <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0}: {1} נזק, והוא הושמד.</value></data>
+  <data name="Event.Roll.Name.Use" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Roll.Offered" xml:space="preserve"><value>{0}: {1}.</value></data>
 </root>

@@ -95,6 +95,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Reaction
   - name: Welcomed Spirits
     level: 11
     description: >-
@@ -124,3 +125,4 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Action

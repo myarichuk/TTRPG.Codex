@@ -429,6 +429,7 @@ sheetRules:
       label: Cast
       lists: [cantrips, spells, grantedSpells]
       levelProperty: level
+      timeProperty: castingTime
       spends: [slots, pact]
       attackBonus: castAttack
       saveDc: castSave
@@ -472,6 +473,9 @@ sheetRules:
 
   # What each shared pool is for, told to whoever writes homebrew (the World Builder's AI reads it with the pool's numbers). A slot
   # pool goes by its own key. Counters only their own ability spends need no note.
+  # What a use may cost of a turn: a feature's `takes`, and how a spell's casting time is read. Shown beside the button.
+  actionCosts: [Action, Bonus Action, Reaction]
+
   poolNotes:
     rage: "The Barbarian's fuel for a whole fight: one use starts a rage that lasts while the barbarian keeps fighting. An ability that works only while raging needs no cost of its own; one that asks for an extra use is expensive, because there are few."
     bardic-inspiration: "Dice handed to allies, few and refilled only on a long rest until level 5. An ability that spends one should help or hinder a single roll, or be worth about as much."

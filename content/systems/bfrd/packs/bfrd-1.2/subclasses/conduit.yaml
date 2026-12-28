@@ -30,6 +30,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Reaction
   - name: Spell Surge
     level: 11
     description: When you deal damage to a creature with an Arcane or Divine spell, you can expend one or more of your Hit Dice. Roll the expended dice and add your CON modifier. The creature takes additional damage of the spell’s type equal to the result. If multiple creatures are damaged by the triggering spell, you choose which target takes the extra damage.
@@ -51,3 +52,4 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Action

@@ -558,4 +558,7 @@
   <data name="Combat.ShieldState" xml:space="preserve"><value>{0}: {1} of {2} hit points</value></data>
   <data name="Combat.ShieldBroken" xml:space="preserve"><value>{0} is broken: {1} of {2} hit points. It gives nothing until it is repaired on the sheet.</value></data>
   <data name="Combat.ShieldDestroyed" xml:space="preserve"><value>{0} is destroyed.</value></data>
+  <data name="Combat.Impose" xml:space="preserve"><value>Give {0}</value></data>
+  <data name="Combat.Impose.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Combat.Impose.ByHand" xml:space="preserve"><value>lasts {0}, take it off by hand</value></data>
 </root>

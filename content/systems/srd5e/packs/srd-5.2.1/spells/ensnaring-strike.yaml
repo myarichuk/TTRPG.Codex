@@ -43,3 +43,6 @@ properties:
     damage: 1d6
     damageType: Piercing
     perSlot: 1d6
+    conditions:
+    - name: Restrained
+      rounds: 10

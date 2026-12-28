@@ -36,3 +36,6 @@ properties:
   - Cleric
   use:
     save: con
+    conditions:
+    - name: Blinded
+      rounds: 1

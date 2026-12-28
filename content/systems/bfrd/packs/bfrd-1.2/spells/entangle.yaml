@@ -17,3 +17,6 @@ properties:
   concentration: true
   use:
     save: str
+    conditions:
+    - name: Restrained
+      rounds: 10

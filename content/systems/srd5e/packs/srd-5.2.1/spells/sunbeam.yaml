@@ -50,3 +50,6 @@ properties:
     damage: 6d8
     damageType: Radiant
     onSave: half
+    conditions:
+    - name: Blinded
+      rounds: 1

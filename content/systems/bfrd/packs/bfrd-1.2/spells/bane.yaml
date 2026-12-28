@@ -27,3 +27,6 @@ properties:
   concentration: true
   use:
     save: cha
+    conditions:
+    - name: Bane
+      rounds: 10

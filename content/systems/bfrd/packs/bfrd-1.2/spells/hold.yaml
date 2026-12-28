@@ -25,3 +25,7 @@ properties:
   concentration: true
   use:
     save: wis
+    conditions:
+    - name: Paralyzed
+      rounds: 10
+      repeatSave: true

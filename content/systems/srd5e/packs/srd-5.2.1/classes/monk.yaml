@@ -79,6 +79,7 @@ properties:
       recoversOn:
       - Short Rest
       - Long Rest
+    takes: Bonus Action
   - name: Unarmored Movement
     level: 2
     description: Your speed increases by 10 feet while you aren't wearing armor or wielding a Shield. This bonus increases when you reach certain Monk levels, as shown on the Monk Features table.
@@ -105,6 +106,7 @@ properties:
     spends:
       key: focus-points
       amount: 1
+    takes: Reaction
   - name: Ability Score Improvement
     level: 4
     description: You gain the Ability Score Improvement feat (see "Feats") or another feat of your choice for which you qualify. You gain this feature again at Monk levels 8, 12, and 16.
@@ -124,6 +126,12 @@ properties:
     spends:
       key: focus-points
       amount: 1
+    imposes:
+      save: con
+      dc: 8 + proficiencyBonus + mod(wis)
+      conditions:
+      - name: Stunned
+        rounds: 1
   - name: Subclass Feature
     level: 6
     description: You gain a feature from your Monk subclass at this level. Its features are listed on the subclass.

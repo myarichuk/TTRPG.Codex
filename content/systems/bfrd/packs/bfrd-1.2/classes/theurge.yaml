@@ -65,6 +65,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Spellcasting
     level: 1
     description: >-

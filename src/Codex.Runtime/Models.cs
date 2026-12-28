@@ -645,6 +645,10 @@ public class RollLogEntry
     /// <summary>What the damage just rolled does to whoever it hits (<see cref="RollHarm"/>), so the GM can deal it from the roll. Null for every other roll.</summary>
     public RollHarm? Harm { get; set; }
 
+    /// <summary>The entry has no dice: something was used that only puts a condition on (<see cref="OfferConditionsCommand"/>).</summary>
+    [Newtonsoft.Json.JsonIgnore]
+    public bool NothingRolled => Harm?.NoDamage == true && Expression.Length == 0;
+
     /// <summary>Which of the session's <see cref="SessionDocument.SystemStamps"/> the table ran under when this roll was made
     /// (its index; they are only ever appended to). Null for a roll made off the table, or before rolls were stamped.</summary>
     public int? SystemStamp { get; set; }
@@ -720,6 +724,15 @@ public class RollHarm
 
     /// <summary>The damage it leaves on whoever it hits, which the total does not hold (persistent fire); null for none.</summary>
     public Codex.Rules.LastingDamage? Lasting { get; set; }
+
+    /// <summary>The conditions it puts on whoever it hits or whoever fails the save, for the GM to confirm; empty for none, and for older entries.</summary>
+    public List<Codex.Rules.ImposedCondition> Conditions { get; set; } = new();
+
+    /// <summary>The conditions are held up by the roller's concentration.</summary>
+    public bool Concentration { get; set; }
+
+    /// <summary>The entry is no damage roll (an attack that only grapples, a spell with no dice): its total deals nothing, and only the conditions are to be put on.</summary>
+    public bool NoDamage { get; set; }
 
     /// <summary>The damage is a critical hit's, and the total is already that much.</summary>
     public bool Critical { get; set; }

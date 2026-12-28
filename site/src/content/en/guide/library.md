@@ -30,6 +30,9 @@ An ability you write can count its uses, refill them on a rest and spend the sam
 - **A limit of its own.** “[[ui:Actor.Grants.AddUses]]” sets how many uses there are, as a number or a formula such as `classLevel`. Under “[[ui:Actor.Grants.Refills]]” you choose what each rest gives back.
 - **A pool for a whole class.** Give one feature a counter with a “[[ui:Actor.Grants.UsesKey]]”, such as `tide`. In the class's other features press “[[ui:Actor.Grants.AddSpend]]” and write the same name.
 - **A resource the game already has.** Write its key in “[[ui:Actor.Grants.SpendKey]]”. In SRD 5.2.1, `focus-points` is the Monk's ki, `sorcery-points` belongs to the Sorcerer, and `slots_1` is a level 1 spell slot. The character needs to have that resource, so a Monk subclass can spend ki but a Fighter's can't.
+- **The character's own points.** The same field takes Luck in Black Flag and Hero Points in Four Degrees: `luck`, `heroPoints`. It suggests the names your system has.
+- **A condition for the target.** “[[ui:Actor.Grants.AddImposes]]” asks what the target saves with, the number to reach and which conditions it gets. At the table, the GM confirms who gets them ([how that works](#conditions-offered)). A spell has the same list in the [[ui:Wizard.Step.Rolls]] step.
+- **What it costs of a turn.** In the SRD 5.2.1 and Black Flag systems, “[[ui:Actor.Grants.Takes]]” shows an action, a bonus action or a reaction beside the ability's button.
 
 The ability then has a button on the sheet and at the table, and rests refill it like any other. If the sheet has nothing by that name, it says so instead.
 

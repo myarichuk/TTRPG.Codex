@@ -23,3 +23,5 @@ properties:
   concentration: false
   use:
     save: wis
+    conditions:
+    - name: Charmed

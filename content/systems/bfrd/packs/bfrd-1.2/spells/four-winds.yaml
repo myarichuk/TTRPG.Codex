@@ -35,3 +35,9 @@ properties:
     damage: 4d10
     damageType: Bludgeoning
     onSave: half
+    conditions:
+    - name: Prone
+    - name: Restrained
+      rounds: 1
+      on:
+        failure: 0

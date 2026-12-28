@@ -78,6 +78,10 @@ public class SheetRules
     /// the pool's numbers. In your own words, not a book's.</summary>
     public Dictionary<string, string> PoolNotes { get; set; } = new();
 
+    /// <summary>What a use may cost of a turn, in the system's words (<c>[Action, Bonus Action, Reaction]</c>): a feature names one in its <c>takes</c>, and an action's own time
+    /// (<see cref="ActionSource.TimeProperty"/>) is read by them. Shown beside the button; nothing counts them.</summary>
+    public List<string> ActionCosts { get; set; } = new();
+
     /// <summary>Maximum hit points computed from class hit dice and Constitution. Null: hit points are typed in.</summary>
     public HitPointRules? HitPoints { get; set; }
 
@@ -416,6 +420,10 @@ public class ActionSource
 
     /// <summary>The entry property with its level; an entry of level 1 or more spends a slot of <see cref="Spends"/>.</summary>
     public string? LevelProperty { get; set; }
+
+    /// <summary>The entry property that says how long using it takes (<c>castingTime</c>), shown beside it: one of <see cref="SheetRules.ActionCosts"/> when it starts with one, else its text
+    /// up to the first comma.</summary>
+    public string? TimeProperty { get; set; }
 
     /// <summary>Keys of the <c>slotPools</c> an action may spend from: one slot of the entry's level or higher.</summary>
     public List<string> Spends { get; set; } = new();

@@ -1,0 +1,158 @@
+@using System.Globalization
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+
+@* The conditions a hit, a failed save or a feature's use puts on its target (ImposedCondition), a row each: which one, how much, how long, whether a repeated save ends it. Reads
+   and writes the list as the entry holds it (use.conditions, imposes.conditions); a key it does not show stays as it is. Where a save has more than two results (a critical failure),
+   how much is asked for each of them. *@
+
+<fieldset class="grants-group" aria-labelledby="@(id)-title" data-testid="imposed-conditions">
+    <legend id="@(id)-title" class="label-caps">@L["Actor.Imposed.Title"]</legend>
+    <p class="field-hint mt-0">@L["Actor.Imposed.Hint"]</p>
+    @for (var i = 0; i < Rows.Count; i++)
+    {
+        var index = i;
+        var n = index + 1;
+        var row = Rows[index];
+        var name = Text(row, "name");
+        <div class="grants-row" role="group" aria-label="@L["Actor.Imposed.Row", n]" data-testid="imposed-row">
+            <div class="grants-cell">
+                <label for="@(id)-@(n)-name" class="field-label">@L["Actor.Imposed.Condition"]</label>
+                <select id="@(id)-@(n)-name" class="field-select field-sm" disabled="@ReadOnly" data-testid="imposed-name" @onchange="e => EditAsync(index, r => r[Name] = e.Value?.ToString() ?? string.Empty)">
+                    <option value="" selected="@(name.Length == 0)">@L["Actor.Grants.Choose"]</option>
+                    @foreach (var option in Names)
+                    {
+                        <option value="@option" selected="@Same(option, name)">@System.DisplayCondition(option)</option>
+                    }
+                    @if (name.Length > 0 && !Names.Any(o => Same(o, name)))
+                    {
+                        <option value="@name" selected>@L["Actor.Grants.Unknown", name]</option>
+                    }
+                </select>
+            </div>
+            @if (Outcomes.Count > 0 && Saved)
+            {
+                @foreach (var outcome in Outcomes)
+                {
+                    <div class="grants-cell grants-narrow">
+                        <label for="@(id)-@(n)-@outcome.Key" class="field-label">@(DegreeWords.Of(L, System, outcome.Key) ?? outcome.Name)</label>
+                        <input id="@(id)-@(n)-@outcome.Key" type="number" min="0" max="@(HasValue(name) ? 10 : 1)" class="field-input field-sm" disabled="@ReadOnly" value="@Of(row, outcome.Key, outcome.Passed)" data-testid="imposed-on-@outcome.Key"
+                               aria-describedby="@(id)-on-hint" @onchange="e => SetOutcomeAsync(index, outcome.Key, e.Value)" />
+                    </div>
+                }
+            }
+            else if (HasValue(name))
+            {
+                <div class="grants-cell grants-narrow">
+                    <label for="@(id)-@(n)-value" class="field-label">@L["Actor.Imposed.Value"]</label>
+                    <input id="@(id)-@(n)-value" type="number" min="1" max="10" class="field-input field-sm" disabled="@ReadOnly" value="@(Number(row, "value") ?? 1)" data-testid="imposed-value"
+                           @onchange="e => EditAsync(index, r => SetNumber(r, Value, e.Value, 1))" />
+                </div>
+            }
+            <div class="grants-cell grants-narrow">
+                <label for="@(id)-@(n)-rounds" class="field-label">@L["Combat.Rounds"]</label>
+                <input id="@(id)-@(n)-rounds" type="number" min="0" class="field-input field-sm" disabled="@(ReadOnly || row.GetValueOrDefault("rounds") is IDictionary<string, object>)" value="@Number(row, "rounds")" data-testid="imposed-rounds"
+                       aria-describedby="@(id)-rounds-hint" @onchange="e => EditAsync(index, r => SetNumber(r, Rounds, e.Value, 0))" />
+            </div>
+            @if (Saved && !HasValue(name))
+            {
+                <div class="field-check">
+                    <input id="@(id)-@(n)-repeat" type="checkbox" class="field-box" disabled="@ReadOnly" checked="@(row.GetValueOrDefault("repeatSave") is true or string { Length: > 0 })" data-testid="imposed-repeat"
+                           @onchange="@(e => EditAsync(index, r => { if (e.Value is true) r[RepeatSave] = true; else r.Remove(RepeatSave); }))" />
+                    <label for="@(id)-@(n)-repeat">@L["Actor.Imposed.RepeatSave"]</label>
+                </div>
+            }
+            @if (!ReadOnly)
+            {
+                <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Actor.Imposed.Remove", n]" OnClick="() => ChangeAsync(rows => rows.RemoveAt(index))" />
+            }
+        </div>
+    }
+    @if (Rows.Count > 0)
+    {
+        <p id="@(id)-rounds-hint" class="field-hint">@L["Actor.Imposed.RoundsHint"]</p>
+        @if (Outcomes.Count > 0 && Saved)
+        {
+            <p id="@(id)-on-hint" class="field-hint">@L["Actor.Imposed.OutcomesHint"]</p>
+        }
+    }
+    @if (!ReadOnly)
+    {
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="imposed-add" OnClick="@(() => ChangeAsync(rows => rows.Add(new Dictionary<string, object> { [Name] = string.Empty })))">
+            <LucideIcon IconName="plus" Size="14" /> @L["Actor.Imposed.Add"]
+        </CodexButton>
+    }
+</fieldset>
+
+@code {
+    private const string Name = "name", Value = "value", Rounds = "rounds", RepeatSave = "repeatSave", On = "on";
+
+    private readonly string id = "imposed-" + Guid.NewGuid().ToString("N")[..6];
+
+    /// <summary>The system as the reader sees it; what is stored are its canonical names.</summary>
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
+
+    /// <summary>The list as the entry holds it; null when it has none.</summary>
+    [Parameter] public object? Conditions { get; set; }
+
+    /// <summary>The list after an edit; null when nothing is left in it.</summary>
+    [Parameter] public EventCallback<List<object>?> Changed { get; set; }
+
+    /// <summary>The target saves against it.</summary>
+    [Parameter] public bool Saved { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+
+    private List<Dictionary<string, object>> Rows { get; set; } = new();
+
+    protected override void OnParametersSet() => Rows = (Conditions switch
+        {
+            string one => new object[] { one },
+            IDictionary<string, object> one => new object[] { one },
+            IEnumerable<object> many => many,
+            _ => Array.Empty<object>()
+        }).Select(item => item is IDictionary<string, object> map ? new Dictionary<string, object>(map) : new Dictionary<string, object> { [Name] = item.ToString() ?? string.Empty }).ToList();
+
+    private IEnumerable<string> Names => System.Conditions.Concat(System.Effects).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(c => System.DisplayCondition(c), StringComparer.CurrentCulture);
+
+    // Only a system whose saves end in more than passed or failed is asked for each result.
+    private IReadOnlyList<(string Key, string Name, bool Passed)> Outcomes => System.Dice.SaveDamage.Count == 0 ? [] :
+        System.Rolls.FirstOrDefault(r => r.Key == System.Dice.CheckRoll)?.Outcomes.Select(o => (o.Name, o.Name, SheetRolls.Passes(o))).ToList() ?? [];
+
+    private bool HasValue(string name) => name.Length > 0 && SheetConditions.EffectOf(System, name)?.Effect.Value != null;
+
+    private static bool Same(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase);
+
+    private static string Text(Dictionary<string, object> row, string key) => Convert.ToString(row.GetValueOrDefault(key), CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
+
+    private static int? Number(Dictionary<string, object> row, string key) => int.TryParse(Text(row, key), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    private static int Of(Dictionary<string, object> row, string outcome, bool passed) =>
+        row.GetValueOrDefault(On) is IDictionary<string, object> on && on.TryGetValue(outcome, out var much) && int.TryParse(Convert.ToString(much, CultureInfo.InvariantCulture), out var said) ? said
+        : passed ? 0 : Number(row, Value) ?? 1;
+
+    private static void SetNumber(Dictionary<string, object> row, string key, object? typed, int usual)
+    {
+        if (int.TryParse(typed?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number > usual) row[key] = (long)number;
+        else row.Remove(key);
+    }
+
+    private Task SetOutcomeAsync(int index, string outcome, object? typed) => EditAsync(index, row =>
+    {
+        // All of them are written once one is: what is shown is then what is stored.
+        var on = Outcomes.ToDictionary(o => o.Key, o => (object)(long)Of(row, o.Key, o.Passed));
+        on[outcome] = long.TryParse(typed?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var much) ? much : 0L;
+        row[On] = on;
+    });
+
+    private Task EditAsync(int index, Action<Dictionary<string, object>> edit) => ChangeAsync(rows =>
+    {
+        if (index < rows.Count) edit(rows[index]);
+    });
+
+    private Task ChangeAsync(Action<List<Dictionary<string, object>>> edit)
+    {
+        edit(Rows);
+        return Changed.InvokeAsync(Rows.Count == 0 ? null : Rows.Cast<object>().ToList());
+    }
+}

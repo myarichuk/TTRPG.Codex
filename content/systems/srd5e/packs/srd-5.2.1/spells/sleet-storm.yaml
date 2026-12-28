@@ -42,3 +42,5 @@ properties:
   - Wizard
   use:
     save: dex
+    conditions:
+    - name: Prone

@@ -43,3 +43,14 @@ properties:
   higherLevel: You can target one additional creature for each spell slot level above 2.
   use:
     save: con
+    conditions:
+    - name: Blinded
+      rounds: 10
+      repeatSave: true
+      on:
+        failure: 0
+    - name: Deafened
+      rounds: 10
+      repeatSave: true
+      on:
+        failure: 0

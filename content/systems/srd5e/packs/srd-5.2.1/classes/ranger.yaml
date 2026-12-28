@@ -145,6 +145,7 @@ properties:
       max: max(1, mod(wis))
       recoversOn:
       - Long Rest
+    takes: Action
   - name: Subclass Feature
     level: 11
     description: You gain a feature from your Ranger subclass at this level. Its features are listed on the subclass.
@@ -165,6 +166,7 @@ properties:
       max: max(1, mod(wis))
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Subclass Feature
     level: 15
     description: You gain a feature from your Ranger subclass at this level. Its features are listed on the subclass.

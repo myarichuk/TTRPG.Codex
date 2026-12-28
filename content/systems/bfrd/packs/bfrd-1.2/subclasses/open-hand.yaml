@@ -17,6 +17,7 @@ properties:
       max: max(0, mod(wis))
       recoversOn:
       - Long Rest
+    takes: Reaction
   - name: Open Hand Technique
     level: 3
     description: >-
@@ -37,6 +38,7 @@ properties:
     spends:
       key: technique-points
       amount: 3
+    takes: Action
   - name: Quivering Palm
     level: 15
     description: >-

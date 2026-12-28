@@ -23,3 +23,5 @@ properties:
   concentration: false
   use:
     save: dex
+    conditions:
+    - name: Prone

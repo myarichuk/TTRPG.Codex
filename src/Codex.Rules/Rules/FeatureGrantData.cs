@@ -70,6 +70,15 @@ public sealed class GrantSpend
     public Dictionary<string, object> Extra { get; } = new();
 }
 
+/// <summary>What a use puts on its targets: <c>imposes: { save, dc, conditions }</c>. <see cref="Conditions"/> are the rows as the data holds them (<see cref="ImposedCondition"/>).</summary>
+public sealed class GrantImposes
+{
+    public string Save { get; set; } = string.Empty;
+    public string Dc { get; set; } = string.Empty;
+    public List<object> Conditions { get; set; } = new();
+    public Dictionary<string, object> Extra { get; } = new();
+}
+
 /// <summary>How the player chooses among a feature's <c>options</c>: <c>choose: { id, count, onChange, changesOn }</c>. <see cref="Id"/> is
 /// required and names the choice within the entry; <see cref="Count"/> is empty for the default of 1; <see cref="OnChange"/> is empty for
 /// <c>keep</c>.</summary>
@@ -116,6 +125,12 @@ public sealed class FeatureGrantData
     /// <summary>What the feature spends from a pool, or null: <c>spends: { key, amount }</c>.</summary>
     public GrantSpend? Spends { get; set; }
 
+    /// <summary>What a use puts on its targets, or null.</summary>
+    public GrantImposes? Imposes { get; set; }
+
+    /// <summary>What a use costs of a turn (<see cref="Codex.Plugin.Abstractions.SheetRules.ActionCosts"/>); empty when it does not say.</summary>
+    public string Takes { get; set; } = string.Empty;
+
     /// <summary>"Choose one of the following": the rows to choose between, and how (<see cref="Choose"/>). Each option may carry its own grants.</summary>
     public List<GrantOption> Options { get; } = new();
 
@@ -124,7 +139,7 @@ public sealed class FeatureGrantData
 
     /// <summary>The property keys of an entry (or a feature row) that carry grants. They are data the engine reads, not fields an entity type
     /// declares: the editor would show them as text boxes.</summary>
-    public static readonly IReadOnlyList<string> GrantKeys = new[] { "modifiers", "adds", "uses", "spends", "options", "choose" };
+    public static readonly IReadOnlyList<string> GrantKeys = new[] { "modifiers", "adds", "uses", "spends", "imposes", "takes", "options", "choose" };
 
     /// <summary>The grants held in <paramref name="feature"/>; empty when it holds none.</summary>
     public static FeatureGrantData Read(IReadOnlyDictionary<string, object>? feature)
@@ -181,6 +196,18 @@ public sealed class FeatureGrantData
             data.Spends = spend;
         }
 
+        if (feature.GetValueOrDefault("imposes") is IDictionary<string, object> imposesMap)
+        {
+            data.Imposes = new GrantImposes
+            {
+                Save = Text(imposesMap, "save"), Dc = Text(imposesMap, "dc"),
+                Conditions = Get(imposesMap, "conditions") switch { string one => new() { one }, IDictionary<string, object> one => new() { one }, IEnumerable<object> many => many.ToList(), _ => new() }
+            };
+            CopyExtra(imposesMap, data.Imposes.Extra, "save", "dc", "conditions");
+        }
+
+        data.Takes = Convert.ToString(feature.GetValueOrDefault("takes"), CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
+
         foreach (var map in Maps(feature.GetValueOrDefault("options")))
         {
             var option = new GrantOption { Name = Text(map, "name"), Description = Text(map, "description"), Grants = Read(new Dictionary<string, object>(map)) };
@@ -216,8 +243,19 @@ public sealed class FeatureGrantData
         Set(feature, "adds", Adds.Count == 0 ? null : Adds.Select(AddMap).Cast<object>().ToList());
         Set(feature, "uses", Uses == null ? null : UsesMap(Uses));
         Set(feature, "spends", Spends == null ? null : SpendsMap(Spends));
+        Set(feature, "imposes", Imposes == null ? null : ImposesMap(Imposes));
+        Set(feature, "takes", Takes.Length == 0 ? null : Takes);
         Set(feature, "options", Options.Count == 0 ? null : Options.Select(o => (object)o.ToFeature()).ToList());
         Set(feature, "choose", Options.Count == 0 || Choose == null ? null : ChooseMap(Choose));
+    }
+
+    private static Dictionary<string, object> ImposesMap(GrantImposes i)
+    {
+        var map = new Dictionary<string, object>(i.Extra);
+        if (i.Save.Length > 0) map["save"] = i.Save;
+        if (i.Dc.Trim().Length > 0) map["dc"] = Value(i.Dc);
+        map["conditions"] = i.Conditions;
+        return map;
     }
 
     private static Dictionary<string, object> ChooseMap(GrantChoose c)
