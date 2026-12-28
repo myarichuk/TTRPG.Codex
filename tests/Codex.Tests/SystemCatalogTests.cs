@@ -120,6 +120,30 @@ public sealed class SystemCatalogTests
         Assert.Equal("https://mirror.example.org/codex/1.4.0/systems.json", catalog.CatalogUri!.ToString());
     }
 
+    [Fact]
+    public async Task AReleasesOwnList_IsReadFromDisk_AndItsArchivesStillComeFromTheRelease()
+    {
+        var archive = new byte[] { 4, 2 };
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(file, SystemCatalogFile.Write(new[] { Entry(archive) }));
+            var server = new FakeServer { Respond = _ => Bytes(archive) };
+            var factory = Substitute.For<IHttpClientFactory>();
+            factory.CreateClient(Arg.Any<string>()).Returns(_ => new HttpClient(server, disposeHandler: false));
+            var catalog = new SystemCatalog(factory, new ConfigurationBuilder().Build(), NullLogger<SystemCatalog>.Instance, "1.4.0", isRelease: true, ownList: file);
+
+            var entry = Assert.Single((await catalog.ListAsync())!.Systems);
+            Assert.Empty(server.Requests);
+            Assert.Equal(archive, (await catalog.DownloadAsync(entry)).Bytes);
+            Assert.Equal(Base + "system-street-1.0.0.zip", Assert.Single(server.Requests).RequestUri!.ToString());
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
     // ---- The list ----
 
     [Fact]

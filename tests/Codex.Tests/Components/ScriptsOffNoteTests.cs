@@ -76,7 +76,10 @@ public sealed class ScriptsOffNoteTests : ComponentTestBase, IDisposable
         var installer = new SystemInstaller(loader, repository, new ConfigurationBuilder().Build(), NullLogger<SystemInstaller>.Instance, Path.Combine(_scratch, "Systems"));
         installer.Prepare();
         var admin = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, "admin"), new Claim(ClaimTypes.Role, UserRoles.ServerAdmin) }, "test"));
+        var updates = new TestUpdates(installer);
         Services.AddSingleton(installer);
+        Services.AddSingleton(updates.Catalog);
+        Services.AddSingleton(updates.Service);
         Services.AddSingleton<AuthenticationStateProvider>(new Signed(admin));
 
         var bytes = new MemoryStream();

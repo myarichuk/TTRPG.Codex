@@ -322,6 +322,8 @@
   <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>Dice at higher character levels</value></data>
   <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>For a cantrip that grows: the level, a colon and the dice, separated by commas.</value></data>
   <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>Write it like 5: 2d10, 11: 3d10.</value></data>
+  <data name="Wizard.Rolls.Kind.defense" xml:space="preserve"><value>Dice, against its Defense</value></data>
+  <data name="Wizard.Rolls.Half" xml:space="preserve"><value>A successful save takes half the damage</value></data>
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>The dice heal instead of harm</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>Add the caster’s ability modifier</value></data>
   <data name="Wizard.DeleteUsed" xml:space="preserve"><value>It disappears from the Library, and its art with it. These sheets use it, and will miss it until you change them: {0}.</value></data>

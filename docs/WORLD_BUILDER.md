@@ -91,10 +91,10 @@ its number of model calls, its tokens and its cost.
 | `get_page(page)` | One page in full, a place's description or a cast member's history, mentions kept as `[[actor:id\|Name]]` |
 | `list_places()` | Every region and its places as a tree, with keys |
 | `read_party(character?)` | The player characters: class and level, best attributes and skills, history, the pages that mention them and their players' waiting ideas. A long history is cut when the whole party is read; one character's comes in full. Never the GM's notes, a journal, or who plays whom |
-| `search_library(query, type)` | `type/id: Name` lines, packs and homebrew; a homebrew line carries its key (`existing:homebrew:<type>/<id>`) and tags |
+| `search_library(query, type)` | `type/id: Name` lines, packs and homebrew; a homebrew line carries its key (`existing:homebrew:<type>/<id>`) and tags. Without a type it looks in every type, rules and conditions too; without words as well it lists the creatures |
 | `get_entry(entry)` | One Library entry in full: where it comes from, its tags, every field as JSON, its rules text |
 | `homebrew_fields(type)` | The fields a homebrew entry of a type fills |
-| `list_parts()` | What an ability can be built from in this system (`SystemParts`): the shared pools with owner, maximum, refills, spenders and the author's `poolNotes`; the slot keys; one Library example of each kind of effect; the tables read by level. Homebrew included |
+| `list_parts()` | What an ability can be built from in this system (`SystemParts`): the shared pools with owner, maximum, refills, spenders and the author's `poolNotes`; the slot keys; one Library example of each kind of effect; the tables read by level. Homebrew included. After them the rules the table runs by itself (`SystemRuleText`, read from system.yaml): zero hit points, death saves, rests, roll outcomes, the penalty for repeated attacks, tracks no ability can spend (Luck, hero points), moments, which events a script handles, and what the sheet counts for each condition |
 | `list_tags()` | The tags the campaign's pages and homebrew use, with counts |
 | `list_issues(scope?, severity?)` | The consistency checker's open issues as JSON, most severe first, at most 50 (section 9) |
 | `list_encounters(place?)` | The prepared encounters, one line each: key (`existing:encounter:<id>`), place, lineup in short, status and, where the system declares a readout, the band; with a place, those at it and under it |

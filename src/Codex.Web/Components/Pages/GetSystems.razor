@@ -1,11 +1,10 @@
 @page "/systems/get"
 @attribute [Authorize]
 @using System.Security.Claims
-@using Codex.Rules
 @using Codex.Rules.Systems
 @inject SystemCatalog Releases
 @inject SystemInstaller Installer
-@inject PluginLoader Loader
+@inject UpdateService Updates
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IJSRuntime JS
@@ -72,7 +71,7 @@
                     <ul class="list-unstyled mb-0">
                         @foreach (var entry in listing.Systems)
                         {
-                            var state = StateOf(entry);
+                            var state = states.GetValueOrDefault(entry.Id);
                             <li class="mb-3" data-testid="@($"catalog-{entry.Id}")">
                                 <article>
                                     <h3 class="h6 mb-1" id="@($"catalog-name-{entry.Id}")">@entry.Name
@@ -95,16 +94,20 @@
                                         <ScriptsOffNote Link="mayReload" Class="small mt-1" TestId="@($"catalog-scripts-off-{entry.Id}")" />
                                     }
                                     <div class="row-actions mt-2">
-                                        @switch (state.Kind)
+                                        @switch (state)
                                         {
                                             case CatalogState.Install:
                                                 <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="() => GetAsync(entry)" Busy="busy && busyId == entry.Id" Disabled="busy || plan != null"
                                                              aria-describedby="@($"catalog-name-{entry.Id}")" data-testid="@($"catalog-install-{entry.Id}")">@L["Page.Systems.Install"]</CodexButton>
                                                 break;
-                                            case CatalogState.Update:
-                                                <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="() => GetAsync(entry)" Busy="busy && busyId == entry.Id" Disabled="busy || plan != null"
-                                                             aria-describedby="@($"catalog-name-{entry.Id}")" data-testid="@($"catalog-update-{entry.Id}")">@L["Page.Systems.Update", entry.Version]</CodexButton>
-                                                <span class="small-muted" data-testid="@($"catalog-state-{entry.Id}")">@L["Page.Systems.InstalledVersion", state.Installed ?? ""]</span>
+                                            case CatalogState.Update or CatalogState.Newer:
+                                                @* The version may not say what differs: nobody has to raise it for a system's files to change. *@
+                                                var installed = InstalledVersion(entry.Id);
+                                                <CodexButton Variant="@(state == CatalogState.Update ? CodexButtonVariant.Plaque : CodexButtonVariant.Etched)" OnClick="() => GetAsync(entry)" Busy="busy && busyId == entry.Id" Disabled="busy || plan != null"
+                                                             aria-describedby="@($"catalog-name-{entry.Id}")" data-testid="@($"catalog-{(state == CatalogState.Update ? "update" : "back")}-{entry.Id}")">
+                                                    @(state == CatalogState.Newer ? L["Page.Systems.GoBack", entry.Version] : installed == entry.Version ? L["Page.Systems.UpdateFiles"] : L["Page.Systems.Update", entry.Version])
+                                                </CodexButton>
+                                                <span class="small-muted" data-testid="@($"catalog-state-{entry.Id}")">@(installed == entry.Version ? L["Page.Systems.InstalledOther"] : L["Page.Systems.InstalledVersion", installed])</span>
                                                 break;
                                             case CatalogState.Installed:
                                                 <span class="pill" data-testid="@($"catalog-state-{entry.Id}")"><LucideIcon IconName="check" Size="12" /> @L["Page.Systems.Installed"]</span>
@@ -139,8 +142,6 @@
 }
 
 @code {
-    private enum CatalogState { Install, Update, Installed, Bundled }
-
     private ClaimsPrincipal? user;
     private bool mayReload;
     private bool loading;
@@ -149,6 +150,7 @@
     private string progress = string.Empty;
     private string? focusId;
     private SystemCatalogListing? listing;
+    private IReadOnlyDictionary<string, CatalogState> states = new Dictionary<string, CatalogState>();
     private SystemInstallPlan? plan;
     private Flash? flash;
 
@@ -188,7 +190,9 @@
         StateHasChanged();
         try
         {
-            listing = await Releases.ListAsync(refresh: refresh);
+            var read = await Releases.ListAsync(refresh: refresh);
+            await CompareAsync(read);
+            listing = read;
         }
         finally
         {
@@ -197,6 +201,12 @@
 
         StateHasChanged();
     }
+
+    // Compares files, so once after each change and not on every render.
+    private async Task CompareAsync(SystemCatalogListing? read) =>
+        states = read == null ? states : await Task.Run(() => read.Systems.DistinctBy(e => e.Id).ToDictionary(e => e.Id, Installer.StateOf));
+
+    private string InstalledVersion(string id) => Installer.InstalledVersion(id) ?? "";
 
     private async Task RetryAsync()
     {
@@ -209,37 +219,6 @@
     {
         focusId = id;
         StateHasChanged();
-    }
-
-    /// <summary>What the entry is to this server: not there, there and older, there, or not the app's to change.</summary>
-    private (CatalogState Kind, string? Installed) StateOf(SystemCatalogEntry entry)
-    {
-        if (Loader.GetDefinition(entry.Id) is not { } loaded) return (CatalogState.Install, null);
-        if (!Installer.IsInstalled(entry.Id)) return (CatalogState.Bundled, loaded.Version);
-        return IsNewer(entry.Version, loaded.Version) ? (CatalogState.Update, loaded.Version) : (CatalogState.Installed, loaded.Version);
-    }
-
-    /// <summary>Whether <paramref name="offered"/> is a later version than <paramref name="installed"/>. Versions that are not
-    /// numbers are told apart only by being different.</summary>
-    internal static bool IsNewer(string offered, string installed)
-    {
-        static bool Parse(string text, out Version version, out string pre)
-        {
-            var core = text.Split('+')[0];
-            var dash = core.IndexOf('-');
-            pre = dash < 0 ? string.Empty : core[(dash + 1)..];
-            return Version.TryParse(dash < 0 ? core : core[..dash], out version!);
-        }
-
-        if (Parse(offered, out var a, out var preA) && Parse(installed, out var b, out var preB))
-        {
-            if (a != b) return a > b;
-            // The same numbers: a final release is later than its pre-releases, never the other way round.
-            if (preA.Length == 0 || preB.Length == 0) return preA.Length == 0 && preB.Length > 0;
-            return string.CompareOrdinal(preA, preB) > 0;
-        }
-
-        return !string.Equals(offered, installed, StringComparison.Ordinal);
     }
 
     /// <summary>The first paragraph or two of a description, as the card shows it.</summary>
@@ -322,8 +301,11 @@
         busy = true;
         try
         {
-            var name = plan.Check.Name ?? plan.Check.Id ?? "";
+            var id = plan.Check.Id ?? "";
+            var name = plan.Check.Name ?? id;
             var result = await Installer.InstallAsync(plan.Token, user);
+            if (result.Succeeded) await Updates.KeepChosenAsync(id);
+            await CompareAsync(listing);
             plan = null;
             progress = string.Empty;
             flash = result.Succeeded ? Flash.Success(L["Page.About.Installed", name]) : Flash.Error(result.Error ?? "");

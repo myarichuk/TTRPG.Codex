@@ -301,7 +301,7 @@ entityTypes:
       - { key: range,        label: Range,        type: Text }
       - { key: area,         label: Area,         type: Text }
       - { key: targets,      label: Targets,      type: Text }
-      - { key: defense,      label: Defense,      type: Text }
+      - { key: defense,      label: Defense,      type: Text, description: "What it is cast against: AC for a spell attack roll, or the save: Fortitude, Reflex or Will. Empty: neither." }
       - { key: duration,     label: Duration,     type: Text }
   - type: armor
     label: Armor

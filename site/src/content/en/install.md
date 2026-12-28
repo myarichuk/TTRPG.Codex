@@ -130,7 +130,11 @@ Moving to a new computer? Install TTRPG.Codex there, copy a backup's folder into
 > [!TIP]
 > Before a big change, also press [[ui:Campaign.Settings.Export]] in the campaign's Settings. It downloads the whole campaign (characters, sessions, lore, notes and homebrew) as one file you can keep anywhere.
 
-To update, install the newer package over the old one. To uninstall, use *Apps & features* on Windows, delete the app from Applications on macOS, or run `sudo apt remove ttrpg-codex` on Linux. Your campaigns stay in the data folder until you delete it.
+When a new version is out, the server administrator sees a notice on the [[ui:Page.Home.Title]] page and in the launcher, with what is new and a download link. To update, finish any running table, press [[ui:Launcher.Quit]] in the launcher, and install the newer package over the old one. Nothing is downloaded or installed by itself.
+
+The server looks for a new version once a day. It asks GitHub which one is the latest, and sends nothing about you, your players or your campaigns. You can turn this off on the [[ui:Admin.Title]] page. If the server has no internet, it stops trying after three days and tells you once: download the new version on another computer and install it as usual.
+
+To uninstall, use *Apps & features* on Windows, delete the app from Applications on macOS, or run `sudo apt remove ttrpg-codex` on Linux. Your campaigns stay in the data folder until you delete it.
 
 ## More game systems {#systems}
 
@@ -140,7 +144,16 @@ The app comes with the SRD game system. Other systems are released beside each v
 2. Press [[ui:Page.Systems.Install]] beside one. It is downloaded and checked, and then shown with what it will add.
 3. Press [[ui:Page.About.InstallConfirm]]. A campaign can use the system from then on.
 
-The list is read from the project's release page, so it needs an internet connection. With no connection, download the system from the [Game systems](/systems/) page on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](/make-a-system/).
+The list comes with the app, but downloading a system needs an internet connection. With no connection, download the system from the [Game systems](/systems/) page on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](/make-a-system/).
+
+### Update a system, or go back to an older one {#system-updates}
+
+A new version of the app can bring newer copies of the systems you installed. When it does, the [[ui:Page.Home.Title]] page says so. Press [[ui:Page.Updates.Review]], then the update button beside the system. You see what changes before anything is replaced, and a table that is running keeps its rules until it ends.
+
+You can also do it with a file: download the system's zip and choose it under [[ui:Page.Systems.FileHeading]]. If you already have that system, the file replaces it, whether it is newer or older. So to go back, download the zip from the page of an [older release](https://github.com/myarichuk/TTRPG.Codex/releases) and install it the same way. The app warns you that it is an older version, and does not nag you to update it again until there is something newer.
+
+> [!WARNING]
+> If you edited the files of an installed system yourself, an update replaces your changes. Keep a copy of them first.
 
 ## Run it from source {#source}
 

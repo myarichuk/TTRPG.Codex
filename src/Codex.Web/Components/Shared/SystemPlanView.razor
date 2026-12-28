@@ -2,6 +2,7 @@
 @using Codex.Rules
 @using Codex.Rules.Systems
 @inject SystemInstaller Installer
+@inject SystemCatalog Releases
 
 @* A checked system archive and what installing it would do (what it is, what it replaces, what is wrong, what is only a warning),
    with the buttons to install or drop it. Shared by the About page's upload and the "Get more game systems" page, which both end
@@ -22,20 +23,36 @@
         @if (Plan.Replaces != null)
         {
             <p class="mb-1 mt-2" data-testid="install-replaces">@L["Page.About.InstallReplaces", Plan.Replaces, Plan.CampaignsUsing]</p>
+            @if (Plan.IsOlder)
+            {
+                <p class="mb-1" data-testid="install-older"><LucideIcon IconName="alert-triangle" Size="14" /> @L["Page.Systems.PlanOlder"]</p>
+            }
+            @if (Plan.IsSameVersion)
+            {
+                <p class="mb-1" data-testid="install-same-version">@L["Page.Systems.PlanSameVersion"]</p>
+            }
             @if (Plan.Changes.Count > 0)
             {
-                <ul class="mb-2">
-                    @foreach (var change in Plan.Changes)
-                    {
-                        <li>@Describe(change)</li>
-                    }
-                </ul>
+                @* An update of a whole system can touch hundreds of files: the names are there for who wants them. *@
+                <details class="mb-2" open="@(Plan.Changes.Count <= 8)" data-testid="install-changes">
+                    <summary>@L["Page.Systems.PlanChanges", Plan.Changes.Count]</summary>
+                    <ul class="mb-0 mt-1 plan-changes">
+                        @foreach (var change in Plan.Changes)
+                        {
+                            <li>@Describe(change)</li>
+                        }
+                    </ul>
+                </details>
             }
             else
             {
                 <p class="small-muted mb-2">@L["Page.About.InstallSame"]</p>
             }
         }
+    }
+    @if (madeForThis is { } ours)
+    {
+        <p class="small-muted mb-2" data-testid="install-made-for">@(ours ? L["Page.Systems.PlanOurs", Releases.AppVersion] : L["Page.Systems.PlanNotOurs", Releases.AppVersion])</p>
     }
     @if (Plan.Conflict != null || Plan.Check.Errors.Count > 0)
     {
@@ -94,6 +111,17 @@
 
     [Parameter] public EventCallback OnConfirm { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
+
+    // Whether it is the copy released with this version of the app; null when nobody can tell (no list, or a system that is not on it).
+    private bool? madeForThis;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !Plan.CanInstall || !Releases.Enabled || Releases.FromLatest) return;
+        if ((await Releases.ListAsync())?.Systems.FirstOrDefault(e => e.Id == Plan.Check.Id)?.ContentHash is not { } released) return;
+        madeForThis = released == Plan.ContentHash;
+        StateHasChanged();
+    }
 
     private string Describe(SystemChange change) => change.Kind switch
     {

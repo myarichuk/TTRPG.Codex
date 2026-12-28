@@ -153,4 +153,7 @@
   <data name="Admin.Setup.Restore.NoAdmin" xml:space="preserve"><value>В этой копии нет администратора сервера, который смог бы потом войти. Создайте учётную запись администратора выше, а затем восстановите копию со страницы «О проекте и лицензии».</value></data>
   <data name="Admin.Setup.Restore.Partly" xml:space="preserve"><value>Часть копии восстановить не удалось: {0}. Остальное вернулось: войдите как раньше и попробуйте ещё раз со страницы «О проекте и лицензии».</value></data>
   <data name="Admin.Log.Restored" xml:space="preserve"><value>{0}: восстановление из резервной копии {1}</value></data>
+  <data name="Admin.Settings.Updates" xml:space="preserve"><value>Новые версии приложения</value></data>
+  <data name="Admin.Settings.Updates.Switch" xml:space="preserve"><value>Раз в день проверять, есть ли новая версия</value></data>
+  <data name="Admin.Settings.Updates.Hint" xml:space="preserve"><value>Сервер спрашивает у GitHub, какая версия последняя, и показывает уведомление здесь, на странице кампаний и в программе запуска. Он ничего не сообщает о вашем сервере, игроках и кампаниях и никогда ничего не скачивает и не устанавливает сам. После трёх дней без ответа он перестаёт спрашивать.</value></data>
 </root>

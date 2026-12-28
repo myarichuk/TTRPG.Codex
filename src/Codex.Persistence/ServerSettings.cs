@@ -47,6 +47,35 @@ public enum ServerAiRule
     Everyone
 }
 
+/// <summary>What the server knows about newer releases, kept so a restart neither asks again nor shows a closed notice again.</summary>
+public class UpdateState
+{
+    /// <summary>When the server last asked, whether or not it got an answer.</summary>
+    public DateTime? AskedAt { get; set; }
+
+    /// <summary>How many times in a row it got no answer.</summary>
+    public int Failures { get; set; }
+
+    /// <summary>The newest release it heard of (<c>2.9.0</c>).</summary>
+    public string? Latest { get; set; }
+
+    /// <summary>The release whose notice was closed; a later one is mentioned again.</summary>
+    public string? ClosedVersion { get; set; }
+
+    /// <summary>The notice that the server could not ask was closed.</summary>
+    public bool FailureClosed { get; set; }
+
+    /// <summary>By system id, the copy (its content hash) that is not to be offered on the campaigns page: the notice was closed, or somebody
+    /// installed another copy on purpose. A later copy is offered again.</summary>
+    public Dictionary<string, string> ClosedSystems { get; set; } = new();
+
+    public UpdateState Copy() => new()
+    {
+        AskedAt = AskedAt, Failures = Failures, Latest = Latest, ClosedVersion = ClosedVersion, FailureClosed = FailureClosed,
+        ClosedSystems = new Dictionary<string, string>(ClosedSystems)
+    };
+}
+
 /// <summary>The server's own settings, chosen in the first-time setup and changed on the admin page. One document.</summary>
 public class ServerSettingsDocument
 {
@@ -86,6 +115,13 @@ public class ServerSettingsDocument
     /// (on by default); a value here wins over it.</summary>
     public bool? SystemScripts { get; set; }
 
+    /// <summary>Whether the server asks once a day if there is a newer release of the app. Null, as on every server until the admin chooses, follows
+    /// <c>Codex:Updates:Check</c> (on in a released build).</summary>
+    public bool? CheckForUpdates { get; set; }
+
+    /// <summary>What the last of those checks found, and which updates the server was told to stop mentioning.</summary>
+    public UpdateState Updates { get; set; } = new();
+
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     public ServerSettingsDocument Copy() => new()
@@ -99,6 +135,8 @@ public class ServerSettingsDocument
         ServerAi = ServerAi,
         StorageLimitMb = StorageLimitMb,
         SystemScripts = SystemScripts,
+        CheckForUpdates = CheckForUpdates,
+        Updates = Updates.Copy(),
         UpdatedAt = UpdatedAt
     };
 

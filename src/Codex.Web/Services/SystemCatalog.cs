@@ -28,7 +28,8 @@ public sealed record SystemDownload(byte[]? Bytes, SystemDownloadFailure Failure
 /// The list of game systems released for this version of the app (<c>systems.json</c> of its release) and their archives.
 /// <list type="bullet">
 /// <item><b>Where from.</b> <c>Codex:Systems:CatalogUrl</c>, by default the release of this app's own version on GitHub (a build
-/// with no release version reads the latest release instead). An empty setting turns the list off.</item>
+/// with no release version reads the latest release instead). An empty setting turns the list off. A packaged release carries its
+/// own list beside the program, and reads that one: so a server with no internet still learns which of its systems are older.</item>
 /// <item><b>Only beside the list.</b> An archive is fetched only as <c>&lt;the list's folder&gt;/&lt;file&gt;</c>, and the file name
 /// must be <c>system-&lt;id&gt;-&lt;version&gt;.zip</c>: the list cannot point anywhere else. Redirects go only to https
 /// github.com, *.githubusercontent.com and the host of a configured list.</item>
@@ -57,12 +58,15 @@ public sealed partial class SystemCatalog
     private readonly IHttpClientFactory _http;
     private readonly ILogger<SystemCatalog> _logger;
     private readonly TimeProvider _clock;
+    private readonly string? _ownList;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private SystemCatalogListing? _cached;
     private DateTimeOffset _cachedUntil;
 
     /// <param name="isRelease">Whether this build is a release (<see cref="IsReleaseBuild"/>): only then is its own version a release tag.</param>
-    public SystemCatalog(IHttpClientFactory http, IConfiguration configuration, ILogger<SystemCatalog> logger, string appVersion, bool isRelease, TimeProvider? clock = null)
+    /// <param name="ownList">The list packaged with a release (<c>systems.json</c> beside the program), read instead of the same one on GitHub.</param>
+    public SystemCatalog(IHttpClientFactory http, IConfiguration configuration, ILogger<SystemCatalog> logger, string appVersion, bool isRelease, TimeProvider? clock = null,
+        string? ownList = null)
     {
         _http = http;
         _logger = logger;
@@ -75,6 +79,7 @@ public sealed partial class SystemCatalog
         {
             FromLatest = !isRelease;
             configured = FromLatest ? LatestUrl : DefaultUrl.Replace("{version}", AppVersion, StringComparison.Ordinal);
+            if (isRelease && File.Exists(ownList)) _ownList = ownList;
         }
         else
         {
@@ -145,30 +150,33 @@ public sealed partial class SystemCatalog
     {
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(CatalogTimeout);
-            using var response = await SendAsync(CatalogUri!, timeout.Token);
-            if (response == null) return null;
-
-            using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
-            var read = await ReadAtMostAsync(stream, MaxCatalogBytes, timeout.Token);
-            if (read == null) return null;
-
-            if (SystemCatalogFile.TryRead(System.Text.Encoding.UTF8.GetString(read)) is not { } file)
+            if ((_ownList != null ? await File.ReadAllTextAsync(_ownList, ct) : await FetchTextAsync(ct)) is not { } text) return null;
+            if (SystemCatalogFile.TryRead(text) is not { } file)
             {
-                _logger.LogWarning("The systems list at {Url} is not one this version reads.", CatalogUri);
+                _logger.LogWarning("The systems list at {Url} is not one this version reads.", _ownList ?? CatalogUri!.ToString());
                 return null;
             }
 
             var usable = file.Systems.Where(IsUsable).ToList();
             return new SystemCatalogListing(usable, FromLatest);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or IOException or InvalidOperationException or UriFormatException or ArgumentException or FormatException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or IOException or UnauthorizedAccessException or InvalidOperationException or UriFormatException or ArgumentException or FormatException)
         {
             if (ct.IsCancellationRequested) throw;
             _logger.LogInformation("The systems list could not be read from {Url}: {Reason}", CatalogUri, ex.Message);
             return null;
         }
+    }
+
+    private async Task<string?> FetchTextAsync(CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(CatalogTimeout);
+        using var response = await SendAsync(CatalogUri!, timeout.Token);
+        if (response == null) return null;
+
+        using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+        return await ReadAtMostAsync(stream, MaxCatalogBytes, timeout.Token) is { } read ? System.Text.Encoding.UTF8.GetString(read) : null;
     }
 
     private bool IsUsable(SystemCatalogEntry entry)

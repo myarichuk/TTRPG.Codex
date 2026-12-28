@@ -153,4 +153,7 @@
   <data name="Launcher.Reset.Copied" xml:space="preserve"><value>Ссылка скопирована. Отправьте её лично: любой, кто её откроет, сможет задать пароль.</value></data>
   <data name="Launcher.Reset.NoAccounts" xml:space="preserve"><value>Нет учётных записей со входом по паролю.</value></data>
   <data name="Launcher.Reset.NoAnswer" xml:space="preserve"><value>Не получилось. Закройте это окно и попробуйте снова; подробности в логе.</value></data>
+  <data name="Launcher.Update.New" xml:space="preserve"><value>Вышла версия TTRPG.Codex {0}.</value></data>
+  <data name="Launcher.Update.Notes" xml:space="preserve"><value>Что нового</value></data>
+  <data name="Launcher.Update.Download" xml:space="preserve"><value>Скачать</value></data>
 </root>

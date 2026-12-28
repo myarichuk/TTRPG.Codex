@@ -11,7 +11,7 @@
         <select id="@(id)-kind" class="field-select" value="@Kind" @onchange="SetKindAsync" data-testid="roll-kind">
             @foreach (var kind in Kinds)
             {
-                <option value="@kind">@L[$"Wizard.Rolls.Kind.{kind}"]</option>
+                <option value="@kind">@L[$"Wizard.Rolls.Kind.{(kind == Dice && ReadsDefense ? "defense" : kind)}"]</option>
             }
         </select>
     </div>
@@ -79,6 +79,15 @@
                         <option value="@ability.Key">@ability.SaveLabel</option>
                     }
                 </select>
+            </div>
+        }
+        @if (Kind == Save || (Kind == Dice && ReadsDefense))
+        {
+            <div class="field-wide">
+                <div class="field-check">
+                    <input id="@(id)-half" type="checkbox" class="field-box" checked="@(Text("onSave") == SaveDamage.Half)" @onchange="@(e => SetAsync("onSave", e.Value is true ? SaveDamage.Half : null))" data-testid="roll-half" />
+                    <label for="@(id)-half">@L["Wizard.Rolls.Half"]</label>
+                </div>
             </div>
         }
         @if (AsksAbilities)
@@ -151,6 +160,8 @@
     private Dictionary<string, object>? Map => EntryRolls.MapOf(Values, Property);
     private bool Weapons => Sources.Any(s => s.Inventory != null);
     private bool Spends => Sources.Any(s => s.Spends.Count > 0 && s.LevelProperty != null);
+    // The entry's own defense says whether it is an attack or a save (a spell against "Reflex"), so an attack is not offered here.
+    private bool ReadsDefense => Sources.Any(s => s.Defense != null);
     private bool AsksAbilities => Kind is Melee or Ranged && Sources.Any(s => new[] { s.AttackBonus, s.DamageBonus }.Any(f => f?.Contains("abilityMod", StringComparison.Ordinal) == true));
     // The entry type's own list first: a weapon may allow fewer types than the table knows.
     private IReadOnlyList<string> DamageTypes => Type.Fields.FirstOrDefault(f => f.Key == EntryRolls.DamageType)?.Options is { Count: > 0 } own ? own : System.Vitals?.Damage?.Types ?? new List<string>();
@@ -161,13 +172,13 @@
         get
         {
             yield return Nothing;
-            if (Sources.Any(s => s.AttackBonus != null))
+            if (Sources.Any(s => s.AttackBonus != null && s.Defense == null))
             {
                 yield return Melee;
                 yield return Ranged;
             }
 
-            if (Sources.Any(s => s.SaveDc != null)) yield return Save;
+            if (Sources.Any(s => s.SaveDc != null && s.Defense == null) || Kind == Save) yield return Save;
             if (!Weapons) yield return Dice;
         }
     }
@@ -207,6 +218,7 @@
         var map = EntryRolls.MapOf(Values, Property, create: true)!;
         map.Remove("attack");
         map.Remove(Save);
+        if (kind != Save && !(kind == Dice && ReadsDefense)) map.Remove("onSave");
         if (kind is Melee or Ranged) map["attack"] = kind;
         if (kind == Save) map[Save] = Saves.FirstOrDefault()?.Key ?? string.Empty;
         // What the entry's own damage line already says is not asked again.

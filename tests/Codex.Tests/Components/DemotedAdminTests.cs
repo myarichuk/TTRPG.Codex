@@ -58,7 +58,11 @@ public sealed class DemotedAdminTests : ComponentTestBase, IClassFixture<RavenDb
         Services.AddSingleton<AuthenticationStateProvider>(new Signed(UserPrincipal.For(actor)));
         Services.AddSingleton(new AccountDeletion(db, campaigns, vault, users));
         Services.AddSingleton(new StorageQuota(db, settings));
-        Services.AddSingleton(installer ?? Installer(campaigns));
+        installer ??= Installer(campaigns);
+        var updates = new TestUpdates(installer, settings);
+        Services.AddSingleton(installer);
+        Services.AddSingleton(updates.Catalog);
+        Services.AddSingleton(updates.Service);
         return settings;
     }
 

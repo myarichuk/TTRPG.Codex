@@ -101,7 +101,7 @@ jobs:
           echo "Releasing $version" >> "$GITHUB_STEP_SUMMARY"
 
   package:
-    needs: version
+    needs: [version, systems] # the app carries the list of the systems released with it
     if: needs.version.outputs.version != ''
     strategy:
       fail-fast: false
@@ -116,6 +116,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
+      SYSTEMS_LIST: ${{ github.workspace }}/released-systems/systems.json
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
       - name: Checkout repository
@@ -126,6 +127,12 @@ jobs:
         with:
           dotnet-version: '10.0.x'
           dotnet-quality: 'preview'
+
+      - name: Download the list of released systems
+        uses: actions/download-artifact@v8
+        with:
+          name: packages-systems
+          path: released-systems
 
       - name: Package (Linux / macOS)
         if: runner.os != 'Windows'

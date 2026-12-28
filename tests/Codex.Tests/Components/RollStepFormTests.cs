@@ -61,6 +61,26 @@ public class RollStepFormTests : ComponentTestBase
         Assert.Empty(cut.FindAll(Id("roll-per-slot")));
     }
 
+    // A spell whose own Defense field names the save is asked for its dice, and whether a passed save takes half.
+    [Fact]
+    public void ASpellOfASystemWithDefenses_AsksForDice_AndHalfOnASave()
+    {
+        var degrees = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "four-degrees", "system.yaml"));
+        var values = new Dictionary<string, object> { ["defense"] = "Reflex" };
+        var cut = Render<RollStepForm>(p => p.Add(x => x.System, degrees).Add(x => x.Sources, ActionUseGuide.SourcesFor(degrees, "spell")).Add(x => x.Type, degrees.FindType("spell")!)
+            .Add(x => x.Values, values).Add(x => x.Tags, new List<string>()));
+
+        Assert.Equal(new[] { "none", "dice" }, cut.FindAll(Id("roll-kind") + " option").Select(o => o.GetAttribute("value")));
+        cut.Find(Id("roll-kind")).Change("dice");
+        cut.Find(Id("roll-dice")).Change("6d6");
+        cut.Find(Id("roll-half")).Change(true);
+
+        var use = (Dictionary<string, object>)values["use"];
+        Assert.Equal(("6d6", "half"), (use["damage"], use["onSave"]));
+        cut.Find(Id("roll-half")).Change(false);
+        Assert.False(((Dictionary<string, object>)values["use"]).ContainsKey("onSave"));
+    }
+
     [Fact]
     public void ASpellWrittenHere_AsksForItsSave_AndGrowsWithTheSlot()
     {

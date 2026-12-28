@@ -153,4 +153,7 @@
   <data name="Launcher.Reset.Copied" xml:space="preserve"><value>הקישור הועתק. שלחו אותו באופן פרטי: כל מי שפותח אותו יכול לקבוע את הסיסמה.</value></data>
   <data name="Launcher.Reset.NoAccounts" xml:space="preserve"><value>אין חשבון שנכנס עם סיסמה.</value></data>
   <data name="Launcher.Reset.NoAnswer" xml:space="preserve"><value>זה לא הצליח. סגרו את החלון הזה ונסו שוב; פרטים בלוג.</value></data>
+  <data name="Launcher.Update.New" xml:space="preserve"><value>יצאה גרסה {0} של TTRPG.Codex.</value></data>
+  <data name="Launcher.Update.Notes" xml:space="preserve"><value>מה חדש</value></data>
+  <data name="Launcher.Update.Download" xml:space="preserve"><value>להורדה</value></data>
 </root>

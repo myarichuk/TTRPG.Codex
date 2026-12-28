@@ -153,4 +153,7 @@
   <data name="Admin.Setup.Restore.NoAdmin" xml:space="preserve"><value>This backup has no server admin who could sign in afterwards. Create the admin's account above, then restore from the About page.</value></data>
   <data name="Admin.Setup.Restore.Partly" xml:space="preserve"><value>Some of the backup could not be restored: {0}. The rest is back: sign in as before, and try again from the About page.</value></data>
   <data name="Admin.Log.Restored" xml:space="preserve"><value>{0} restored from the backup {1}</value></data>
+  <data name="Admin.Settings.Updates" xml:space="preserve"><value>New versions of the app</value></data>
+  <data name="Admin.Settings.Updates.Switch" xml:space="preserve"><value>Check once a day for a new version</value></data>
+  <data name="Admin.Settings.Updates.Hint" xml:space="preserve"><value>The server asks GitHub which version is the latest, and shows a notice here, on the campaigns page and in the launcher. It sends nothing about your server, players or campaigns, and never downloads or installs anything by itself. After three days without an answer it stops asking.</value></data>
 </root>

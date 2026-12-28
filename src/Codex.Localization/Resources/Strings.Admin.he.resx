@@ -153,4 +153,7 @@
   <data name="Admin.Setup.Restore.NoAdmin" xml:space="preserve"><value>בגיבוי הזה אין מנהל שרת שיוכל להיכנס אחר כך. צרו את חשבון המנהל למעלה, ואז שחזרו מדף ״אודות ורישיונות״.</value></data>
   <data name="Admin.Setup.Restore.Partly" xml:space="preserve"><value>חלק מהגיבוי לא שוחזר: {0}. כל השאר חזר: היכנסו כמו קודם, ונסו שוב מדף ״אודות ורישיונות״.</value></data>
   <data name="Admin.Log.Restored" xml:space="preserve"><value>{0}: שחזור מהגיבוי {1}</value></data>
+  <data name="Admin.Settings.Updates" xml:space="preserve"><value>גרסאות חדשות של האפליקציה</value></data>
+  <data name="Admin.Settings.Updates.Switch" xml:space="preserve"><value>לבדוק פעם ביום אם יש גרסה חדשה</value></data>
+  <data name="Admin.Settings.Updates.Hint" xml:space="preserve"><value>השרת שואל את GitHub מהי הגרסה האחרונה, ומציג הודעה כאן, בדף הקמפיינים ובמשגר. הוא לא שולח דבר על השרת, על השחקנים או על הקמפיינים שלכם, ואף פעם לא מוריד או מתקין משהו בעצמו. אחרי שלושה ימים בלי תשובה הוא מפסיק לשאול.</value></data>
 </root>

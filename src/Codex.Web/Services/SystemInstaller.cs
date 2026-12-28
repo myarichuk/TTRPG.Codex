@@ -11,7 +11,8 @@ namespace Codex.Web.Services;
 /// <summary>A checked upload waiting for the person who sent it to install it: what it is, what it replaces, who uses that.</summary>
 /// <param name="Token">What <see cref="SystemInstaller.InstallAsync"/> takes to install it.</param>
 /// <param name="Replaces">The installed version it would replace, or null for a system not installed yet.</param>
-/// <param name="Changes">What differs from the installed one (version, files).</param>
+/// <param name="Changes">What differs from the installed one: the version, and each file, content packs too.</param>
+/// <param name="ContentHash">What the upload's files are (<see cref="SystemArchive.ContentHash"/>).</param>
 /// <param name="CampaignsUsing">How many campaigns, anyone's, play under the system it replaces.</param>
 /// <param name="Conflict">Why it cannot replace what is installed (a system shipped with the app or copied onto the server by
 /// hand), or null.</param>
@@ -21,9 +22,35 @@ public sealed record SystemInstallPlan(
     string? Replaces,
     IReadOnlyList<SystemChange> Changes,
     int CampaignsUsing,
-    string? Conflict)
+    string? Conflict,
+    string? ContentHash = null)
 {
     public bool CanInstall => Check.CanInstall && Conflict == null;
+
+    /// <summary>Whether it would put back an older version than the installed one. Allowed: the page only says so.</summary>
+    public bool IsOlder => Replaces != null && Check.Version != null && Replaces != Check.Version && Versions.IsNewer(Replaces, Check.Version);
+
+    /// <summary>Whether it is another copy under the installed one's version number, so the number does not say which is newer.</summary>
+    public bool IsSameVersion => Replaces != null && Replaces == Check.Version && Changes.Count > 0;
+}
+
+/// <summary>What a system a release lists is to this server.</summary>
+public enum CatalogState
+{
+    /// <summary>The server does not have it.</summary>
+    Install,
+
+    /// <summary>The server has another copy, which is not newer.</summary>
+    Update,
+
+    /// <summary>The server has this very copy (or, for a list with no content hash, this version).</summary>
+    Installed,
+
+    /// <summary>The server has a later version than the list's.</summary>
+    Newer,
+
+    /// <summary>The server has it outside the app's systems folder, so it is not the app's to change.</summary>
+    Bundled
 }
 
 /// <summary>What an install, a removal or a reload did, for the page to say.</summary>
@@ -62,6 +89,7 @@ public sealed class SystemInstaller
     private readonly IConfiguration _configuration;
     private readonly ILogger<SystemInstaller> _logger;
     private readonly IUserRepository? _users;
+    private readonly ConcurrentDictionary<string, string> _contentHashes = new(StringComparer.Ordinal); // of the installed systems, until the next reload
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ConcurrentDictionary<string, (SystemInstallPlan Plan, string UserId, DateTime Expires)> _plans = new(StringComparer.Ordinal);
 
@@ -114,6 +142,47 @@ public sealed class SystemInstaller
     /// <summary>Whether the loaded system came from <see cref="Root"/>, so the app may replace or remove it.</summary>
     public bool IsInstalled(string systemId) => _loader.GetSource(systemId) is { } source && IsUnderRoot(source);
 
+    /// <summary>What <paramref name="entry"/> of a release's list is to this server. Told by the files, not only by the version, which stays
+    /// the same when nobody raises it; a copy with a later version than the list's is never called old.</summary>
+    public CatalogState StateOf(SystemCatalogEntry entry)
+    {
+        if (_loader.GetDefinition(entry.Id) is not { } loaded) return CatalogState.Install;
+        if (!IsInstalled(entry.Id)) return CatalogState.Bundled;
+        if (entry.ContentHash != null && InstalledContentHash(entry.Id) == entry.ContentHash) return CatalogState.Installed;
+        if (entry.Version == loaded.Version) return entry.ContentHash != null ? CatalogState.Update : CatalogState.Installed;
+        return Versions.IsNewer(entry.Version, loaded.Version) ? CatalogState.Update : CatalogState.Newer;
+    }
+
+    public string? InstalledVersion(string systemId) => _loader.GetDefinition(systemId)?.Version;
+
+    // Kept: a system may have well over a thousand files, and the campaigns page asks each time it opens.
+    private string? InstalledContentHash(string systemId)
+    {
+        if (_contentHashes.TryGetValue(systemId, out var kept)) return kept;
+        if (InstalledFiles(systemId) is not { } files) return null;
+        return _contentHashes[systemId] = SystemArchive.ContentHash(files);
+    }
+
+    private Task<SystemsReload> LoadAgainAsync()
+    {
+        _contentHashes.Clear();
+        return _loader.ReloadAsync();
+    }
+
+    private SystemFingerprint? InstalledFiles(string systemId)
+    {
+        try
+        {
+            return _loader.GetSource(systemId) is { } source && _loader.GetDefinition(systemId) is { } loaded && Path.GetDirectoryName(source) is { } folder
+                ? SystemArchive.AllFiles(folder, loaded.Version)
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null; // being replaced or not readable: nothing to compare with
+        }
+    }
+
     /// <summary>Unpacks and checks an upload, for the page to show before anything is installed.</summary>
     public async Task<SystemInstallPlan?> CheckAsync(Stream zip, ClaimsPrincipal user)
     {
@@ -135,11 +204,12 @@ public sealed class SystemInstaller
             }
 
             replaces = _loader.GetFingerprint(id)?.Version;
-            if (_loader.GetFingerprint(id) is { } installed && check.Fingerprint != null) changes = check.Fingerprint.ChangesSince(installed);
+            if (InstalledFiles(id) is { } installed && check.Version != null) changes = SystemArchive.AllFiles(check.Folder, check.Version).ChangesSince(installed);
             using_ = await CampaignsUsingAsync(id);
         }
 
-        var plan = new SystemInstallPlan(token, check, replaces, changes, using_, conflict);
+        var plan = new SystemInstallPlan(token, check, replaces, changes, using_, conflict,
+            check.CanInstall ? SystemArchive.ContentHash(SystemArchive.AllFiles(check.Folder, check.Version ?? "")) : null);
         _plans[token] = (plan, userId, DateTime.UtcNow + PlanLifetime);
         return plan;
     }
@@ -175,13 +245,13 @@ public sealed class SystemInstaller
             }
 
             Directory.Move(plan.Check.Folder, target);
-            var reload = await _loader.ReloadAsync();
+            var reload = await LoadAgainAsync();
             if (reload.Error != null || !_loader.LoadedSystemIds.Contains(id))
             {
                 // Put back what was there: the server stays as it was.
                 TryDelete(target);
                 if (trash != null) Directory.Move(trash, target);
-                await _loader.ReloadAsync();
+                await LoadAgainAsync();
                 var why = reload.Error ?? string.Join(" ", _loader.FailedSystems.Where(f => f.Id == id).SelectMany(f => f.Errors).DefaultIfEmpty("it did not load."));
                 return SystemInstallResult.Fail($"The system was not installed: {why}");
             }
@@ -219,11 +289,11 @@ public sealed class SystemInstaller
             var trash = Path.Combine(Root, TrashFolder, $"{Path.GetFileName(folder)}-{DateTime.UtcNow:yyyyMMddHHmmssfff}");
             Directory.CreateDirectory(Path.GetDirectoryName(trash)!);
             Directory.Move(folder, trash);
-            var reload = await _loader.ReloadAsync();
+            var reload = await LoadAgainAsync();
             if (reload.Error != null)
             {
                 Directory.Move(trash, folder);
-                await _loader.ReloadAsync();
+                await LoadAgainAsync();
                 return SystemInstallResult.Fail($"The system was not removed: {reload.Error}");
             }
 
@@ -244,7 +314,7 @@ public sealed class SystemInstaller
         await _gate.WaitAsync();
         try
         {
-            var reload = await _loader.ReloadAsync();
+            var reload = await LoadAgainAsync();
             return reload.Error == null ? new SystemInstallResult(true, null, reload) : SystemInstallResult.Fail(reload.Error);
         }
         finally
@@ -275,7 +345,7 @@ public sealed class SystemInstaller
         {
             if (_loader.ScriptsAllowed == on) return new SystemInstallResult(true, null);
             _loader.ScriptsAllowed = on;
-            var reload = await _loader.ReloadAsync();
+            var reload = await LoadAgainAsync();
             return reload.Error == null ? new SystemInstallResult(true, null, reload) : SystemInstallResult.Fail(reload.Error);
         }
         finally
@@ -292,7 +362,7 @@ public sealed class SystemInstaller
         await _gate.WaitAsync();
         try
         {
-            return await _loader.ReloadAsync();
+            return await LoadAgainAsync();
         }
         finally
         {

@@ -349,7 +349,9 @@ public sealed partial class WorldBuilderService
     {
         DmOnly(access);
         var system = await SystemOfAsync(campaign);
-        var searched = string.IsNullOrWhiteSpace(type) ? CreatureTypes(system) : new List<string> { type.Trim() };
+        // With no type, words are looked for in everything (a name before a mention, so a creature asked for by name is still first); no words list the creatures.
+        var searched = !string.IsNullOrWhiteSpace(type) ? new List<string?> { type.Trim() }
+            : string.IsNullOrWhiteSpace(query) ? CreatureTypes(system).ToList<string?>() : new List<string?> { null };
         var lines = new List<string>();
         foreach (var t in searched)
         {
@@ -459,8 +461,9 @@ public sealed partial class WorldBuilderService
     {
         DmOnly(access);
         var system = (await SystemOfAsync(campaign))?.Canonical;
-        return (system == null ? null : SystemParts.Describe(system, await FeatureEntriesAsync(campaign, access, system)))
-               ?? "This system reads no effects from homebrew entries: write what an ability does as text.";
+        var parts = (system == null ? null : SystemParts.Describe(system, await FeatureEntriesAsync(campaign, access, system)))
+                    ?? "This system reads no effects from homebrew entries: write what an ability does as text.";
+        return system != null && SystemRuleText.Describe(system) is { } rules ? $"{parts}\n\n{rules}" : parts;
     }
 
     private async Task<List<ContentEntry>> FeatureEntriesAsync(CampaignDocument campaign, CampaignAccess access, SystemDefinition system)

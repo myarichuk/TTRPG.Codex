@@ -16,8 +16,7 @@ public static class ActionUseGuide
     public static IReadOnlyList<ActionSource> SourcesFor(SystemDefinition system, string entityType)
     {
         if (system.SheetRules is not { Actions.Count: > 0 } rules) return Array.Empty<ActionSource>();
-        // A source with a defense reads what it rolls from the entry's own text (a spell's defense), so entries carry no roll map for it and there is nothing to guide.
-        return rules.Actions.Where(source => source.Defense == null).Where(source =>
+        return rules.Actions.Where(source =>
                 source.Lists.Any(key => string.Equals(rules.Lists.FirstOrDefault(l => l.Key == key)?.TargetEntityType, entityType, StringComparison.OrdinalIgnoreCase))
                 || (source.Inventory != null && rules.Inventory?.Types.Contains(entityType, StringComparer.OrdinalIgnoreCase) == true))
             .ToList();
@@ -32,8 +31,10 @@ public static class ActionUseGuide
         var property = sources[0].Property;
         var attributes = system.Attributes.Select(a => string.IsNullOrWhiteSpace(a.Label) || a.Label == a.Key ? a.Key : $"{a.Key} ({a.Label})").ToList();
         var damageTypes = system.Vitals?.Damage?.Types ?? new List<string>();
-        var attacks = sources.Any(s => s.AttackBonus != null);
-        var saves = sources.Any(s => s.SaveDc != null);
+        // A source with a defense reads the attack or the save from the entry's own words (a spell's defense), not from the map.
+        var attacks = sources.Any(s => s.AttackBonus != null && s.Defense == null);
+        var saves = sources.Any(s => s.SaveDc != null && s.Defense == null);
+        var defense = sources.Select(s => s.Defense).FirstOrDefault(d => d != null);
         var abilities = sources.Any(s => new[] { s.AttackBonus, s.DamageBonus, s.AbilityBonus }.Any(f => f != null && f.Contains("abilityMod", StringComparison.Ordinal)));
         var addAbility = sources.Any(s => s.AbilityBonus != null);
         var spends = sources.Any(s => s.Spends.Count > 0 && s.LevelProperty != null);
@@ -46,15 +47,23 @@ public static class ActionUseGuide
         if (attacks) sb.AppendLine("- \"attack\": \"melee\" or \"ranged\" when it starts with an attack roll.");
         if (abilities && attributes.Count > 0) sb.AppendLine($"- \"abilities\": [attribute keys] the attack or the damage may use; the best one counts. Attributes: {string.Join(", ", attributes)}.");
         if (saves && attributes.Count > 0) sb.AppendLine($"- \"save\": the attribute of the saving throw it asks for. Attributes: {string.Join(", ", attributes)}.");
+        if (saves || defense?.Saves.Count > 0) sb.AppendLine("- \"onSave\": what a passed save does to the damage: \"half\" or \"none\". Always say it with a save that deals damage; without it a passed save takes all of it.");
         sb.AppendLine("- \"damage\": its dice, \"8d6\" or \"1d4+1\" (a plain number for a fixed amount)." +
                       (damageTypes.Count > 0 ? $" \"damageType\": {string.Join(", ", damageTypes)}." : " \"damageType\": its kind.") +
                       " \"heals\": true when the dice heal instead.");
         if (addAbility) sb.AppendLine("- \"addAbility\": true when the dice add the casting ability's modifier.");
         if (sources.Any(s => s.Inventory != null)) sb.AppendLine("- \"bonus\": 1 for an item that adds that number to both its attack rolls and its damage (a +1 sword); never write it into the dice as well.");
-        if (spends) sb.AppendLine("- \"perSlot\": dice added for each slot level above the entry's own, \"1d6\".");
+        if (spends) sb.AppendLine("- \"perSlot\": dice added for each slot level above the entry's own, \"1d6\"; \"slotStep\": 2 when it grows only every second level.");
+        if (LastingDamage.ConditionOf(system) is { } lasting) sb.AppendLine($"- \"lasting\": {{\"damage\": \"1d6\", \"type\": \"{damageTypes.FirstOrDefault()}\"}}: damage it leaves on the target each turn ({lasting}), beside \"damage\", never added into it.");
         if (scaleBy != null) sb.AppendLine($"- \"atLevels\": {{\"5\": \"2d10\"}}: the dice from that value of \"{scaleBy}\" on, in place of \"damage\".");
         if (attacks && scaleBy != null) sb.AppendLine($"- \"timesAtLevels\": {{\"5\": 2}}: how many separate attacks one use makes from that value of \"{scaleBy}\" on, each with the same dice.");
         sb.AppendLine("- \"alternatives\": {\"two-handed\": \"1d10\"}: other dice it may roll, by name.");
+
+        if (defense != null)
+        {
+            sb.AppendLine($"The entry's own \"{defense.Property}\" property, not \"{property}\", says what it is made against: {string.Join(" or ", defense.Attack.Select(w => $"\"{w}\""))} for an attack roll, " +
+                          $"or the save: {string.Join(", ", defense.Saves.Keys.Select(w => $"\"{w}\""))}. Without it the entry rolls its dice and asks for neither.");
+        }
 
         foreach (var source in sources.Where(s => s.LevelProperty != null))
         {
@@ -105,7 +114,10 @@ public static class ActionUseGuide
         if (spell != null && attributes.Count > 0 && spell.SaveDc != null)
         {
             var perSlot = spell.Spends.Count > 0 ? ", \"perSlot\": \"1d6\"" : "";
-            return $"\"{property}\": {{\"save\": \"{Attr(1)}\", \"damage\": \"8d6\"{Kind(0)}{perSlot}}}, a spell that deals 8d6 to those who fail a {Attr(1)} save.";
+            var dealt = $"\"damage\": \"8d6\"{Kind(0)}, \"onSave\": \"half\"{perSlot}}}";
+            return spell.Defense is { Saves.Count: > 0 } defense
+                ? $"\"{defense.Property}\": \"{defense.Saves.Keys.First()}\", \"{property}\": {{{dealt}, a spell that deals 8d6 to those who fail a {defense.Saves.Keys.First()} save and half of it to the rest."
+                : $"\"{property}\": {{\"save\": \"{Attr(1)}\", {dealt}, a spell that deals 8d6 to those who fail a {Attr(1)} save and half of it to the rest.";
         }
 
         if (attributes.Count > 0 && sources.Any(s => s.AttackBonus != null))

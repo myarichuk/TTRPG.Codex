@@ -346,6 +346,13 @@ internal sealed class LauncherViewModel
         Changed?.Invoke();
     }
 
+    public void OpenReleaseNotes()
+    {
+        if (Controller.NewVersion is { } version) Shell.Open(SiteLinks.ReleaseNotes(version));
+    }
+
+    public void OpenDownloadPage() => Shell.Open(SiteLinks.Page("install"));
+
     public void OpenFunnelApproval()
     {
         if (FunnelApprovalUrl is { } url) Shell.Open(url);
