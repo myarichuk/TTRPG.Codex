@@ -35,7 +35,8 @@ public class WideLayoutE2ETests : IClassFixture<AppFixture>
         var settings = page.GetByTestId("section-settings");
         await settings.ScrollIntoViewIfNeededAsync();
         var box = (await settings.BoundingBoxAsync())!;
-        Assert.True(box.Y >= 0 && box.Y + box.Height <= 520, $"Settings is at y={box.Y} on a window 520 high");
+        // The browser scrolls by whole pixels, and the rows above need not add up to one: up to a pixel of the row's edge may stay below.
+        Assert.True(box.Y >= 0 && box.Y + box.Height < 521, $"Settings is at y={box.Y} on a window 520 high");
         await settings.ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/settings$"));
         Assert.True(await page.Locator(".ws-nav").EvaluateAsync<bool>("el => el.scrollWidth <= el.clientWidth"), "the side menu scrolls sideways");
