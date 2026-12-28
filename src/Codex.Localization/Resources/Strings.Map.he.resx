@@ -40,10 +40,10 @@
   <data name="Map.Picture.None.Player" xml:space="preserve"><value>למפה הזו אין עדיין תמונה.</value></data>
   <data name="Map.Picture.Choose" xml:space="preserve"><value>תמונה</value></data>
   <data name="Map.Picture.Replace" xml:space="preserve"><value>החלפת התמונה</value></data>
-  <data name="Map.Picture.Hint" xml:space="preserve"><value>JPEG,‏ PNG או WebP, עד 25MB. כשהמפה מוצגת, השחקנים רואים את כל התמונה, אז אל תשאירו עליה סודות.</value></data>
+  <data name="Map.Picture.Hint" xml:space="preserve"><value>JPEG,‏ PNG או WebP, עד 25 מ״ב. כשהמפה מוצגת, השחקנים רואים את כל התמונה, אז אל תשאירו עליה סודות.</value></data>
   <data name="Map.Picture.Uploading" xml:space="preserve"><value>מעלים את התמונה…</value></data>
   <data name="Map.Picture.Saved" xml:space="preserve"><value>התמונה נשמרה.</value></data>
-  <data name="Map.Picture.Problem.TooManyBytes" xml:space="preserve"><value>התמונה גדולה מ־25MB. שמרו אותה קטנה יותר, או כ־JPEG או WebP, ונסו שוב.</value></data>
+  <data name="Map.Picture.Problem.TooManyBytes" xml:space="preserve"><value>התמונה גדולה מ־25 מ״ב. שמרו אותה קטנה יותר, או כ־JPEG או WebP, ונסו שוב.</value></data>
   <data name="Map.Picture.Problem.TooManyPixels" xml:space="preserve"><value>בתמונה יותר מ־67 מיליון פיקסלים. הקטינו אותה ונסו שוב.</value></data>
   <data name="Map.Picture.Problem.Unsupported" xml:space="preserve"><value>הקובץ הזה אינו תמונת JPEG,‏ PNG או WebP.</value></data>
   <data name="Map.Picture.Problem.Malformed" xml:space="preserve"><value>התמונה נראית פגומה ולא ניתן לקרוא אותה. נסו לשמור אותה שוב.</value></data>
@@ -75,7 +75,7 @@
   <data name="Map.Placing.Finish" xml:space="preserve"><value>סיום השטח</value></data>
   <data name="Map.Placing.Corners" xml:space="preserve"><value>{0, plural, one{פינה אחת} two{שתי פינות} other{# פינות}}</value></data>
   <data name="Map.Placing.NeedCorners" xml:space="preserve"><value>לשטח צריכות להיות לפחות 3 פינות.</value></data>
-  <data name="Map.Placing.Cancelled" xml:space="preserve"><value>ההצבה הופסקה.</value></data>
+  <data name="Map.Placing.Cancelled" xml:space="preserve"><value>ההצבה בוטלה.</value></data>
   <data name="Map.Placing.Cross" xml:space="preserve"><value>הכוונת: {0}% לרוחב, {1}% לגובה</value></data>
   <data name="Map.Versions" xml:space="preserve"><value>גרסאות</value></data>
   <data name="Map.Version.Numbered" xml:space="preserve"><value>גרסה {0}</value></data>
@@ -90,13 +90,13 @@
   <data name="Map.Version.Hidden" xml:space="preserve"><value>הגרסה הזו מוסתרת עכשיו מהשחקנים.</value></data>
   <data name="Map.Version.Rename" xml:space="preserve"><value>שינוי שם</value></data>
   <data name="Map.Version.Name" xml:space="preserve"><value>שם</value></data>
-  <data name="Map.Version.Label" xml:space="preserve"><value>תווית הגרסה</value></data>
+  <data name="Map.Version.Label" xml:space="preserve"><value>שם הגרסה</value></data>
   <data name="Map.Version.LabelHint" xml:space="preserve"><value>איזו גרסה זו, למשל ״קיץ״. השאירו ריק אם יש למקום מפה אחת בלבד.</value></data>
   <data name="Map.Version.Saved" xml:space="preserve"><value>המפה נשמרה.</value></data>
   <data name="Map.Version.Copy" xml:space="preserve"><value>העתקה כגרסה חדשה</value></data>
-  <data name="Map.Version.CopyLabel" xml:space="preserve"><value>תווית לגרסה החדשה</value></data>
+  <data name="Map.Version.CopyLabel" xml:space="preserve"><value>שם לגרסה החדשה</value></data>
   <data name="Map.Version.CopyHint" xml:space="preserve"><value>למשל ״חורף״, ״אחרי השריפה״ או ״קומה שנייה״. העותק שומר את התמונה ואת המקומות שעליה, ומתחיל מוסתר מהשחקנים.</value></data>
-  <data name="Map.Version.Copied" xml:space="preserve"><value>הועתק בתור {0}. העותק מוסתר מהשחקנים עד שתציגו אותו.</value></data>
+  <data name="Map.Version.Copied" xml:space="preserve"><value>הועתק בשם {0}. העותק מוסתר מהשחקנים עד שתציגו אותו.</value></data>
   <data name="Map.Version.Delete" xml:space="preserve"><value>מחיקת הגרסה</value></data>
   <data name="Map.Version.DeleteTitle" xml:space="preserve"><value>למחוק את {0}?</value></data>
   <data name="Map.Version.DeleteBody" xml:space="preserve"><value>התמונה שלה ומיקומי המקומות עליה יימחקו גם הם. המקומות עצמם נשארים. אי אפשר לבטל את זה.</value></data>

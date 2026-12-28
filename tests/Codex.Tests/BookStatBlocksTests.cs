@@ -112,7 +112,7 @@ public class BookStatBlocksTests
         Assert.Contains("| Armor Class Bonus | 1 |", block);
 
         var ru = BookStatBlocks.For(Drowned(), Catalog.GetDefinition("srd5e"), "ru", "sKEY", Mention, dm: false)!;
-        Assert.Contains("**Класс Брони** 13", ru);
+        Assert.Contains("**Класс брони** 13", ru);
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public class BookStatBlocksTests
 
         var he = BookStatBlocks.For(Needle(), system, "he", "sHZ", Mention, dm: true)!;
         Assert.Contains("נדרש: An Iron Spike", he);
-        Assert.Contains("חצי נזק בהצלחה", he);
+        Assert.Contains("חצי נזק בהצלה מוצלחת", he);
         Assert.Contains("כישלון מפעיל את הסכנה", he);
         // Each is one block: opened once, closed once, nothing in it a Markdown reader takes for a block of its own.
         foreach (var block in new[] { ru, he })

@@ -356,7 +356,7 @@ async function captureLanguage(browser, lang) {
   await visit('library', 'library/monster/goblin-boss');
   await visit('settings', 'settings');
   await visit('ai-settings', '/settings/ai');
-  await dm.goto(`/campaigns/${campaignId}/table`); await interactive(dm); // the notebook is only on a campaign's own pages
+  await section(dm, 'table'); // the AI settings belong to no campaign, so the notebook is not there
   await shootNotebook();
 
   }

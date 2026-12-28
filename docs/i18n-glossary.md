@@ -6,10 +6,17 @@ Use these terms everywhere so the interface reads consistently. Machine-drafted 
 |---|---|---|
 | Campaign | Кампания | קמפיין |
 | Session | Сессия | מפגש |
-| Game Master (GM) | Мастер (DM) | שליט המבוך (שה״מ, DM) |
+| Game Master (GM) | Мастер («мастер» внутри фразы; не «ведущий») | שליט המבוך (לא ״מנחה״) |
+| Co-GM | Сомастер | שליט מבוך שותף |
 | Player | Игрок | שחקן |
 | Character | Персонаж | דמות |
-| NPC | НПС | דמות לא-שחקנית (NPC) |
+| NPC | НПС | דמות לא־שחקנית |
+| Party | Группа (не «отряд») | קבוצה (לא ״חבורה״) |
+| Cast | Состав | דמויות (רשימת הדמויות); ״צוות״ is the crew |
+| Encounter | Столкновение | מפגש קרב |
+| Bestiary | Бестиарий | ספר היצורים |
+| Stat block | Блок характеристик | גיליון נתונים |
+| Faction | Фракция | פלג |
 | Monster | Монстр | מפלצת |
 | Hit Points (HP) | Очки здоровья (ОЗ) | נקודות חיים |
 | Temporary HP | Временные очки здоровья | נקודות חיים זמניות |
@@ -18,7 +25,8 @@ Use these terms everywhere so the interface reads consistently. Machine-drafted 
 | Cantrip | Заговор | לחשון (לחשונים) |
 | Spell slot | Ячейка заклинаний | תא לחשים |
 | Initiative | Инициатива | יוזמה |
-| Roll for initiative | Бросить кубик на инициативу (not «бросить инициативу», "give it up") | להטיל יוזמה |
+| Roll for initiative | Сделать бросок инициативы (not «бросить инициативу», "give it up"; the website's home page says «Бросайте кубик на инициативу») | להטיל יוזמה |
+| Dice | Кости (not «кубики») | קוביות |
 | Reveal a secret | Раскрыть тайну | לחשוף סוד (not לשתף סוד: לשתף takes the person) |
 | Saving throw | Спасбросок | זריקת הצלה (זריקות הצלה) |
 | Death saving throw | Спасбросок от смерти | זריקת הצלה ממוות |
@@ -26,8 +34,8 @@ Use these terms everywhere so the interface reads consistently. Machine-drafted 
 | Proficiency | Владение | שליטה |
 | Proficiency bonus | Бонус мастерства | תוסף שליטה |
 | Species | Вид | גזע (גזעים) |
-| Feat | Черта | כשרון (כשרונות) |
-| Origin feat | Черта происхождения | כשרון מוצא |
+| Feat | Черта | כישרון (כישרונות) |
+| Origin feat | Черта происхождения | כישרון מוצא |
 | Bonus action | Бонусное действие | פעולה נוספת |
 | Level | Уровень | דרגה |
 | Class | Класс | מקצוע |
@@ -39,7 +47,9 @@ Use these terms everywhere so the interface reads consistently. Machine-drafted 
 | Condition | Состояние | מצב |
 | Short rest / Long rest | Короткий отдых / Долгий отдых | מנוחה קצרה / מנוחה ארוכה |
 | Library | Библиотека | ספרייה |
-| Homebrew | Собственный материал («Собственный» на метках) | תוכן ביתי (Homebrew) |
+| Library entry | Запись | רשומה |
+| Tag | Метка | תגית |
+| Homebrew | Собственный материал («Собственный» на метках) | תוכן ביתי |
 | Content pack | Набор материалов | חבילת תוכן |
 | Wiki | Вики | ויקי |
 | Journal | Журнал | יומן |
@@ -48,7 +58,14 @@ Use these terms everywhere so the interface reads consistently. Machine-drafted 
 | Recap | Краткий пересказ | סיכום |
 | Flavor text | Атмосферный текст | טקסט אווירה |
 | Character sheet | Лист персонажа | דף דמות |
+| Book theme | Оформление | ערכת עיצוב |
+| To share a page / to reveal a secret | Поделиться с группой / раскрыть | לשתף עם הקבוצה / לחשוף (never ״לשתף סוד״) |
 | Sign in / Sign out | Войти / Выйти | התחברות / התנתקות |
+
+Style, both languages: Russian buttons are infinitives (Добавить); Hebrew buttons are nouns (הוספה, never להוסיף or הוסף). Hebrew
+speaks to the reader in the plural (אתם, שלכם), puts a maqaf (־) between a prefix and a number, Latin word or placeholder, writes "one" and "two"
+as words (סבב אחד, שני סבבים) and quotes with ״…״. Russian quotes with «…» and avoids forms that guess a person's gender. `LocalizationTests`
+checks the worst of these.
 
 ## Forged in the Dark SRD (fitd-srd)
 
@@ -130,7 +147,7 @@ Everything the document shares with the 5E system uses the words above.
 | English | Русский | עברית |
 |---|---|---|
 | Lineage / Heritage | Родословная / Наследие | שושלת / מורשת |
-| Talent / Improvement | Талант / Улучшение | כשרון / שיפור |
+| Talent / Improvement | Талант / Улучшение | כישרון / שיפור |
 | Luck | Удача | מזל |
 | Circle (of a spell) | Круг | מעגל |
 | Source of magic: Arcane / Divine / Primordial / Wyrd | Арканная / Божественная / Первозданная / Вирд | מסתורי / אלוהי / קמאי / ווירד |

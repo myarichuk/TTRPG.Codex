@@ -29,7 +29,7 @@
   <data name="Admin.Settings.SignUp" xml:space="preserve"><value>Кто может создать учётную запись</value></data>
   <data name="Admin.Settings.SignUp.Approval" xml:space="preserve"><value>Кто угодно, после одобрения администратором</value></data>
   <data name="Admin.Settings.SignUp.ApprovalHint" xml:space="preserve"><value>Новые учётные записи ждут на странице администрирования. Кто пришёл по приглашению в кампанию, одобряется сразу, как игрок.</value></data>
-  <data name="Admin.Settings.SignUp.InviteOnly" xml:space="preserve"><value>Только по приглашению в кампанию</value></data>
+  <data name="Admin.Settings.SignUp.InviteOnly" xml:space="preserve"><value>Только те, кого пригласили в кампанию</value></data>
   <data name="Admin.Settings.SignUp.InviteOnlyHint" xml:space="preserve"><value>Без ссылки-приглашения от мастера создать учётную запись нельзя.</value></data>
   <data name="Admin.Settings.SignUp.Open" xml:space="preserve"><value>Кто угодно, сразу</value></data>
   <data name="Admin.Settings.SignUp.OpenHint" xml:space="preserve"><value>Любой, кто может открыть сервер, сразу получает учётную запись. Подходит для дома, где сервер доступен только из вашей сети.</value></data>
@@ -51,7 +51,7 @@
   <data name="Admin.Settings.Fetch.Defaults" xml:space="preserve"><value>Вернуть исходный список</value></data>
   <data name="Admin.Waiting.Title" xml:space="preserve"><value>Ожидание одобрения</value></data>
   <data name="Admin.Waiting.Heading" xml:space="preserve"><value>Ваша учётная запись ждёт одобрения</value></data>
-  <data name="Admin.Waiting.Body" xml:space="preserve"><value>Новые учётные записи одобряет администратор сервера. Когда {0} одобрят, вы сможете присоединяться к кампаниям.</value></data>
+  <data name="Admin.Waiting.Body" xml:space="preserve"><value>Новые учётные записи одобряет администратор сервера. Когда вашу учётную запись {0} одобрят, вы сможете присоединяться к кампаниям.</value></data>
   <data name="Admin.Waiting.Later" xml:space="preserve"><value>Если у вас есть ссылка-приглашение от мастера, откройте её: приглашение одобряет вас как игрока.</value></data>
   <data name="Admin.Waiting.Check" xml:space="preserve"><value>Проверить снова</value></data>
   <data name="Admin.Title" xml:space="preserve"><value>Администрирование</value></data>
@@ -78,43 +78,43 @@
   <data name="Admin.Accounts.Delete" xml:space="preserve"><value>Удалить учётную запись</value></data>
   <data name="Admin.Accounts.DeleteLabel" xml:space="preserve"><value>Удалить учётную запись {0}</value></data>
   <data name="Admin.Accounts.Gone" xml:space="preserve"><value>Эта учётная запись изменилась или удалена. Список обновлён.</value></data>
-  <data name="Admin.Accounts.Approved.Done" xml:space="preserve"><value>{0}: одобрено.</value></data>
-  <data name="Admin.Accounts.RejectTitle" xml:space="preserve"><value>Отклонить {0}?</value></data>
+  <data name="Admin.Accounts.Approved.Done" xml:space="preserve"><value>Учётная запись {0} одобрена.</value></data>
+  <data name="Admin.Accounts.RejectTitle" xml:space="preserve"><value>Отклонить учётную запись {0}?</value></data>
   <data name="Admin.Accounts.RejectBody" xml:space="preserve"><value>Учётная запись будет удалена, а имя снова станет свободным. Позже можно будет зарегистрироваться снова.</value></data>
-  <data name="Admin.Accounts.Rejected.Done" xml:space="preserve"><value>{0}: отклонено.</value></data>
-  <data name="Admin.Accounts.DisableTitle" xml:space="preserve"><value>Отключить {0}?</value></data>
+  <data name="Admin.Accounts.Rejected.Done" xml:space="preserve"><value>Учётная запись {0} отклонена.</value></data>
+  <data name="Admin.Accounts.DisableTitle" xml:space="preserve"><value>Отключить учётную запись {0}?</value></data>
   <data name="Admin.Accounts.DisableBody" xml:space="preserve"><value>Пользователь выйдет из системы и не сможет войти, пока вы снова не включите учётную запись. Кампании и персонажи останутся.</value></data>
-  <data name="Admin.Accounts.Disabled.Done" xml:space="preserve"><value>{0}: отключено.</value></data>
-  <data name="Admin.Accounts.Enabled.Done" xml:space="preserve"><value>{0}: снова включено.</value></data>
-  <data name="Admin.Accounts.DeleteTitle" xml:space="preserve"><value>Удалить {0}?</value></data>
+  <data name="Admin.Accounts.Disabled.Done" xml:space="preserve"><value>Учётная запись {0} отключена.</value></data>
+  <data name="Admin.Accounts.Enabled.Done" xml:space="preserve"><value>Учётная запись {0} снова включена.</value></data>
+  <data name="Admin.Accounts.DeleteTitle" xml:space="preserve"><value>Удалить учётную запись {0}?</value></data>
   <data name="Admin.Accounts.DeleteBody" xml:space="preserve"><value>Учётная запись будет удалена навсегда, а имя снова станет свободным. Это нельзя отменить.</value></data>
-  <data name="Admin.Accounts.Deleted.Done" xml:space="preserve"><value>{0}: удалено.</value></data>
+  <data name="Admin.Accounts.Deleted.Done" xml:space="preserve"><value>Учётная запись {0} удалена.</value></data>
   <data name="Admin.Log" xml:space="preserve"><value>Журнал</value></data>
   <data name="Admin.Log.Empty" xml:space="preserve"><value>Пока пусто.</value></data>
-  <data name="Admin.Log.SetUp" xml:space="preserve"><value>{0} настроил(а) сервер</value></data>
-  <data name="Admin.Log.Approved" xml:space="preserve"><value>{0} одобрил(а) {1}</value></data>
-  <data name="Admin.Log.Rejected" xml:space="preserve"><value>{0} отклонил(а) {1}</value></data>
-  <data name="Admin.Log.Disabled" xml:space="preserve"><value>{0} отключил(а) {1}</value></data>
-  <data name="Admin.Log.Enabled" xml:space="preserve"><value>{0} включил(а) {1}</value></data>
-  <data name="Admin.Log.RoleGiven" xml:space="preserve"><value>{0} выдал(а) роль пользователю {1}</value></data>
-  <data name="Admin.Log.RoleTaken" xml:space="preserve"><value>{0} забрал(а) роль у {1}</value></data>
-  <data name="Admin.Log.Deleted" xml:space="preserve"><value>{0} удалил(а) {1}</value></data>
-  <data name="Admin.Log.SettingsChanged" xml:space="preserve"><value>{0} изменил(а) настройки сервера</value></data>
+  <data name="Admin.Log.SetUp" xml:space="preserve"><value>{0}: настройка сервера</value></data>
+  <data name="Admin.Log.Approved" xml:space="preserve"><value>{0}: одобрение учётной записи {1}</value></data>
+  <data name="Admin.Log.Rejected" xml:space="preserve"><value>{0}: отклонение учётной записи {1}</value></data>
+  <data name="Admin.Log.Disabled" xml:space="preserve"><value>{0}: отключение учётной записи {1}</value></data>
+  <data name="Admin.Log.Enabled" xml:space="preserve"><value>{0}: включение учётной записи {1}</value></data>
+  <data name="Admin.Log.RoleGiven" xml:space="preserve"><value>{0}: выдача роли учётной записи {1}</value></data>
+  <data name="Admin.Log.RoleTaken" xml:space="preserve"><value>{0}: снятие роли с учётной записи {1}</value></data>
+  <data name="Admin.Log.Deleted" xml:space="preserve"><value>{0}: удаление учётной записи {1}</value></data>
+  <data name="Admin.Log.SettingsChanged" xml:space="preserve"><value>{0}: изменение настроек сервера</value></data>
   <data name="Admin.Setup.ServerAi" xml:space="preserve"><value>Кто может пользоваться ключом ИИ сервера?</value></data>
   <data name="Admin.Settings.ServerAi" xml:space="preserve"><value>Кто может пользоваться ключом ИИ сервера</value></data>
-  <data name="Admin.Settings.ServerAi.Hint" xml:space="preserve"><value>Тот, у кого нет своей модели ИИ, использует ключ из настроек сервера, если он есть, — с дневным лимитом на каждого. Свою модель может добавить каждый.</value></data>
+  <data name="Admin.Settings.ServerAi.Hint" xml:space="preserve"><value>Те, у кого нет своей модели ИИ, используют ключ из настроек сервера (если он есть) с дневным лимитом на каждого. Свою модель может добавить любой.</value></data>
   <data name="Admin.Settings.ServerAi.GameMasters" xml:space="preserve"><value>Мастера</value></data>
-  <data name="Admin.Settings.ServerAi.GameMastersHint" xml:space="preserve"><value>Учётные записи, которые администратор сделал мастерами, и сам администратор. Игрок, который со-мастер в чужой кампании, мастером не считается.</value></data>
+  <data name="Admin.Settings.ServerAi.GameMastersHint" xml:space="preserve"><value>Учётные записи, которые администратор сделал мастерами, и сам администратор. Игрок, ставший сомастером в чужой кампании, мастером не считается.</value></data>
   <data name="Admin.Settings.ServerAi.Everyone" xml:space="preserve"><value>Все с одобренной учётной записью</value></data>
-  <data name="Admin.Settings.ServerAi.EveryoneHint" xml:space="preserve"><value>И игроки тоже. Дневной лимит у каждого остаётся.</value></data>
+  <data name="Admin.Settings.ServerAi.EveryoneHint" xml:space="preserve"><value>В том числе игроки. Дневной лимит у каждого остаётся.</value></data>
   <data name="Admin.Settings.ServerAi.Admins" xml:space="preserve"><value>Только администраторы</value></data>
   <data name="Admin.Settings.ServerAi.AdminsHint" xml:space="preserve"><value>Только администраторы сервера. Все остальные используют свои модели.</value></data>
-  <data name="Admin.Accounts.Delete.Owned" xml:space="preserve"><value>Кампании {0} и кому они перейдут</value></data>
-  <data name="Admin.Accounts.Delete.ToCoGm" xml:space="preserve"><value>{0} (со-мастер)</value></data>
+  <data name="Admin.Accounts.Delete.Owned" xml:space="preserve"><value>Кампании, которыми владеет {0}, и кому они перейдут</value></data>
+  <data name="Admin.Accounts.Delete.ToCoGm" xml:space="preserve"><value>{0} (сомастер)</value></data>
   <data name="Admin.Accounts.Delete.ToYou" xml:space="preserve"><value>Вам</value></data>
-  <data name="Admin.Accounts.Delete.OwnedHint" xml:space="preserve"><value>Кампания без со-мастера переходит к вам. Потом её можно передать, выгрузить или удалить в её настройках.</value></data>
-  <data name="Admin.Accounts.Delete.Leaves" xml:space="preserve"><value>{0} покидает другие кампании, где участвует ({1}). Персонажи, которых он играет там, остаются в составе.</value></data>
-  <data name="Admin.Accounts.Delete.Goes" xml:space="preserve"><value>Вместе с учётной записью удаляются: персонажи в хранилище ({0}), личные журналы, беседы конструктора мира и сборки книг.</value></data>
+  <data name="Admin.Accounts.Delete.OwnedHint" xml:space="preserve"><value>Кампания без сомастера переходит к вам. Потом её можно передать, выгрузить или удалить в её настройках.</value></data>
+  <data name="Admin.Accounts.Delete.Leaves" xml:space="preserve"><value>{0} покидает другие кампании, где участвует ({1}). Персонажи этого игрока останутся там в составе.</value></data>
+  <data name="Admin.Accounts.Delete.Goes" xml:space="preserve"><value>Вместе с учётной записью удаляются: персонажи в хранилище ({0}), личные журналы, беседы со Строителем мира и сборки книг.</value></data>
   <data name="Admin.Accounts.Storage" xml:space="preserve"><value>Место</value></data>
   <data name="Admin.Accounts.StorageOf" xml:space="preserve"><value>{0} из {1}</value></data>
   <data name="Admin.Settings.StorageLimit" xml:space="preserve"><value>Место на учётную запись, МБ</value></data>
@@ -124,9 +124,9 @@
   <data name="Admin.Settings.Scripts.Hint" xml:space="preserve"><value>Некоторые игровые системы содержат небольшие скрипты для правил, которые не описать обычными данными, например проверку восстановления в начале хода. Скрипты работают в закрытой песочнице: они не могут читать ваши файлы, выходить в интернет и видеть чужие кампании, а если работают слишком долго, их останавливают. Риск в том, что система, которой вы не доверяете, может давать неверные результаты в ваших играх. Если скрипты выключены, такие системы всё равно загружаются, а мастер выполняет скриптовые правила вручную. Уже идущий стол сохраняет правила, с которыми начал, до своего конца; новые столы используют новый выбор.</value></data>
   <data name="Admin.Settings.Scripts.ReloadFailed" xml:space="preserve"><value>Ваш выбор сохранён, но системы не удалось перезагрузить: {0}</value></data>
   <data name="Admin.Accounts.StorageCounting" xml:space="preserve"><value>подсчёт…</value></data>
-  <data name="Admin.Accounts.Delete.StillOwns" xml:space="preserve"><value>{0} создал кампанию во время удаления. Учётная запись отключена; удалите её ещё раз, чтобы передать и эту кампанию.</value></data>
-  <data name="Admin.Log.DeletedOwn" xml:space="preserve"><value>{0} удалил(а) свою учётную запись</value></data>
-  <data name="Admin.Log.StorageLimitSet" xml:space="preserve"><value>{0} изменил(а) лимит хранилища для {1}</value></data>
+  <data name="Admin.Accounts.Delete.StillOwns" xml:space="preserve"><value>Во время удаления в учётной записи {0} появилась новая кампания. Учётная запись отключена; удалите её ещё раз, чтобы передать и эту кампанию.</value></data>
+  <data name="Admin.Log.DeletedOwn" xml:space="preserve"><value>{0}: удаление собственной учётной записи</value></data>
+  <data name="Admin.Log.StorageLimitSet" xml:space="preserve"><value>{0}: изменение лимита хранилища для {1}</value></data>
   <data name="Admin.Accounts.StorageOwn" xml:space="preserve"><value>{0} (свой лимит)</value></data>
   <data name="Admin.Accounts.Limit.Change" xml:space="preserve"><value>Изменить лимит хранилища для {0}</value></data>
   <data name="Admin.Accounts.Limit.Title" xml:space="preserve"><value>Лимит хранилища для {0}</value></data>
@@ -140,17 +140,17 @@
   <data name="Admin.Accounts.Reset" xml:space="preserve"><value>Сбросить пароль</value></data>
   <data name="Admin.Accounts.Reset.Label" xml:space="preserve"><value>Сбросить пароль для {0}</value></data>
   <data name="Admin.Accounts.Reset.Title" xml:space="preserve"><value>Ссылка для сброса пароля: {0}</value></data>
-  <data name="Admin.Accounts.Reset.Body" xml:space="preserve"><value>Отправьте эту ссылку {0} лично: любой, кто её откроет, сможет задать пароль. Она сработает один раз, действует {1} ч и больше не будет показана. До этого работает старый пароль.</value></data>
+  <data name="Admin.Accounts.Reset.Body" xml:space="preserve"><value>Отправьте эту ссылку пользователю {0} лично: любой, кто её откроет, сможет задать пароль. Она сработает один раз, действует {1} ч и больше не будет показана. До этого работает старый пароль.</value></data>
   <data name="Admin.Accounts.Reset.Link" xml:space="preserve"><value>Ссылка для сброса</value></data>
   <data name="Admin.Accounts.Reset.Copy" xml:space="preserve"><value>Скопировать ссылку</value></data>
   <data name="Admin.Accounts.Reset.Copied" xml:space="preserve"><value>Скопировано</value></data>
-  <data name="Admin.Log.PasswordResetLink" xml:space="preserve"><value>{0} создал(а) ссылку для сброса пароля для {1}</value></data>
-  <data name="Admin.Log.PasswordReset" xml:space="preserve"><value>{0} задал(а) новый пароль по ссылке для сброса</value></data>
-  <data name="Admin.Setup.Restore" xml:space="preserve"><value>Или восстановить из копии</value></data>
-  <data name="Admin.Setup.Restore.None" xml:space="preserve"><value>Скопируйте папку копии (с именем вида 2026-12-24_081500) в эту папку и обновите страницу:</value></data>
-  <data name="Admin.Setup.Restore.Intro" xml:space="preserve"><value>Возвращает все кампании с изображениями и журналами, все учётные записи и хранилища и настройки сервера. После этого входите как раньше. Ключи ИИ и добавленные вами игровые системы не вернутся: их нужно ввести и установить заново.</value></data>
+  <data name="Admin.Log.PasswordResetLink" xml:space="preserve"><value>{0}: создание ссылки для сброса пароля для {1}</value></data>
+  <data name="Admin.Log.PasswordReset" xml:space="preserve"><value>{0}: новый пароль по ссылке для сброса</value></data>
+  <data name="Admin.Setup.Restore" xml:space="preserve"><value>Или восстановить из резервной копии</value></data>
+  <data name="Admin.Setup.Restore.None" xml:space="preserve"><value>Скопируйте папку резервной копии (с именем вида 2026-12-24_081500) в эту папку и обновите страницу:</value></data>
+  <data name="Admin.Setup.Restore.Intro" xml:space="preserve"><value>Возвращает все кампании с изображениями и журналами, все учётные записи и хранилища и настройки сервера. После этого вы входите как раньше. Ключи ИИ и добавленные вами игровые системы не вернутся: их нужно ввести и установить заново.</value></data>
   <data name="Admin.Setup.Restore.Run" xml:space="preserve"><value>Восстановить всё</value></data>
   <data name="Admin.Setup.Restore.NoAdmin" xml:space="preserve"><value>В этой копии нет администратора сервера, который смог бы потом войти. Создайте учётную запись администратора выше, а затем восстановите копию со страницы «О проекте и лицензии».</value></data>
   <data name="Admin.Setup.Restore.Partly" xml:space="preserve"><value>Часть копии восстановить не удалось: {0}. Остальное вернулось: войдите как раньше и попробуйте ещё раз со страницы «О проекте и лицензии».</value></data>
-  <data name="Admin.Log.Restored" xml:space="preserve"><value>{0}: восстановление из копии {1}</value></data>
+  <data name="Admin.Log.Restored" xml:space="preserve"><value>{0}: восстановление из резервной копии {1}</value></data>
 </root>

@@ -503,13 +503,16 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
                 {
                     var first = kind.First();
                     if (reads.Lookup(first.EntryType, first.EntryId, first.IsHomebrew) is not { } entry) continue;
-                    // The name AddToCastAsync gives its copies, which is the blueprint's, not the Library entry's.
-                    var baseName = cast.Blueprint(entry, campaign, system)?.Name ?? first.Name;
+                    // The name AddToCastAsync gives its copies, and the blueprint's own: a copy already fighting may have been added in English.
+                    var blueprint = cast.Blueprint(entry, campaign, system);
+                    var ownName = blueprint?.Name ?? first.Name;
+                    var copyName = blueprint == null ? ownName : cast.CopyName(entry, blueprint);
+                    int Number(string name) => Math.Max(NumberOf(name, copyName), NumberOf(name, ownName));
                     foreach (var actor in inOrder)
                     {
                         // Every copy counts by its real name for the hidden ones. For a visible number only the name players see counts: an Unknown actor shows its public
                         // name (or none), and its real name must not move a visible number or it would tell players what that stranger is.
-                        var number = NumberOf(actor.Name, baseName);
+                        var number = Number(actor.Name);
                         if (number > 0) seenAll[kind.Key] = Math.Max(seenAll[kind.Key], number);
                         var shown = actor.Visibility switch
                         {
@@ -517,7 +520,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
                             ActorVisibility.Unknown => actor.PublicName,
                             _ => actor.Name
                         };
-                        var seen = string.IsNullOrWhiteSpace(shown) ? 0 : NumberOf(shown, baseName);
+                        var seen = string.IsNullOrWhiteSpace(shown) ? 0 : Number(shown);
                         if (seen > 0) seenVisible[kind.Key] = Math.Max(seenVisible[kind.Key], seen);
                     }
                 }

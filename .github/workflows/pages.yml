@@ -1,4 +1,6 @@
 name: Website
+# A run by hand is named after what it publishes; any other run keeps GitHub's own title.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Website from {0}', inputs.publish) || '' }}
 
 # Publishes the site in site/ to GitHub Pages when a release comes out, from that release's own files, so the guide always
 # describes the app people can download. Pull requests only build and check it; a merge to main publishes nothing.
@@ -14,10 +16,13 @@ on:
       - '.github/workflows/pages.yml'
   workflow_dispatch:
     inputs:
-      ref:
-        description: 'Tag or branch to publish the site from. Leave empty for the latest release.'
-        required: false
-        default: ''
+      publish:
+        description: 'What to publish. "Use workflow from" above does not choose this; leave it on main.'
+        type: choice
+        options:
+          - latest release
+          - main
+        default: latest release
 
 permissions:
   contents: read
@@ -31,9 +36,9 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: ${{ inputs.ref }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          ref="${REF:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}"
+          if [ "$PUBLISH" = main ]; then ref=main; else ref="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"; fi
           test -n "$ref"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
 

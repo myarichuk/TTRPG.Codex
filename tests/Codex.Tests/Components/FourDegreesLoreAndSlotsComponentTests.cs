@@ -146,7 +146,7 @@ public class FourDegreesLoreAndSlotsComponentTests : ComponentTestBase, IAsyncLi
     [Theory]
     [InlineData("en", "Skill feats")]
     [InlineData("ru", "Черты навыков")]
-    [InlineData("he", "כשרונות מיומנות")]
+    [InlineData("he", "כישרונות מיומנות")]
     public void ASlotWarning_IsWorded_InTheReadersLanguage_WithTheSlotsTranslatedName(string culture, string slotName)
     {
         var (engine, sheet) = Sheet("acolyte", "fighter-class", 1, culture);
@@ -165,7 +165,7 @@ public class FourDegreesLoreAndSlotsComponentTests : ComponentTestBase, IAsyncLi
     [Theory]
     [InlineData("en", "taken 6 times; at most 5")]
     [InlineData("ru", "взята 6 раз")]
-    [InlineData("he", "יש 6 עותקים")]
+    [InlineData("he", "נלקח 6 פעמים")]
     public void ACopyPastTheCap_IsShownInTheProblemList_InTheReadersLanguage(string culture, string expected)
     {
         var (engine, sheet) = Sheet("acolyte", "rogue-class", 8, culture);

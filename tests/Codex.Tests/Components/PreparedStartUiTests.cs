@@ -276,7 +276,7 @@ public class PreparedStartUiTests : ComponentTestBase, IClassFixture<RavenDbFixt
     }
 
     [Fact]
-    public async Task TheEditorsStartButton_SaysWhyWhenItIsRefused_AndGoesWhenTheTableEnds()
+    public async Task TheEditorsStartButton_AddsToTheFightThatIsOn()
     {
         var t = await OpenAsync();
         var plan = await PlanAsync(t, "Ambush", Bandits(1));
@@ -285,6 +285,25 @@ public class PreparedStartUiTests : ComponentTestBase, IClassFixture<RavenDbFixt
 
         cut.Find(Id("encounter-start")).Click();
         cut.WaitForState(() => cut.FindAll(Id("confirm-accept")).Count > 0, Patience);
+        cut.Find(Id("confirm-accept")).Click();
+
+        cut.WaitForAssertion(() => Assert.EndsWith($"/campaigns/{t.Campaign.Id}/table", Services.GetRequiredService<NavigationManager>().Uri), Patience);
+        var fighters = t.Manager.TryGet(t.Campaign.Id)!.ActiveEncounter!.Participants;
+        Assert.Equal(2, fighters.Count);
+        Assert.Contains(fighters, f => f.ActorId == t.Pc.Id);
+    }
+
+    [Fact]
+    public async Task TheEditorsStartButton_SaysWhyWhenItIsRefused_AndGoesWhenTheTableEnds()
+    {
+        var t = await OpenAsync();
+        var plan = await PlanAsync(t, "Ambush", Bandits(1));
+        var cut = DrawEditor(t, PreparedEncounterService.RouteOf(plan.Id));
+
+        cut.Find(Id("encounter-start")).Click();
+        cut.WaitForState(() => cut.FindAll(Id("confirm-accept")).Count > 0, Patience);
+        // Someone rolls while the GM is still reading the question.
+        await t.Manager.TryGet(t.Campaign.Id)!.EnqueueAsync(new RollInitiativeCommand(t.Pc.Id, "1d20", "owner"));
         cut.Find(Id("confirm-accept")).Click();
 
         cut.WaitForAssertion(() => Assert.Equal("End the current encounter first.", cut.Find(Id("encounter-start-problem")).TextContent), Patience);

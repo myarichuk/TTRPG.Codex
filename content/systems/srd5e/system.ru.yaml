@@ -16,7 +16,7 @@ setting:
   factions: [королевства и городские советы, храмы и рыцарские ордена, гильдии воров и магов, культы запретных сил]
   places: [торговые городки и города за стенами, подземелья и разрушенные храмы, глухие леса и горные перевалы]
   enemies: [разбойники и продажные стражники, культисты и призванные ими слуги, бродячие чудовища, ходячие мертвецы, драконы и их последователи]
-  play: [отряд исследует, договаривается и сражается, уровни и сокровища отмечают пройденный путь]
+  play: [группа исследует, договаривается и сражается, уровни и сокровища отмечают пройденный путь]
   notes: Правила не называют своего мира. Действие кампании может происходить где угодно, и важнее всего то, что она сама говорит о себе.
 
 attributes:
@@ -59,9 +59,9 @@ actorFields:
     label: Языки
     category: Общее
     description: "Языки, которые знает ваш персонаж: Общий, ещё два из обычных языков и те, что даёт умение класса."
-  armorClass: { label: Класс Брони, abbreviation: КБ, category: Бой }
+  armorClass: { label: Класс брони, abbreviation: КБ, category: Бой }
   armorClassMisc:
-    label: Прочие бонусы к Классу Брони
+    label: Прочие бонусы к Классу брони
     category: Бой
     description: Магические эффекты и заклинания, не связанные с предметом, который вы несёте.
   speed:
@@ -118,14 +118,14 @@ conditions:
   # Spell effects (the names come from the spells: Bless, Bane, Guidance). "Guided" is the state of having Guidance; for native review.
   Bless: Благословение
   Bane: Порча
-  Guided: Под Указанием
+  Guided: Под указанием
 
 entityTypes:
   class:
     label: Класс
     pluralLabel: Классы
     fields:
-      hitDie: { label: Кость Хитов }
+      hitDie: { label: Кость хитов }
       primaryAbility: { label: Основная характеристика }
       savingThrows: { label: Спасброски }
       armorProficiencies: { label: Владение доспехами }
@@ -135,7 +135,7 @@ entityTypes:
       multiclassing: { label: Мультиклассирование }
       unarmoredDefense:
         label: Защита без доспехов
-        description: Формула Класса Брони, когда доспехов нет, например 10 + mod(dex) + mod(con).
+        description: Формула Класса брони, когда доспехов нет, например 10 + mod(dex) + mod(con).
       unarmoredDefenseShield: { label: Защита без доспехов допускает щит }
       multiclassPrerequisites:
         label: Требования для мультиклассирования
@@ -144,7 +144,7 @@ entityTypes:
       casterType: { label: Использование заклинаний }
       spellcastingAbility:
         label: Характеристика заклинаний
-        description: Характеристика, от которой зависят Сложность спасброска и бонус атаки заклинаний.
+        description: Характеристика, от которой зависят Сл спасброска и бонус атаки заклинаний.
       features:
         label: Умения класса
         description: "По строке на умение: уровень, название, описание."
@@ -189,14 +189,14 @@ entityTypes:
       trigger: { label: Что её запускает }
       duration: { label: Длительность }
       saveAttribute: { label: Спасбросок }
-      saveDc: { label: Сложность спасброска }
+      saveDc: { label: Сл спасброска }
       onSave: { label: При успешном спасброске }
       damage: { label: Урон }
       conditions: { label: Состояния }
       area: { label: Область }
       depth: { label: Глубина }
       effect: { label: Действие }
-      armorClass: { label: Класс Брони }
+      armorClass: { label: Класс брони }
       hitPoints: { label: Очки здоровья }
       damageThreshold: { label: Порог урона }
       immunities: { label: Иммунитеты }
@@ -260,8 +260,8 @@ entityTypes:
       minLevel: { label: Минимальный уровень }
       repeatable: { label: Можно брать повторно }
       armorClassBonus:
-        label: Бонус к Классу Брони
-        description: Добавляется к Классу Брони.
+        label: Бонус к Классу брони
+        description: Добавляется к Классу брони.
       armorClassRequiresArmor: { label: Бонус требует надетых доспехов }
       abilityIncrease:
         label: Очки характеристик
@@ -305,9 +305,9 @@ entityTypes:
       size: { label: Размер, category: Профиль }
       creatureType: { label: Тип, category: Профиль }
       alignment: { label: Мировоззрение, category: Профиль }
-      armorClass: { label: Класс Брони, category: Защита }
+      armorClass: { label: Класс брони, category: Защита }
       hitPoints: { label: Очки здоровья, category: Защита }
-      hitDice: { label: Кости Хитов, category: Защита }
+      hitDice: { label: Кости хитов, category: Защита }
       speed: { label: Скорость, category: Защита }
       strength: { label: Сила, category: Характеристики }
       dexterity: { label: Ловкость, category: Характеристики }
@@ -346,7 +346,7 @@ entityTypes:
       damage: { label: Урон }
       properties: { label: Свойства }
       mastery: { label: Мастерство оружия }
-      armorClass: { label: Класс Брони }
+      armorClass: { label: Класс брони }
       armorType:
         label: Тип доспеха
         options:
@@ -356,13 +356,13 @@ entityTypes:
           shield: Щит
       armorBase:
         label: Базовый КБ доспеха
-        description: Класс Брони в этом доспехе до учёта Ловкости.
+        description: Класс брони в этом доспехе до учёта Ловкости.
       armorDexCap:
         label: Предел Ловкости
         description: 'Наибольший бонус Ловкости, который он допускает. 0: никакого. Пусто: без ограничения.'
       armorClassBonus:
-        label: Бонус к Классу Брони
-        description: Добавляется к Классу Брони, пока предмет экипирован (щит, магический предмет).
+        label: Бонус к Классу брони
+        description: Добавляется к Классу брони, пока предмет экипирован (щит, магический предмет).
       strength: { label: Минимальная Сила }
       stealth: { label: Помеха на Скрытность }
 
@@ -383,8 +383,8 @@ entityTypes:
           Varies: Различается
       attunement: { label: Требует настройки }
       armorClassBonus:
-        label: Бонус к Классу Брони
-        description: Добавляется к Классу Брони, пока предмет экипирован.
+        label: Бонус к Классу брони
+        description: Добавляется к Классу брони, пока предмет экипирован.
 
   rule:
     label: Правило
@@ -421,7 +421,7 @@ values:
   "Spells and feats": "Заклинания и черты"
   "Equipment": "Снаряжение"
   "Story": "История"
-  "What your character does best. It sets hit points, training and spells.": "Что персонаж умеет лучше всего. Класс определяет хиты, владения и заклинания."
+  "What your character does best. It sets hit points, training and spells.": "Что персонаж умеет лучше всего. Класс определяет очки здоровья, владения и заклинания."
   "Who your character's people are. Speed, size and traits come with it.": "К какому народу принадлежит персонаж. Отсюда скорость, размер и особенности."
   "What your character did before adventuring. It trains two skills, gives a feat, and names the abilities you may raise.": "Чем персонаж занимался до приключений. Предыстория даёт два навыка и черту и определяет, какие характеристики можно повысить."
   "Set the six scores, then add the bonuses your background gives. Put the best score in your class's primary ability.": "Задайте шесть значений, затем добавьте бонусы предыстории. Лучшее значение поставьте в основную характеристику класса."
@@ -433,7 +433,7 @@ values:
   # A hazard's severity (the words of hazards.scaling), as the guide's warnings name it.
   Nuisance: помеха
   Deadly: смертельная
-  homebrew: самодельное
+  homebrew: собственное
   Barbarian: Варвар
   Bard: Бард
   Cleric: Жрец
@@ -615,7 +615,7 @@ sheetRules:
     "that is not a cantrip.": это не заговор.
     "not on your class's spell list.": нет в списке заклинаний вашего класса.
     "cantrips go in the cantrips list.": заговоры вносятся в список заговоров.
-    "above the highest spell level you can cast.": выше самого высокого уровня заклинаний, который вы можете накладывать.
+    "above the highest spell level you can cast.": выше самого высокого уровня заклинаний, который вы можете сотворить.
     "fighting styles have their own list.": у боевых стилей свой список.
     "you are not high enough level for it.": ваш уровень для этого недостаточно высок.
     "that has no mastery property.": у этого нет свойства мастерства.

@@ -62,12 +62,12 @@ entityTypes:
     fields:
       tier: { label: דרג, description: "איכות האנשים והציוד מול הדרג של הצוות: 0 ירודה, 1 סבירה, 2 טובה, 3 מצוינת, 4 מעולה, 5 ללא דופי, 6 אגדית." }
       scale: { label: היקף, description: "כמה מגיעים בבת אחת: אדם או שניים, כנופיה קטנה (3-6), כנופיה בינונית (12), כנופיה גדולה (20)." }
-      clockSize: { label: מקטעי השעון, description: "כמה זמן הוא מחזיק מעמד: 4 למכשול מורכב, 6 למסובך יותר, 8 למרתיע. 0 כשגלגול אחד מספיק." }
+      clockSize: { label: מקטעי השעון, description: "כמה זמן הוא מחזיק מעמד: 4 למכשול מורכב, 6 למסובך יותר, 8 למרתיע. 0 כשהטלה אחת מספיקה." }
       wants: { label: מה הוא רוצה, description: "מה הוא מחפש, ומה לא יסכן." }
       edge: { label: יתרון, description: "מה נותן לו את ידו על העליונה: עמדה גרועה יותר או השפעה מופחתת לנוכלים, ולמה." }
       weakness: { label: נקודת תורפה, description: "מה נותן לנוכלים עוצמה או עמדה טובה יותר מולו." }
       deals: { label: הפציעה שהוא גורם, description: "רמה וכמה מילים: רמה 2, צלעות סדוקות." }
-      moves: { label: מהלכים, description: "שורה לכל דבר שהוא עושה כשהנוכלים מגלגלים רע או מהססים: שם ומה קורה." }
+      moves: { label: מהלכים, description: "שורה לכל דבר שהוא עושה כשהנוכלים מטילים רע או מהססים: שם ומה קורה." }
 
 conditions:
   Retired: פרש
@@ -81,7 +81,7 @@ maxSuffix: מקס׳
 sheetRules:
   messages:
     "more load used than the chosen load allows ({LoadMax}).": נעשה שימוש בעומס גדול מזה שהעומס שנבחר מאפשר ({LoadMax}).
-    "an action rating is above {actionCap}.": דירוג פעולה גבוה מ-{actionCap}.
+    "an action rating is above {actionCap}.": דירוג פעולה גבוה מ־{actionCap}.
 
 moments:
   downtime: זמן פנוי
@@ -215,7 +215,7 @@ values:
   Gathering on a target: איסוף מידע על מטרה
   Avoiding detection: הימנעות מגילוי
   Protecting a teammate: הגנה על חבר צוות
-  Against a supernatural threat: נגד איום על-טבעי
+  Against a supernatural threat: נגד איום על־טבעי
   # A foe on the cast
   "Foe": "אויב"
   "Clock": "שעון"

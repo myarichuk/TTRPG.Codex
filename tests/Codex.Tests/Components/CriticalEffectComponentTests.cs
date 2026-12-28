@@ -272,7 +272,7 @@ public class CriticalEffectComponentTests : ComponentTestBase
 
     [Theory]
     [InlineData("ru", "Критическая специализация (меч)", "Только если: Против добычи, на которую вы охотитесь или Пока действует одна из ваших композиций")]
-    [InlineData("he", "התמחות קריטית (חרב)", "רק אם: נגד הטרף הנצוד או כל עוד יצירה שלך פעילה")]
+    [InlineData("he", "התמחות קריטית (חרב)", "רק אם: נגד הטרף הנצוד או כל עוד היצירה שלכם פעילה")]
     public void TheResultIsInTheReadersLanguage_AndSeveralConditionsAreAlternatives(string culture, string heading, string when)
     {
         var cut = Result(culture, Canonical("sword", "Against your hunted prey", "While a composition is active"));

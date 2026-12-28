@@ -15,7 +15,7 @@ setting:
   factions: [вольные города и соперничающие короны, храмы и тайные круги, торговые дома, изгои и культы]
   places: [городки на перекрёстках и речные города, леса с привидениями, руины под холмами, ничейные пограничные земли]
   enemies: [главари разбойников и наёмники, культисты и призванные ими существа, звери из сказок, беспокойные мертвецы, феи и исчадия со своими сделками]
-  play: [отряд исследует, договаривается и сражается, удача превращает провал во вторую попытку]
+  play: [группа исследует, договаривается и сражается, удача превращает провал во вторую попытку]
   notes: Правила не называют своего мира. Действие кампании может происходить где угодно, и важнее всего то, что она сама говорит о себе.
 
 attributes:
@@ -45,9 +45,9 @@ actorFields:
     label: Языки
     category: Общее
     description: Языки, которые знает персонаж. Выберите их из списка.
-  armorClass: { label: Класс Брони, abbreviation: КБ, category: Бой }
+  armorClass: { label: Класс брони, abbreviation: КБ, category: Бой }
   armorClassMisc:
-    label: Прочие бонусы к Классу Брони
+    label: Прочие бонусы к Классу брони
     category: Бой
     description: Магические эффекты и заклинания, не связанные с предметом, который вы несёте.
   speed:
@@ -110,7 +110,7 @@ entityTypes:
     label: Класс
     pluralLabel: Классы
     fields:
-      hitDie: { label: Кость Хитов }
+      hitDie: { label: Кость хитов }
       savingThrows: { label: Спасброски }
       armorProficiencies: { label: Владение доспехами }
       weaponProficiencies: { label: Владение оружием }
@@ -140,7 +140,7 @@ entityTypes:
         description: Источники, из которых можно взять лишь некоторые ритуалы; сколько, сказано в умениях.
       unarmoredDefense:
         label: Защита без доспехов
-        description: Класс Брони без доспехов, например 10 + mod(dex) + mod(wis).
+        description: Класс брони без доспехов, например 10 + mod(dex) + mod(wis).
       unarmoredDefenseShield: { label: Защита без доспехов допускает щит }
       features: { label: Умения класса, description: 'По строке на умение: уровень, название, описание.' }
       spellcasting:
@@ -256,13 +256,13 @@ entityTypes:
         category: Профиль
         description: Разновидности в скобках после типа, например Демон или Перевёртыш.
       alignment: { label: Мировоззрение, category: Профиль }
-      armorClass: { label: Класс Брони, category: Защита }
+      armorClass: { label: Класс брони, category: Защита }
       armorNote:
         label: Доспех
         category: Защита
-        description: Откуда берётся Класс Брони, например природный доспех.
+        description: Откуда берётся Класс брони, например природный доспех.
       hitPoints: { label: Очки здоровья, category: Защита }
-      hitDice: { label: Кости Хитов, category: Защита }
+      hitDice: { label: Кости хитов, category: Защита }
       speed: { label: Скорость, category: Защита }
       strength:
         label: Сила
@@ -326,17 +326,17 @@ entityTypes:
       damage: { label: Урон }
       properties: { label: Свойства }
       weaponOptions: { label: Приёмы оружия, description: Что можно сделать им вместо нанесения урона. }
-      armorClass: { label: Класс Брони }
+      armorClass: { label: Класс брони }
       armorType:
         label: Тип доспеха
         options: { light: Лёгкий, medium: Средний, heavy: Тяжёлый, shield: Щит }
-      armorBase: { label: Базовый КБ доспеха, description: Класс Брони в этом доспехе до учёта Ловкости. }
+      armorBase: { label: Базовый КБ доспеха, description: Класс брони в этом доспехе до учёта Ловкости. }
       armorDexCap:
         label: Предел Ловкости
         description: 'Наибольший бонус Ловкости, который он допускает. 0: никакого. Пусто: без ограничения.'
       armorClassBonus:
-        label: Бонус к Классу Брони
-        description: Добавляется к Классу Брони, пока предмет экипирован (щит, магический предмет).
+        label: Бонус к Классу брони
+        description: Добавляется к Классу брони, пока предмет экипирован (щит, магический предмет).
       strength: { label: Минимальная Сила }
       stealth: { label: Помеха на Скрытность }
   magic-item:
@@ -358,8 +358,8 @@ entityTypes:
       appliesTo: { label: Подходит для, description: 'Каким видом оружия, доспеха или щита он может быть.' }
       attunement: { label: Требует настройки }
       armorClassBonus:
-        label: Бонус к Классу Брони
-        description: Добавляется к Классу Брони, пока предмет экипирован.
+        label: Бонус к Классу брони
+        description: Добавляется к Классу брони, пока предмет экипирован.
   hazard:
     label: Опасность
     pluralLabel: Опасности
@@ -390,7 +390,7 @@ entityTypes:
         label: Спасбросок
         category: Действие
         description: 'Характеристика спасброска. Пусто: спасброска нет.'
-      saveDc: { label: Сложность спасброска, category: Действие }
+      saveDc: { label: Сл спасброска, category: Действие }
       onSave:
         label: При успешном спасброске
         category: Действие
@@ -410,7 +410,7 @@ entityTypes:
         label: Как прекратить
         category: Прекращение
         description: Как её избежать и что прекращает её действие.
-      armorClass: { label: Класс Брони, category: Прочность }
+      armorClass: { label: Класс брони, category: Прочность }
       hitPoints: { label: Очки здоровья, category: Прочность }
       immunities: { label: Иммунитеты, category: Прочность }
   rule:
@@ -450,7 +450,7 @@ values:
   Class: Класс
   Background: Предыстория
   Abilities: Характеристики
-  homebrew: самодельное
+  homebrew: собственное
   Barbarian: Варвар
   Bard: Бард
   Cleric: Жрец
@@ -563,7 +563,7 @@ values:
   Luck: Удача
   Spend Luck: Потратить удачу
   Roll again: Перебросить
-  For a failed attack or save rolled without a number, or a reward from the GM: За проваленную атаку или спасбросок без указанного числа или в награду от Мастера
+  For a failed attack or save rolled without a number, or a reward from the GM: За проваленную атаку или спасбросок без указанного числа или в награду от мастера
   Character: Персонаж
   Creature: Существо
   Check: Проверка
@@ -688,7 +688,7 @@ sheetRules:
     grantedSpells: Заклинания, которые умение или талант даёт вам не из источника класса. Они не входят в другие списки.
     classOptions: Изученные воззвания, метамагия, стратагемы, эффекты улучшений или орудия ведьмы, не больше числа из таблицы класса.
     improvements: Что вы выбирали каждый раз, когда класс давал умение «Улучшение».
-    grantedTalents: Таланты от улучшений, родословной или Мастера. У таланта предыстории своё поле.
+    grantedTalents: Таланты от улучшений, родословной или мастера. У таланта предыстории своё поле.
   messages:
     that is not a cantrip.: это не заговор.
     not from your class's source of magic.: не из источника магии вашего класса.

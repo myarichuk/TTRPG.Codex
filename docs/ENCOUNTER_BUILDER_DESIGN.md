@@ -910,7 +910,7 @@ Open question 2's follow-up: while a fight runs, the GM can add a prepared encou
 - *The plan is marked run* with the running encounter's id, so an add counts as a run ("Ran 2 times"). Adding a plan to the fight it started from adds the same id again, which `MarkRunAsync` ignores.
 
 **Numbering**
-A copy must not repeat a name that is already fighting. For each kind, the service reads the order's actors that are not retired and whose name is the blueprint's name (the one `CastService` gives its copies, not the Library entry's) or "that name N" (a bare name counts as 1; "Bandit Captain" is not a Bandit).
+A copy must not repeat a name that is already fighting. For each kind, the service reads the order's actors that are not retired and whose name is the one `CastService.CopyName` gives its copies (the pack's translation in the GM's language), the blueprint's own name (a copy added in English), or "that name N" (a bare name counts as 1; "Bandit Captain" is not a Bandit).
 - Visible new copies continue after the highest number among the order's actors that are **not** Hidden. When one visible copy joins and a visible one of its kind already fights, it is numbered too (the highest plus one).
 - Hidden new copies take numbers after every existing copy, visible or hidden, and after the new visible ones.
 - A Hidden actor's number never moves a visible copy's number: that would tell the players one is there.

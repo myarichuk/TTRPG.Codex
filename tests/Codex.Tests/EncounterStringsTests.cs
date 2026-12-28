@@ -105,6 +105,6 @@ public class EncounterStringsTests
         Assert.Equal("Низкая: до 30", ru.Get("Encounters.Difficulty.UpTo", "Низкая", "30"));
         // The party is in the genitive after "для".
         Assert.Equal("Умеренная: 250 ОО для 4 персонажей уровня 3", ru.Get("Encounters.Difficulty.Summary", "Умеренная", "250 ОО", ru.Get("Encounters.Difficulty.Party", 4, 3)));
-        Assert.Equal("Оценка для 1 персонажа уровня 3 (другой отряд).", ru.Get("Encounters.Difficulty.Source.Override", ru.Get("Encounters.Difficulty.Party", 1, 3)));
+        Assert.Equal("Оценка для 1 персонажа уровня 3 (другая группа).", ru.Get("Encounters.Difficulty.Source.Override", ru.Get("Encounters.Difficulty.Party", 1, 3)));
     }
 }

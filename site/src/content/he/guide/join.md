@@ -39,7 +39,7 @@ description: איך מצטרפים כשחקנים למשחק ב-TTRPG.Codex: פ�
 
 - ״[[ui:Page.Campaign.Section.Journal]]״ הוא פרטי. אף אחד אחר לא יכול לקרוא אותו, גם לא שליט המבוך.
 - ב״[[ui:Page.Campaign.Section.Sessions]]״ נמצאים הסיכומים של שליט המבוך מהערבים הקודמים.
-- ״[[ui:Page.Campaign.Section.Wiki]]״, ״[[ui:Page.Campaign.Section.Places]]״ ו״[[ui:Page.Campaign.Section.Lore]]״ מראים מה החבורה, או הדמות שלכם לבדה, גילו עד עכשיו.
+- ״[[ui:Page.Campaign.Section.Wiki]]״, ״[[ui:Page.Campaign.Section.Places]]״ ו״[[ui:Page.Campaign.Section.Lore]]״ מראים מה הקבוצה, או הדמות שלכם לבדה, גילו עד עכשיו.
 - ב״[[ui:Page.Campaign.Section.Items]]״ אפשר להעביר משהו שהדמות נושאת לדמות של שחקן אחר.
 
 יש לכם רעיון לעולם, או חפץ שהמצאתם? [מבקשים משליט המבוך מתוך דף הדמות](#requests).

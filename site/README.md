@@ -119,6 +119,6 @@ people cannot download yet. `release.yml` starts `.github/workflows/pages.yml` w
 `site-after-release.yml` does when a draft is published by hand. A merge to `main` publishes nothing; pull requests build and
 check the site.
 
-To correct the published site between releases, run **Actions > Website > Run workflow** and give the branch or tag to publish
-from. An empty field publishes the latest release again. In the repository settings, set **Pages > Source** to
-**GitHub Actions** once.
+To correct the published site between releases, run **Actions > Website > Run workflow** and pick `main` under
+"What to publish". The other choice publishes the latest release again. The run's title says which it was. In the repository
+settings, set **Pages > Source** to **GitHub Actions** once.

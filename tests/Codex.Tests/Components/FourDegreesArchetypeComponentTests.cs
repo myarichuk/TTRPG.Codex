@@ -90,7 +90,7 @@ public class FourDegreesArchetypeComponentTests : ComponentTestBase, IAsyncLifet
     [Theory]
     [InlineData("en", "Basic Maneuver needs Fighter Dedication.", "not for your own class (Wizard)", "(2 more feats of its archetype) before another dedication")]
     [InlineData("ru", "нужна черта «Fighter Dedication»", "не для вашего класса", "возьмите ещё 2 черты этого архетипа")]
-    [InlineData("he", "נדרש כשרון ההקדשה", "לא מיועד למקצוע שלכם", "חסרים עוד 2 כשרונות")]
+    [InlineData("he", "נדרש כישרון ההקדשה", "לא מיועד למקצוע שלכם", "חסרים עוד 2 כישרונות")]
     public void TheArchetypeProblems_ShowInTheWorthALookPanel_InTheReadersLanguage(string culture, string needs, string ownClass, string finish)
     {
         var (engine, sheet) = Sheet("wizard-class", 12, culture);

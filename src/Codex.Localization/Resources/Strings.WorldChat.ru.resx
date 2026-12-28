@@ -7,7 +7,7 @@
   <data name="WorldChat.Title" xml:space="preserve"><value>Строитель мира</value></data>
   <data name="WorldChat.DmOnly" xml:space="preserve"><value>Мир строит только мастер.</value></data>
   <data name="WorldChat.NoAi.Title" xml:space="preserve"><value>Модель ИИ ещё не настроена</value></data>
-  <data name="WorldChat.NoAi.Body" xml:space="preserve"><value>Добавьте текстовую модель в настройках ИИ. Она должна поддерживать вызов инструментов.</value></data>
+  <data name="WorldChat.NoAi.Body" xml:space="preserve"><value>Чтобы строить мир с ИИ, добавьте текстовую модель в настройках ИИ. Она должна поддерживать вызов инструментов.</value></data>
   <data name="WorldChat.NoAi.Settings" xml:space="preserve"><value>Открыть настройки ИИ</value></data>
   <data name="WorldChat.Conversation" xml:space="preserve"><value>Разговор</value></data>
   <data name="WorldChat.Intro" xml:space="preserve"><value>Опишите, что нужно, или выберите вариант ниже. ИИ сначала читает кампанию, спрашивает, когда выбор за вами, и предлагает всё вместе на проверку.</value></data>
@@ -20,8 +20,8 @@
   <data name="WorldChat.Starter.quest.Text" xml:space="preserve"><value>Придумай задание для группы: кто просит о помощи и почему, куда оно ведёт, кто мешает и какие улики указывают путь.</value></data>
   <data name="WorldChat.Starter.people.Label" xml:space="preserve"><value>Люди для места</value></data>
   <data name="WorldChat.Starter.people.Text" xml:space="preserve"><value>Добавь людей, которых группа встретит в месте </value></data>
-  <data name="WorldChat.Starter.homebrew.Label" xml:space="preserve"><value>Самоделка</value></data>
-  <data name="WorldChat.Starter.homebrew.Text" xml:space="preserve"><value>Создай самодельный элемент ({0}): </value></data>
+  <data name="WorldChat.Starter.homebrew.Label" xml:space="preserve"><value>Собственный материал</value></data>
+  <data name="WorldChat.Starter.homebrew.Text" xml:space="preserve"><value>Создай собственный материал ({0}): </value></data>
   <data name="WorldChat.Starter.homebrew.Any" xml:space="preserve"><value>любой тип</value></data>
   <data name="WorldChat.You" xml:space="preserve"><value>Вы</value></data>
   <data name="WorldChat.Model" xml:space="preserve"><value>ИИ</value></data>
@@ -58,7 +58,7 @@
   <data name="WorldChat.ProposalReady" xml:space="preserve"><value>Предложение готово к проверке.</value></data>
   <data name="WorldChat.Applied" xml:space="preserve"><value>Применено: добавлено {0}, скрыто от игроков.</value></data>
   <data name="WorldChat.Discarded" xml:space="preserve"><value>Предложение отброшено.</value></data>
-  <data name="WorldChat.DiscardedRest" xml:space="preserve"><value>Остальное из предложения отброшено. То, что уже сохранило прежнее применение, остаётся:</value></data>
+  <data name="WorldChat.DiscardedRest" xml:space="preserve"><value>Остальная часть предложения отброшена. То, что уже сохранено при прошлом применении, остаётся:</value></data>
   <data name="WorldChat.Tool.Search" xml:space="preserve"><value>Поиск по кампании: «{0}»</value></data>
   <data name="WorldChat.Tool.Page" xml:space="preserve"><value>Прочитана страница «{0}»</value></data>
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>Просмотрены места</value></data>
@@ -88,7 +88,7 @@
   <data name="WorldChat.Kind.npc" xml:space="preserve"><value>Персонажи</value></data>
   <data name="WorldChat.Kind.wiki" xml:space="preserve"><value>Страницы</value></data>
   <data name="WorldChat.Kind.fact" xml:space="preserve"><value>Секреты</value></data>
-  <data name="WorldChat.Kind.homebrew" xml:space="preserve"><value>Самоделки</value></data>
+  <data name="WorldChat.Kind.homebrew" xml:space="preserve"><value>Собственные материалы</value></data>
   <data name="WorldChat.TooManySteps" xml:space="preserve"><value>(ИИ слишком много искал за один раз и остановился, не ответив. Попросите его продолжить.)</value></data>
   <data name="WorldChat.Unfinished" xml:space="preserve"><value>(Ответ достиг предела длины и обрывается здесь. Попросите ИИ продолжить.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>Добавлено записей в предложение: {0}</value></data>
@@ -99,14 +99,14 @@
   <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>Принято</value></data>
   <data name="WorldChat.Review.Skipped" xml:space="preserve"><value>Пропущено</value></data>
   <data name="WorldChat.Review.Pending" xml:space="preserve"><value>Ещё не просмотрено</value></data>
-  <data name="WorldChat.Review.SkippedAlso" xml:space="preserve"><value>Пропуск также пропустит то, что внутри него или только о нём ({0}).</value></data>
+  <data name="WorldChat.Review.SkippedAlso" xml:space="preserve"><value>Вместе с этой записью пропускается и то, что внутри неё или относится только к ней ({0}).</value></data>
   <data name="WorldChat.Review.Rail" xml:space="preserve"><value>Записи</value></data>
   <data name="WorldChat.Missing.Title" xml:space="preserve"><value>Упомянуто, но ещё не написано</value></data>
   <data name="WorldChat.Missing.Write" xml:space="preserve"><value>Написать «{0}»</value></data>
   <data name="WorldChat.Missing.All" xml:space="preserve"><value>Написать все ({0})</value></data>
   <data name="WorldChat.Missing.Mentions" xml:space="preserve"><value>упоминается в: {0}</value></data>
-  <data name="WorldChat.Fill.Message" xml:space="preserve"><value>Добавь в предложение «{0}»: оно упоминается в: {1}, но ещё не написано. Сохрани тон и факты того, что уже в предложении.</value></data>
-  <data name="WorldChat.Fill.All" xml:space="preserve"><value>Добавь в предложение всё это за один раз: {0}. Каждое упоминается в уже написанных записях, но ещё не написано. Сохрани тон и факты того, что уже есть.</value></data>
+  <data name="WorldChat.Fill.Message" xml:space="preserve"><value>Добавь в предложение «{0}»: об этом упоминается в: {1}, но оно ещё не написано. Сохрани тон и факты того, что уже есть в предложении.</value></data>
+  <data name="WorldChat.Fill.All" xml:space="preserve"><value>Добавь в предложение всё это за один раз: {0}. Каждый пункт упоминается в записях предложения, но ни один ещё не написан. Сохрани тон и факты того, что уже есть.</value></data>
   <data name="WorldChat.Welcome" xml:space="preserve"><value>Что будем строить?</value></data>
   <data name="WorldChat.Chats" xml:space="preserve"><value>Беседы</value></data>
   <data name="WorldChat.NewChat" xml:space="preserve"><value>Новая беседа</value></data>
@@ -116,7 +116,7 @@
   <data name="WorldChat.RenameLabel" xml:space="preserve"><value>Название беседы</value></data>
   <data name="WorldChat.Delete" xml:space="preserve"><value>Удалить беседу</value></data>
   <data name="WorldChat.DeleteConfirm.Title" xml:space="preserve"><value>Удалить эту беседу?</value></data>
-  <data name="WorldChat.DeleteConfirm.Body" xml:space="preserve"><value>«{0}» и ожидающее в ней предложение будут удалены. То, что вы уже применили, останется в кампании.</value></data>
+  <data name="WorldChat.DeleteConfirm.Body" xml:space="preserve"><value>«{0}» и ожидающее в этой беседе предложение будут удалены. То, что вы уже применили, останется в кампании.</value></data>
   <data name="WorldChat.Waiting" xml:space="preserve"><value>{0, plural, one{ждёт # запись} few{ждут # записи} many{ждут # записей} other{ждут # записи}}</value></data>
   <data name="WorldChat.Reasoning" xml:space="preserve"><value>Рассуждения</value></data>
   <data name="WorldChat.Thinking" xml:space="preserve"><value>Размышляю…</value></data>
@@ -147,7 +147,7 @@
   <data name="WorldChat.Proposal.Empty.Body" xml:space="preserve"><value>Когда ИИ что-то предложит, оно появится здесь: прочитайте записи, оставьте нужное и примените. Всё сохраняется скрытым от игроков.</value></data>
   <data name="WorldChat.Can.World" xml:space="preserve"><value>Места, персонажи, фракции, задания и тайны — со ссылками на то, что уже есть в кампании.</value></data>
   <data name="WorldChat.Can.Homebrew" xml:space="preserve"><value>Заклинания, магические предметы, снаряжение и существа: новые или варианты того, что есть в Библиотеке.</value></data>
-  <data name="WorldChat.Can.Revise" xml:space="preserve"><value>Правки страниц вики, мест, историй персонажей и собственных материалов — с изменениями по словам.</value></data>
+  <data name="WorldChat.Can.Revise" xml:space="preserve"><value>Правки страниц вики, мест, историй персонажей и собственных материалов: изменения отмечены по словам.</value></data>
   <data name="WorldChat.Can.Tags" xml:space="preserve"><value>Метки на страницах и собственных материалах, чтобы набор материалов можно было экспортировать и передать.</value></data>
   <data name="WorldChat.Reader.Back" xml:space="preserve"><value>Все записи</value></data>
   <data name="WorldChat.Reader.Include" xml:space="preserve"><value>Включить «{0}»</value></data>
@@ -159,7 +159,7 @@
   <data name="WorldChat.Proposal.Renamed" xml:space="preserve"><value>Новое название: «{0}»</value></data>
   <data name="WorldChat.Proposal.Deletes" xml:space="preserve"><value>Удаляет «{0}». Отсюда это не вернуть.</value></data>
   <data name="WorldChat.Proposal.Retires" xml:space="preserve"><value>Выводит «{0}» из игры: убирает со стола, но страница и упоминания остаются.</value></data>
-  <data name="WorldChat.Proposal.DeletesPlace" xml:space="preserve"><value>Удаляет место «{0}». Места внутри него поднимаются к его родителю.</value></data>
+  <data name="WorldChat.Proposal.DeletesPlace" xml:space="preserve"><value>Удаляет место «{0}». Места внутри него переходят в то место, где оно находилось.</value></data>
   <data name="WorldChat.Proposal.MovesTo" xml:space="preserve"><value>Переносится внутрь: {0}</value></data>
   <data name="WorldChat.Proposal.MovesToTop" xml:space="preserve"><value>Выносится на верхний уровень региона</value></data>
   <data name="WorldChat.Proposal.BecomesKind" xml:space="preserve"><value>Становится: {0}</value></data>
@@ -203,8 +203,8 @@
   <data name="WorldChat.Proposal.Encounter.Status" xml:space="preserve"><value>Статус: {0}</value></data>
   <data name="WorldChat.Proposal.Encounter.Notes" xml:space="preserve"><value>Заметки</value></data>
   <data name="WorldChat.Proposal.Encounter.Readout" xml:space="preserve"><value>Сложность: {0}</value></data>
-  <data name="WorldChat.Proposal.Encounter.LeftOut" xml:space="preserve"><value>Не вступают в порядок инициативы: {0}</value></data>
-  <data name="WorldChat.Proposal.Encounter.LeftOutNone" xml:space="preserve"><value>Не вступают в порядок инициативы: ни одна (вступают все опасности в этом месте)</value></data>
+  <data name="WorldChat.Proposal.Encounter.LeftOut" xml:space="preserve"><value>Не участвуют в порядке инициативы: {0}</value></data>
+  <data name="WorldChat.Proposal.Encounter.LeftOutNone" xml:space="preserve"><value>Не участвуют в порядке инициативы: нет таких (участвуют все опасности в этом месте)</value></data>
   <data name="WorldChat.Proposal.Encounter.Hazards" xml:space="preserve"><value>Опасности в этом месте: {0}</value></data>
   <data name="WorldChat.Proposal.Encounter.PlaceChange" xml:space="preserve"><value>Место: меняется с «{0}» на «{1}»</value></data>
   <data name="WorldChat.Proposal.Encounter.StatusChange" xml:space="preserve"><value>Статус: меняется с «{0}» на «{1}»</value></data>
@@ -217,7 +217,7 @@
   <data name="WorldChat.Starter.encounter.Text" xml:space="preserve"><value>Подготовь столкновение для следующей сессии: где оно происходит, кто в нём участвует и как оно может закончиться иначе, чем гибелью всех. </value></data>
   <data name="WorldChat.Starter.encounter.TextAt" xml:space="preserve"><value>Подготовь столкновение в месте «{0}»: опирайся на то, что там уже есть, и напиши в заметках, чего хотят существа. </value></data>
   <data name="WorldChat.Can.Encounters" xml:space="preserve"><value>Подготовленные столкновения: место, состав и заметки, которые вы сможете запустить за столом.</value></data>
-  <data name="WorldChat.Proposal.Conditions" xml:space="preserve"><value>Состояния в списке (только для Мастера): {0}</value></data>
+  <data name="WorldChat.Proposal.Conditions" xml:space="preserve"><value>Состояния в списке (только для мастера): {0}</value></data>
   <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>Очищает список состояний.</value></data>
   <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>Сейчас в списке: {0}</value></data>
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>Сейчас список пуст.</value></data>
@@ -229,7 +229,7 @@
   <data name="WorldChat.Tool.Party" xml:space="preserve"><value>Прочитаны персонажи группы</value></data>
   <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>изменяет настройки кампании</value></data>
   <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>Это читают игроки</value></data>
-  <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>Это видят только ведущие</value></data>
+  <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>Это видят только мастера</value></data>
   <data name="WorldChat.AppliedShared" xml:space="preserve"><value>Применено: {0}. Часть изменений видна игрокам.</value></data>
   <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>автоматически</value></data>
 </root>

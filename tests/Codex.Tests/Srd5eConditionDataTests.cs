@@ -76,7 +76,7 @@ public class Srd5eConditionDataTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("ru", "Благословение", "Порча", "Под Указанием", "Истощение")]
+    [InlineData("ru", "Благословение", "Порча", "Под указанием", "Истощение")]
     [InlineData("he", "ברכה", "מארה", "מונחה", "תשישות")]
     public void TheSpellEffects_AreTranslatedLikeConditions(string culture, string bless, string bane, string guided, string exhaustion)
     {

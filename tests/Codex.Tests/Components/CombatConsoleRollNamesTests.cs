@@ -259,7 +259,7 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
         .Add(x => x.OnMessage, EventCallback.Factory.Create<Flash>(this, f => said.Add(f))));
 
     [Fact]
-    public async Task QuickAddOfACreatureInRussian_SaysItsRussianName_WhileTheActorKeepsTheEnglishOne()
+    public async Task QuickAddOfACreatureInRussian_StoresAndSaysItsRussianName()
     {
         Services.AddSingleton(Localizer.For("ru"));
         var t = await OpenAsync();
@@ -276,11 +276,11 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
         cut.WaitForElement("button[aria-label*='Быстрый гоблин']", Patience).Click();
 
         cut.WaitForAssertion(() => Assert.Single(said), Patience);
-        // The name the GM reads is Russian; the public name players see is the actor's stored one.
         Assert.Contains("Добавлено существо: Быстрый гоблин.", said[0].Text);
-        Assert.Contains("по имени «Quick Goblin»", said[0].Text);
+        Assert.Contains("по имени «Быстрый гоблин»", said[0].Text);
         var made = (await _actors.GetVisibleForCampaignAsync(t.Dm)).Single(a => a.BlueprintId == "srd5e:quick-goblin");
-        Assert.Equal("Quick Goblin", made.Name);
+        Assert.Equal("Быстрый гоблин", made.Name);
+        Assert.Equal("Быстрый гоблин", made.PublicName);
     }
 
     [Fact]

@@ -35,7 +35,7 @@
   <data name="Actor.Hp.NoteLead" xml:space="preserve"><value> за {0, plural, one{# уровень} few{# уровня} many{# уровней} other{# уровня}} (кость хитов + Телосложение </value></data>
   <data name="Actor.Hp.NoteExtra" xml:space="preserve"><value> + {0} от {1}</value></data>
   <data name="Actor.Hp.NoteTail" xml:space="preserve"><value> за каждый, на первом уровне берётся вся кость).</value></data>
-  <data name="Actor.Hp.NoteLeadFlat" xml:space="preserve"><value> за {0, plural, one{# уровень} few{# уровня} many{# уровней} other{# уровня}} (хиты класса за уровень + Телосложение </value></data>
+  <data name="Actor.Hp.NoteLeadFlat" xml:space="preserve"><value> за {0, plural, one{# уровень} few{# уровня} many{# уровней} other{# уровня}} (очки здоровья класса за уровень + Телосложение </value></data>
   <data name="Actor.Hp.NoteTailFlat" xml:space="preserve"><value> за каждый).</value></data>
   <data name="Actor.Hp.NoteOnce" xml:space="preserve"><value> Ещё {0} от {1}, один раз.</value></data>
   <data name="Actor.Hp.HowSummary" xml:space="preserve"><value>Как это считается</value></data>
@@ -77,15 +77,15 @@
   <data name="Actor.Skills.Check" xml:space="preserve"><value>Проверка: {0}</value></data>
   <data name="Actor.Skills.Heading" xml:space="preserve"><value>Навыки</value></data>
   <data name="Actor.Skills.Background" xml:space="preserve"><value>предыстория</value></data>
-  <data name="Actor.Skills.Expertise" xml:space="preserve"><value>мастерство</value></data>
+  <data name="Actor.Skills.Expertise" xml:space="preserve"><value>компетентность</value></data>
   <data name="Actor.Skills.ShowSums" xml:space="preserve"><value>Показать расчёт</value></data>
   <data name="Actor.Skills.HideSums" xml:space="preserve"><value>Скрыть расчёт</value></data>
   <data name="Actor.Skills.SumProficiency" xml:space="preserve"><value>бонус мастерства {0}</value></data>
-  <data name="Actor.Skills.SumExpertise" xml:space="preserve"><value>мастерство {0}</value></data>
+  <data name="Actor.Skills.SumExpertise" xml:space="preserve"><value>компетентность {0}</value></data>
   <data name="Actor.Skills.SumPassive" xml:space="preserve"><value>{0} + {1} {2}</value></data>
   <data name="Actor.Skills.SumDc" xml:space="preserve"><value>{0}, бонус мастерства {1}, {2} {3}</value></data>
   <data name="Actor.Skills.Roll" xml:space="preserve"><value>Бросить: {0}</value></data>
-  <data name="Actor.Skills.Hint" xml:space="preserve"><value>Навыки вашей предыстории отмечены за вас. Отметьте навыки, которые дают класс и другие особенности.</value></data>
+  <data name="Actor.Skills.Hint" xml:space="preserve"><value>Навыки вашей предыстории уже отмечены. Отметьте навыки, которые дают класс и другие особенности.</value></data>
   <data name="Actor.Skills.LockedFrom" xml:space="preserve"><value>{0}, источник: {1}</value></data>
   <data name="Actor.Skills.RankNone" xml:space="preserve"><value>Нет</value></data>
   <data name="Actor.Choice.Heading" xml:space="preserve"><value>Нужно выбрать</value></data>
@@ -138,7 +138,7 @@
   <data name="Actor.Own.Send" xml:space="preserve"><value>Попросить мастера</value></data>
   <data name="Actor.Own.Failed" xml:space="preserve"><value>Не удалось сохранить. Обновите страницу и попробуйте снова.</value></data>
   <data name="Actor.Ideas.Heading" xml:space="preserve"><value>Часть мира</value></data>
-  <data name="Actor.Ideas.Intro" xml:space="preserve"><value>Тот, кому персонаж должен, покинутая им гильдия, улица, где прошло детство. Мастер может сделать это частью мира.</value></data>
+  <data name="Actor.Ideas.Intro" xml:space="preserve"><value>Тот, кому персонаж должен, компания, из которой он ушёл, улица, где прошло его детство. Мастер может сделать это частью мира.</value></data>
   <data name="Actor.Ideas.Add" xml:space="preserve"><value>Добавить человека, фракцию или место</value></data>
   <data name="Actor.Ideas.Suggest" xml:space="preserve"><value>Предложить по моей истории</value></data>
   <data name="Actor.Ideas.Title" xml:space="preserve"><value>Идея для мира</value></data>
@@ -205,7 +205,7 @@
   <data name="Actor.Card.DamageTag" xml:space="preserve"><value>Урон: {0}</value></data>
   <data name="Actor.Creature.Title" xml:space="preserve"><value>Блок характеристик: {0}</value></data>
   <data name="Actor.Creature.Traits" xml:space="preserve"><value>Свойства</value></data>
-  <data name="Actor.Creature.PrintedHidden" xml:space="preserve"><value>(напечатано: {0})</value></data>
+  <data name="Actor.Creature.PrintedHidden" xml:space="preserve"><value>(в книге: {0})</value></data>
   <data name="Actor.Creature.Level" xml:space="preserve"><value>Уровень {0}</value></data>
   <data name="Actor.Creature.Items" xml:space="preserve"><value>Предметы</value></data>
   <data name="Actor.Creature.Modifiers" xml:space="preserve"><value>Модификаторы характеристик</value></data>
@@ -214,9 +214,9 @@
   <data name="Actor.Creature.Resistances" xml:space="preserve"><value>Сопротивления</value></data>
   <data name="Actor.Creature.Feet" xml:space="preserve"><value>{0} фт.</value></data>
   <data name="Actor.Creature.Except" xml:space="preserve"><value>кроме: {0}</value></data>
-  <data name="Actor.Creature.BandInteraction" xml:space="preserve"><value>Способности: взаимодействие</value></data>
-  <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>Способности: защита</value></data>
-  <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>Способности: нападение</value></data>
+  <data name="Actor.Creature.BandInteraction" xml:space="preserve"><value>Способности взаимодействия</value></data>
+  <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>Защитные способности</value></data>
+  <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>Атакующие способности</value></data>
   <data name="Actor.Creature.Strikes" xml:space="preserve"><value>Удары</value></data>
   <data name="Actor.Creature.Checks" xml:space="preserve"><value>Внимательность и спасброски</value></data>
   <data name="Actor.Creature.Melee" xml:space="preserve"><value>Ближний бой</value></data>
@@ -224,7 +224,7 @@
   <data name="Actor.Creature.Plus" xml:space="preserve"><value>и</value></data>
   <data name="Actor.Creature.Spellcasting" xml:space="preserve"><value>Заклинания</value></data>
   <data name="Actor.Creature.SpellEntry" xml:space="preserve"><value>Заклинания: {0}, {1}</value></data>
-  <data name="Actor.Creature.SpellDc" xml:space="preserve"><value>СЛ {0}</value></data>
+  <data name="Actor.Creature.SpellDc" xml:space="preserve"><value>Сл {0}</value></data>
   <data name="Actor.Creature.SpellAttack" xml:space="preserve"><value>атака {0}</value></data>
   <data name="Actor.Creature.Rank" xml:space="preserve"><value>Ранг {0}</value></data>
   <data name="Actor.Creature.CantripsRank" xml:space="preserve"><value>Заговоры (ранг {0})</value></data>
@@ -236,7 +236,7 @@
   <data name="Actor.Creature.ActionReaction" xml:space="preserve"><value>Реакция</value></data>
   <data name="Actor.Creature.ActionFree" xml:space="preserve"><value>Свободное действие</value></data>
   <data name="Actor.Creature.ActionRange" xml:space="preserve"><value>От {0} до {1} действий</value></data>
-  <data name="Actor.Creature.Printed" xml:space="preserve"><value>Напечатано: {0}; изменено состояниями</value></data>
+  <data name="Actor.Creature.Printed" xml:space="preserve"><value>В книге: {0}; изменено состояниями</value></data>
   <data name="Actor.Art.Label" xml:space="preserve"><value>Иллюстрация</value></data>
   <data name="Actor.Art.Drop" xml:space="preserve"><value>Перетащите изображение сюда</value></data>
   <data name="Actor.Art.DropTitle" xml:space="preserve"><value>Перетащите изображение или нажмите, чтобы выбрать</value></data>
@@ -279,11 +279,11 @@
   <data name="Actor.Sheet.TitleFallback" xml:space="preserve"><value>Персонаж</value></data>
   <data name="Actor.Sheet.NotFound" xml:space="preserve"><value>Персонаж не найден</value></data>
   <data name="Actor.Sheet.NotFoundBody" xml:space="preserve"><value>Возможно, его не существует или у вас нет к нему доступа.</value></data>
-  <data name="Actor.Sheet.BackToCampaigns" xml:space="preserve"><value>К кампаниям</value></data>
+  <data name="Actor.Sheet.BackToCampaigns" xml:space="preserve"><value>К списку кампаний</value></data>
   <data name="Actor.Sheet.UploadPortrait" xml:space="preserve"><value>Загрузить портрет</value></data>
   <data name="Actor.Sheet.Breadcrumb" xml:space="preserve"><value>Навигационная цепочка</value></data>
   <data name="Actor.Sheet.Campaigns" xml:space="preserve"><value>Кампании</value></data>
-  <data name="Actor.Sheet.Cast" xml:space="preserve"><value>Персонажи</value></data>
+  <data name="Actor.Sheet.Cast" xml:space="preserve"><value>Состав</value></data>
   <data name="Actor.Sheet.From" xml:space="preserve"><value>Из: {0}</value></data>
   <data name="Actor.Sheet.PortraitNew" xml:space="preserve"><value>Новый портрет с помощью ИИ</value></data>
   <data name="Actor.Sheet.PortraitAi" xml:space="preserve"><value>Портрет с помощью ИИ</value></data>
@@ -294,7 +294,7 @@
   <data name="Actor.Sheet.Missing" xml:space="preserve"><value>Отсутствует материал: этот персонаж создан из «{0}», которого нет в загруженных наборах. Лист по-прежнему работает.</value></data>
   <data name="Actor.Sheet.ReadOnlyNote" xml:space="preserve"><value>Редактировать этот лист могут только владелец и мастер.</value></data>
   <data name="Actor.Sheet.RulesToFix" xml:space="preserve"><value>{0, plural, one{# нарушение правил} few{# нарушения правил} many{# нарушений правил} other{# нарушения правил}}</value></data>
-  <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>Обратить внимание: {0}</value></data>
+  <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>Стоит проверить: {0}</value></data>
   <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>Бонусы</value></data>
   <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>Бонусы: {0}</value></data>
   <data name="Actor.Sheet.Vitals" xml:space="preserve"><value>Показатели</value></data>
@@ -312,8 +312,8 @@
   <data name="Actor.Sheet.RollNormal" xml:space="preserve"><value>Обычный</value></data>
   <data name="Actor.Sheet.RollAdv" xml:space="preserve"><value>Преимущество</value></data>
   <data name="Actor.Sheet.RollDis" xml:space="preserve"><value>Помеха</value></data>
-  <data name="Actor.Sheet.RollBySheet" xml:space="preserve"><value>Как говорит лист</value></data>
-  <data name="Actor.Sheet.RollPlain" xml:space="preserve"><value>Один кубик, что бы ни говорил лист</value></data>
+  <data name="Actor.Sheet.RollBySheet" xml:space="preserve"><value>Как указано в листе</value></data>
+  <data name="Actor.Sheet.RollPlain" xml:space="preserve"><value>Одна кость, что бы ни было указано в листе</value></data>
   <data name="Actor.Edge.Advantage" xml:space="preserve"><value>преимущество</value></data>
   <data name="Actor.Edge.Disadvantage" xml:space="preserve"><value>помеха</value></data>
   <data name="Actor.Edge.Chosen" xml:space="preserve"><value>по выбору</value></data>
@@ -321,7 +321,7 @@
   <data name="Actor.Edge.DisadvantageOn" xml:space="preserve"><value>Помеха {0}: {1}</value></data>
   <data name="Actor.Sheet.HideRoll" xml:space="preserve"><value>Скрыть результат</value></data>
   <data name="Actor.Sheet.RollShared" xml:space="preserve"><value>Виден всему столу.</value></data>
-  <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>Это видите только вы: стол не запущен.</value></data>
+  <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>Это видите только вы: игра за столом не идёт.</value></data>
   <data name="Actor.Sheet.FromFeatures" xml:space="preserve"><value>{0} к проверкам</value></data>
   <data name="Actor.Skills.SumFeatures" xml:space="preserve"><value>особенности</value></data>
   <data name="Actor.Bonus.Next" xml:space="preserve"><value>Бонусы к следующему броску</value></data>
@@ -333,22 +333,22 @@
   <data name="Actor.Bonus.PoolAmount" xml:space="preserve"><value>{0} куб.</value></data>
   <data name="Actor.Bonus.Costs" xml:space="preserve"><value>тратит {0}</value></data>
   <data name="Actor.Bonus.Ends" xml:space="preserve"><value>снимает: {0}</value></data>
-  <data name="Actor.Bonus.NoUses" xml:space="preserve"><value>Использований не осталось</value></data>
+  <data name="Actor.Bonus.NoUses" xml:space="preserve"><value>Применений не осталось</value></data>
   <data name="Actor.Bonus.CannotPay" xml:space="preserve"><value>Отмеченный бонус нечем оплатить, поэтому бросок не сделан.</value></data>
   <data name="Actor.Bonus.On.Attack" xml:space="preserve"><value>к броскам атаки</value></data>
   <data name="Actor.Bonus.On.AttackWeapon" xml:space="preserve"><value>к броскам атаки оружием</value></data>
   <data name="Actor.Bonus.On.AttackSpell" xml:space="preserve"><value>к броскам атаки заклинанием</value></data>
-  <data name="Actor.Bonus.On.AttackMelee" xml:space="preserve"><value>к броскам ближней атаки</value></data>
-  <data name="Actor.Bonus.On.AttackRanged" xml:space="preserve"><value>к броскам дальней атаки</value></data>
-  <data name="Actor.Bonus.On.AttackWeaponMelee" xml:space="preserve"><value>к броскам ближней атаки оружием</value></data>
-  <data name="Actor.Bonus.On.AttackWeaponRanged" xml:space="preserve"><value>к броскам дальней атаки оружием</value></data>
-  <data name="Actor.Bonus.On.AttackSpellMelee" xml:space="preserve"><value>к броскам ближней атаки заклинанием</value></data>
-  <data name="Actor.Bonus.On.AttackSpellRanged" xml:space="preserve"><value>к броскам дальней атаки заклинанием</value></data>
+  <data name="Actor.Bonus.On.AttackMelee" xml:space="preserve"><value>к броскам атаки в ближнем бою</value></data>
+  <data name="Actor.Bonus.On.AttackRanged" xml:space="preserve"><value>к броскам атаки в дальнем бою</value></data>
+  <data name="Actor.Bonus.On.AttackWeaponMelee" xml:space="preserve"><value>к броскам атаки оружием в ближнем бою</value></data>
+  <data name="Actor.Bonus.On.AttackWeaponRanged" xml:space="preserve"><value>к броскам атаки оружием в дальнем бою</value></data>
+  <data name="Actor.Bonus.On.AttackSpellMelee" xml:space="preserve"><value>к броскам атаки заклинанием в ближнем бою</value></data>
+  <data name="Actor.Bonus.On.AttackSpellRanged" xml:space="preserve"><value>к броскам атаки заклинанием в дальнем бою</value></data>
   <data name="Actor.Bonus.On.Damage" xml:space="preserve"><value>к броскам урона</value></data>
   <data name="Actor.Bonus.On.DamageWeapon" xml:space="preserve"><value>к урону оружия</value></data>
   <data name="Actor.Bonus.On.DamageSpell" xml:space="preserve"><value>к урону заклинаний</value></data>
   <data name="Actor.Bonus.On.DamageMelee" xml:space="preserve"><value>к урону в ближнем бою</value></data>
-  <data name="Actor.Bonus.On.DamageRanged" xml:space="preserve"><value>к урону на расстоянии</value></data>
+  <data name="Actor.Bonus.On.DamageRanged" xml:space="preserve"><value>к урону в дальнем бою</value></data>
   <data name="Actor.Bonus.On.Save" xml:space="preserve"><value>к спасброскам</value></data>
   <data name="Actor.Bonus.On.Check" xml:space="preserve"><value>к проверкам характеристик и навыков</value></data>
   <data name="Actor.Bonus.On.AttackEntry" xml:space="preserve"><value>к атакам: {0}</value></data>
@@ -365,7 +365,7 @@
   <data name="Actor.Grants.OptInCost" xml:space="preserve"><value>Сколько тратить</value></data>
   <data name="Actor.Sheet.Sections" xml:space="preserve"><value>Разделы листа</value></data>
   <data name="Actor.Sheet.Attributes" xml:space="preserve"><value>Характеристики</value></data>
-  <data name="Actor.Sheet.Picks" xml:space="preserve"><value>Выборы</value></data>
+  <data name="Actor.Sheet.Picks" xml:space="preserve"><value>Выбор</value></data>
   <data name="Actor.Sheet.Inventory" xml:space="preserve"><value>Инвентарь</value></data>
   <data name="Actor.Sheet.Carried" xml:space="preserve"><value>Ноша: {0}</value></data>
   <data name="Actor.Sheet.CarriedOf" xml:space="preserve"><value>Ноша: {0} из {1}</value></data>
@@ -388,7 +388,7 @@
   <data name="Actor.Sheet.BoostChoice" xml:space="preserve"><value>{0}: повышение {1}</value></data>
   <data name="Actor.Sheet.BoostChoiceOneOf" xml:space="preserve"><value>{0}: повышение {1} ({2})</value></data>
   <data name="Actor.Sheet.BoostTrade" xml:space="preserve"><value>Обмен: отдать постоянных повышений: {0}, получить свободных: {1}</value></data>
-  <data name="Actor.Sheet.BoostNone" xml:space="preserve"><value>Повышений пока нет. Выберите то, что их даёт: происхождение или класс.</value></data>
+  <data name="Actor.Sheet.BoostNone" xml:space="preserve"><value>Повышений пока нет. Выберите то, что их даёт, например происхождение или класс.</value></data>
   <data name="Actor.Sheet.BoostHalf" xml:space="preserve"><value>{0}, полшага до следующего модификатора</value></data>
   <data name="Actor.Sheet.BoostPartial" xml:space="preserve"><value>Частичное повышение</value></data>
   <data name="Actor.Sheet.BoostPartialNote" xml:space="preserve"><value>Повышение модификатора +{0} и выше — частичное: оно отмечается, а модификатор не меняется. Второе частичное повышение добавляет 1 и снимает отметку.</value></data>
@@ -396,9 +396,9 @@
   <data name="Actor.Sheet.BoostTradeGive" xml:space="preserve"><value>Отдать: {0}</value></data>
   <data name="Actor.Sheet.BoostTradeDropsFlaws" xml:space="preserve"><value>Если у происхождения есть слабость, она тоже уходит.</value></data>
   <data name="Actor.Sheet.BoostVoluntary" xml:space="preserve"><value>{0}: дополнительные слабости по желанию (повышений за них нет), не больше одной на характеристику</value></data>
-  <data name="Actor.Sheet.PrintedNote" xml:space="preserve"><value>Как в описании: это значения из описания существа. Бонусы предыстории и увеличения характеристик от выборов не добавляются; выберите другой способ, чтобы их учесть.</value></data>
+  <data name="Actor.Sheet.PrintedNote" xml:space="preserve"><value>Как в описании: это значения из описания существа. Бонусы предыстории и увеличения характеристик за счёт выбранного не добавляются; выберите другой способ, чтобы их учесть.</value></data>
   <data name="Actor.Sheet.PointBuyLead" xml:space="preserve"><value>Покупка очков: </value></data>
-  <data name="Actor.Sheet.PointBuyTail" xml:space="preserve"><value> из {0, plural, one{# очка} few{# очков} many{# очков} other{# очка}} потрачено. Значения идут от {1} до {2} до учёта бонусов.</value></data>
+  <data name="Actor.Sheet.PointBuyTail" xml:space="preserve"><value> из {0, plural, one{# очка} few{# очков} many{# очков} other{# очка}} потрачено. Значения без учёта бонусов — от {1} до {2}.</value></data>
   <data name="Actor.Sheet.StdArrayLead" xml:space="preserve"><value>Стандартный набор: распределите </value></data>
   <data name="Actor.Sheet.StdArrayTail" xml:space="preserve"><value>, по одному значению на характеристику.</value></data>
   <data name="Actor.Sheet.TotalOnly" xml:space="preserve"><value>итого {0}</value></data>
@@ -408,7 +408,7 @@
   <data name="Actor.Sheet.SpreadLead" xml:space="preserve"><value>Распределите как </value></data>
   <data name="Actor.Sheet.SpreadMid" xml:space="preserve"><value> по: </value></data>
   <data name="Actor.Sheet.Or" xml:space="preserve"><value> или </value></data>
-  <data name="Actor.Sheet.IncNone" xml:space="preserve"><value>Пока нет. Выборы, повышающие значения (например, «Увеличение характеристик»), появятся здесь, когда вы добавите их в разделе «Выборы».</value></data>
+  <data name="Actor.Sheet.IncNone" xml:space="preserve"><value>Пока нет. То, что повышает значения (например, «Увеличение характеристик»), появится здесь, когда вы добавите его в разделе «Выбор».</value></data>
   <data name="Actor.Sheet.Points" xml:space="preserve"><value>{0, plural, one{# очко} few{# очка} many{# очков} other{# очка}}</value></data>
   <data name="Actor.Sheet.UpTo" xml:space="preserve"><value>, максимум {0}</value></data>
   <data name="Actor.Sheet.PlusOneTo" xml:space="preserve"><value>+1 к</value></data>
@@ -424,15 +424,15 @@
   <data name="Actor.Build.Kind.Attack" xml:space="preserve"><value>Атака</value></data>
   <data name="Actor.Build.Kind.Attack.Hint" xml:space="preserve"><value>Бросок на попадание по одной цели.</value></data>
   <data name="Actor.Build.Kind.Save" xml:space="preserve"><value>Спасбросок</value></data>
-  <data name="Actor.Build.Kind.Save.Hint" xml:space="preserve"><value>Цели бросают, чтобы избежать эффекта, например дыхания или взгляда.</value></data>
+  <data name="Actor.Build.Kind.Save.Hint" xml:space="preserve"><value>Цели делают бросок, чтобы избежать эффекта, например дыхания или взгляда.</value></data>
   <data name="Actor.Build.Kind.Spell" xml:space="preserve"><value>Заклинание из Библиотеки</value></data>
   <data name="Actor.Build.Kind.Spell.Hint" xml:space="preserve"><value>Бросок и урон берутся из заклинания.</value></data>
   <data name="Actor.Build.Kind.Other" xml:space="preserve"><value>Что-то другое</value></data>
   <data name="Actor.Build.Kind.Other.Hint" xml:space="preserve"><value>Только текст, например мультиатака или особенность.</value></data>
   <data name="Actor.Build.Idea" xml:space="preserve"><value>Или опишите его, и ИИ заполнит шаги</value></data>
-  <data name="Actor.Build.IdeaPlaceholder" xml:space="preserve"><value>Взмах хвостом, сбивающий всех рядом в прибой</value></data>
-  <data name="Actor.Build.Write" xml:space="preserve"><value>Заполнить с ИИ</value></data>
-  <data name="Actor.Build.Written" xml:space="preserve"><value>Заполнено ИИ. Проверьте перед добавлением.</value></data>
+  <data name="Actor.Build.IdeaPlaceholder" xml:space="preserve"><value>Взмах хвоста, который сбивает всех рядом в прибой</value></data>
+  <data name="Actor.Build.Write" xml:space="preserve"><value>Заполнить с помощью ИИ</value></data>
+  <data name="Actor.Build.Written" xml:space="preserve"><value>Заполнено с помощью ИИ. Проверьте перед добавлением.</value></data>
   <data name="Actor.Build.NothingWritten" xml:space="preserve"><value>ИИ не вернул ничего пригодного. Попробуйте описать действие другими словами.</value></data>
   <data name="Actor.Build.Spell" xml:space="preserve"><value>Заклинание</value></data>
   <data name="Actor.Build.SpellHint" xml:space="preserve"><value>Выберите заклинание, чтобы подставить его бросок и урон. Ниже их можно изменить.</value></data>
@@ -442,11 +442,11 @@
   <data name="Actor.Build.Melee" xml:space="preserve"><value>Ближний бой</value></data>
   <data name="Actor.Build.Ranged" xml:space="preserve"><value>Дальний бой</value></data>
   <data name="Actor.Build.Distance" xml:space="preserve"><value>Досягаемость или дистанция (фт.)</value></data>
-  <data name="Actor.Build.Dc" xml:space="preserve"><value>Сложность спасброска</value></data>
-  <data name="Actor.Build.SaveWith" xml:space="preserve"><value>Цель спасается</value></data>
-  <data name="Actor.Build.Area" xml:space="preserve"><value>Кто спасается</value></data>
+  <data name="Actor.Build.Dc" xml:space="preserve"><value>Сл спасброска</value></data>
+  <data name="Actor.Build.SaveWith" xml:space="preserve"><value>Характеристика спасброска</value></data>
+  <data name="Actor.Build.Area" xml:space="preserve"><value>Кто делает спасбросок</value></data>
   <data name="Actor.Build.AreaPlaceholder" xml:space="preserve"><value>each creature in a 30-foot Cone</value></data>
-  <data name="Actor.Build.Worked" xml:space="preserve"><value>Бонус атаки или сложность считаются по характеристике и бонусу мастерства {0}. Можно вписать другое число.</value></data>
+  <data name="Actor.Build.Worked" xml:space="preserve"><value>Бонус атаки или Сл считается по характеристике и бонусу мастерства {0}. Можно вписать другое число.</value></data>
   <data name="Actor.Build.Damage" xml:space="preserve"><value>Кости урона</value></data>
   <data name="Actor.Build.DamageType" xml:space="preserve"><value>Тип урона</value></data>
   <data name="Actor.Build.Extra" xml:space="preserve"><value>Второй урон (необязательно)</value></data>
@@ -464,14 +464,14 @@
   <data name="Actor.Build.Preview" xml:space="preserve"><value>Предпросмотр</value></data>
   <data name="Actor.Build.Unnamed" xml:space="preserve"><value>Действие без названия</value></data>
   <data name="Actor.Build.Next" xml:space="preserve"><value>Далее</value></data>
-  <data name="Actor.Build.Add" xml:space="preserve"><value>Добавить в параметры</value></data>
+  <data name="Actor.Build.Add" xml:space="preserve"><value>Добавить в блок характеристик</value></data>
   <data name="Actor.Build.NeedsName" xml:space="preserve"><value>Дайте действию название.</value></data>
   <data name="Actor.Build.NeedsSpell" xml:space="preserve"><value>Выберите заклинание или вернитесь и укажите другой вид.</value></data>
   <data name="Actor.Build.BadDice" xml:space="preserve"><value>Запишите урон костями, например 2d6 или 2d6 + 4.</value></data>
-  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>Параметры существа</value></data>
-  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>Изменить параметры</value></data>
+  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>Блок характеристик</value></data>
+  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>Изменить блок характеристик</value></data>
   <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>Готово</value></data>
-  <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>Изменения касаются только этого существа; запись в библиотеке остаётся прежней. Хиты, класс доспеха и характеристики меняются на своих панелях.</value></data>
+  <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>Изменения касаются только этого существа; запись в Библиотеке остаётся прежней. Очки здоровья, класс брони и характеристики меняются на своих панелях.</value></data>
   <data name="Actor.Sheet.Name" xml:space="preserve"><value>Имя</value></data>
   <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>Характеристики не записаны, а система «{0}» не описывает лист.</value></data>
   <data name="Actor.Sheet.Classes" xml:space="preserve"><value>Классы</value></data>
@@ -485,13 +485,13 @@
   <data name="Actor.Sheet.NoneYet" xml:space="preserve"><value>Пока нет</value></data>
   <data name="Actor.Sheet.AddClass" xml:space="preserve"><value>Добавить класс</value></data>
   <data name="Actor.Sheet.Add" xml:space="preserve"><value>Добавить</value></data>
-  <data name="Actor.Sheet.NewClassHint" xml:space="preserve"><value>Новый класс забирает один уровень у первого класса. Показаны только классы, требования которых выполняют ваши значения.</value></data>
-  <data name="Actor.Sheet.NewClassHintRaise" xml:space="preserve"><value>Новый класс забирает один уровень у первого класса (сначала повысьте уровень персонажа). Показаны только классы, требования которых выполняют ваши значения.</value></data>
+  <data name="Actor.Sheet.NewClassHint" xml:space="preserve"><value>Новый класс забирает один уровень у первого класса. Показаны только классы, требованиям которых отвечают ваши значения.</value></data>
+  <data name="Actor.Sheet.NewClassHintRaise" xml:space="preserve"><value>Новый класс забирает один уровень у первого класса (сначала повысьте уровень персонажа). Показаны только классы, требованиям которых отвечают ваши значения.</value></data>
   <data name="Actor.Sheet.ClassLevelOption" xml:space="preserve"><value>{0} (уровень {1})</value></data>
   <data name="Actor.Sheet.ClassNewOption" xml:space="preserve"><value>{0} (новый, уровень 1)</value></data>
   <data name="Actor.Sheet.FromLibrary" xml:space="preserve"><value>Из Библиотеки</value></data>
-  <data name="Actor.Sheet.Homebrew.Title" xml:space="preserve"><value>Самоделки</value></data>
-  <data name="Actor.Sheet.Homebrew.Hint" xml:space="preserve"><value>Написаны для этого персонажа и пока не в библиотеке. Мастер просмотрит каждую, когда персонаж попросится в кампанию.</value></data>
+  <data name="Actor.Sheet.Homebrew.Title" xml:space="preserve"><value>Собственные материалы</value></data>
+  <data name="Actor.Sheet.Homebrew.Hint" xml:space="preserve"><value>Написаны для этого персонажа и пока не входят ни в одну Библиотеку. Мастер просмотрит каждый из них, когда персонаж попросится в кампанию.</value></data>
   <data name="Actor.Sheet.HistoryVisible" xml:space="preserve"><value>Видно всем, кто видит этого персонажа</value></data>
   <data name="Actor.Sheet.HistoryPlaceholder" xml:space="preserve"><value>Откуда они родом, чего хотят, кому обязаны…</value></data>
   <data name="Actor.Sheet.AiInstruction" xml:space="preserve"><value>Указание для ИИ</value></data>
@@ -501,19 +501,19 @@
   <data name="Actor.Sheet.RewriteAi" xml:space="preserve"><value>Переписать с помощью ИИ</value></data>
   <data name="Actor.Sheet.MentionHint" xml:space="preserve"><value>Упомяните кого-то через @, место через # или предмет через $. ИИ видит лист и этот текст. Сохраните изменения, чтобы оставить результат.</value></data>
   <data name="Actor.Sheet.NoHistory" xml:space="preserve"><value>История пока не написана.</value></data>
-  <data name="Actor.Sheet.SaidLines" xml:space="preserve"><value>{0, plural, one{# реплика со стола} few{# реплики со стола} many{# реплик со стола} other{# реплики со стола}}</value></data>
+  <data name="Actor.Sheet.SaidLines" xml:space="preserve"><value>{0, plural, one{# реплика за столом} few{# реплики за столом} many{# реплик за столом} other{# реплики за столом}}</value></data>
   <data name="Actor.Sheet.Secret" xml:space="preserve"><value>секрет</value></data>
   <data name="Actor.Sheet.MentionNotes" xml:space="preserve"><value>{1}: {0, plural, one{# заметка} few{# заметки} many{# заметок} other{# заметки}}</value></data>
   <data name="Actor.Sheet.OnlyYou" xml:space="preserve"><value>Только вы</value></data>
-  <data name="Actor.Sheet.DmNotesPlaceholder" xml:space="preserve"><value>Тайные замыслы, истинная личность, что они на самом деле думают о партии…</value></data>
-  <data name="Actor.Sheet.DmInstructionPh" xml:space="preserve"><value>Необязательное указание: «придумай тайну, связанную с партией»…</value></data>
+  <data name="Actor.Sheet.DmNotesPlaceholder" xml:space="preserve"><value>Тайные замыслы, истинная личность, настоящее отношение к группе…</value></data>
+  <data name="Actor.Sheet.DmInstructionPh" xml:space="preserve"><value>Необязательное указание: «придумай тайну, связанную с группой»…</value></data>
   <data name="Actor.Sheet.DraftAi" xml:space="preserve"><value>Набросать с помощью ИИ</value></data>
   <data name="Actor.Sheet.HpLiveNoteEdit" xml:space="preserve"><value>Изменения за столом обновляют это число; чтобы задать значения напрямую, измените их в разделе «Лист».</value></data>
   <data name="Actor.Sheet.HpLiveNote" xml:space="preserve"><value>Изменения за столом обновляют это число.</value></data>
   <data name="Actor.Sheet.SlotsNote" xml:space="preserve"><value>Во время сессии используйте вкладку «Стол»: изменения там сразу видны всем. Изменения здесь вступают в силу после «Сохранить изменения».</value></data>
   <data name="Actor.Sheet.LevelUp" xml:space="preserve"><value>Повышение уровня</value></data>
-  <data name="Actor.Sheet.LevelUpIntro" xml:space="preserve"><value>Сейчас уровень {0}. Посмотрите, что даст уровень {1}, прежде чем брать его, или спросите ИИ, какие выборы подходят персонажу.</value></data>
-  <data name="Actor.Sheet.LevelMax" xml:space="preserve"><value>Уровень {0}: самый высокий уровень в этой системе.</value></data>
+  <data name="Actor.Sheet.LevelUpIntro" xml:space="preserve"><value>Сейчас уровень {0}. Посмотрите, что даст уровень {1}, прежде чем брать его, или спросите ИИ, что подойдёт персонажу.</value></data>
+  <data name="Actor.Sheet.LevelMax" xml:space="preserve"><value>Уровень {0}: самый высокий в этой системе.</value></data>
   <data name="Actor.Sheet.LevelUpTo" xml:space="preserve"><value>Поднять до уровня {0}</value></data>
   <data name="Actor.Sheet.LevelBrings" xml:space="preserve"><value>Что даёт {0}, уровень {1}</value></data>
   <data name="Actor.Sheet.LevelBringsPlain" xml:space="preserve"><value>Что даёт уровень {0}</value></data>
@@ -524,14 +524,14 @@
   <data name="Actor.Sheet.LevelHpFlat" xml:space="preserve"><value>({0} за уровень, модификатор {1})</value></data>
   <data name="Actor.Sheet.LevelRollDie" xml:space="preserve"><value>Бросить d{0}</value></data>
   <data name="Actor.Sheet.LevelPb" xml:space="preserve"><value>Бонус мастерства</value></data>
-  <data name="Actor.Sheet.LevelChoose" xml:space="preserve"><value>Выбрать после повышения</value></data>
+  <data name="Actor.Sheet.LevelChoose" xml:space="preserve"><value>Что выбрать после повышения</value></data>
   <data name="Actor.Sheet.LevelSubclass" xml:space="preserve"><value>Подкласс для: {0}</value></data>
   <data name="Actor.Sheet.LevelMore" xml:space="preserve"><value>Ещё {0}: {1}</value></data>
   <data name="Actor.Sheet.LevelTake" xml:space="preserve"><value>Взять уровень {0}</value></data>
   <data name="Actor.Sheet.LevelToDo" xml:space="preserve"><value>Осталось выбрать для уровня {0}</value></data>
   <data name="Actor.Sheet.GoThere" xml:space="preserve"><value>Перейти</value></data>
   <data name="Actor.Sheet.ShowRule" xml:space="preserve"><value>Показать</value></data>
-  <data name="Actor.Sheet.TabProblems" xml:space="preserve"><value>Проблем с правилами здесь: {0}</value></data>
+  <data name="Actor.Sheet.TabProblems" xml:space="preserve"><value>Нарушений правил здесь: {0}</value></data>
   <data name="Actor.Sheet.ClassGaining" xml:space="preserve"><value>Класс, получающий уровень</value></data>
   <data name="Actor.Sheet.Thinking" xml:space="preserve"><value>Думаем…</value></data>
   <data name="Actor.Sheet.SuggestLevel" xml:space="preserve"><value>Предложить уровень {0}</value></data>
@@ -542,26 +542,26 @@
   <data name="Actor.Sheet.VisHidden" xml:space="preserve"><value>Скрыт (игроки не знают о его существовании)</value></data>
   <data name="Actor.Sheet.VisUnknown" xml:space="preserve"><value>Замечен, но не опознан</value></data>
   <data name="Actor.Sheet.VisKnown" xml:space="preserve"><value>Известен</value></data>
-  <data name="Actor.Sheet.ShownAs" xml:space="preserve"><value>Показывается игрокам как</value></data>
+  <data name="Actor.Sheet.ShownAs" xml:space="preserve"><value>Как видят его игроки</value></data>
   <data name="Actor.Sheet.Kind" xml:space="preserve"><value>Тип</value></data>
   <data name="Actor.Sheet.KindPc" xml:space="preserve"><value>Персонаж игрока</value></data>
   <data name="Actor.Sheet.KindNpc" xml:space="preserve"><value>Неигровой персонаж (НПС)</value></data>
   <data name="Actor.Sheet.KindMonster" xml:space="preserve"><value>Монстр</value></data>
-  <data name="Actor.Sheet.PlayedBy" xml:space="preserve"><value>Играет</value></data>
+  <data name="Actor.Sheet.PlayedBy" xml:space="preserve"><value>Кто играет</value></data>
   <data name="Actor.Sheet.Nobody" xml:space="preserve"><value>— никто —</value></data>
   <data name="Actor.Sheet.VisLabelKnown" xml:space="preserve"><value>Известен игрокам</value></data>
   <data name="Actor.Sheet.VisLabelUnknown" xml:space="preserve"><value>Замечен, не опознан</value></data>
   <data name="Actor.Sheet.VisLabelHidden" xml:space="preserve"><value>Скрыт от игроков</value></data>
   <data name="Actor.Sheet.Level" xml:space="preserve"><value>Уровень {0}</value></data>
-  <data name="Actor.Sheet.ConfirmDiscardTitle" xml:space="preserve"><value>Отменить {0, plural, one{# несохранённое изменение} few{# несохранённых изменения} many{# несохранённых изменений} other{# несохранённого изменения}}?</value></data>
+  <data name="Actor.Sheet.ConfirmDiscardTitle" xml:space="preserve"><value>Отбросить {0, plural, one{# несохранённое изменение} few{# несохранённых изменения} many{# несохранённых изменений} other{# несохранённого изменения}}?</value></data>
   <data name="Actor.Sheet.ConfirmDiscardBody" xml:space="preserve"><value>Вы изменили этот лист и не сохранили его. Если уйти сейчас, изменения будут потеряны.</value></data>
-  <data name="Actor.Sheet.DiscardLeave" xml:space="preserve"><value>Отменить и уйти</value></data>
+  <data name="Actor.Sheet.DiscardLeave" xml:space="preserve"><value>Отбросить и уйти</value></data>
   <data name="Actor.Sheet.KeepEditing" xml:space="preserve"><value>Продолжить редактирование</value></data>
-  <data name="Actor.Sheet.SlotsRefilled" xml:space="preserve"><value>{0}: всё, что он восполняет, вернулось. Сохраните изменения, чтобы оставить так.</value></data>
+  <data name="Actor.Sheet.SlotsRefilled" xml:space="preserve"><value>«{0}»: всё, что при этом восполняется, вернулось. Сохраните изменения, чтобы оставить так.</value></data>
   <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>Не сохранено: сначала нужно исправить {0, plural, one{# нарушение правил} few{# нарушения правил} many{# нарушений правил} other{# нарушения правил}} (список под именем). Мастер может смягчить это в настройках.</value></data>
   <data name="Actor.Sheet.SavedWarnings" xml:space="preserve"><value>Сохранено с {0, plural, one{# предупреждением о правилах} few{# предупреждениями о правилах} many{# предупреждениями о правилах} other{# предупреждения о правилах}}.</value></data>
   <data name="Actor.Sheet.NoPermission" xml:space="preserve"><value>У вас нет прав редактировать этот лист.</value></data>
-  <data name="Actor.Sheet.HistoryChanged" xml:space="preserve"><value>Ведущий изменил эту историю, пока вы её редактировали, поэтому ваше изменение не сохранено. Ваш текст остался в поле: скопируйте его, обновите страницу и добавьте снова.</value></data>
+  <data name="Actor.Sheet.HistoryChanged" xml:space="preserve"><value>Мастер изменил эту историю, пока вы её редактировали, поэтому ваше изменение не сохранено. Ваш текст остался в поле: скопируйте его, обновите страницу и добавьте снова.</value></data>
   <data name="Actor.Sheet.SavedTogether" xml:space="preserve"><value>Сохранено. Пока лист был открыт у вас, кто-то ещё изменил те же числа, поэтому учтены оба изменения. Сейчас: {0}.</value></data>
   <data name="Actor.Sheet.ChangedMeanwhile" xml:space="preserve"><value>Кто-то сохранил этот лист после того, как вы его открыли, поэтому ваши изменения не сохранены. Они на месте: проверьте их и сохраните ещё раз, чтобы заменить ту версию.</value></data>
   <data name="Actor.Sheet.PortraitTypeError" xml:space="preserve"><value>Используйте изображение PNG, JPEG, WebP, GIF или AVIF.</value></data>
@@ -575,7 +575,7 @@
   <data name="Actor.Sheet.DrawNew" xml:space="preserve"><value>Нарисовать новый</value></data>
   <data name="Actor.Sheet.KeepThis" xml:space="preserve"><value>Оставить этот</value></data>
   <data name="Actor.Sheet.AiDraftReady" xml:space="preserve"><value>Черновик ИИ в редакторе. Проверьте, затем сохраните изменения.</value></data>
-  <data name="Actor.Sheet.NoAiProvider" xml:space="preserve"><value>Поставщик ИИ не настроен. Добавьте его в настройках ИИ (справа вверху).</value></data>
+  <data name="Actor.Sheet.NoAiProvider" xml:space="preserve"><value>Провайдер ИИ не настроен. Добавьте его в настройках ИИ (справа вверху).</value></data>
   <data name="Actor.Sheet.AiDraftFailed" xml:space="preserve"><value>Не удалось получить черновик ИИ: {0}</value></data>
   <data name="Actor.Sheet.AiSuggestFailed" xml:space="preserve"><value>Не удалось получить предложение ИИ: {0}</value></data>
   <data name="Actor.Sheet.LevelSet" xml:space="preserve"><value>Уровень {0} взят. Выберите то, что он открыл, затем сохраните изменения.</value></data>
@@ -592,13 +592,13 @@
   <data name="Actor.Rule.Pick" xml:space="preserve"><value>{0}: {1} — {2}</value></data>
   <data name="Actor.Rule.Once" xml:space="preserve"><value>{0}: {1} можно взять только один раз.</value></data>
   <data name="Actor.Rule.LimitForClass" xml:space="preserve"><value>{0}: {1} для класса «{2}», но на этом уровне {2} разрешает только {3}.</value></data>
-  <data name="Actor.Rule.NoHitDie" xml:space="preserve"><value>У класса «{0}» нет кости хитов, поэтому его уровни не добавляют хитов.</value></data>
-  <data name="Actor.Rule.NoHitPointsPerLevel" xml:space="preserve"><value>У класса «{0}» не указаны хиты за уровень, поэтому его уровни не добавляют хитов.</value></data>
+  <data name="Actor.Rule.NoHitDie" xml:space="preserve"><value>У класса «{0}» нет кости хитов, поэтому его уровни не добавляют очков здоровья.</value></data>
+  <data name="Actor.Rule.NoHitPointsPerLevel" xml:space="preserve"><value>У класса «{0}» не указаны очки здоровья за уровень, поэтому его уровни их не добавляют.</value></data>
   <data name="Actor.Rule.NoArmorCategory" xml:space="preserve"><value>У «{0}» нет свойства «{1}», поэтому, пока доспех надет, ранг брони не учитывается.</value></data>
-  <data name="Actor.Rule.NoSpellAbility" xml:space="preserve"><value>У класса «{0}» есть ячейки заклинаний, но не указана заклинательная характеристика, поэтому у него нет СЛ спасброска и атаки заклинанием.</value></data>
+  <data name="Actor.Rule.NoSpellAbility" xml:space="preserve"><value>У класса «{0}» есть ячейки заклинаний, но не указана заклинательная характеристика, поэтому у него нет Сл спасброска и атаки заклинанием.</value></data>
   <data name="Actor.Rule.NoSpellTable" xml:space="preserve"><value>Класс «{0}» указывает заклинательную характеристику, но у него нет таблицы заклинаний, поэтому он не получает ячеек и подготовленных заклинаний.</value></data>
   <data name="Actor.Rule.SkillChoices" xml:space="preserve"><value>{0}: сверх предыстории выбрано {1}, но {2} даёт {3}. Вид или черта могут давать больше.</value></data>
-  <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: несёте {1:0.##} из {2}, что можете унести.</value></data>
+  <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>«{0}»: вы несёте {1:0.##} из {2}, которые можете унести.</value></data>
   <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: вес предмета «{1}» записан как «{2}», его нельзя сложить, поэтому он считается за ноль.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: выбрано {1}, но на этом уровне разрешено только {2}.</value></data>
   <data name="Actor.Rule.SlotTrade" xml:space="preserve"><value>{0}: для обмена нужно ячеек: {1}, а на ранге {2} столько не осталось.</value></data>
@@ -620,7 +620,7 @@
   <data name="Actor.Rule.IncGrants" xml:space="preserve"><value>{0}: «{1}» даёт очков: {2}, а не {3}.</value></data>
   <data name="Actor.Rule.IncCant" xml:space="preserve"><value>{0}: «{1}» не может повысить «{2}».</value></data>
   <data name="Actor.Rule.BoostOpen" xml:space="preserve"><value>{0}: осталось разместить повышений: {1}.</value></data>
-  <data name="Actor.Rule.BoostSame" xml:space="preserve"><value>{0}: каждое повышение идёт в другую характеристику, а в «{1}» их больше одного.</value></data>
+  <data name="Actor.Rule.BoostSame" xml:space="preserve"><value>«{0}»: каждое повышение должно идти в другую характеристику, а у «{1}» их больше одного.</value></data>
   <data name="Actor.Rule.BoostCant" xml:space="preserve"><value>{0}: «{1}» не подходит для этого повышения.</value></data>
   <data name="Actor.Rule.BoostTrade" xml:space="preserve"><value>{0}: для обмена отдайте ровно столько постоянных повышений: {1}.</value></data>
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: у «{1}» может быть только одна слабость.</value></data>
@@ -649,10 +649,10 @@
   <data name="Actor.Choice.SubjectLabel" xml:space="preserve"><value>Укажите область: {0}</value></data>
   <data name="Actor.Choice.SubjectAdd" xml:space="preserve"><value>Взять эту область</value></data>
   <data name="Actor.Choice.SubjectHint" xml:space="preserve"><value>Впишите одну область, например «Пустыня» или «Письмо». Слово «{0}» до или после неё писать необязательно.</value></data>
-  <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: класс «{1}» не обучен: {2}. Без обучения у вас помеха при проверках, атаках и спасбросках с Силой или Ловкостью, и вы не можете накладывать заклинания.</value></data>
+  <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>«{0}»: класс «{1}» не обучен ношению ({2}). Без обучения у вас помеха при проверках, атаках и спасбросках с Силой или Ловкостью, и вы не можете накладывать заклинания.</value></data>
   <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: требуется Сила {1}, иначе Скорость падает на 10 футов.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: даёт помеху при проверках Скрытности.</value></data>
-  <data name="Actor.Rule.WeaponUntrained" xml:space="preserve"><value>{0}: класс «{1}» не обучен ему, поэтому бонус мастерства к его атакам не добавляется.</value></data>
+  <data name="Actor.Rule.WeaponUntrained" xml:space="preserve"><value>«{0}»: класс «{1}» не обучен владению этим оружием, поэтому бонус мастерства к его атакам не добавляется.</value></data>
   <data name="Actor.Ac.Dex" xml:space="preserve"><value>{1}: {0}</value></data>
   <data name="Actor.Ac.DexCapped" xml:space="preserve"><value>{2}: {0} (не более +{1})</value></data>
   <data name="Actor.Ac.Unarmored" xml:space="preserve"><value>Без доспехов</value></data>
@@ -661,12 +661,12 @@
   <data name="Actor.Ac.ShieldWhenRaised" xml:space="preserve"><value>{0}, когда поднят: {1} (сейчас не учитывается)</value></data>
   <data name="Actor.Stranger" xml:space="preserve"><value>Незнакомец</value></data>
   <data name="Actor.Stranger.NotIdentified" xml:space="preserve"><value>Личность не установлена</value></data>
-  <data name="Actor.Stranger.NothingYet" xml:space="preserve"><value>Больше отряду пока ничего не известно.</value></data>
+  <data name="Actor.Stranger.NothingYet" xml:space="preserve"><value>Больше группа о нём пока ничего не знает.</value></data>
   <data name="Actor.Sheet.UnknownHint" xml:space="preserve"><value>Игроки видят незнакомца: только имя и описание ниже, но не настоящее имя, историю, портрет или лист персонажа.</value></data>
-  <data name="Actor.Sheet.PublicDescription" xml:space="preserve"><value>Что видит отряд</value></data>
+  <data name="Actor.Sheet.PublicDescription" xml:space="preserve"><value>Что видит группа</value></data>
   <data name="Actor.Sheet.PublicDescriptionPh" xml:space="preserve"><value>Фигура в капюшоне, платит старым серебром и не называет имени.</value></data>
   <data name="Actor.Sheet.RevealedToYou" xml:space="preserve"><value>Открыто вам</value></data>
-  <data name="Actor.Sheet.RollDice" xml:space="preserve"><value>Засчитаны кубики: {0}; итог {1}</value></data>
+  <data name="Actor.Sheet.RollDice" xml:space="preserve"><value>Засчитаны кости: {0}; итог {1}</value></data>
   <data name="Actor.Sheet.RollFailed" xml:space="preserve"><value>Бросок не удался: {0}</value></data>
   <data name="Actor.Sheet.RollLeft" xml:space="preserve"><value>Часть того, что требует бросок, решает стол: осталось {0}.</value></data>
   <data name="Actor.Sheet.TableAsks" xml:space="preserve"><value>Стол просит выбрать: {0}</value></data>
@@ -695,18 +695,18 @@
   <data name="Actor.Members.Heading" xml:space="preserve"><value>Участники</value></data>
   <data name="Actor.Members.Empty" xml:space="preserve"><value>Участников пока нет</value></data>
   <data name="Actor.Members.LinkedHeading" xml:space="preserve"><value>Связаны с этим листом</value></data>
-  <data name="Actor.Widget.NotCounted" xml:space="preserve"><value>Не учитывается: учтён лучший того же типа</value></data>
+  <data name="Actor.Widget.NotCounted" xml:space="preserve"><value>Не учитывается: учтён лучший модификатор того же типа</value></data>
   <data name="Actor.Widget.Of" xml:space="preserve"><value>{0} из {1}</value></data>
   <data name="Actor.Widget.Remove" xml:space="preserve"><value>Убрать</value></data>
   <data name="Actor.Widget.RemoveOne" xml:space="preserve"><value>Убрать «{0}»</value></data>
   <data name="Actor.Widget.SlotsUsed" xml:space="preserve"><value>занято {0} из {1}</value></data>
   <data name="Actor.Sheet.RollAtTable" xml:space="preserve"><value>Бросок сделан за столом: он в общем журнале, а его цена учтена там.</value></data>
   <data name="Actor.Sheet.RerollFailed" xml:space="preserve"><value>Не удалось бросить ещё раз.</value></data>
-  <data name="Actor.Sheet.RerollKept" xml:space="preserve"><value>Прежний бросок выше, поэтому он остаётся: {0}.</value></data>
+  <data name="Actor.Sheet.RerollKept" xml:space="preserve"><value>Прежний бросок был выше, поэтому он остаётся: {0}.</value></data>
   <data name="Actor.Sheet.RerollAtTable" xml:space="preserve"><value>Брошено ещё раз за столом: оба броска в общем журнале, а цена списана там.</value></data>
-  <data name="Actor.Rule.ClockSegments" xml:space="preserve"><value>{0}: у часов бывает {2} сегментов, а не {1}.</value></data>
+  <data name="Actor.Rule.ClockSegments" xml:space="preserve"><value>«{0}»: число сегментов у часов может быть {2}, а не {1}.</value></data>
   <data name="Actor.Rule.ClockFilled" xml:space="preserve"><value>{0}: заполнено {1} из {2}.</value></data>
-  <data name="Actor.Rule.ClockVisibility" xml:space="preserve"><value>{0}: «{1}» — не вариант; часы видит либо только ведущий, либо все игроки.</value></data>
+  <data name="Actor.Rule.ClockVisibility" xml:space="preserve"><value>«{0}»: «{1}» — не вариант; часы видит либо только мастер, либо все игроки.</value></data>
   <data name="Actor.Rule.Range" xml:space="preserve"><value>{0}: {1} {2} вне диапазона {3}.</value></data>
   <data name="Actor.Rule.CampaignDuplicate" xml:space="preserve"><value>Два объекта названы «{0}».</value></data>
   <data name="Actor.Rule.CampaignUnnamed" xml:space="preserve"><value>У одного нет имени.</value></data>
@@ -716,7 +716,7 @@
   <data name="Actor.Vault.From" xml:space="preserve"><value>Это копия персонажа «{0}» в кампании. Изменения остаются здесь, пока вы не отправите их обратно.</value></data>
   <data name="Actor.Vault.Push" xml:space="preserve"><value>Обновить моего персонажа по этому листу</value></data>
   <data name="Actor.Vault.PushHint" xml:space="preserve"><value>Берёт сохранённый лист, имя и историю. Заметки и секреты мастера остаются здесь.</value></data>
-  <data name="Actor.Vault.Pushed" xml:space="preserve"><value>«{0}» обновлён в «Моих персонажах».</value></data>
+  <data name="Actor.Vault.Pushed" xml:space="preserve"><value>Персонаж «{0}» обновлён в «Моих персонажах».</value></data>
   <data name="Actor.Vault.SaveFirst" xml:space="preserve"><value>Сначала сохраните лист, потом обновите персонажа.</value></data>
   <data name="Actor.Vault.Pull" xml:space="preserve"><value>Попросить перенести сюда мою новую версию</value></data>
   <data name="Actor.Vault.PullHint" xml:space="preserve"><value>Сначала это одобряет мастер. Его заметки и секреты в истории сохранятся.</value></data>
@@ -725,13 +725,13 @@
   <data name="Actor.Vault.Withdraw" xml:space="preserve"><value>Отозвать просьбу</value></data>
   <data name="Actor.Vault.NotDone" xml:space="preserve"><value>Не получилось. Обновите страницу и попробуйте снова.</value></data>
   <data name="Actor.Assist.Title" xml:space="preserve"><value>Спросить ИИ</value></data>
-  <data name="Actor.Assist.Intro" xml:space="preserve"><value>Попросите изменение или подсказку, что подходит персонажу. ИИ выбирает из библиотеки, доступной этому персонажу. Ничего не меняется, пока вы не примете, и не сохраняется, пока вы не сохраните.</value></data>
+  <data name="Actor.Assist.Intro" xml:space="preserve"><value>Попросите изменение или подсказку, что подходит персонажу. ИИ выбирает из Библиотеки, доступной этому персонажу. Ничего не меняется, пока вы не примете, и не сохраняется, пока вы не сохраните.</value></data>
   <data name="Actor.Assist.Instruction" xml:space="preserve"><value>Что изменить?</value></data>
   <data name="Actor.Assist.Placeholder" xml:space="preserve"><value>например: пусть лучше лазает, или добавь огненную силу.</value></data>
   <data name="Actor.Assist.Hint" xml:space="preserve"><value>Для подсказок здесь можно описать идею («бывший пират»); если пусто, ИИ прочтёт историю.</value></data>
   <data name="Actor.Assist.Propose" xml:space="preserve"><value>Предложить изменения</value></data>
   <data name="Actor.Assist.Highlight" xml:space="preserve"><value>Подсказать, что подходит</value></data>
-  <data name="Actor.Assist.Working" xml:space="preserve"><value>Читаю лист и библиотеку…</value></data>
+  <data name="Actor.Assist.Working" xml:space="preserve"><value>Читаем лист и Библиотеку…</value></data>
   <data name="Actor.Assist.NeedsText" xml:space="preserve"><value>Сначала напишите, что изменить.</value></data>
   <data name="Actor.Assist.Nothing" xml:space="preserve"><value>ИИ ничего не предложил. Попробуйте сформулировать иначе.</value></data>
   <data name="Actor.Assist.Failed" xml:space="preserve"><value>ИИ не смог ответить: {0}</value></data>
@@ -753,13 +753,13 @@
   <data name="Actor.Assist.Dismiss" xml:space="preserve"><value>Скрыть</value></data>
   <data name="Actor.Features.Title" xml:space="preserve"><value>Умения</value></data>
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>Потратить: {0}</value></data>
-  <data name="Actor.Features.UseHeals" xml:space="preserve"><value>Потратить и вылечить {0}</value></data>
+  <data name="Actor.Features.UseHeals" xml:space="preserve"><value>Потратить: лечение {0}</value></data>
   <data name="Actor.Features.UseHealsOther" xml:space="preserve"><value>Потратить: {0}, лечение {1}</value></data>
   <data name="Actor.Features.UseTemporary" xml:space="preserve"><value>Потратить, временные {1}: {0}</value></data>
   <data name="Actor.Features.UseTemporaryOther" xml:space="preserve"><value>Потратить: {0}, временные очки здоровья: {1}</value></data>
-  <data name="Actor.Features.UseAtZero" xml:space="preserve"><value>При 0 {1}: вылечить {0}</value></data>
+  <data name="Actor.Features.UseAtZero" xml:space="preserve"><value>При 0 {1}: лечение {0}</value></data>
   <data name="Actor.Features.UseAtZeroOther" xml:space="preserve"><value>Потратить при 0 {2}: {0}, лечение {1}</value></data>
-  <data name="Actor.Features.RegainOther" xml:space="preserve"><value>Вернуть использование: {0}</value></data>
+  <data name="Actor.Features.RegainOther" xml:space="preserve"><value>Вернуть применение: {0}</value></data>
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: не меньше {1}</value></data>
   <data name="Actor.Features.NotCounted" xml:space="preserve"><value>не складывается</value></data>
@@ -782,7 +782,7 @@
   <data name="Actor.Actions.AttackOptionLater" xml:space="preserve"><value>Атака {0} и далее ({1})</value></data>
   <data name="Actor.Actions.AttackNoPenalty" xml:space="preserve"><value>без штрафа</value></data>
   <data name="Actor.Actions.AttackNumberHint" xml:space="preserve"><value>Штраф применяется к следующему броску атаки. Когда начинается новый ход, верните значение «Атака 1».</value></data>
-  <data name="Actor.Actions.Against" xml:space="preserve"><value>Против (класс доспеха или сложность, по желанию)</value></data>
+  <data name="Actor.Actions.Against" xml:space="preserve"><value>Против (класс брони или Сл, необязательно)</value></data>
   <data name="Actor.Actions.CriticalNext" xml:space="preserve"><value>Следующий бросок урона критический</value></data>
   <data name="Actor.Actions.CriticalLabel" xml:space="preserve"><value>{0}, критическое попадание</value></data>
   <data name="Actor.Degree.criticalSuccess" xml:space="preserve"><value>Критический успех</value></data>
@@ -806,7 +806,7 @@
   <data name="Actor.Actions.PoolOption" xml:space="preserve"><value>{0} ×{1} (осталось {2})</value></data>
   <data name="Actor.Actions.SpentFrom" xml:space="preserve"><value>{0}: {2} ×{1}</value></data>
   <data name="Actor.Actions.CannotPay" xml:space="preserve"><value>Не хватает</value></data>
-  <data name="Actor.Actions.Note" xml:space="preserve"><value>Броски действий делаются здесь, а во время сессии попадают в журнал стола. Потраченная ячейка отмечается сама; попадания, спасброски и урон применяет ведущий.</value></data>
+  <data name="Actor.Actions.Note" xml:space="preserve"><value>Броски действий делаются здесь, а во время сессии попадают в журнал стола. Потраченная ячейка отмечается сама; попадания, спасброски и урон применяет мастер.</value></data>
   <data name="Actor.Rule.FeatureError" xml:space="preserve"><value>{0}: не удаётся вычислить, что даёт это умение, поэтому оно пропущено. Мастер может проверить запись.</value></data>
   <data name="Actor.Rule.ChoicePending" xml:space="preserve"><value>{0} ({1}): выберите ещё {2} ({3}).</value></data>
   <data name="Actor.Rule.ChoicePendingOwn" xml:space="preserve"><value>{0}: выберите ещё {2} ({3}).</value></data>
@@ -827,7 +827,7 @@
   <data name="Actor.Grants.OnChange.refill" xml:space="preserve"><value>начинают полными</value></data>
   <data name="Actor.Grants.OnChange.empty" xml:space="preserve"><value>начинают с 0</value></data>
   <data name="Actor.Grants.ChooseHelp" xml:space="preserve"><value>Идентификатор обязателен: под ним лист хранит выбор. Если у вариантов общий счётчик, дайте ему один и тот же ключ.</value></data>
-  <data name="Actor.Grants.ChangesOn" xml:space="preserve"><value>Обычно меняется</value></data>
+  <data name="Actor.Grants.ChangesOn" xml:space="preserve"><value>Когда обычно меняется</value></data>
   <data name="Actor.Grants.OptionName" xml:space="preserve"><value>Вариант {0}: название</value></data>
   <data name="Actor.Grants.OptionText" xml:space="preserve"><value>Вариант {0}: текст</value></data>
   <data name="Actor.Grants.RemoveOption" xml:space="preserve"><value>Удалить вариант {0}</value></data>
@@ -844,7 +844,7 @@
   <data name="Actor.Features.Spent" xml:space="preserve"><value>{0}: потрачено {1} — {2}</value></data>
   <data name="Actor.Grants.UsesKey" xml:space="preserve"><value>Имя общего запаса</value></data>
   <data name="Actor.Grants.UsesKeyPlaceholder" xml:space="preserve"><value>Необязательно, например focus</value></data>
-  <data name="Actor.Grants.Regain" xml:space="preserve"><value>Кто может вернуть использование вручную</value></data>
+  <data name="Actor.Grants.Regain" xml:space="preserve"><value>Кто может вернуть применение вручную</value></data>
   <data name="Actor.Grants.RegainOwner" xml:space="preserve"><value>Владелец и мастер</value></data>
   <data name="Actor.Grants.RegainGm" xml:space="preserve"><value>Только мастер</value></data>
   <data name="Actor.Grants.Moment.initiative" xml:space="preserve"><value>Бросок инициативы</value></data>
@@ -899,8 +899,8 @@
   <data name="Actor.Grants.FromThese" xml:space="preserve"><value>Только этих ключей</value></data>
   <data name="Actor.Grants.FromAttribute" xml:space="preserve"><value>Ключей с этими характеристиками</value></data>
   <data name="Actor.Grants.FromKeys" xml:space="preserve"><value>Ключи</value></data>
-  <data name="Actor.Grants.MinRank" xml:space="preserve"><value>Уже не ниже</value></data>
-  <data name="Actor.Grants.MaxRank" xml:space="preserve"><value>Не выше</value></data>
+  <data name="Actor.Grants.MinRank" xml:space="preserve"><value>Текущий ранг не ниже</value></data>
+  <data name="Actor.Grants.MaxRank" xml:space="preserve"><value>Текущий ранг не выше</value></data>
   <data name="Actor.Grants.Gives" xml:space="preserve"><value>Выбранное</value></data>
   <data name="Actor.Grants.GivesRank" xml:space="preserve"><value>ставится на ранг</value></data>
   <data name="Actor.Grants.GivesRaise" xml:space="preserve"><value>повышается на ранг</value></data>
@@ -926,9 +926,9 @@
   <data name="Actor.Actions.CritEffectWhen" xml:space="preserve"><value>Только если: {0}</value></data>
   <data name="Actor.Actions.CritEffectOr" xml:space="preserve"><value>или</value></data>
   <data name="Actor.Grants.Unknown" xml:space="preserve"><value>{0} (нет в этой системе)</value></data>
-  <data name="Actor.Grants.UsesKeyHint" xml:space="preserve"><value>Особенности с одним именем делят один запас: одна задаёт максимум, остальные тратят из него.</value></data>
+  <data name="Actor.Grants.UsesKeyHint" xml:space="preserve"><value>Умения с одним именем делят один запас: одно задаёт максимум, остальные тратят из него.</value></data>
   <data name="Actor.Grants.Refills" xml:space="preserve"><value>Восполнение</value></data>
-  <data name="Actor.Grants.RefillsHint" xml:space="preserve"><value>Сколько использований возвращается на каждом отдыхе или в каждый момент.</value></data>
+  <data name="Actor.Grants.RefillsHint" xml:space="preserve"><value>Сколько применений возвращается после каждого отдыха или момента.</value></data>
   <data name="Actor.Grants.RefillNone" xml:space="preserve"><value>Ничего</value></data>
   <data name="Actor.Grants.RefillAll" xml:space="preserve"><value>Все</value></data>
   <data name="Actor.Grants.RefillSome" xml:space="preserve"><value>Часть</value></data>
@@ -973,7 +973,7 @@
   <data name="Actor.Grants.FreeUses" xml:space="preserve"><value>Ограниченное число раз</value></data>
   <data name="Actor.Grants.FreeMax" xml:space="preserve"><value>Раз на каждый выбор</value></data>
   <data name="Actor.Grants.FreeRecovers" xml:space="preserve"><value>Восстанавливается после</value></data>
-  <data name="Actor.JoinNotes.Heading" xml:space="preserve"><value>Ведущий изменил перед принятием:</value></data>
+  <data name="Actor.JoinNotes.Heading" xml:space="preserve"><value>Мастер изменил перед принятием:</value></data>
   <data name="Actor.JoinNotes.EditedNew" xml:space="preserve"><value>{0}: теперь {1}</value></data>
   <data name="Actor.JoinNotes.LeftOut" xml:space="preserve"><value>Не включено: {0}</value></data>
   <data name="Actor.JoinNotes.Swapped" xml:space="preserve"><value>«{0}» заменено на «{1}»</value></data>
@@ -1006,7 +1006,7 @@
   <data name="Actor.Guide.NoPicks" xml:space="preserve"><value>На этом уровне персонаж здесь ничего не выбирает.</value></data>
   <data name="Actor.Guide.Offer" xml:space="preserve"><value>Персонаж ещё не готов. Осталось выбрать: {0}.</value></data>
   <data name="Actor.Guide.Resume" xml:space="preserve"><value>Продолжить по шагам</value></data>
-  <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>Открыть в библиотеке</value></data>
+  <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>Открыть в Библиотеке</value></data>
   <data name="Actor.Advice.Title" xml:space="preserve"><value>Спросить ИИ</value></data>
   <data name="Actor.Advice.Intro" xml:space="preserve"><value>Он отвечает и отмечает на странице, о чём речь. Выбираете вы.</value></data>
   <data name="Actor.Advice.Concept" xml:space="preserve"><value>Кем вы хотите играть?</value></data>
@@ -1016,7 +1016,7 @@
   <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>Что подойдёт к моей задумке?</value></data>
   <data name="Actor.Advice.Simplest" xml:space="preserve"><value>Что проще всего для новичка?</value></data>
   <data name="Actor.Advice.Explain" xml:space="preserve"><value>Что решается на этом шаге?</value></data>
-  <data name="Actor.Advice.Together" xml:space="preserve"><value>Хорошо ли сочетается этот персонаж?</value></data>
+  <data name="Actor.Advice.Together" xml:space="preserve"><value>Хорошо ли всё сочетается в этом персонаже?</value></data>
   <data name="Actor.Advice.ConceptKeep" xml:space="preserve"><value>Готово</value></data>
   <data name="Actor.Advice.YourIdea" xml:space="preserve"><value>Ваша задумка: {0}</value></data>
   <data name="Actor.Advice.ConceptChange" xml:space="preserve"><value>Изменить</value></data>
@@ -1028,7 +1028,7 @@
   <data name="Actor.Guide.UseText" xml:space="preserve"><value>Взять этот текст</value></data>
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Заменить мой текст этим</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>Отбросить</value></data>
-  <data name="Actor.Guide.FromGm" xml:space="preserve"><value>От Мастера</value></data>
+  <data name="Actor.Guide.FromGm" xml:space="preserve"><value>От мастера</value></data>
   <data name="Actor.Why.StartsAt" xml:space="preserve"><value>Начальное значение: {0}</value></data>
   <data name="Actor.Why.Rank" xml:space="preserve"><value>Ранг</value></data>
   <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{# уровень} few{# уровня} many{# уровней} other{# уровня}}: {2}</value></data>

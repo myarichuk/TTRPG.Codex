@@ -193,7 +193,7 @@ public class RaiseShieldButtonTests(FourDegreesShieldContent content) : Componen
     [Theory]
     [InlineData("en", "Wooden Shield, when raised: +2 (not counted now)")]
     [InlineData("ru", "Wooden Shield, когда поднят: +2 (сейчас не учитывается)")]
-    [InlineData("he", "Wooden Shield, כשהוא מורם: +2 (לא נספר כרגע)")]
+    [InlineData("he", "Wooden Shield, כשהמגן מורם: +2 (לא נספר כרגע)")]
     public void ThePanelsBreakdown_SaysWhatARaisedShieldWouldGive_InTheReadersLanguage(string culture, string line)
     {
         Services.AddSingleton(Codex.Localization.Localizer.For(culture));

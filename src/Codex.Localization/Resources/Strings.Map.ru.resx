@@ -5,10 +5,10 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Map.Open" xml:space="preserve"><value>Карта</value></data>
-  <data name="Map.OpenLabel" xml:space="preserve"><value>Открыть карту: {0}</value></data>
+  <data name="Map.OpenLabel" xml:space="preserve"><value>Открыть карту места «{0}»</value></data>
   <data name="Map.OpenMap" xml:space="preserve"><value>Открыть карту</value></data>
   <data name="Map.Add" xml:space="preserve"><value>Добавить карту</value></data>
-  <data name="Map.AddLabel" xml:space="preserve"><value>Добавить карту: {0}</value></data>
+  <data name="Map.AddLabel" xml:space="preserve"><value>Добавить карту места «{0}»</value></data>
   <data name="Map.AddFailed" xml:space="preserve"><value>Не удалось добавить карту. Возможно, место удалено; обновите страницу и попробуйте ещё раз.</value></data>
   <data name="Map.Region.Open" xml:space="preserve"><value>Карта региона</value></data>
   <data name="Map.Region.OpenLabel" xml:space="preserve"><value>Открыть карту региона {0}</value></data>

@@ -14,7 +14,7 @@
   <data name="Combat.Console.WaitingDm" xml:space="preserve"><value>ממתינים לשליט המבוך</value></data>
   <data name="Combat.Console.WaitingDmHint" xml:space="preserve"><value>הדף יתעדכן מעצמו כששליט המבוך יפעיל את השולחן.</value></data>
   <data name="Combat.Status.Planned" xml:space="preserve"><value>מתוכנן</value></data>
-  <data name="Combat.Status.Live" xml:space="preserve"><value>חי</value></data>
+  <data name="Combat.Status.Live" xml:space="preserve"><value>פעיל</value></data>
   <data name="Combat.Status.Completed" xml:space="preserve"><value>הושלם</value></data>
   <data name="Combat.Initiative" xml:space="preserve"><value>יוזמה</value></data>
   <data name="Combat.InitiativeRound" xml:space="preserve"><value>יוזמה - סבב {0}</value></data>
@@ -25,17 +25,17 @@
   <data name="Combat.NextTurn" xml:space="preserve"><value>התור הבא</value></data>
   <data name="Combat.EndEncounter" xml:space="preserve"><value>סיום מפגש קרב</value></data>
   <data name="Combat.NowActing" xml:space="preserve"><value>בתור כעת:</value></data>
-  <data name="Combat.YourTurn" xml:space="preserve"><value>התור שלך</value></data>
+  <data name="Combat.YourTurn" xml:space="preserve"><value>התור שלכם</value></data>
   <data name="Combat.MomentReached" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Combat.MomentNobody" xml:space="preserve"><value>{0}: אין בשולחן מי שזה משנה אצלו משהו.</value></data>
+  <data name="Combat.MomentNobody" xml:space="preserve"><value>{0}: שום דבר לא משתנה אצל אף אחד בשולחן.</value></data>
   <data name="Combat.TurnOfCount" xml:space="preserve"><value>תור {0} מתוך {1}</value></data>
-  <data name="Combat.NobodyInOrder" xml:space="preserve"><value>עדיין אף אחד לא בסדר היוזמה.</value></data>
+  <data name="Combat.NobodyInOrder" xml:space="preserve"><value>עדיין אין אף אחד בסדר היוזמה.</value></data>
   <data name="Combat.Select" xml:space="preserve"><value>בחירת {0}</value></data>
   <data name="Combat.Deselect" xml:space="preserve"><value>ביטול בחירת {0}</value></data>
-  <data name="Combat.TurnState.Delayed" xml:space="preserve"><value>מושהה</value></data>
-  <data name="Combat.TurnState.Readied" xml:space="preserve"><value>בהיכון</value></data>
-  <data name="Combat.Acted" xml:space="preserve"><value>פעל</value></data>
-  <data name="Combat.Down" xml:space="preserve"><value>מוטל</value></data>
+  <data name="Combat.TurnState.Delayed" xml:space="preserve"><value>התור נדחה</value></data>
+  <data name="Combat.TurnState.Readied" xml:space="preserve"><value>פעולה מוכנה</value></data>
+  <data name="Combat.Acted" xml:space="preserve"><value>כבר פעל</value></data>
+  <data name="Combat.Down" xml:space="preserve"><value>ללא הכרה</value></data>
   <data name="Combat.CurrentTurn" xml:space="preserve"><value>(התור הנוכחי)</value></data>
   <data name="Combat.AddToInitiative" xml:space="preserve"><value>הוספה ליוזמה</value></data>
   <data name="Combat.ChooseSomeone" xml:space="preserve"><value>בחרו מישהו…</value></data>
@@ -53,10 +53,10 @@
   <data name="Combat.Hazard.None" xml:space="preserve"><value>אין כאן סכנה. אפשר להציב אחת בדף המקום.</value></data>
   <data name="Combat.Hazard.Who" xml:space="preserve"><value>דמויות</value></data>
   <data name="Combat.Hazard.Reach" xml:space="preserve"><value>מי עוד ייפגע אם ניסיון מפעיל אותה</value></data>
-  <data name="Combat.Hazard.ReachHint" xml:space="preserve"><value>רק ל"נטרול". מי שניסה תמיד בטווח, ואין צורך לסמן אותו. סמנו אחרים לסכנה באזור או לכישלון קריטי. הסימונים מתנקים אחרי כל ניסיון.</value></data>
-  <data name="Combat.Hazard.WhoHint" xml:space="preserve"><value>"זיהוי" ו"הפעלה" פועלים על כל המסומנים. "מציאה" ו"נטרול" פועלים על המסומן הראשון.</value></data>
+  <data name="Combat.Hazard.ReachHint" xml:space="preserve"><value>רק ל״נטרול״. מי שניסה תמיד נפגע, ולכן אין צורך לסמן אותו. סמנו אחרים אם הסכנה פוגעת באזור או אם יש כישלון קריטי. הסימונים מתנקים אחרי כל ניסיון.</value></data>
+  <data name="Combat.Hazard.WhoHint" xml:space="preserve"><value>״זיהוי״ ו״הפעלה״ פועלים על כל המסומנים. ״מציאה״ ו״נטרול״ פועלים על המסומן הראשון.</value></data>
   <data name="Combat.Hazard.NeedsNumber" xml:space="preserve"><value>נדרש מספר</value></data>
-  <data name="Combat.Hazard.NeedsNumberHint" xml:space="preserve"><value>הדף מודפס, לכן יש להקליד את המספר: בונוס ההצלה, או דרגת השריון להתקפה. לאחר מכן ללחוץ שוב על אותה פעולה: היא תימשך רק עבור היצורים האלה, עם הנזק שכבר הוטל, כך שאיש לא ייפגע פעמיים.</value></data>
+  <data name="Combat.Hazard.NeedsNumberHint" xml:space="preserve"><value>בדף הזה יש רק ערכים מודפסים, לכן הקלידו את המספר: בונוס ההצלה, או דרגת השריון להתקפה. אחר כך לחצו שוב על אותה פעולה: היא תימשך רק עבור היצורים האלה, עם הנזק שכבר הוטל, כך שאף אחד לא ייפגע פעמיים.</value></data>
   <data name="Combat.Hazard.NumberFor" xml:space="preserve"><value>{0}: בונוס {1}</value></data>
   <data name="Combat.Hazard.NumberForScore" xml:space="preserve"><value>{0}: {1}, ציון קבוע</value></data>
   <data name="Combat.Hazard.NumberForArmor" xml:space="preserve"><value>{0}: דרגת שריון</value></data>
@@ -80,7 +80,7 @@
   <data name="Combat.Hazard.MarkNoticed" xml:space="preserve"><value>סימון כזוהתה: {0}</value></data>
   <data name="Combat.Hazard.StateOf" xml:space="preserve"><value>מצב: {0}</value></data>
   <data name="Combat.Hazard.SetState" xml:space="preserve"><value>קביעת מצב: {0}</value></data>
-  <data name="Combat.Hazard.UndoHint" xml:space="preserve"><value>הכפתור כאן מבטל את השינוי האחרון בסכנה יחד עם הנזק שגרם, כולו או כלום.</value></data>
+  <data name="Combat.Hazard.UndoHint" xml:space="preserve"><value>הכפתור כאן מבטל את השינוי האחרון בסכנה יחד עם הנזק שנגרם בו: הכול או כלום.</value></data>
   <data name="Combat.Hazard.Undo" xml:space="preserve"><value>ביטול השינוי האחרון: {0}</value></data>
   <data name="Combat.Hazard.WayCheck" xml:space="preserve"><value>{0} ({1}, דרגת קושי {2})</value></data>
   <data name="Combat.Hazard.WayNeeds" xml:space="preserve"><value>{0} (נדרש: {1})</value></data>
@@ -102,19 +102,19 @@
   <data name="Combat.QuickAddInitiative" xml:space="preserve"><value>(יוזמה {0})</value></data>
   <data name="Combat.AddHazardToOrder" xml:space="preserve"><value>הוספה לסדר</value></data>
   <data name="Combat.AddHazardToOrderFor" xml:space="preserve"><value>הוספת {0} לסדר היוזמה</value></data>
-  <data name="Combat.HazardAdded" xml:space="preserve"><value>{0} בסדר היוזמה. רק אתם רואים את הסכנה.</value></data>
+  <data name="Combat.HazardAdded" xml:space="preserve"><value>{0}: נוספה לסדר היוזמה. רק אתם רואים את הסכנה.</value></data>
   <data name="Combat.AddToEncounterFor" xml:space="preserve"><value>הוספת {0} למפגש הקרב</value></data>
   <data name="Combat.AddToEncounter" xml:space="preserve"><value>הוספה למפגש הקרב</value></data>
   <data name="Combat.QuickAddHint" xml:space="preserve"><value>הקלידו לחיפוש. יצורים מופיעים מיד בשולחן החי. השחקנים רואים מה כל יצור (למשל גובלין), בלי פרטים, עד שתתנו לו שם או תסתירו אותו. סכנה נכנסת לסדר היוזמה בלי שאיש יראה: רק אתם רואים אותה.</value></data>
-  <data name="Combat.PartyRest" xml:space="preserve"><value>מנוחת הצוות</value></data>
-  <data name="Combat.RollForParty" xml:space="preserve"><value>הטלה לכל הצוות ({0})</value></data>
-  <data name="Combat.PartyRestHint" xml:space="preserve"><value>כל דמויות השחקנים נחות בבת אחת. קוביות חיים מנוצלות לכל דמות בנפרד מהשורה שלה.</value></data>
-  <data name="Combat.PartyRestButton" xml:space="preserve"><value>{0} לצוות</value></data>
-  <data name="Combat.DawnButton" xml:space="preserve"><value>עלות השחר לחבורה</value></data>
+  <data name="Combat.PartyRest" xml:space="preserve"><value>מנוחת הקבוצה</value></data>
+  <data name="Combat.RollForParty" xml:space="preserve"><value>הטלה לכל הקבוצה ({0})</value></data>
+  <data name="Combat.PartyRestHint" xml:space="preserve"><value>כל דמויות השחקנים נחות בבת אחת. קוביות החיים מנוצלות לכל דמות בנפרד, מהשורה שלה.</value></data>
+  <data name="Combat.PartyRestButton" xml:space="preserve"><value>{0} לקבוצה</value></data>
+  <data name="Combat.DawnButton" xml:space="preserve"><value>עלות השחר לקבוצה</value></data>
   <data name="Combat.PartyMoments" xml:space="preserve"><value>מנוחות ורגעים</value></data>
   <data name="Combat.PartyMomentsOnly" xml:space="preserve"><value>רגעים לכולם</value></data>
   <data name="Combat.MomentButton" xml:space="preserve"><value>{0} לכולם</value></data>
-  <data name="Combat.EndTable" xml:space="preserve"><value>סיום השולחן</value></data>
+  <data name="Combat.EndTable" xml:space="preserve"><value>סגירת השולחן</value></data>
   <data name="Combat.TempHpTitle" xml:space="preserve"><value>נקודות חיים זמניות</value></data>
   <data name="Combat.TempHpBadge" xml:space="preserve"><value>+{0} זמניות</value></data>
   <data name="Combat.SlotsTitle" xml:space="preserve"><value>התאים של {0}</value></data>
@@ -123,7 +123,7 @@
   <data name="Combat.Hp.Bloodied" xml:space="preserve"><value>פצוע</value></data>
   <data name="Combat.Hp.Healthy" xml:space="preserve"><value>בריא</value></data>
   <data name="Combat.DeathSaves" xml:space="preserve"><value>זריקות הצלה ממוות</value></data>
-  <data name="Combat.DeathSavesLabel" xml:space="preserve"><value>זריקות הצלה ממוות: {0, plural, one{הצלחה #} two{# הצלחות} other{# הצלחות}}, {1, plural, one{כישלון #} two{# כישלונות} other{# כישלונות}}</value></data>
+  <data name="Combat.DeathSavesLabel" xml:space="preserve"><value>זריקות הצלה ממוות: {0, plural, one{הצלחה אחת} two{שתי הצלחות} other{# הצלחות}}, {1, plural, one{כישלון אחד} two{שני כישלונות} other{# כישלונות}}</value></data>
   <data name="Combat.DeathSavesSuccessTitle" xml:space="preserve"><value>{0} מתוך {1} הצלחות</value></data>
   <data name="Combat.DeathSavesFailureTitle" xml:space="preserve"><value>{0} מתוך {1} כישלונות</value></data>
   <data name="Combat.RollDeathSave" xml:space="preserve"><value>זריקת הצלה ממוות</value></data>
@@ -131,8 +131,8 @@
   <data name="Combat.Exhaustion" xml:space="preserve"><value>תשישות</value></data>
   <data name="Combat.ExhaustionTitle" xml:space="preserve"><value>{0}, דרגה {1}</value></data>
   <data name="Combat.UntilRemoved" xml:space="preserve"><value>עד להסרה</value></data>
-  <data name="Combat.EffectEndsStart" xml:space="preserve"><value>{0, plural, one{סבב #} two{# סבבים} other{# סבבים}}, מסתיים בתחילת התור</value></data>
-  <data name="Combat.EffectEndsEnd" xml:space="preserve"><value>{0, plural, one{סבב #} two{# סבבים} other{# סבבים}}, מסתיים בסוף התור</value></data>
+  <data name="Combat.EffectEndsStart" xml:space="preserve"><value>{0, plural, one{סבב אחד} two{שני סבבים} other{# סבבים}}, מסתיים בתחילת התור</value></data>
+  <data name="Combat.EffectEndsEnd" xml:space="preserve"><value>{0, plural, one{סבב אחד} two{שני סבבים} other{# סבבים}}, מסתיים בסוף התור</value></data>
   <data name="Combat.RemoveCondition" xml:space="preserve"><value>הסרת {0} מ{1}</value></data>
   <data name="Combat.SomeoneUnseen" xml:space="preserve"><value>מישהו שאינכם רואים</value></data>
   <data name="Combat.CommandsFor" xml:space="preserve"><value>פקודות עבור {0}</value></data>
@@ -147,7 +147,7 @@
   <data name="Combat.DamageTo" xml:space="preserve"><value>גרימת נזק ל{0}</value></data>
   <data name="Combat.Heal" xml:space="preserve"><value>ריפוי</value></data>
   <data name="Combat.HealTo" xml:space="preserve"><value>ריפוי {0}</value></data>
-  <data name="Combat.TempHp" xml:space="preserve"><value>נק' חיים זמניות</value></data>
+  <data name="Combat.TempHp" xml:space="preserve"><value>נק׳ חיים זמניות</value></data>
   <data name="Combat.TempHpTo" xml:space="preserve"><value>מתן נקודות חיים זמניות ל{0}</value></data>
   <data name="Combat.IsDead" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Combat.Revive" xml:space="preserve"><value>החייאה</value></data>
@@ -158,21 +158,21 @@
   <data name="Combat.Success" xml:space="preserve"><value>הצלחה</value></data>
   <data name="Combat.Failure" xml:space="preserve"><value>כישלון</value></data>
   <data name="Combat.Stabilize" xml:space="preserve"><value>ייצוב</value></data>
-  <data name="Combat.MarkDead" xml:space="preserve"><value>סימון כמת</value></data>
-  <data name="Combat.MarkDeadTo" xml:space="preserve"><value>סימון {0} כמת</value></data>
-  <data name="Combat.MarkDeadTitle" xml:space="preserve"><value>לסמן את {0} כמת?</value></data>
-  <data name="Combat.MarkDeadText" xml:space="preserve"><value>המוות לפי חוקי השולחן: לא עוד מחוסר הכרה, הצלות המוות מתאפסות, ומה שהיצור החזיק בריכוז או נספר בתורות שלו מסתיים. החייאה מחזירה אותו, לא את האפקטים האלה.</value></data>
+  <data name="Combat.MarkDead" xml:space="preserve"><value>סימון מוות</value></data>
+  <data name="Combat.MarkDeadTo" xml:space="preserve"><value>סימון המוות של {0}</value></data>
+  <data name="Combat.MarkDeadTitle" xml:space="preserve"><value>לסמן את המוות של {0}?</value></data>
+  <data name="Combat.MarkDeadText" xml:space="preserve"><value>המוות נרשם לפי חוקי השולחן: היצור כבר לא מחוסר הכרה, זריקות ההצלה ממוות שלו מתאפסות, ומה שהוחזק בריכוז שלו או נספר לפי התורות שלו מסתיים. החייאה מחזירה אותו, אבל לא את האפקטים האלה.</value></data>
   <data name="Combat.Undo" xml:space="preserve"><value>ביטול: {0}</value></data>
   <data name="Combat.UndoTo" xml:space="preserve"><value>ביטול השינוי האחרון של {0} ({1})</value></data>
   <data name="Combat.HeldBy" xml:space="preserve"><value>מוחזק בידי</value></data>
   <data name="Combat.HeldByTitle" xml:space="preserve"><value>מי מחזיק את זה בריכוז. זה מסתיים כשהריכוז שלו נגמר.</value></data>
   <data name="Combat.HeldByNobody" xml:space="preserve"><value>אף אחד</value></data>
   <data name="Combat.EffectHeldBy" xml:space="preserve"><value>נשמר בזכות הריכוז של {0}.</value></data>
-  <data name="Combat.ConcentrationSave" xml:space="preserve"><value>{0}: בריכוז. הצלה בדרג קושי {1} שומרת עליו.</value></data>
+  <data name="Combat.ConcentrationSave" xml:space="preserve"><value>{0}: בריכוז. הצלה בדרגת קושי {1} שומרת עליו.</value></data>
   <data name="Combat.Visibility.Label" xml:space="preserve"><value>מה השחקנים רואים מ{0}</value></data>
   <data name="Combat.Visibility.PlayersSee" xml:space="preserve"><value>השחקנים רואים</value></data>
   <data name="Combat.Visibility.Nothing" xml:space="preserve"><value>כלום</value></data>
-  <data name="Combat.Visibility.Stranger" xml:space="preserve"><value>זר/ה</value></data>
+  <data name="Combat.Visibility.Stranger" xml:space="preserve"><value>דמות זרה</value></data>
   <data name="Combat.Visibility.Known" xml:space="preserve"><value>מי זה</value></data>
   <data name="Combat.Visibility.HiddenBadge" xml:space="preserve"><value>מוסתר</value></data>
   <data name="Combat.Visibility.StrangerBadge" xml:space="preserve"><value>זר</value></data>
@@ -182,9 +182,9 @@
   <data name="Combat.AmountNeeded" xml:space="preserve"><value>הקלידו קודם כמות גדולה מ־0.</value></data>
   <data name="Combat.InitiativeNeeded" xml:space="preserve"><value>הקלידו קודם את סך היוזמה.</value></data>
   <data name="Combat.ConditionNeeded" xml:space="preserve"><value>בחרו קודם מצב.</value></data>
-  <data name="Combat.EndsAt" xml:space="preserve"><value>מסתיים ב</value></data>
-  <data name="Combat.EndOfTurn" xml:space="preserve"><value>בסוף התור שלהם</value></data>
-  <data name="Combat.StartOfTurn" xml:space="preserve"><value>בתחילת התור שלהם</value></data>
+  <data name="Combat.EndsAt" xml:space="preserve"><value>מסתיים</value></data>
+  <data name="Combat.EndOfTurn" xml:space="preserve"><value>בסוף התור של היצור</value></data>
+  <data name="Combat.StartOfTurn" xml:space="preserve"><value>בתחילת התור של היצור</value></data>
   <data name="Combat.AddCondition" xml:space="preserve"><value>הוספת מצב</value></data>
   <data name="Combat.AddConditionTo" xml:space="preserve"><value>הוספת מצב ל{0}</value></data>
   <data name="Combat.RaiseCondition" xml:space="preserve"><value>הגברת {0} עבור {1}</value></data>
@@ -210,14 +210,14 @@
   <data name="Combat.SetOnSheet" xml:space="preserve"><value>מדף הדמות. עד להסרה.</value></data>
   <data name="Combat.ConditionHolds" xml:space="preserve"><value>{0} כבר בדרגה {1}. כדי להגביר, לחצו +.</value></data>
   <data name="Combat.TurnLabel" xml:space="preserve"><value>תור</value></data>
-  <data name="Combat.ActNow" xml:space="preserve"><value>לפעול עכשיו</value></data>
-  <data name="Combat.ActsNow" xml:space="preserve"><value>{0} פועל עכשיו</value></data>
+  <data name="Combat.ActNow" xml:space="preserve"><value>פעולה עכשיו</value></data>
+  <data name="Combat.ActsNow" xml:space="preserve"><value>{0}: התור עכשיו</value></data>
   <data name="Combat.Clear" xml:space="preserve"><value>ניקוי</value></data>
-  <data name="Combat.ClearTo" xml:space="preserve"><value>ניקוי ההשהיה או ההיכון של {0}</value></data>
-  <data name="Combat.Delay" xml:space="preserve"><value>השהיה</value></data>
-  <data name="Combat.DelayTo" xml:space="preserve"><value>{0} משהה את התור</value></data>
-  <data name="Combat.Ready" xml:space="preserve"><value>היכון</value></data>
-  <data name="Combat.ReadyTo" xml:space="preserve"><value>{0} מתכונן לפעולה</value></data>
+  <data name="Combat.ClearTo" xml:space="preserve"><value>ניקוי הדחייה או ההכנה של {0}</value></data>
+  <data name="Combat.Delay" xml:space="preserve"><value>דחיית התור</value></data>
+  <data name="Combat.DelayTo" xml:space="preserve"><value>{0}: דחיית התור</value></data>
+  <data name="Combat.Ready" xml:space="preserve"><value>הכנת פעולה</value></data>
+  <data name="Combat.ReadyTo" xml:space="preserve"><value>{0}: הכנת פעולה</value></data>
   <data name="Combat.Rest" xml:space="preserve"><value>מנוחה</value></data>
   <data name="Combat.HitDice" xml:space="preserve"><value>קוביות חיים {0}/{1}</value></data>
   <data name="Combat.HitDiceToSpend" xml:space="preserve"><value>קוביות חיים לניצול</value></data>
@@ -235,7 +235,7 @@
   <data name="Combat.RollNote.Add" xml:space="preserve"><value>הוספת הערה להטלה</value></data>
   <data name="Combat.RollNote.Edit" xml:space="preserve"><value>שינוי ההערה על ההטלה</value></data>
   <data name="Combat.RollNote.Label" xml:space="preserve"><value>הערה על ההטלה</value></data>
-  <data name="Combat.RollNote.Placeholder" xml:space="preserve"><value>על מה ההטלה? (ריק מוחק)</value></data>
+  <data name="Combat.RollNote.Placeholder" xml:space="preserve"><value>על מה ההטלה? (השאירו ריק כדי למחוק)</value></data>
   <data name="Combat.RollNote.Edited" xml:space="preserve"><value>נערך</value></data>
   <data name="Combat.RollNote.Gm" xml:space="preserve"><value>שליט המבוך</value></data>
   <data name="Combat.RollNote.Player" xml:space="preserve"><value>שחקן</value></data>
@@ -244,20 +244,20 @@
   <data name="Combat.You" xml:space="preserve"><value>אתם</value></data>
   <data name="Combat.Dm" xml:space="preserve"><value>שליט המבוך</value></data>
   <data name="Combat.Player" xml:space="preserve"><value>שחקן</value></data>
-  <data name="Combat.EndTableTitle" xml:space="preserve"><value>לסיים את השולחן?</value></data>
-  <data name="Combat.EndTableCombat" xml:space="preserve"><value>המפגש נשאר פתוח כל עוד הקרב נמשך, כך שסדר היוזמה יחזור כשהשולחן יופעל שוב. דפי השולחן של השחקנים חוזרים להמתנה.</value></data>
+  <data name="Combat.EndTableTitle" xml:space="preserve"><value>לסגור את השולחן?</value></data>
+  <data name="Combat.EndTableCombat" xml:space="preserve"><value>המפגש נשאר פתוח כל עוד הקרב נמשך, כך שסדר היוזמה יחזור כשהשולחן יופעל שוב. דפי השולחן של השחקנים יחזרו להמתנה.</value></data>
   <data name="Combat.EndTableIdle" xml:space="preserve"><value>המפגש יסומן כהושלם. דפי השולחן של השחקנים יחזרו להמתנה.</value></data>
-  <data name="Combat.TableEnded" xml:space="preserve"><value>השולחן הסתיים. המפגש סומן כהושלם.</value></data>
-  <data name="Combat.TableEndedKept" xml:space="preserve"><value>השולחן הסתיים. הקרב נשמר לפעם הבאה שהשולחן יופעל.</value></data>
-  <data name="Combat.TableClosed" xml:space="preserve"><value>השולחן נסגר. הפעילו או הצטרפו אליו שוב כדי להמשיך.</value></data>
+  <data name="Combat.TableEnded" xml:space="preserve"><value>השולחן נסגר. המפגש סומן כהושלם.</value></data>
+  <data name="Combat.TableEndedKept" xml:space="preserve"><value>השולחן נסגר. הקרב נשמר לפעם הבאה שהשולחן יופעל.</value></data>
+  <data name="Combat.TableClosed" xml:space="preserve"><value>השולחן נסגר. הפעילו אותו או הצטרפו אליו שוב כדי להמשיך.</value></data>
   <data name="Combat.HazardBadge" xml:space="preserve"><value>סכנה</value></data>
   <data name="Combat.DiceUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הקוביות האלה. כתבו אותן כך: 2d6+3 או 1d20.</value></data>
   <data name="Combat.CommandFailed" xml:space="preserve"><value>הפעולה לא בוצעה. נסו שוב; אם זה חוזר, טענו את הדף מחדש.</value></data>
   <data name="Combat.NotSavedYet" xml:space="preserve"><value>הפעולה בוצעה בשולחן, אך עדיין לא נשמרה. היא תישמר עם השינוי הבא; אל תזינו אותה שוב.</value></data>
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>לסיים את מפגש הקרב?</value></data>
-  <data name="Combat.EndEncounterText" xml:space="preserve"><value>סדר היוזמה מתנקה ומצבים עם מספר סבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
+  <data name="Combat.EndEncounterText" xml:space="preserve"><value>סדר היוזמה מתנקה, ומצבים שנספרים בסבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>רק שליט המבוך יכול להוסיף יצורים.</value></data>
-  <data name="Combat.CreatureAdded" xml:space="preserve"><value>נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו ליוזמה כשתהיו מוכנים.</value></data>
+  <data name="Combat.CreatureAdded" xml:space="preserve"><value>נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו אותו ליוזמה כשתהיו מוכנים.</value></data>
   <data name="Combat.CreatureAdded.InOrder" xml:space="preserve"><value>נוסף יצור: {0}, והיוזמה שלו כבר הוטלה. השחקנים רואים אותו כזר בשם {1}.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>הערות</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>הערות מפגש (מקש גישה N)</value></data>
@@ -273,41 +273,41 @@
   <data name="Combat.Notes.Kind.Clue" xml:space="preserve"><value>רמז</value></data>
   <data name="Combat.Notes.Kind.Loot" xml:space="preserve"><value>שלל</value></data>
   <data name="Combat.Notes.Kind.Ruling" xml:space="preserve"><value>הכרעה</value></data>
-  <data name="Combat.Notes.Kind.FollowUp" xml:space="preserve"><value>המשך טיפול</value></data>
+  <data name="Combat.Notes.Kind.FollowUp" xml:space="preserve"><value>עניין להמשך</value></data>
   <data name="Combat.Notes.KindPlural.Note" xml:space="preserve"><value>הערות</value></data>
   <data name="Combat.Notes.KindPlural.Clue" xml:space="preserve"><value>רמזים</value></data>
   <data name="Combat.Notes.KindPlural.Loot" xml:space="preserve"><value>שלל</value></data>
   <data name="Combat.Notes.KindPlural.Ruling" xml:space="preserve"><value>הכרעות</value></data>
-  <data name="Combat.Notes.KindPlural.FollowUp" xml:space="preserve"><value>המשכי טיפול</value></data>
+  <data name="Combat.Notes.KindPlural.FollowUp" xml:space="preserve"><value>עניינים להמשך</value></data>
   <data name="Combat.Notes.Add.Note" xml:space="preserve"><value>הוספת הערה</value></data>
   <data name="Combat.Notes.Add.Clue" xml:space="preserve"><value>הוספת רמז</value></data>
   <data name="Combat.Notes.Add.Loot" xml:space="preserve"><value>הוספת פריט שלל</value></data>
   <data name="Combat.Notes.Add.Ruling" xml:space="preserve"><value>הוספת הכרעה</value></data>
-  <data name="Combat.Notes.Add.FollowUp" xml:space="preserve"><value>הוספת המשך טיפול</value></data>
+  <data name="Combat.Notes.Add.FollowUp" xml:space="preserve"><value>הוספת עניין להמשך</value></data>
   <data name="Combat.Notes.Prompt.Note" xml:space="preserve"><value>מה קרה?</value></data>
   <data name="Combat.Notes.Prompt.Clue" xml:space="preserve"><value>מה הם למדו?</value></data>
   <data name="Combat.Notes.Prompt.Loot" xml:space="preserve"><value>מה הם מצאו, ומי לקח את זה?</value></data>
   <data name="Combat.Notes.Prompt.Ruling" xml:space="preserve"><value>מה הכרעתם, ובאיזה עניין?</value></data>
-  <data name="Combat.Notes.Prompt.FollowUp" xml:space="preserve"><value>מה צריך להמשיך מאוחר יותר?</value></data>
+  <data name="Combat.Notes.Prompt.FollowUp" xml:space="preserve"><value>למה צריך לחזור מאוחר יותר?</value></data>
   <data name="Combat.Notes.MentionHint" xml:space="preserve"><value>הקלידו @ לדמות, # למקום, $ לפריט.</value></data>
-  <data name="Combat.Notes.SubmitHint" xml:space="preserve"><value>Ctrl+Enter (⌘+Enter ב-Mac) מוסיף אותה.</value></data>
-  <data name="Combat.Notes.SecretDm" xml:space="preserve"><value>סודי (שליט המבוך בלבד)</value></data>
+  <data name="Combat.Notes.SubmitHint" xml:space="preserve"><value>Ctrl+Enter (⌘+Enter ב־Mac) מוסיף אותה.</value></data>
+  <data name="Combat.Notes.SecretDm" xml:space="preserve"><value>סודית (שליט המבוך בלבד)</value></data>
   <data name="Combat.Notes.InConversation" xml:space="preserve"><value>בשיחה הזאת</value></data>
-  <data name="Combat.Notes.AddWhosTalking" xml:space="preserve"><value>הוסיפו מי מדבר. אחר כך כל שורה צריכה רק דובר.</value></data>
+  <data name="Combat.Notes.AddWhosTalking" xml:space="preserve"><value>הוסיפו את מי שמדבר. אחר כך צריך לבחור לכל שורה רק את הדובר.</value></data>
   <data name="Combat.Notes.TakeOut" xml:space="preserve"><value>הוצאת {0} מהשיחה</value></data>
   <data name="Combat.Notes.AddToConversation" xml:space="preserve"><value>הוספת מישהו לשיחה</value></data>
   <data name="Combat.Notes.AddSomeone" xml:space="preserve"><value>הוספת מישהו…</value></data>
   <data name="Combat.Notes.InTheFight" xml:space="preserve"><value>בקרב</value></data>
-  <data name="Combat.Notes.TheParty" xml:space="preserve"><value>הצוות</value></data>
+  <data name="Combat.Notes.TheParty" xml:space="preserve"><value>הקבוצה</value></data>
   <data name="Combat.Notes.EveryoneElse" xml:space="preserve"><value>כל השאר</value></data>
   <data name="Combat.Notes.EveryoneInFight" xml:space="preserve"><value>כל משתתפי הקרב</value></data>
-  <data name="Combat.Notes.LineSaid" xml:space="preserve"><value>מה ש{0} אמר/ה</value></data>
+  <data name="Combat.Notes.LineSaid" xml:space="preserve"><value>מה נאמר מפי {0}</value></data>
   <data name="Combat.Notes.LineGeneric" xml:space="preserve"><value>שורת דיאלוג</value></data>
-  <data name="Combat.Notes.LinePlaceholder" xml:space="preserve"><value>מה {0} אמר/ה?</value></data>
+  <data name="Combat.Notes.LinePlaceholder" xml:space="preserve"><value>מה נאמר מפי {0}?</value></data>
   <data name="Combat.Notes.PickSpeakerFirst" xml:space="preserve"><value>בחרו קודם מי מדבר</value></data>
   <data name="Combat.Notes.DialogueHint" xml:space="preserve"><value>Enter מוסיף את השורה. ↑ ו-↓ מחליפים דובר; הדובר נשאר נבחר לשורה הבאה.</value></data>
   <data name="Combat.Notes.AddLine" xml:space="preserve"><value>הוספת שורה</value></data>
-  <data name="Combat.Notes.ErrAddTalking" xml:space="preserve"><value>הוסיפו קודם מי מדבר.</value></data>
+  <data name="Combat.Notes.ErrAddTalking" xml:space="preserve"><value>הוסיפו קודם את מי שמדבר.</value></data>
   <data name="Combat.Notes.ErrPickSpeaker" xml:space="preserve"><value>בחרו מי אמר את זה.</value></data>
   <data name="Combat.Notes.ThisSession" xml:space="preserve"><value>המפגש הזה</value></data>
   <data name="Combat.Notes.Show" xml:space="preserve"><value>הצגה</value></data>
@@ -319,7 +319,7 @@
   <data name="Combat.Round" xml:space="preserve"><value>סבב {0}</value></data>
   <data name="Combat.TurnOf" xml:space="preserve"><value>התור של {0}</value></data>
   <data name="Combat.RoundTurn" xml:space="preserve"><value>סבב {0} · התור של {1}</value></data>
-  <data name="Combat.Notes.SecretPill" xml:space="preserve"><value>סודי</value></data>
+  <data name="Combat.Notes.SecretPill" xml:space="preserve"><value>סודית</value></data>
   <data name="Combat.Notes.Correct" xml:space="preserve"><value>תיקון ההערה</value></data>
   <data name="Combat.Notes.Remove" xml:space="preserve"><value>מחיקת ההערה</value></data>
   <data name="Combat.Notes.CorrectedWords" xml:space="preserve"><value>הטקסט המתוקן</value></data>
@@ -337,28 +337,28 @@
   <data name="Combat.Mention.Source.Comment" xml:space="preserve"><value>תגובה</value></data>
   <data name="Combat.Mention.Source.Biography" xml:space="preserve"><value>ביוגרפיה</value></data>
   <data name="Combat.Mention.Source.DmNotes" xml:space="preserve"><value>הערות שליט המבוך</value></data>
-  <data name="Combat.Objects.Title" xml:space="preserve"><value>מערכה</value></data>
+  <data name="Combat.Objects.Title" xml:space="preserve"><value>קמפיין</value></data>
   <data name="Combat.Objects.Clocks" xml:space="preserve"><value>שעונים</value></data>
   <data name="Combat.Objects.NoClocks" xml:space="preserve"><value>אין עדיין שעונים.</value></data>
-  <data name="Combat.Objects.ClockLabel" xml:space="preserve"><value>{0}: {1} מלאים מתוך {2}</value></data>
-  <data name="Combat.Objects.GmOnly" xml:space="preserve"><value>למנחה בלבד</value></data>
+  <data name="Combat.Objects.ClockLabel" xml:space="preserve"><value>{0}: מולאו {1} מתוך {2}</value></data>
+  <data name="Combat.Objects.GmOnly" xml:space="preserve"><value>לשליט המבוך בלבד</value></data>
   <data name="Combat.Objects.Shown" xml:space="preserve"><value>מוצג לשחקנים</value></data>
-  <data name="Combat.Objects.Untick" xml:space="preserve"><value>הורד מקטע מ־{0}</value></data>
-  <data name="Combat.Objects.Tick" xml:space="preserve"><value>הוסף מקטע ל־{0}</value></data>
+  <data name="Combat.Objects.Untick" xml:space="preserve"><value>הורדת מקטע מ־{0}</value></data>
+  <data name="Combat.Objects.Tick" xml:space="preserve"><value>הוספת מקטע ל־{0}</value></data>
   <data name="Combat.Objects.Segments" xml:space="preserve"><value>מקטעים</value></data>
   <data name="Combat.Objects.Visibility" xml:space="preserve"><value>מי רואה</value></data>
-  <data name="Combat.Objects.RemoveClock" xml:space="preserve"><value>הסר את {0}</value></data>
+  <data name="Combat.Objects.RemoveClock" xml:space="preserve"><value>הסרת {0}</value></data>
   <data name="Combat.Objects.NewClock" xml:space="preserve"><value>שעון חדש</value></data>
-  <data name="Combat.Objects.AddClock" xml:space="preserve"><value>הוסף שעון</value></data>
+  <data name="Combat.Objects.AddClock" xml:space="preserve"><value>הוספת שעון</value></data>
   <data name="Combat.Objects.Name" xml:space="preserve"><value>שם</value></data>
-  <data name="Combat.Objects.Remove" xml:space="preserve"><value>הסר</value></data>
-  <data name="Combat.Objects.Lower" xml:space="preserve"><value>הורד את {0}</value></data>
-  <data name="Combat.Objects.Raise" xml:space="preserve"><value>העלה את {0}</value></data>
+  <data name="Combat.Objects.Remove" xml:space="preserve"><value>הסרה</value></data>
+  <data name="Combat.Objects.Lower" xml:space="preserve"><value>הורדת {0}</value></data>
+  <data name="Combat.Objects.Raise" xml:space="preserve"><value>העלאת {0}</value></data>
   <data name="Combat.Objects.NoRows" xml:space="preserve"><value>אין עדיין.</value></data>
-  <data name="Combat.Objects.NewRow" xml:space="preserve"><value>הוסף ל־{0}</value></data>
-  <data name="Combat.Objects.AddRow" xml:space="preserve"><value>הוסף</value></data>
-  <data name="Combat.Objects.RemoveRow" xml:space="preserve"><value>הסר את {0}</value></data>
-  <data name="Combat.Objects.NotChanged" xml:space="preserve"><value>שום דבר לא השתנה: השם תפוס, ריק, או שכבר אינו קיים.</value></data>
+  <data name="Combat.Objects.NewRow" xml:space="preserve"><value>הוספה ל־{0}</value></data>
+  <data name="Combat.Objects.AddRow" xml:space="preserve"><value>הוספה</value></data>
+  <data name="Combat.Objects.RemoveRow" xml:space="preserve"><value>הסרת {0}</value></data>
+  <data name="Combat.Objects.NotChanged" xml:space="preserve"><value>שום דבר לא השתנה: השם תפוס או ריק, או שהרשומה כבר לא קיימת.</value></data>
   <data name="Combat.StartEncounter" xml:space="preserve"><value>התחלת מפגש קרב</value></data>
   <data name="Combat.NoEncounterHint" xml:space="preserve"><value>אין מפגש קרב פעיל. התחילו אחד כדי להטיל יוזמה; הכרטיסים למטה פועלים בכל מקרה.</value></data>
   <data name="Combat.Card.Heading" xml:space="preserve"><value>דמויות ויצורים</value></data>
@@ -377,7 +377,7 @@
   <data name="Combat.Prepared.Start" xml:space="preserve"><value>התחלה</value></data>
   <data name="Combat.Prepared.Started" xml:space="preserve"><value>מפגש הקרב {0} התחיל.</value></data>
   <data name="Combat.Prepared.StartedSome" xml:space="preserve"><value>מפגש הקרב {0} התחיל. אלה לא הצטרפו: {1}.</value></data>
-  <data name="Combat.Prepared.RunNotRecorded" xml:space="preserve"><value>מפגש הקרב התחיל, אך לא ניתן היה לסמן אותו כמפגש שהתקיים.</value></data>
+  <data name="Combat.Prepared.RunNotRecorded" xml:space="preserve"><value>מפגש הקרב התחיל, אבל לא ניתן היה לסמן שהוא התקיים.</value></data>
   <data name="Combat.Prepared.Notes" xml:space="preserve"><value>הערות למפגש הקרב</value></data>
   <data name="Combat.Prepared.NoNotes" xml:space="preserve"><value>במפגש הקרב הזה אין הערות.</value></data>
   <data name="Combat.Prepared.LineNote" xml:space="preserve"><value>{0}: {1}</value></data>
@@ -385,9 +385,9 @@
   <data name="Combat.Prepared.Refused.NotAllowed" xml:space="preserve"><value>רק שליט המבוך יכול להתחיל מפגש קרב.</value></data>
   <data name="Combat.Prepared.Refused.NoTable" xml:space="preserve"><value>הפעילו קודם את השולחן.</value></data>
   <data name="Combat.Prepared.Refused.NotFound" xml:space="preserve"><value>מפגש הקרב הזה כבר לא קיים.</value></data>
-  <data name="Combat.Prepared.Refused.Invalid" xml:space="preserve"><value>במפגש הקרב יש בעיות. פתחו אותו ותקנו אותן קודם.</value></data>
+  <data name="Combat.Prepared.Refused.Invalid" xml:space="preserve"><value>במפגש הקרב הזה יש בעיות. קודם פתחו אותו ותקנו אותן.</value></data>
   <data name="Combat.Prepared.Refused.EncounterRunning" xml:space="preserve"><value>סיימו קודם את מפגש הקרב הנוכחי.</value></data>
-  <data name="Combat.Prepared.Refused.Busy" xml:space="preserve"><value>מפגש קרב כבר בתהליך התחלה.</value></data>
+  <data name="Combat.Prepared.Refused.Busy" xml:space="preserve"><value>מפגש קרב אחר כבר מתחיל.</value></data>
   <data name="Combat.Prepared.Refused.NobodyJoined" xml:space="preserve"><value>אף אחד במפגש הקרב הזה לא יכול היה להצטרף לקרב.</value></data>
   <data name="Combat.Prepared.Refused.TableClosed" xml:space="preserve"><value>השולחן נסגר לפני שמפגש הקרב יכול היה להתחיל.</value></data>
   <data name="Combat.Prepared.Refused.Failed" xml:space="preserve"><value>לא ניתן היה להתחיל את מפגש הקרב.</value></data>
@@ -410,8 +410,8 @@
   <data name="Combat.Lasts.UntilMoment" xml:space="preserve"><value>עד האירוע הבא: {1}, עבור {0}</value></data>
   <data name="Combat.Lasts.UntilRemoved" xml:space="preserve"><value>עד להסרה</value></data>
   <data name="Combat.Lasts.Times" xml:space="preserve"><value>מספר פעמים</value></data>
-  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>כמה פעמים האירוע צריך לחול, מ-1 עד {0}.</value></data>
-  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>מספר הפעמים חייב להיות מספר שלם מ-1 עד {0}. דבר לא נוסף.</value></data>
+  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>כמה פעמים האירוע צריך לקרות, מ־1 עד {0}.</value></data>
+  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>מספר הפעמים חייב להיות מספר שלם מ־1 עד {0}. דבר לא נוסף.</value></data>
   <data name="Combat.Dawn" xml:space="preserve"><value>עלות השחר</value></data>
   <data name="Combat.CampaignCondition" xml:space="preserve"><value>מצב של הקמפיין</value></data>
   <data name="Combat.FreeText.Hint" xml:space="preserve"><value>אין מצב בשם הזה. הסימון רק מוצג ואינו משנה דבר בדף הדמות.</value></data>
@@ -424,38 +424,38 @@
   <data name="Combat.Words.PerValue" xml:space="preserve"><value>{0} {1} על כל שלב בערך</value></data>
   <data name="Combat.Words.Brings" xml:space="preserve"><value>מביא איתו: {0}</value></data>
   <data name="Combat.Words.ValueMax" xml:space="preserve"><value>הערך עולה עד {0}</value></data>
-  <data name="Combat.Words.RoundsLeft" xml:space="preserve"><value>{0, plural, one{נותר סבב #} two{נותרו # סבבים} other{נותרו # סבבים}}</value></data>
+  <data name="Combat.Words.RoundsLeft" xml:space="preserve"><value>{0, plural, one{נותר סבב אחד} two{נותרו שני סבבים} other{נותרו # סבבים}}</value></data>
   <data name="Combat.Words.StepsDown" xml:space="preserve"><value>הערך יורד: {0}, באירוע: {1}</value></data>
   <data name="Combat.Words.StepsDownEnd" xml:space="preserve"><value>הערך יורד: {0}, בסוף כל תור</value></data>
   <data name="Combat.Words.StepsDownStart" xml:space="preserve"><value>הערך יורד: {0}, בתחילת כל תור</value></data>
-  <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>כאן המצב נשאר עד להסרה; כדי לספור סבבים, יש להוסיף אותו ליד השולחן.</value></data>
+  <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>כאן המצב נמשך עד להסרה; כדי לספור סבבים, הוסיפו אותו ליד השולחן.</value></data>
   <data name="Combat.Scene.Label" xml:space="preserve"><value>מוצע כאן: {0}</value></data>
-  <data name="Combat.Scene.AddTo" xml:space="preserve"><value>הוספת {0} אל {1}</value></data>
-  <data name="Combat.Scene.Added" xml:space="preserve"><value>בוצעה הוספה של {0} אל {1}.</value></data>
-  <data name="Combat.Scene.Raised" xml:space="preserve"><value>הערך של {0} עלה ב-1 אצל {1}.</value></data>
+  <data name="Combat.Scene.AddTo" xml:space="preserve"><value>הוספת {0} ל{1}</value></data>
+  <data name="Combat.Scene.Added" xml:space="preserve"><value>{0}: נוסף אצל {1}.</value></data>
+  <data name="Combat.Scene.Raised" xml:space="preserve"><value>הערך של {0} עלה ב־1 אצל {1}.</value></data>
   <data name="Combat.Console.NotRunningHint.NoInitiative" xml:space="preserve"><value>הפעלת השולחן פותחת מפגש חי: כל השחקנים רואים את כרטיסי הדמויות מתעדכנים ברגע שאתם משנים אותם.</value></data>
-  <data name="Combat.Initiative.NoInitiative" xml:space="preserve"><value>סדר</value></data>
-  <data name="Combat.InitiativeRound.NoInitiative" xml:space="preserve"><value>סדר - סבב {0}</value></data>
-  <data name="Combat.NobodyInOrder.NoInitiative" xml:space="preserve"><value>עדיין אף אחד לא בסדר.</value></data>
-  <data name="Combat.AddToInitiative.NoInitiative" xml:space="preserve"><value>הוספה לסדר</value></data>
+  <data name="Combat.Initiative.NoInitiative" xml:space="preserve"><value>סדר התורות</value></data>
+  <data name="Combat.InitiativeRound.NoInitiative" xml:space="preserve"><value>סדר התורות - סבב {0}</value></data>
+  <data name="Combat.NobodyInOrder.NoInitiative" xml:space="preserve"><value>עדיין אין אף אחד בסדר התורות.</value></data>
+  <data name="Combat.AddToInitiative.NoInitiative" xml:space="preserve"><value>הוספה לסדר התורות</value></data>
   <data name="Combat.QuickAddHint.NoInitiative" xml:space="preserve"><value>הקלידו לחיפוש. יצורים מופיעים מיד בשולחן החי. השחקנים רואים מה כל יצור, בלי פרטים, עד שתתנו לו שם או תסתירו אותו.</value></data>
-  <data name="Combat.EndTableCombat.NoInitiative" xml:space="preserve"><value>המפגש נשאר פתוח כל עוד מפגש הקרב נמשך, כך שהסדר יחזור כשהשולחן יופעל שוב. דפי השולחן של השחקנים חוזרים להמתנה.</value></data>
-  <data name="Combat.EndEncounterText.NoInitiative" xml:space="preserve"><value>הסדר מתנקה ומצבים עם מספר סבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
-  <data name="Combat.CreatureAdded.NoInitiative" xml:space="preserve"><value>נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו לסדר כשתהיו מוכנים.</value></data>
+  <data name="Combat.EndTableCombat.NoInitiative" xml:space="preserve"><value>המפגש נשאר פתוח כל עוד מפגש הקרב נמשך, כך שסדר התורות יחזור כשהשולחן יופעל שוב. דפי השולחן של השחקנים חוזרים להמתנה.</value></data>
+  <data name="Combat.EndEncounterText.NoInitiative" xml:space="preserve"><value>הסדר מתנקה, ומצבים שנספרים בסבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
+  <data name="Combat.CreatureAdded.NoInitiative" xml:space="preserve"><value>נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו אותו לסדר התורות כשתהיו מוכנים.</value></data>
   <data name="Combat.NoEncounterHint.NoInitiative" xml:space="preserve"><value>אין מפגש קרב פעיל. התחילו אחד כדי לעקוב אחרי מי שפועל בו; הכרטיסים למטה פועלים בכל מקרה.</value></data>
   <data name="Combat.Prepared.Confirm.NoInitiative" xml:space="preserve"><value>להתחיל את {0}? {1, plural, one{יצור אחד מצטרף.} two{שני יצורים מצטרפים.} other{# יצורים מצטרפים.}}</value></data>
   <data name="Combat.Prepared.AddConfirm.NoInitiative" xml:space="preserve"><value>להוסיף את {0}? {1, plural, one{יצור אחד מצטרף.} two{שני יצורים מצטרפים.} other{# יצורים מצטרפים.}} מפגש הקרב נשאר במקומו.</value></data>
-  <data name="Combat.FlatCheck" xml:space="preserve"><value>בדיקה שטוחה {0}</value></data>
-  <data name="Combat.Ongoing.Help" xml:space="preserve"><value>עזרה: בדיקה {0}</value></data>
-  <data name="Combat.Ongoing.FittingHelp" xml:space="preserve"><value>עזרה מתאימה: בדיקה {0}</value></data>
-  <data name="Combat.Ongoing.Gone" xml:space="preserve"><value>המצב הזה כבר נגמר, או שלא אתם יכולים לעזור בו.</value></data>
+  <data name="Combat.FlatCheck" xml:space="preserve"><value>בדיקה שטוחה: דרגת קושי {0}</value></data>
+  <data name="Combat.Ongoing.Help" xml:space="preserve"><value>עזרה: דרגת קושי {0}</value></data>
+  <data name="Combat.Ongoing.FittingHelp" xml:space="preserve"><value>עזרה מתאימה: דרגת קושי {0}</value></data>
+  <data name="Combat.Ongoing.Gone" xml:space="preserve"><value>המצב הזה כבר נגמר, או שאתם לא יכולים לעזור בו.</value></data>
   <data name="Combat.Ongoing.Dice" xml:space="preserve"><value>נזק בכל תור</value></data>
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>סוג הנזק</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>קוביות או מספר.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>הקלידו קוביות, למשל 1d6 או 2d4+1, או מספר גדול מ־0.</value></data>
   <data name="Combat.Deal" xml:space="preserve"><value>גרימת הנזק הזה</value></data>
   <data name="Combat.Deal.Again" xml:space="preserve"><value>גרימת הנזק שוב</value></data>
-  <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>הטלות הצלה: {0}, ד"ק {1}</value></data>
+  <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>הטלת הצלות: {0}, ד״ק {1}</value></data>
   <data name="Combat.Deal.RollCreatureSaves" xml:space="preserve"><value>הטלה רק ליצורים</value></data>
   <data name="Combat.Deal.PlayersRoll" xml:space="preserve"><value>שחקן שמטיל הצלה בעצמו אומר לכם מה יצא: בחרו את החלק שלו למטה.</value></data>
   <data name="Combat.Deal.ByText" xml:space="preserve"><value>הטקסט של הלחש אומר מה עושה כל תוצאה. קבעו זאת לכל מטרה.</value></data>
@@ -503,7 +503,7 @@
   <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0}, מול ההטלה של כל מטרה</value></data>
   <data name="Combat.Challenge.Roll" xml:space="preserve"><value>הטלה: {0}</value></data>
   <data name="Combat.Challenge.RealDie" xml:space="preserve"><value>או הטילו קובייה משלכם והקלידו מה יצא בה:</value></data>
-  <data name="Combat.Challenge.RealDieUse" xml:space="preserve"><value>לחשב</value></data>
+  <data name="Combat.Challenge.RealDieUse" xml:space="preserve"><value>שימוש בזה</value></data>
   <data name="Combat.Challenge.NoSuchFace" xml:space="preserve"><value>אין מספר כזה בקובייה. הקלידו רק את המספר שבקובייה, בלי הבונוס.</value></data>
   <data name="Combat.Challenge.HideDc" xml:space="preserve"><value>לא לגלות לשחקן את המספר הדרוש</value></data>
   <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. זה הצליח!</value></data>
@@ -521,7 +521,7 @@
   <data name="Combat.Challenge.DegreeCritical" xml:space="preserve"><value>אם משאירים ריק: כל מה שמופיע תחת ״אם זה מצליח״, והנזק מוכפל פי {0}.</value></data>
   <data name="Combat.Challenge.DegreeWorks" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה מצליח״.</value></data>
   <data name="Combat.Challenge.DegreeFails" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה נכשל״.</value></data>
-  <data name="Combat.Challenge.PrepareHint" xml:space="preserve"><value>מי מנסה ובמי זה פוגע בוחרים ליד השולחן.</value></data>
+  <data name="Combat.Challenge.PrepareHint" xml:space="preserve"><value>מי מנסה ועל מי זה משפיע בוחרים ליד השולחן.</value></data>
   <data name="Combat.Challenge.NeedName" xml:space="preserve"><value>תנו לו שם, כדי למצוא אותו ליד השולחן.</value></data>
   <data name="Combat.Challenge.FailsAnyone" xml:space="preserve"><value>אם זה נכשל (מי שמנסה)</value></data>
   <data name="Combat.Challenge.Keep" xml:space="preserve"><value>הוספה למפגש הקרב</value></data>
@@ -531,18 +531,18 @@
   <data name="Combat.Improvise.Tip" xml:space="preserve"><value>מתחילים מהלך ומשחקים אותו בכל סדר. ״סיום״ הופך אותו לסיפור אחד ביומן, עם ביטול אחד</value></data>
   <data name="Combat.Improvise.Heading" xml:space="preserve"><value>מהלך מאולתר</value></data>
   <data name="Combat.Improvise.Hint" xml:space="preserve"><value>כל מה שקורה עכשיו בשולחן שייך למהלך הזה: הטלות, נזק, מצבים, ציוד, אתגר.</value></data>
-  <data name="Combat.Improvise.PlayerHint" xml:space="preserve"><value>משחקים עכשיו מהלך שהחוקים לא מכסים. כתבו מה הדמות שלכם עושה, והטילו אם מנהל המשחק מבקש.</value></data>
+  <data name="Combat.Improvise.PlayerHint" xml:space="preserve"><value>משחקים עכשיו מהלך שהחוקים לא מכסים. כתבו מה הדמות שלכם עושה, והטילו אם שליט המבוך מבקש.</value></data>
   <data name="Combat.Improvise.Name" xml:space="preserve"><value>שם (לא חובה)</value></data>
   <data name="Combat.Improvise.Who" xml:space="preserve"><value>מי</value></data>
   <data name="Combat.Improvise.Nobody" xml:space="preserve"><value>אף אחד, רק הסיפור</value></data>
   <data name="Combat.Improvise.Text" xml:space="preserve"><value>מה עושים</value></data>
   <data name="Combat.Improvise.TextExample" xml:space="preserve"><value>מתנדנדים על הנברשת</value></data>
   <data name="Combat.Improvise.Dice" xml:space="preserve"><value>קוביות או תוצאה</value></data>
-  <data name="Combat.Improvise.DiceHint" xml:space="preserve"><value>קוביות להטלה כאן, כמו 2d6+3, או התוצאה מקוביות אמיתיות. בלי הטלה, השאירו ריק.</value></data>
+  <data name="Combat.Improvise.DiceHint" xml:space="preserve"><value>קוביות להטלה כאן, כמו 2d6+3, או התוצאה מקוביות אמיתיות. אם אין הטלה, השאירו ריק.</value></data>
   <data name="Combat.Improvise.Add" xml:space="preserve"><value>הוספה</value></data>
   <data name="Combat.Improvise.NeedText" xml:space="preserve"><value>כתבו מה קורה, או הקלידו קוביות להטלה.</value></data>
   <data name="Combat.Improvise.Lines" xml:space="preserve"><value>מה קרה עד עכשיו</value></data>
-  <data name="Combat.Improvise.Change" xml:space="preserve"><value>שינוי נקודות פגיעה, מצבים או ציוד של</value></data>
+  <data name="Combat.Improvise.Change" xml:space="preserve"><value>שינוי נקודות חיים, מצבים או ציוד של</value></data>
   <data name="Combat.Improvise.Pick" xml:space="preserve"><value>בחרו מישהו</value></data>
   <data name="Combat.Improvise.KeepGoing" xml:space="preserve"><value>להמשיך גם כשהתור נגמר</value></data>
   <data name="Combat.Improvise.Done" xml:space="preserve"><value>סיום</value></data>
@@ -556,6 +556,6 @@
   <data name="Combat.Items.Less" xml:space="preserve"><value>{1}: להוריד אחד, {0}</value></data>
   <data name="Combat.ShieldBlock" xml:space="preserve"><value>{0}: {1}, מוריד {2}</value></data>
   <data name="Combat.ShieldState" xml:space="preserve"><value>{0}: {1} מתוך {2} נקודות חיים</value></data>
-  <data name="Combat.ShieldBroken" xml:space="preserve"><value>{0} שבור: {1} מתוך {2} נקודות חיים. הוא לא עוזר עד שיתוקן בגיליון.</value></data>
+  <data name="Combat.ShieldBroken" xml:space="preserve"><value>{0} שבור: {1} מתוך {2} נקודות חיים. הוא לא עוזר עד שיתוקן בדף הדמות.</value></data>
   <data name="Combat.ShieldDestroyed" xml:space="preserve"><value>{0} הושמד.</value></data>
 </root>

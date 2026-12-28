@@ -26,7 +26,7 @@ public static partial class BookCheatSheet
                 }}
                 Вместо note: descriptive (читать вслух), {{{(dm ? "secret (только у мастера), " : "")}}}monster,frame (блок характеристик), quote (цитата), wide (на обе колонки).
                 Для картинки: portrait, place, spot. Форма через запятую: portrait,oval (ещё round и torn).
-                Пятно краски: watercolor1 (до 12). Картинка во всю ширину с рваным краем: imageMaskEdge1 (до 8). На странице их можно двигать мышью.
+                Пятно краски: watercolor1 (до 12). Картинка с краем, как от кисти: imageMaskEdge1 (до 8). На странице их можно двигать мышью.
                 Разрывы, отдельной строкой: \page и \column
                 """),
             // Only whole Latin words among the Hebrew: braces and dots between the two directions change places on the screen.
@@ -35,9 +35,9 @@ public static partial class BookCheatSheet
                 {{note
                 Text.
                 }}
-                במקום note אפשר descriptive (להקראה), {{{(dm ? "secret (רק אצל המנחה), " : "")}}}monster,frame (גיליון נתונים), quote (ציטוט), wide (לרוחב שני הטורים).
+                במקום note אפשר descriptive (להקראה), {{{(dm ? "secret (רק אצל שליט המבוך), " : "")}}}monster,frame (גיליון נתונים), quote (ציטוט), wide (לרוחב שני הטורים).
                 לתמונה: portrait, place, spot. צורה אחרי פסיק: portrait,oval (וגם round, torn).
-                כתם צבע: watercolor1 (עד 12). תמונה עם שוליים מצוירים: imageMaskEdge1 (עד 8). אפשר לגרור אותם על העמוד.
+                כתם צבע: watercolor1 (עד 12). תמונה עם שוליים כמו משיכת מכחול: imageMaskEdge1 (עד 8). אפשר לגרור אותם על העמוד.
                 מעברי עמוד וטור, בשורה משלהם:
                 \page  \column
                 """),

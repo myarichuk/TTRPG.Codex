@@ -14,10 +14,10 @@
   <data name="Wizard.Required" xml:space="preserve"><value>(обязательно)</value></data>
   <data name="Wizard.ChooseType" xml:space="preserve"><value>— выберите тип —</value></data>
   <data name="Wizard.Name" xml:space="preserve"><value>Название</value></data>
-  <data name="Wizard.Tags" xml:space="preserve"><value>Теги</value></data>
+  <data name="Wizard.Tags" xml:space="preserve"><value>Метки</value></data>
   <data name="Wizard.TagsPlaceholder" xml:space="preserve"><value>Через запятую, например: нежить, болото</value></data>
   <data name="Wizard.Visible" xml:space="preserve"><value>Виден игрокам</value></data>
-  <data name="Wizard.HiddenTypeHint" xml:space="preserve"><value>{0} в любом случае не попадают в библиотеку игроков; это важно, только если вы смените тип.</value></data>
+  <data name="Wizard.HiddenTypeHint" xml:space="preserve"><value>{0} в любом случае не попадают в Библиотеку игроков; это важно, только если вы смените тип.</value></data>
   <data name="Wizard.DraftHint" xml:space="preserve"><value>Снимите отметку, чтобы это был черновик, который видите только вы.</value></data>
   <data name="Wizard.Description" xml:space="preserve"><value>Описание</value></data>
   <data name="Wizard.HintPublished" xml:space="preserve"><value>Игроки смогут прочитать это, когда запись станет им видна; ИИ пишет текст для них. **жирный**, *курсив* и маркеры «- » отображаются.</value></data>
@@ -42,7 +42,7 @@
   <data name="Wizard.Step.General" xml:space="preserve"><value>Общее</value></data>
   <data name="Wizard.Step.Review" xml:space="preserve"><value>Проверка</value></data>
   <data name="Wizard.Intro.Basics" xml:space="preserve"><value>Что это и как называется.</value></data>
-  <data name="Wizard.Intro.StoryCreature" xml:space="preserve"><value>Как выглядит, чего хочет, как сражается. Напишите сами или поручите ИИ набросать по характеристикам.</value></data>
+  <data name="Wizard.Intro.StoryCreature" xml:space="preserve"><value>Как оно выглядит, чего хочет, как сражается. Напишите сами или поручите ИИ сделать набросок по характеристикам.</value></data>
   <data name="Wizard.Intro.Story" xml:space="preserve"><value>Текст правил и предания.</value></data>
   <data name="Wizard.Intro.Art" xml:space="preserve"><value>Необязательно. Показывается вверху записи в библиотеке.</value></data>
   <data name="Wizard.Intro.Review" xml:space="preserve"><value>Проверьте предпросмотр и сохраните.</value></data>
@@ -63,9 +63,9 @@
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>Сохранено, но иллюстрацию сохранить не удалось. Попробуйте добавить её снова из библиотеки.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>Не удалось удалить эту запись.</value></data>
   <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>Состояние наложено на: {0}. Сначала снимите его или создайте новое состояние.</value></data>
-  <data name="Wizard.Condition.HeldByRetired" xml:space="preserve"><value>Состояние наложено на: {0}. Из них в отставке: {1}. Сначала верните их из отставки и снимите состояние или создайте новое состояние.</value></data>
+  <data name="Wizard.Condition.HeldByRetired" xml:space="preserve"><value>Состояние наложено на: {0}. Из них выбыли из игры: {1}. Сначала верните их и снимите состояние или создайте новое.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>Отбросить изменения?</value></data>
-  <data name="Wizard.DiscardBody" xml:space="preserve"><value>Ничего из «{0}» ещё не сохранено.</value></data>
+  <data name="Wizard.DiscardBody" xml:space="preserve"><value>«{0}»: пока ничего не сохранено.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>эта запись</value></data>
   <data name="Wizard.Discard" xml:space="preserve"><value>Отбросить</value></data>
   <data name="Wizard.KeepEditing" xml:space="preserve"><value>Продолжить правку</value></data>
@@ -74,7 +74,7 @@
   <data name="Wizard.Hazard.Step.Routine" xml:space="preserve"><value>Порядок действий</value></data>
   <data name="Wizard.Hazard.Step.Bands" xml:space="preserve"><value>Ступени уровней</value></data>
   <data name="Wizard.Hazard.Intro.Routine" xml:space="preserve"><value>Что делает сложная опасность в каждом раунде. Отметьте не больше одного шага, который применяет эффект опасности к существам; остальные шаги — заметки.</value></data>
-  <data name="Wizard.Hazard.Intro.Bands" xml:space="preserve"><value>Та же опасность на более высоких уровнях. Каждая ступень называет свои уровни и только те числа, которые меняются; всё остальное остаётся как в основе.</value></data>
+  <data name="Wizard.Hazard.Intro.Bands" xml:space="preserve"><value>Та же опасность на более высоких уровнях. Для каждой ступени укажите её уровни и только те числа, которые меняются; всё остальное остаётся как в основе.</value></data>
   <data name="Wizard.Hazard.Add" xml:space="preserve"><value>Добавить: {0}</value></data>
   <data name="Wizard.Hazard.Row.detect" xml:space="preserve"><value>способ обнаружения</value></data>
   <data name="Wizard.Hazard.Row.disarm" xml:space="preserve"><value>способ обезвреживания</value></data>
@@ -83,11 +83,11 @@
   <data name="Wizard.Hazard.Row.condition" xml:space="preserve"><value>состояние</value></data>
   <data name="Wizard.Hazard.Row.step" xml:space="preserve"><value>шаг порядка действий</value></data>
   <data name="Wizard.Hazard.Row.band" xml:space="preserve"><value>ступень уровней</value></data>
-  <data name="Wizard.Hazard.Col.Id" xml:space="preserve"><value>Короткое имя (для «Только после»)</value></data>
+  <data name="Wizard.Hazard.Col.Id" xml:space="preserve"><value>Короткое название (для «Только после»)</value></data>
   <data name="Wizard.Hazard.Col.Name" xml:space="preserve"><value>Название</value></data>
   <data name="Wizard.Hazard.Col.Action" xml:space="preserve"><value>Действие (Поиск, Изучение)</value></data>
   <data name="Wizard.Hazard.Col.Check" xml:space="preserve"><value>Проверка</value></data>
-  <data name="Wizard.Hazard.Col.CheckOther" xml:space="preserve"><value>Проверка, как написана (бонус за столом вводится вручную)</value></data>
+  <data name="Wizard.Hazard.Col.CheckOther" xml:space="preserve"><value>Проверка, как в тексте (бонус вводится вручную за столом)</value></data>
   <data name="Wizard.Hazard.Other" xml:space="preserve"><value>Другое…</value></data>
   <data name="Wizard.Hazard.Col.Dc" xml:space="preserve"><value>Сложность (Сл)</value></data>
   <data name="Wizard.Hazard.Col.Needs" xml:space="preserve"><value>Требуется (вместо проверки)</value></data>
@@ -156,12 +156,12 @@
   <data name="Wizard.Hazard.Problem.ItemNotRow.damage" xml:space="preserve"><value>{0}в списке частей урона есть «{1}» вместо строки с ключами (запишите так: {{ name: ... }}).</value></data>
   <data name="Wizard.Hazard.Problem.ItemNotRow.condition" xml:space="preserve"><value>{0}в списке состояний есть «{1}» вместо строки с ключами (запишите так: {{ name: ... }}).</value></data>
   <data name="Wizard.Hazard.Problem.OtherWayNoName" xml:space="preserve"><value>{0}у другого способа нет названия.</value></data>
-  <data name="Wizard.Hazard.Problem.RepeatId.detect" xml:space="preserve"><value>{0}способ обнаружения «{1}»: короткое имя «{2}» повторяется.</value></data>
-  <data name="Wizard.Hazard.Problem.RepeatId.disarm" xml:space="preserve"><value>{0}способ обезвреживания «{1}»: короткое имя «{2}» повторяется.</value></data>
-  <data name="Wizard.Hazard.Problem.RepeatId.other-way" xml:space="preserve"><value>{0}другой способ «{1}»: короткое имя «{2}» повторяется.</value></data>
-  <data name="Wizard.Hazard.Problem.DcNotWhole.detect" xml:space="preserve"><value>{0}способ обнаружения «{1}»: Сл не целое число.</value></data>
-  <data name="Wizard.Hazard.Problem.DcNotWhole.disarm" xml:space="preserve"><value>{0}способ обезвреживания «{1}»: Сл не целое число.</value></data>
-  <data name="Wizard.Hazard.Problem.DcNotWhole.other-way" xml:space="preserve"><value>{0}другой способ «{1}»: Сл не целое число.</value></data>
+  <data name="Wizard.Hazard.Problem.RepeatId.detect" xml:space="preserve"><value>{0}способ обнаружения «{1}»: короткое название «{2}» повторяется.</value></data>
+  <data name="Wizard.Hazard.Problem.RepeatId.disarm" xml:space="preserve"><value>{0}способ обезвреживания «{1}»: короткое название «{2}» повторяется.</value></data>
+  <data name="Wizard.Hazard.Problem.RepeatId.other-way" xml:space="preserve"><value>{0}другой способ «{1}»: короткое название «{2}» повторяется.</value></data>
+  <data name="Wizard.Hazard.Problem.DcNotWhole.detect" xml:space="preserve"><value>{0}способ обнаружения «{1}»: Сл — не целое число.</value></data>
+  <data name="Wizard.Hazard.Problem.DcNotWhole.disarm" xml:space="preserve"><value>{0}способ обезвреживания «{1}»: Сл — не целое число.</value></data>
+  <data name="Wizard.Hazard.Problem.DcNotWhole.other-way" xml:space="preserve"><value>{0}другой способ «{1}»: Сл — не целое число.</value></data>
   <data name="Wizard.Hazard.Problem.DcNoCheck.detect" xml:space="preserve"><value>{0}способ обнаружения «{1}»: есть Сл, но нет проверки.</value></data>
   <data name="Wizard.Hazard.Problem.DcNoCheck.disarm" xml:space="preserve"><value>{0}способ обезвреживания «{1}»: есть Сл, но нет проверки.</value></data>
   <data name="Wizard.Hazard.Problem.DcNoCheck.other-way" xml:space="preserve"><value>{0}другой способ «{1}»: есть Сл, но нет проверки.</value></data>
@@ -195,7 +195,7 @@
   <data name="Wizard.Condition.Intro.Ends" xml:space="preserve"><value>Когда оно проходит само. Мастер всегда может снять его раньше.</value></data>
   <data name="Wizard.Condition.Sum.Effects" xml:space="preserve"><value>Эффектов: {0}</value></data>
   <data name="Wizard.Condition.Sum.NoEffects" xml:space="preserve"><value>без эффектов (только текст)</value></data>
-  <data name="Wizard.Condition.Sum.Brings" xml:space="preserve"><value>{0, plural, =0{ничего не влечёт за собой} other{влечёт состояний: #}}</value></data>
+  <data name="Wizard.Condition.Sum.Brings" xml:space="preserve"><value>{0, plural, =0{ничего не влечёт за собой} other{влечёт за собой состояний: #}}</value></data>
   <data name="Wizard.Condition.Checks" xml:space="preserve"><value>Исправьте это перед сохранением</value></data>
   <data name="Wizard.Condition.Blocked" xml:space="preserve"><value>Это состояние пока нельзя сохранить. {0}</value></data>
   <data name="Wizard.Condition.Form.OnlyWhatApplies" xml:space="preserve"><value>Здесь предлагаются только эффекты, которые лист этой системы может применить.</value></data>
@@ -213,14 +213,14 @@
   <data name="Wizard.Condition.Form.StepsWhen" xml:space="preserve"><value>Когда</value></data>
   <data name="Wizard.Condition.Form.Turn.End" xml:space="preserve"><value>В конце каждого хода</value></data>
   <data name="Wizard.Condition.Form.Turn.Start" xml:space="preserve"><value>В начале каждого хода</value></data>
-  <data name="Wizard.Condition.Form.BringsHint" xml:space="preserve"><value>Состояния и эффекты этой системы, которые приходят вместе с этим. Каждое действует, пока действует это.</value></data>
-  <data name="Wizard.Condition.Form.BringsN" xml:space="preserve"><value>Влекомое состояние {0}</value></data>
+  <data name="Wizard.Condition.Form.BringsHint" xml:space="preserve"><value>Состояния и эффекты этой системы, которые приходят вместе с этим состоянием. Каждое действует, пока действует оно.</value></data>
+  <data name="Wizard.Condition.Form.BringsN" xml:space="preserve"><value>Сопутствующее состояние {0}</value></data>
   <data name="Wizard.Condition.Form.BringsCondition" xml:space="preserve"><value>Состояние или эффект</value></data>
-  <data name="Wizard.Condition.Form.BringsOf" xml:space="preserve"><value>Влекомое состояние {0}: какое именно</value></data>
+  <data name="Wizard.Condition.Form.BringsOf" xml:space="preserve"><value>Сопутствующее состояние {0}: какое именно</value></data>
   <data name="Wizard.Condition.Form.BringsValue" xml:space="preserve"><value>Значение</value></data>
-  <data name="Wizard.Condition.Form.Stays" xml:space="preserve"><value>Остаётся, когда это заканчивается</value></data>
-  <data name="Wizard.Condition.Form.RemoveBrings" xml:space="preserve"><value>Убрать влекомое состояние {0}</value></data>
-  <data name="Wizard.Condition.Form.AddBrings" xml:space="preserve"><value>Добавить влекомое состояние</value></data>
+  <data name="Wizard.Condition.Form.Stays" xml:space="preserve"><value>Остаётся, когда это состояние заканчивается</value></data>
+  <data name="Wizard.Condition.Form.RemoveBrings" xml:space="preserve"><value>Убрать сопутствующее состояние {0}</value></data>
+  <data name="Wizard.Condition.Form.AddBrings" xml:space="preserve"><value>Добавить сопутствующее состояние</value></data>
   <data name="Wizard.Condition.Form.EndsValued" xml:space="preserve"><value>Оно заканчивается, когда его значение доходит до 0.</value></data>
   <data name="Wizard.Condition.Form.RemoveEnding" xml:space="preserve"><value>Убрать окончание</value></data>
   <data name="Wizard.Condition.Form.EndsLegend" xml:space="preserve"><value>Оно заканчивается</value></data>
@@ -231,8 +231,8 @@
   <data name="Wizard.Condition.Form.EndsMoment" xml:space="preserve"><value>На ближайшем отдыхе или в ближайший момент существа</value></data>
   <data name="Wizard.Condition.Form.Moment" xml:space="preserve"><value>Отдых или момент</value></data>
   <data name="Wizard.Condition.Form.Times" xml:space="preserve"><value>Сколько раз</value></data>
-  <data name="Wizard.Condition.Form.TimesHint" xml:space="preserve"><value>Сколько раз он должен наступить: от 1 до {0}. Если оставить пустым, то на ближайшем.</value></data>
-  <data name="Wizard.Condition.Form.EndsRemoved" xml:space="preserve"><value>Пока его не снимут</value></data>
+  <data name="Wizard.Condition.Form.TimesHint" xml:space="preserve"><value>Сколько раз должен наступить этот момент: от 1 до {0}. Оставьте пустым, чтобы сработал ближайший.</value></data>
+  <data name="Wizard.Condition.Form.EndsRemoved" xml:space="preserve"><value>Когда его кто-нибудь снимет</value></data>
   <data name="Wizard.Condition.Card.Does" xml:space="preserve"><value>Что оно делает</value></data>
   <data name="Wizard.Condition.Card.DoesNothing" xml:space="preserve"><value>В листе оно ничего не меняет.</value></data>
   <data name="Wizard.Condition.Card.Ends" xml:space="preserve"><value>Как оно заканчивается</value></data>
@@ -243,7 +243,7 @@
   <data name="Wizard.Condition.NameEmpty" xml:space="preserve"><value>У состояния должно быть название.</value></data>
   <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>Название «{0}» длиннее допустимого: не более {1, plural, one{# знака} few{# знаков} many{# знаков} other{# знака}}.</value></data>
   <data name="Wizard.Condition.NameMarker" xml:space="preserve"><value>Название состояния — одна строка обычного текста: в нём не может быть строки, которая начинается с «:::».</value></data>
-  <data name="Wizard.Condition.ImpliesEmpty" xml:space="preserve"><value>У влекомого состояния должно быть название.</value></data>
+  <data name="Wizard.Condition.ImpliesEmpty" xml:space="preserve"><value>У сопутствующего состояния должно быть название.</value></data>
   <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>«{0}» — уже состояние или эффект этой системы; у состояния кампании должно быть своё название.</value></data>
   <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>«{0}» — название, которое правила этой системы используют для состояния (мёртв, стабилен, концентрация, при смерти или истощение); у состояния кампании должно быть своё название.</value></data>
   <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>«{0}» — так на языке «{2}» называется «{1}»; у состояния кампании должно быть своё название.</value></data>
@@ -253,16 +253,16 @@
   <data name="Wizard.Condition.ModifierShape" xml:space="preserve"><value>«modifiers» — это список {{ target, amount, type }}; «{0}» таким не является.</value></data>
   <data name="Wizard.Condition.ModifierKey" xml:space="preserve"><value>Модификатор записывается как {{ target, amount, type }}; «{0}» в него не входит.</value></data>
   <data name="Wizard.Condition.TargetEmpty" xml:space="preserve"><value>У модификатора должна быть цель.</value></data>
-  <data name="Wizard.Condition.TargetUnknown" xml:space="preserve"><value>«{0}» — не число, которое есть в листе этой системы, поэтому эффект ничего не изменит.</value></data>
+  <data name="Wizard.Condition.TargetUnknown" xml:space="preserve"><value>В листе этой системы нет числа «{0}», поэтому эффект ничего не изменит.</value></data>
   <data name="Wizard.Condition.AmountEmpty" xml:space="preserve"><value>У модификатора должна быть величина.</value></data>
   <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>«{0}» не удаётся прочитать: {1}</value></data>
   <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>«{0}» использует value, но у этого состояния нет значения.</value></data>
-  <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>«{0}» — это кубики, но ни один бросок правил листа не читает «{1}» как кубики, так что это ни на что не повлияет.</value></data>
+  <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>«{0}» — это кости, но ни один бросок правил листа не читает «{1}» как кости, так что это ни на что не повлияет.</value></data>
   <data name="Wizard.Condition.AmountEdgeUnread" xml:space="preserve"><value>«{0}» действует только на атаку, спасбросок, проверку или инициативу, а не на «{1}».</value></data>
-  <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>«{0}» — не тип модификатора этой системы.</value></data>
+  <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>«{0}» не входит в типы модификаторов этой системы.</value></data>
   <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>«ends» записывается как {{ rounds, turn }} или {{ moment, times }}; «{0}» в это не входит.</value></data>
   <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>У кампании пока нет календаря, поэтому «ends» не принимает «{0}». Используйте раунды или момент, например отдых.</value></data>
-  <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>В «ends» нужно указать ровно одно из двух: раунды или момент.</value></data>
+  <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>В «ends» нужно указать ровно одно из двух: число раундов или момент.</value></data>
   <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>Раунды — целое число от 1 до {1}, а не «{0}».</value></data>
   <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>«times» — целое число от 1 до {1}, а не «{0}».</value></data>
   <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>«times» считает моменты: оно идёт вместе с «moment», а не с раундами.</value></data>
@@ -272,13 +272,13 @@
   <data name="Wizard.Condition.EndsOnValued" xml:space="preserve"><value>У состояния со значением нет «ends»: его окончание — это значение (value.decrease уменьшает его само).</value></data>
   <data name="Wizard.Condition.ValueShape" xml:space="preserve"><value>«value» записывается как {{ max, decrease: {{ on, by }} }}; «{0}» в это не входит.</value></data>
   <data name="Wizard.Condition.ValueKeyWritten" xml:space="preserve"><value>Ключ значения состояния кампании не записывается: приложение даёт ему свой.</value></data>
-  <data name="Wizard.Condition.ImpliesShape" xml:space="preserve"><value>Влекомое состояние — это название или {{ condition, value, stays }}; «{0}» в это не входит.</value></data>
+  <data name="Wizard.Condition.ImpliesShape" xml:space="preserve"><value>Сопутствующее состояние — это название или {{ condition, value, stays }}; «{0}» в это не входит.</value></data>
   <data name="Wizard.Condition.ImpliesCampaign" xml:space="preserve"><value>«{0}» — состояние кампании; состояние кампании может влечь за собой только состояние или эффект системы.</value></data>
   <data name="Wizard.Condition.ImpliesUnknown" xml:space="preserve"><value>«{0}» — не состояние и не эффект этой системы, которые может влечь за собой состояние кампании.</value></data>
   <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>Для «{0}» нельзя задать значение: у него нет собственного значения, или это уровень истощения.</value></data>
-  <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>Модификаторов у состояния не больше: {1}. Сейчас: {0}.</value></data>
-  <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>Влекомых состояний не больше: {1}. Сейчас: {0}.</value></data>
-  <data name="Wizard.Condition.Loader.DicePool" xml:space="preserve"><value>«{0}» — это кубики, но цель «{1}» читает бросок пула, где величина — число кубиков.</value></data>
+  <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>Модификаторов у состояния может быть не больше {1}. Сейчас: {0}.</value></data>
+  <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>Сопутствующих состояний может быть не больше {1}. Сейчас: {0}.</value></data>
+  <data name="Wizard.Condition.Loader.DicePool" xml:space="preserve"><value>«{0}» — это кости, но цель «{1}» читает бросок пула, где величина — число костей.</value></data>
   <data name="Wizard.Condition.Loader.KeyClash" xml:space="preserve"><value>Ключ «{0}» для значения этого состояния уже занят другой частью листа; значению состояния нужен свой ключ.</value></data>
   <data name="Wizard.Condition.Loader.KeyShared" xml:space="preserve"><value>Ключ «{0}» уже служит значением состояния «{1}»; у каждого состояния со значением должен быть свой ключ.</value></data>
   <data name="Wizard.Condition.Loader.KeyExhaustion" xml:space="preserve"><value>Ключ «{0}» принадлежит уровню истощения; значению состояния нужен свой ключ.</value></data>
@@ -300,29 +300,29 @@
   <data name="Wizard.Sum.NoRolls" xml:space="preserve"><value>Пока ничего не бросается</value></data>
   <data name="Wizard.Rolls.Kind" xml:space="preserve"><value>При использовании</value></data>
   <data name="Wizard.Rolls.Kind.none" xml:space="preserve"><value>Ничего не бросается</value></data>
-  <data name="Wizard.Rolls.Kind.melee" xml:space="preserve"><value>Ближняя атака</value></data>
-  <data name="Wizard.Rolls.Kind.ranged" xml:space="preserve"><value>Дальняя атака</value></data>
+  <data name="Wizard.Rolls.Kind.melee" xml:space="preserve"><value>Атака ближнего боя</value></data>
+  <data name="Wizard.Rolls.Kind.ranged" xml:space="preserve"><value>Атака дальнего боя</value></data>
   <data name="Wizard.Rolls.Kind.save" xml:space="preserve"><value>Цель делает спасбросок</value></data>
   <data name="Wizard.Rolls.Kind.dice" xml:space="preserve"><value>Только кости, например лечение</value></data>
   <data name="Wizard.Rolls.Dice" xml:space="preserve"><value>Кости урона или лечения</value></data>
   <data name="Wizard.Rolls.DiceHint" xml:space="preserve"><value>Например, 1d8 или 2d6+1d4 с добавочными костями. Модификатор персонажа лист прибавит сам.</value></data>
   <data name="Wizard.Rolls.DiceError" xml:space="preserve"><value>Это нельзя бросить. Напишите кости, например 1d8 или 2d6+3.</value></data>
-  <data name="Wizard.Rolls.DamageType" xml:space="preserve"><value>Вид урона</value></data>
+  <data name="Wizard.Rolls.DamageType" xml:space="preserve"><value>Тип урона</value></data>
   <data name="Wizard.Rolls.NoType" xml:space="preserve"><value>Не указан</value></data>
   <data name="Wizard.Rolls.Bonus" xml:space="preserve"><value>Магический бонус</value></data>
   <data name="Wizard.Rolls.BonusHint" xml:space="preserve"><value>Прибавляется к броскам атаки и к урону: 1 для меча +1.</value></data>
   <data name="Wizard.Rolls.TwoHanded" xml:space="preserve"><value>Кости в двух руках</value></data>
   <data name="Wizard.Rolls.Training" xml:space="preserve"><value>Вид оружия</value></data>
   <data name="Wizard.Rolls.TrainingNone" xml:space="preserve"><value>Без вида</value></data>
-  <data name="Wizard.Rolls.TrainingHint" xml:space="preserve"><value>Персонаж, обученный этому виду, прибавляет бонус мастерства.</value></data>
+  <data name="Wizard.Rolls.TrainingHint" xml:space="preserve"><value>Персонаж, владеющий этим видом, прибавляет бонус мастерства.</value></data>
   <data name="Wizard.Rolls.Save" xml:space="preserve"><value>Спасбросок</value></data>
   <data name="Wizard.Rolls.Abilities" xml:space="preserve"><value>Характеристика для атаки</value></data>
   <data name="Wizard.Rolls.AbilitiesHint" xml:space="preserve"><value>Если их несколько, берётся лучшая у персонажа.</value></data>
   <data name="Wizard.Rolls.PerSlot" xml:space="preserve"><value>Прибавка за каждый уровень ячейки выше</value></data>
   <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>Кости на высоких уровнях персонажа</value></data>
-  <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>Для растущего заговора: уровень, двоеточие и кости, через запятую.</value></data>
+  <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>Для заговора, который усиливается: уровень, двоеточие и кости, через запятую.</value></data>
   <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>Напишите так: 5: 2d10, 11: 3d10.</value></data>
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>Кости лечат, а не ранят</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>Прибавлять модификатор характеристики заклинателя</value></data>
-  <data name="Wizard.DeleteUsed" xml:space="preserve"><value>Запись исчезнет из Библиотеки вместе с рисунком. Её используют эти листы, и им будет её не хватать, пока вы их не измените: {0}.</value></data>
+  <data name="Wizard.DeleteUsed" xml:space="preserve"><value>Запись исчезнет из Библиотеки вместе с иллюстрацией. Её используют эти листы, и в них её будет не хватать, пока вы их не измените: {0}.</value></data>
 </root>

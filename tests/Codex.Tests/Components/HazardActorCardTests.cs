@@ -72,7 +72,7 @@ public class HazardActorCardTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("ru", new[] { "Класс Брони", "Порог урона", "Иммунитеты", "Бонус к инициативе" }, "яд", new[] { "Armor Class", "Damage Threshold", "Immunities", "Initiative", "poison" })]
+    [InlineData("ru", new[] { "Класс брони", "Порог урона", "Иммунитеты", "Бонус к инициативе" }, "яд", new[] { "Armor Class", "Damage Threshold", "Immunities", "Initiative", "poison" })]
     [InlineData("he", new[] { "דרגת שריון", "סף נזק", "חסינויות", "בונוס ליוזמה" }, "רעל", new[] { "Armor Class", "Damage Threshold", "Immunities", "Initiative", "poison" })]
     public void AHazardsCard_NamesItsNumbersAndImmunities_InTheReadersLanguage(string culture, string[] labels, string immunity, string[] english)
     {
