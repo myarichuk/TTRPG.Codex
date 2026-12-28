@@ -380,6 +380,24 @@ sheetRules:
     subclassField: subclass
     subclassLevel: 3
 
+  # What each shared pool is for, told to whoever writes homebrew (the World Builder's AI reads it with the pool's numbers). A slot
+  # pool goes by its own key. Counters only their own ability spends need no note.
+  poolNotes:
+    rage: "The Barbarian's fuel for a whole fight, back on a long rest. An ability that works only while raging needs no cost of its own."
+    bardic-inspiration: "Dice handed to allies, as many as the Charisma modifier. An ability that spends one should help or hinder a single roll, or be worth about as much."
+    hex: "The Witch's hex dice, laid on a foe instead of a friend. An ability that spends one should weaken or endanger a single creature."
+    cleric-channel-divinity: "The Cleric's divine power between rests: one use is one strong effect. New cleric subclasses add an option that spends one use here instead of a counter of their own."
+    paladin-channel-divinity: "The same idea for the Paladin, kept apart from the Cleric's. New oaths add an option that spends one use here."
+    wild-shape: "The Druid's changes of shape, also the coin for other gifts of nature. A druid subclass can spend one or two uses on something other than a beast form."
+    technique-points: "The Monk's inner energy: about one for each monk level, all back on a short rest, so monks spend it every fight. One point buys a technique; 2 to 4 points suit a bigger, later ability."
+    lay-on-hands: "Not uses but hit points of healing, 5 for each paladin level. Spend an amount of points, or \"ask\" to let the player choose how many."
+    sorcery-points: "The Sorcerer's fuel for bending spells: one more than the sorcerer level, back on a long rest only. Changing a spell usually costs 1 to 3 points."
+    pact-magic: "The Warlock's 2 to 4 uses of power from the patron, back on a short rest. One use suits a strong effect tied to the patron."
+    stratagems: "The Vanguard's battle orders, as many as the Charisma modifier. An ability that spends one should move, protect or aim an ally."
+    spellcraft: "The Theurge's dice, back on a short rest. An ability that spends one should improve a spell being cast."
+    stunts: "The weapon master's tricks, back on a short rest. One use suits a trick with one kind of weapon."
+    slots: "The strongest common cost. Spend one only for an effect worth a spell of that circle. The class needs a spellcasting table with a slots column to have any."
+
   # Several spellcasting classes share one table: all levels in full casters plus half (rounded down) in half casters. A subclass that casts as
   # a third caster (Spell Blade) comes with the import of the subclasses. The 20th row is as the document prints it, one 7th-circle slot fewer
   # than a full caster of one class has.

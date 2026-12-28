@@ -73,6 +73,11 @@ public class SheetRules
     /// tracked during play as resources.</summary>
     public List<SlotPoolRule> SlotPools { get; set; } = new();
 
+    /// <summary>A note for whoever writes homebrew, on each pool worth building on: its key (a feature's <c>uses.key</c>, or a slot pool's <c>key</c>) and a
+    /// sentence or two on what it is for, what one point of it usually buys and what a new ability should mind. The world builder's AI reads them beside
+    /// the pool's numbers. In your own words, not a book's.</summary>
+    public Dictionary<string, string> PoolNotes { get; set; } = new();
+
     /// <summary>Maximum hit points computed from class hit dice and Constitution. Null: hit points are typed in.</summary>
     public HitPointRules? HitPoints { get; set; }
 

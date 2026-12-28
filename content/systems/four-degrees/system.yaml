@@ -1629,6 +1629,14 @@ sheetRules:
       targetEntityType: spell
       category: Spellcasting
 
+  # What each pool is for, told to whoever writes homebrew (the World Builder's AI reads it with the pool's numbers). A slot pool goes by
+  # its own key. Most abilities here cost actions, not a pool: write those as text and give a counter only to what has a limit.
+  poolNotes:
+    luckyBreak: "One a session, to turn a failure into a success. An ability that spends it should be as rare and as welcome."
+    innerReserve: "A single point that a short breather restores: a model for an ability used about once a fight."
+    divineFont: "The Cleric's extra castings of heal or harm, back at the daily preparations. An ability that spends one gives up a strong healing spell, so it should matter."
+    slots: "Spell slots by rank, back at the daily preparations. Spend one only for an effect worth a spell of that rank. The class needs a spellcasting table with a slots column to have any."
+
   # A class's spell slots for each rank, from its table of spells per day; they are tracked at the table as resources (slots_1 for the 1st rank, and so on).
   slotPools:
     - key: slots

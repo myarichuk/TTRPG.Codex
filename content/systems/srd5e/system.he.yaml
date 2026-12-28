@@ -141,7 +141,7 @@ entityTypes:
         label: דרישות לרב־מקצועיות
         description: 'אפשרויות כמו "STR 13+" או "DEX 13+, WIS 13+"; מספיק לעמוד באחת מהן.'
       subclasses: { label: תתי־מקצועות }
-      casterType: { label: הטלת לחשים }
+      casterType: { label: הטלת לחשים, description: "אילו תאי לחשים יש למקצוע: full (אשף), half (פלאדין), pact (מכשף) או none (אין)." }
       spellcastingAbility:
         label: תכונת הטלת לחשים
         description: התכונה שקובעת את דרגת הקושי להצלה נגד לחשים ואת בונוס ההתקפה בלחשים.

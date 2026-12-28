@@ -23,6 +23,20 @@ The GM can extend it:
 
 To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md). Systems released with the app, such as the four-degrees d20 system with its player book and its monster book, are installed from the app: see [More game systems](/install/#systems).
 
+## Give your homebrew working abilities {#homebrew-abilities}
+
+An ability you write can count its uses, refill them on a rest and spend the same resources as a published one. Open “[[ui:Actor.Grants.Title]]” under a feature in the homebrew form:
+
+- **A limit of its own.** “[[ui:Actor.Grants.AddUses]]” sets how many uses there are, as a number or a formula such as `classLevel`. Under “[[ui:Actor.Grants.Refills]]” you choose what each rest gives back.
+- **A pool for a whole class.** Give one feature a counter with a “[[ui:Actor.Grants.UsesKey]]”, such as `tide`. In the class's other features press “[[ui:Actor.Grants.AddSpend]]” and write the same name.
+- **A resource the game already has.** Write its key in “[[ui:Actor.Grants.SpendKey]]”. In SRD 5.2.1, `focus-points` is the Monk's ki, `sorcery-points` belongs to the Sorcerer, and `slots_1` is a level 1 spell slot. The character needs to have that resource, so a Monk subclass can spend ki but a Fighter's can't.
+
+The ability then has a button on the sheet and at the table, and rests refill it like any other. If the sheet has nothing by that name, it says so instead.
+
+For a new class that casts spells, start with [[ui:Campaign.Library.HomebrewCopy]] on a class that casts the way yours should. The copy keeps the table of spell slots, which the form can't fill in yet. In SRD 5.2.1 the book's spell lists belong to the book's classes, so for now the sheet will say that a new class's spells are not on its list.
+
+Or ask the [world builder](#build). It can look up which resources and tables your system has, build a class on them, and is warned when an ability spends or changes something that doesn't exist. Systems that don't describe abilities this way, such as Forged in the Dark, get the text only.
+
 ## Look something up without leaving the page {#lookup}
 
 In a campaign, press [[ui:Library.Lookup.Title]] at the top of the menu (on a phone, the magnifying glass beside the campaign's name) or Ctrl+K (Cmd+K on a Mac), and type a word or two. The box searches the same Library over whatever page you are on, so your notes and the table stay where you left them. Press Enter for the first result, or choose another. Escape closes the box, and the next time you open it, your last search is still there.

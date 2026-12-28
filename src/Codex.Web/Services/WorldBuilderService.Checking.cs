@@ -82,6 +82,7 @@ public sealed partial class WorldBuilderService
         warnings.AddRange(hazardWarnings);
         warnings.AddRange(sheetWarnings);
         warnings.AddRange(encounterWarnings);
+        warnings.AddRange(await FeaturesAsync(campaign, access, system, check.Bundle));
         foreach (var draft in check.Bundle.Drafts.Where(d => d is { Kind: DraftKinds.Npc, Stats: null } && d.SuggestedStats != null && ProposedCreature(check.Bundle, d, system) == null))
         {
             warnings.Add($"{draft.Ref} (npc '{draft.Name}'): stats '{draft.SuggestedStats}' are not in the Library, so the sheet starts blank; use a name search_library finds.");
@@ -152,6 +153,31 @@ public sealed partial class WorldBuilderService
 
     /// <summary>The system's hazard type (HAZARDS_DESIGN.md 5), or null when it has none: then a place's hazard is ignored and its trap stays text.</summary>
     internal static string? HazardTypeOf(SystemDefinition? system) => system?.Canonical.EntityTypes.FirstOrDefault(t => t.Hazard != null)?.Type;
+
+    /// <summary>What the features of a proposal's homebrew would not do on the sheet: spending from a pool nothing has, and grants the homebrew form
+    /// would refuse. Warnings, not errors: the text still reads right, and the game master may mean to add the pool next.</summary>
+    private async Task<List<string>> FeaturesAsync(CampaignDocument campaign, CampaignAccess access, SystemDefinition? system, WorldBundle bundle)
+    {
+        var warnings = new List<string>();
+        if (system?.Canonical is not { } canonical) return warnings;
+        var carriers = SystemParts.CarrierTypes(canonical).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var made = bundle.Drafts.Where(d => d.Type != null && carriers.Contains(d.Type) && d.Properties.Count > 0 && d.Kind is DraftKinds.Homebrew or DraftKinds.Edit)
+            .Select(d => (Draft: d, Entry: new ContentEntry { Id = d.Ref, Type = d.Type!, Name = d.Name, Properties = d.Properties })).ToList();
+        if (made.Count == 0) return warnings;
+        var known = await FeatureEntriesAsync(campaign, access, canonical);
+        known.AddRange(made.Select(m => m.Entry));
+        foreach (var (draft, entry) in made)
+        {
+            var label = $"{draft.Ref} ({draft.Kind} '{draft.Name}')";
+            warnings.AddRange(FeatureGrantCheck.Problems(canonical, entry).Select(p => $"{label}: {p}"));
+            warnings.AddRange(SystemParts.UnknownPools(canonical, entry, known)
+                .Select(u => $"{label}: {u.Feature} spends from \"{u.Key}\", which nothing has, so it gets no button on the sheet; list_parts lists the pools there are, or give a feature \"uses\" with that key."));
+            warnings.AddRange(SystemParts.UnknownTargets(canonical, entry)
+                .Select(u => $"{label}: {u.Feature} changes \"{u.Target}\", which no rule here reads, so it does nothing; homebrew_fields lists the targets."));
+        }
+
+        return warnings;
+    }
 
     /// <summary>What is wrong with the hazards a proposal makes or places. A homebrew hazard (new, or an edit's result) is held to the shape's loader checks,
     /// whose problems are errors (a hazard the table cannot run); its numbers are read against <c>hazards.scaling</c>, whose problems are warnings, never

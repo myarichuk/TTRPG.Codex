@@ -93,6 +93,11 @@ public sealed partial class WorldChat
                 "homebrew_fields",
                 "Lists the fields a homebrew entry of one type fills, for its \"properties\"."),
             AIFunctionFactory.Create(
+                () => Step("list_parts", new { }, null, null, () => builder.PartsAsync(campaign, access)),
+                "list_parts",
+                "Lists the working parts this game already has for an ability to be built from: the pools abilities spend from and what each is for, the keys of slots, a real example of " +
+                "each kind of effect, and the tables the sheet reads by level. Read it once before you write homebrew that gives a character abilities."),
+            AIFunctionFactory.Create(
                 () => Step("list_tags", new { }, null, null, () => builder.TagsAsync(access)),
                 "list_tags",
                 "Lists the tags the campaign's wiki pages and homebrew entries use, with how many of each, so new tags match the old ones."),

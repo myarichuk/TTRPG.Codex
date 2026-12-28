@@ -121,6 +121,10 @@ Three small declarations, each optional:
   spends the use, rolls and heals the character. See `fighter.yaml`. A translation pack does not repeat it.
   `temporary: true` makes it temporary hit points (`druid.yaml`), which do not add up. `atZero: true` is for the moment the
   character is at 0 hit points and only then (`orc.yaml`); without it the button waits until they are above 0.
+- A feature that `spends: { key: focus-points, amount: 1 }` draws on the feature whose `uses` has that `key`, or on a slot
+  (`slots_1`, from `slotPools`). `sheetRules.poolNotes: { focus-points: "..." }` says in a sentence or two what the pool stands
+  for, how fast it comes back and what a point buys. The world builder's AI reads the notes (its `list_parts` tool); nobody else
+  sees them, so they are not translated.
 - `inventory.kits: [{ field: class, property: startingEquipment }]` offers the lettered packages of a chosen entry's text
   ("(A) ...; or (B) ...") in the guided creation. Lines it cannot match to the Library, coins and "of your choice" stay text.
 - `sheetRules.grantedSpells.warnIfAlsoIn: [cantrips, spells]` warns when a granted entry was also picked in one of those lists.

@@ -1,3 +1,4 @@
+using Codex.Rules;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -148,6 +149,7 @@ public sealed partial class WorldBuilderService(ISystemCatalog catalog, Campaign
     private async Task<List<FieldSpec>> FieldSpecsAsync(CampaignDocument campaign, CampaignAccess access, SystemDefinition? system, ContentTypeDefinition type)
     {
         var specs = new List<FieldSpec>();
+        var tables = system == null ? new HashSet<string>() : SystemParts.LevelTables(system.Canonical);
         foreach (var field in type.EditorFields().Where(f => f.Type != FieldType.ImagePicker))
         {
             IReadOnlyList<string>? options = field.Type switch
@@ -162,7 +164,8 @@ public sealed partial class WorldBuilderService(ISystemCatalog catalog, Campaign
             // Image prompts feed an image model and stay English, as everywhere else.
             var hint = field.Key == "imagePrompt" ? (field.Description + " Write this one in English.").Trim() : field.Description;
             // A hazard's level bands (levels and the numbers that change) and damage parts (dice and type) are rows with no name.
-            var named = field.Key != type.Hazard?.HigherLevels && field.Key != type.Hazard?.Effect?.Damage;
+            // So are the rows of a table the sheet reads by level (a class's spells per day).
+            var named = field.Key != type.Hazard?.HigherLevels && field.Key != type.Hazard?.Effect?.Damage && !tables.Contains(field.Key);
             specs.Add(new FieldSpec(field.Key, field.Label, field.Type.ToString(), options, field.Min, field.Max, hint, named, field.Multiple));
         }
 

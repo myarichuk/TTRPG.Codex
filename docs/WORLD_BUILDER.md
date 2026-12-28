@@ -94,6 +94,7 @@ its number of model calls, its tokens and its cost.
 | `search_library(query, type)` | `type/id: Name` lines, packs and homebrew; a homebrew line carries its key (`existing:homebrew:<type>/<id>`) and tags |
 | `get_entry(entry)` | One Library entry in full: where it comes from, its tags, every field as JSON, its rules text |
 | `homebrew_fields(type)` | The fields a homebrew entry of a type fills |
+| `list_parts()` | What an ability can be built from in this system (`SystemParts`): the shared pools with owner, maximum, refills, spenders and the author's `poolNotes`; the slot keys; one Library example of each kind of effect; the tables read by level. Homebrew included |
 | `list_tags()` | The tags the campaign's pages and homebrew use, with counts |
 | `list_issues(scope?, severity?)` | The consistency checker's open issues as JSON, most severe first, at most 50 (section 9) |
 | `list_encounters(place?)` | The prepared encounters, one line each: key (`existing:encounter:<id>`), place, lineup in short, status and, where the system declares a readout, the band; with a place, those at it and under it |
@@ -108,6 +109,10 @@ calls an addition `add_entries`, as the chats stored before do.
 Its parameters are the proposal's own fields (`ProposalTool`). Until 2026-12-25 they sat inside one object, `proposal`, and in a test with Claude
 Haiku 5.5 on 2026-12-24, 4 of 40 calls broke right where that object opens: the model went on with the markup of a direct parameter, which is not
 JSON. The old shape is still read, as is a list sent as a string. A call to any tool that is not JSON is answered with what is wrong with it.
+
+A proposed class, subclass, feat or ability is checked like the homebrew form checks one (`FeatureGrantCheck`), and a `spends` whose key no
+feature, resource or slot owns, or a modifier whose target no rule reads, is a warning. Nested parts of a feature are kept eight levels deep (`FieldCoercion.NestedDepth`); until 2026-12-28 it was
+three, which cut a ticked bonus's cost (`optIn.spends`) without a word. Rows of a table read by level need no name.
 
 Read tools return short text, capped; they never write.
 

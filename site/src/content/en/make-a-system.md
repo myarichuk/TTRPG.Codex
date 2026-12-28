@@ -269,6 +269,46 @@ properties:
       - on: Long Rest
 ```
 
+### Let several features share one pool: `spends` {#spends}
+
+A pool belongs to the feature whose `uses` has its `key`. Any other feature can draw on it by naming the same key in `spends`. This is how the SRD 5.2.1 system's Monk pays for a Stunning Strike; the Focus Points themselves are the `uses` of an earlier feature:
+
+```yaml
+  - name: Stunning Strike
+    level: 5
+    spends:
+      key: focus-points
+      amount: 1
+```
+
+The feature then gets its own button on the sheet, and the button takes the point. Write `amount: ask` to let the player say how many. A subclass, a feat or someone's homebrew can spend from the pool too, as long as the character has the feature that owns it.
+
+If your system has `slotPools`, spell slots work the same way. The key is the pool's key and the level: `slots_1` is a level 1 slot, `slots_2` a level 2 one.
+
+In a system with hit points in its `sheetRules`, a use can also heal whoever uses it:
+
+```yaml
+    uses:
+      key: second-wind
+      max: 2
+      recoversOn: [Long Rest]
+      heals: { count: 1, sides: 10, plus: classLevel }
+```
+
+### Say what a pool is for: `poolNotes` {#pool-notes}
+
+A key and a number don't tell anyone when spending a point is a fair price. In a system with `sheetRules`, add a sentence or two for each pool:
+
+```yaml
+sheetRules:
+  poolNotes:
+    focus-points: >-
+      The Monk's ki: one for each monk level, all back on a short rest.
+      One point buys an extra strike or a dodge.
+```
+
+The keys are the ones from `uses` and `slotPools`. The [world builder](/guide/ai/#build)'s AI reads these notes before it writes a class or an ability, together with each pool's size, what refills it and what already spends from it. So say what the pool stands for in the game, how fast it comes back and what one point usually buys. Give your fields a `description` too, because the AI reads those as well. Players don't see the notes.
+
 ### Let the player choose: `adds` {#choice}
 
 An `adds` line gives the sheet something, and when it has a `choice`, the player decides what. This talent lets the player pick one skill:

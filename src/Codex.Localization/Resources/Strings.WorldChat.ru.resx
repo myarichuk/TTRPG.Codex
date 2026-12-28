@@ -64,6 +64,7 @@
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>Просмотрены места</value></data>
   <data name="WorldChat.Tool.Library" xml:space="preserve"><value>Поиск в библиотеке: «{0}»</value></data>
   <data name="WorldChat.Tool.Fields" xml:space="preserve"><value>Просмотрены поля типа {0}</value></data>
+  <data name="WorldChat.Tool.Parts" xml:space="preserve"><value>Просмотрено, из чего собираются способности</value></data>
   <data name="WorldChat.Tool.Propose" xml:space="preserve"><value>Предложено записей: {0}</value></data>
   <data name="WorldChat.Proposal.Title" xml:space="preserve"><value>Предложение</value></data>
   <data name="WorldChat.Ledger" xml:space="preserve"><value>Предложение и группа</value></data>

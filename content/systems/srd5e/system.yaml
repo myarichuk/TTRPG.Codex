@@ -470,6 +470,21 @@ sheetRules:
     subclassField: subclass
     subclassLevel: 3
 
+  # What each shared pool is for, told to whoever writes homebrew (the World Builder's AI reads it with the pool's numbers). A slot
+  # pool goes by its own key. Counters only their own ability spends need no note.
+  poolNotes:
+    rage: "The Barbarian's fuel for a whole fight: one use starts a rage that lasts while the barbarian keeps fighting. An ability that works only while raging needs no cost of its own; one that asks for an extra use is expensive, because there are few."
+    bardic-inspiration: "Dice handed to allies, few and refilled only on a long rest until level 5. An ability that spends one should help or hinder a single roll, or be worth about as much."
+    cleric-channel-divinity: "The Cleric's divine power between short rests: one use is one strong effect, usually around the cleric. New cleric subclasses add an option that spends one use here instead of a counter of their own."
+    paladin-channel-divinity: "The same idea for the Paladin, kept apart from the Cleric's: one use empowers the paladin or shakes the foes nearby. New oaths add an option that spends one use here."
+    wild-shape: "The Druid's changes of shape, also the coin for other gifts of nature. A druid subclass can spend one use on something other than a beast form."
+    second-wind: "The Fighter's own healing. An ability that spends a use trades that healing for something else, so it should matter in the moment."
+    focus-points: "The Monk's ki: one for each monk level, all back on a short rest, so monks spend it every fight. One point buys an extra strike, a dodge, a burst of speed or a stunning blow; 2 to 4 points suit a bigger, later ability."
+    lay-on-hands: "Not uses but hit points of healing, 5 for each paladin level. Spend an amount of points (5 is a small cure), or \"ask\" to let the player choose how many."
+    sorcery-points: "The Sorcerer's fuel for bending spells: one for each sorcerer level, back on a long rest only. Changing a spell usually costs 1 to 3 points."
+    slots: "The strongest common cost. Spend one only for an effect worth a spell of that level. The class needs a spellcasting table with a slots column to have any."
+    pact: "The Warlock's few slots, all of one level, which rises with the class (level 1, then 2 at warlock level 3, up to 5). A fixed key fits only the warlock levels whose slots are of that level."
+
   # Slots are tracked during play as resources (slots_1 / slots_1_Max ...), spent at the table and
   # refilled by rests. One spellcasting class uses its own table; several combine into the
   # multiclass spellcaster table: all levels in full casters plus half (rounded up) in half casters.
@@ -658,7 +673,7 @@ entityTypes:
       - { key: unarmoredDefenseShield, label: Unarmored Defense Allows a Shield, type: Boolean }
       - { key: multiclassPrerequisites, label: Multiclass Prerequisites, type: TagList, description: "Options like \"STR 13+\" or \"DEX 13+, WIS 13+\"; meeting any one is enough." }
       - { key: subclasses,          label: Subclasses,              type: TagList }
-      - { key: casterType,          label: Spellcasting,            type: Text }
+      - { key: casterType,          label: Spellcasting,            type: Text, description: "Which spell slots the class has: full (a wizard), half (a paladin), pact (the warlock) or none." }
       - { key: spellcastingAbility, label: Spellcasting Ability,    type: Text, description: "The ability spell save DCs and attack bonuses use." }
       - { key: features,            label: Class Features,          type: Collection, description: "One row per feature: level, name, description." }
       - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level: cantrips, preparedSpells, maxSpellLevel, slots." }
