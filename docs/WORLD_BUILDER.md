@@ -210,7 +210,9 @@ The proposal (`WorldProposalPanel`) lists its entries by kind, each with a diamo
 out a place leaves out what is inside it), and opens one at a time in a reader with *Keep* and *Skip*, which move on to the
 next entry waiting. An edit shows its changes word by word (`TextDiff`, pure and unit-tested), the new text or the current
 one; a homebrew edit its new name, the fields that change (old → new) and its tags; a variant every field it will have; a
-tags entry what each target has now. What the proposal's texts mention that nothing is called can be asked for in one click.
+tags entry what each target has now. A field that is a list of rows (a class's features) reads as in
+the Library, by level, name and text, an edit only with the rows that change; what a row does on the sheet stays under *Raw JSON*.
+What the proposal's texts mention that nothing is called can be asked for in one click.
 The panel has a second tab, *The party* (`PartyPanel`): the cards of the party view, to read while asking and reviewing. A card's
 *Build around ...* puts that request in the message box, after what is typed there. The party shows while nothing waits; a new
 proposal brings its own tab forward.
