@@ -8,6 +8,7 @@
   <data name="Language.Label" xml:space="preserve"><value>שפה</value></data>
   <data name="Language.Change" xml:space="preserve"><value>החלפת שפה</value></data>
   <data name="Language.Current" xml:space="preserve"><value>שפה: {0}</value></data>
+  <data name="Common.Quoted" xml:space="preserve"><value>״{0}״</value></data>
   <data name="Common.Back" xml:space="preserve"><value>חזרה</value></data>
   <data name="Common.Next" xml:space="preserve"><value>הבא</value></data>
   <data name="Common.Cancel" xml:space="preserve"><value>ביטול</value></data>
@@ -16,17 +17,17 @@
   <data name="Common.Dismiss" xml:space="preserve"><value>סגירת ההודעה</value></data>
   <data name="Common.Unsaved.Title" xml:space="preserve"><value>לצאת בלי לשמור?</value></data>
   <data name="Common.Unsaved.Body" xml:space="preserve"><value>יש בדף הזה שינויים שעדיין לא נשמרו. אם תצאו עכשיו, הם יאבדו.</value></data>
-  <data name="Common.Unsaved.Leave" xml:space="preserve"><value>לבטל את השינויים ולצאת</value></data>
-  <data name="Common.Unsaved.Stay" xml:space="preserve"><value>להמשיך לערוך</value></data>
+  <data name="Common.Unsaved.Leave" xml:space="preserve"><value>ביטול השינויים ויציאה</value></data>
+  <data name="Common.Unsaved.Stay" xml:space="preserve"><value>המשך עריכה</value></data>
   <data name="Common.Unsaved.DiscardTitle" xml:space="preserve"><value>לבטל את השינויים?</value></data>
   <data name="Common.Unsaved.DiscardBody" xml:space="preserve"><value>השינויים כאן לא נשמרו ויאבדו.</value></data>
-  <data name="Common.Unsaved.Discard" xml:space="preserve"><value>לבטל את השינויים</value></data>
-  <data name="Count.Rounds" xml:space="preserve"><value>{0, plural, one{סבב #} two{# סבבים} other{# סבבים}}</value></data>
+  <data name="Common.Unsaved.Discard" xml:space="preserve"><value>ביטול השינויים</value></data>
+  <data name="Count.Rounds" xml:space="preserve"><value>{0, plural, one{סבב אחד} two{שני סבבים} other{# סבבים}}</value></data>
   <data name="Common.Ai.Writing" xml:space="preserve"><value>כותב…</value></data>
-  <data name="Common.Ai.Stop" xml:space="preserve"><value>עצור</value></data>
+  <data name="Common.Ai.Stop" xml:space="preserve"><value>עצירה</value></data>
   <data name="Common.Ai.Stopped" xml:space="preserve"><value>נעצר. שום דבר לא השתנה.</value></data>
   <data name="Common.Ai.Problem.Timeout" xml:space="preserve"><value>המודל לקח יותר מדי זמן להשיב. הודעה ארוכה או מודל איטי יכולים לגרום לכך: נסו שוב, קצרו את ההודעה או בחרו מודל מהיר יותר בהגדרות הבינה המלאכותית.</value></data>
-  <data name="Common.Ai.Problem.Auth" xml:space="preserve"><value>הספק לא קיבל את מפתח ה-API שלכם. בדקו אותו בהגדרות הבינה המלאכותית.</value></data>
+  <data name="Common.Ai.Problem.Auth" xml:space="preserve"><value>הספק לא קיבל את מפתח ה־API שלכם. בדקו אותו בהגדרות הבינה המלאכותית.</value></data>
   <data name="Common.Ai.Problem.NotFound" xml:space="preserve"><value>הספק לא מכיר את המודל או את הכתובת. בדקו אותם בהגדרות הבינה המלאכותית.</value></data>
   <data name="Common.Ai.Problem.RateLimit" xml:space="preserve"><value>הספק מדווח על יותר מדי בקשות, או שהאשראי בחשבון נגמר. חכו רגע ונסו שוב.</value></data>
   <data name="Common.Ai.Problem.Server" xml:space="preserve"><value>לספק יש בעיה כרגע. נסו שוב בעוד רגע.</value></data>
@@ -38,7 +39,7 @@
   <data name="Common.Editor.Italic" xml:space="preserve"><value>נטוי (Ctrl+I)</value></data>
   <data name="Common.Editor.Heading" xml:space="preserve"><value>כותרת</value></data>
   <data name="Common.Editor.List" xml:space="preserve"><value>רשימת תבליטים</value></data>
-  <data name="Common.Editor.View" xml:space="preserve"><value>הצג</value></data>
+  <data name="Common.Editor.View" xml:space="preserve"><value>תצוגה</value></data>
   <data name="Common.Editor.Write" xml:space="preserve"><value>כתיבה</value></data>
   <data name="Common.Editor.Preview" xml:space="preserve"><value>תצוגה מקדימה</value></data>
   <data name="Common.Editor.FullScreen" xml:space="preserve"><value>מסך מלא</value></data>
@@ -72,7 +73,7 @@
   <data name="Common.Art.RemoveTitle" xml:space="preserve"><value>להסיר את התמונה?</value></data>
   <data name="Common.Art.RemoveBody" xml:space="preserve"><value>התמונה תימחק. כדי להחזיר אותה צריך להוסיף או לצייר אותה שוב.</value></data>
   <data name="Common.Art.Remove" xml:space="preserve"><value>הסרת התמונה</value></data>
-  <data name="Common.Tidy" xml:space="preserve"><value>לסדר</value></data>
+  <data name="Common.Tidy" xml:space="preserve"><value>סידור</value></data>
   <data name="Common.Tidy.Hint" xml:space="preserve"><value>ה־AI יתקן איות ועימוד. הוא לא מוסיף דבר ושומר כל שם.</value></data>
   <data name="Common.Tidy.Working" xml:space="preserve"><value>מסדר…</value></data>
   <data name="Common.Tidy.Done" xml:space="preserve"><value>סודר. בדקו ושמרו.</value></data>

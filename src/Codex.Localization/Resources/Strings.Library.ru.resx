@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Library.Browser.Search" xml:space="preserve"><value>Поиск: {0}</value></data>
   <data name="Library.Browser.Content" xml:space="preserve"><value>материалы</value></data>
-  <data name="Library.Browser.SearchPlaceholder" xml:space="preserve"><value>Поиск по названию, тегу или тексту…</value></data>
+  <data name="Library.Browser.SearchPlaceholder" xml:space="preserve"><value>Поиск по названию, метке или тексту…</value></data>
   <data name="Library.Browser.Showing" xml:space="preserve"><value>Показано {0} из {1} результатов</value></data>
   <data name="Library.Browser.Results" xml:space="preserve"><value>{0, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}</value></data>
   <data name="Library.Browser.ContentType" xml:space="preserve"><value>Тип материала</value></data>
@@ -24,7 +24,7 @@
   <data name="Library.Entries.FilterBy" xml:space="preserve"><value>Фильтр по: {0}</value></data>
   <data name="Library.Entries.Any" xml:space="preserve"><value>Все: {0}</value></data>
   <data name="Library.Entries.Available" xml:space="preserve"><value>Доступно: {0} из {1}</value></data>
-  <data name="Library.Entries.NoMatch" xml:space="preserve"><value>Нет разрешённых записей, подходящих под этот фильтр.</value></data>
+  <data name="Library.Entries.NoMatch" xml:space="preserve"><value>Нет доступных записей, подходящих под этот фильтр.</value></data>
   <data name="Library.Entries.AddNamed" xml:space="preserve"><value>Добавить {0}</value></data>
   <data name="Library.Entries.Add" xml:space="preserve"><value>Добавить</value></data>
   <data name="Library.Entries.Disabled" xml:space="preserve"><value>Ничего нельзя добавить</value></data>
@@ -41,10 +41,10 @@
   <data name="Library.Ai.AskLabel" xml:space="preserve"><value>Что ИИ должен изменить (необязательно)</value></data>
   <data name="Library.Ai.AskPlaceholder" xml:space="preserve"><value>Необязательно: подскажите ИИ, чего вы хотите, например «более зловеще, упомяни запах»</value></data>
   <data name="Library.Ai.Undo" xml:space="preserve"><value>Отменить правку ИИ</value></data>
-  <data name="Library.Ai.Hint" xml:space="preserve"><value>Простой текст. **жирный**, *курсив*, маркеры «- » и | таблицы | отображаются.</value></data>
+  <data name="Library.Ai.Hint" xml:space="preserve"><value>Обычный текст. **жирный**, *курсив*, маркеры «- » и | таблицы | отображаются.</value></data>
   <data name="Library.Ai.Draft" xml:space="preserve"><value>В поле черновик от ИИ. Правьте его как угодно или отмените.</value></data>
   <data name="Library.Ai.OpenSettings" xml:space="preserve"><value>Открыть настройки ИИ</value></data>
-  <data name="Library.Ai.NotConfigured" xml:space="preserve"><value>Поставщик ИИ ещё не настроен.</value></data>
+  <data name="Library.Ai.NotConfigured" xml:space="preserve"><value>Провайдер ИИ ещё не настроен.</value></data>
   <data name="Library.Ai.Failed" xml:space="preserve"><value>ИИ не смог это написать: {0}</value></data>
   <data name="Library.Detail.Level" xml:space="preserve"><value>Уровень {0}</value></data>
   <data name="Library.Tag.Challenge" xml:space="preserve"><value>Опасность {0}</value></data>

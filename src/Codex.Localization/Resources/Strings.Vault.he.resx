@@ -5,68 +5,68 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Vault.Title" xml:space="preserve"><value>הדמויות שלי</value></data>
-  <data name="Vault.Subtitle" xml:space="preserve"><value>דמויות שנשמרות מחוץ לכל מערכה. כדי לשחק באחת מהן, פתחו את הצוות של מערכה ובחרו „להביא דמות”.</value></data>
+  <data name="Vault.Subtitle" xml:space="preserve"><value>דמויות שנשמרות מחוץ לכל קמפיין. כדי לשחק באחת מהן, פתחו בקמפיין את ״דמויות״ ובחרו ״הבאת דמות״.</value></data>
   <data name="Vault.New" xml:space="preserve"><value>דמות חדשה</value></data>
   <data name="Vault.Create" xml:space="preserve"><value>יצירה</value></data>
   <data name="Vault.Name" xml:space="preserve"><value>שם</value></data>
   <data name="Vault.Required" xml:space="preserve"><value>(חובה)</value></data>
-  <data name="Vault.System" xml:space="preserve"><value>שיטת משחק</value></data>
-  <data name="Vault.SystemHint" xml:space="preserve"><value>הדמות תוכל להצטרף רק למערכות בשיטה הזאת. אי אפשר לשנות אותה אחר כך.</value></data>
+  <data name="Vault.System" xml:space="preserve"><value>מערכת משחק</value></data>
+  <data name="Vault.SystemHint" xml:space="preserve"><value>הדמות תוכל להצטרף רק לקמפיינים במערכת הזאת. אי אפשר לשנות את המערכת אחר כך.</value></data>
   <data name="Vault.Empty" xml:space="preserve"><value>אין עדיין דמויות</value></data>
-  <data name="Vault.EmptyBody" xml:space="preserve"><value>צרו כאן דמות כדי לשמור אותה לכל מערכה שתצטרפו אליה.</value></data>
+  <data name="Vault.EmptyBody" xml:space="preserve"><value>צרו כאן דמות כדי לשמור אותה לכל קמפיין שתצטרפו אליו.</value></data>
   <data name="Vault.Filter" xml:space="preserve"><value>הצגה</value></data>
-  <data name="Vault.FilterAll" xml:space="preserve"><value>כל שיטות המשחק</value></data>
-  <data name="Vault.Count" xml:space="preserve"><value>{0, plural, one{דמות אחת} two{# דמויות} other{# דמויות}}</value></data>
+  <data name="Vault.FilterAll" xml:space="preserve"><value>כל מערכות המשחק</value></data>
+  <data name="Vault.Count" xml:space="preserve"><value>{0, plural, one{דמות אחת} two{שתי דמויות} other{# דמויות}}</value></data>
   <data name="Vault.Delete" xml:space="preserve"><value>מחיקה</value></data>
   <data name="Vault.DeleteLabel" xml:space="preserve"><value>מחיקת {0}</value></data>
   <data name="Vault.DeleteQ" xml:space="preserve"><value>למחוק את {0}?</value></data>
-  <data name="Vault.DeleteBody" xml:space="preserve"><value>הדמות תימחק לצמיתות. עותקים שכבר נמצאים במערכות יישארו שם.</value></data>
+  <data name="Vault.DeleteBody" xml:space="preserve"><value>הדמות תימחק לצמיתות. עותקים שכבר נמצאים בקמפיינים יישארו שם.</value></data>
   <data name="Vault.Deleted" xml:space="preserve"><value>{0} נמחקה.</value></data>
   <data name="Vault.Back" xml:space="preserve"><value>הדמויות שלי</value></data>
-  <data name="Vault.StartFrom" xml:space="preserve"><value>להתחיל מ־</value></data>
-  <data name="Vault.StartBlank" xml:space="preserve"><value>גיליון ריק</value></data>
-  <data name="Vault.StartConcept" xml:space="preserve"><value>רעיון: ה־AI ינסח את הגיליון והיסטוריה</value></data>
+  <data name="Vault.StartFrom" xml:space="preserve"><value>התחלה מ־</value></data>
+  <data name="Vault.StartBlank" xml:space="preserve"><value>דף ריק</value></data>
+  <data name="Vault.StartConcept" xml:space="preserve"><value>רעיון: ה־AI ינסח את הדף ואת ההיסטוריה</value></data>
   <data name="Vault.Concept" xml:space="preserve"><value>רעיון</value></data>
   <data name="Vault.ConceptPlaceholder" xml:space="preserve"><value>למשל: פיראט לשעבר שהפך לשומר מקדש, דרגה 3.</value></data>
-  <data name="Vault.ConceptHint" xml:space="preserve"><value>ה־AI בוחר מחלקות, גזעים, ציוד וכל השאר מהספרייה של השרת לשיטה הזו. בדקו את הגיליון אחר כך.</value></data>
+  <data name="Vault.ConceptHint" xml:space="preserve"><value>ה־AI בוחר מקצועות, גזעים, ציוד וכל השאר מהספרייה של השרת למערכת הזו. בדקו את הדף אחר כך.</value></data>
   <data name="Vault.Homebrew" xml:space="preserve"><value>תוכן ביתי</value></data>
   <data name="Vault.Homebrew.Off" xml:space="preserve"><value>רק מה שיש בספרייה</value></data>
   <data name="Vault.Homebrew.WhenNothingFits" xml:space="preserve"><value>לכתוב תוכן ביתי כשדבר אינו מתאים</value></data>
   <data name="Vault.Homebrew.Always" xml:space="preserve"><value>לכתוב תוכן ביתי גם כשיש בספרייה משהו מתאים</value></data>
-  <data name="Vault.Homebrew.Hint" xml:space="preserve"><value>ה־AI כותב לכל היותר {0} פריטים, למשל תת־מחלקה או לחש. הם נשארים אצל הדמות עד שמנהל המשחק מקבל אותם למערכה.</value></data>
-  <data name="Vault.Generate" xml:space="preserve"><value>לנסח את הדמות</value></data>
+  <data name="Vault.Homebrew.Hint" xml:space="preserve"><value>ה־AI כותב לכל היותר {0} רשומות, למשל תת־מקצוע או לחש. הן נשארות אצל הדמות עד ששליט המבוך מקבל אותן לקמפיין.</value></data>
+  <data name="Vault.Generate" xml:space="preserve"><value>ניסוח הדמות</value></data>
   <data name="Vault.Generating" xml:space="preserve"><value>מנסח…</value></data>
-  <data name="Vault.NoAi" xml:space="preserve"><value>לא הוגדר עבורך מודל AI. הוסיפו אחד בהגדרות ה־AI.</value></data>
+  <data name="Vault.NoAi" xml:space="preserve"><value>לא הוגדר עבורכם מודל AI. הוסיפו אחד בהגדרות הבינה המלאכותית.</value></data>
   <data name="Vault.AiFailed" xml:space="preserve"><value>ה־AI לא הצליח לנסח דמות: {0}</value></data>
   <data name="Vault.Data.Title" xml:space="preserve"><value>הנתונים שלכם</value></data>
-  <data name="Vault.Data.Intro" xml:space="preserve"><value>הורדה של כל מה ששלך כקובץ zip אחד: הדמויות כאן, הדמויות שבהן את/ה משחק/ת בקמפיינים של אחרים (כפי שאת/ה רואה אותן), היומנים הפרטיים שלך, וכל קמפיין שאת/ה מנחה, עם התמונות והספר שלו. מפתחות וסיסמאות לעולם אינם בו.</value></data>
+  <data name="Vault.Data.Intro" xml:space="preserve"><value>הורידו את כל מה ששלכם כקובץ zip אחד: הדמויות שכאן, הדמויות שאתם משחקים בקמפיינים של אחרים (כפי שאתם רואים אותן), היומנים הפרטיים שלכם, וכל קמפיין שאתם מנהלים, עם התמונות והספר שלו. מפתחות וסיסמאות אף פעם לא נמצאים בו.</value></data>
   <data name="Vault.Data.Export" xml:space="preserve"><value>הורדת הנתונים שלי</value></data>
   <data name="Vault.Data.Import" xml:space="preserve"><value>ייבוא דמויות</value></data>
-  <data name="Vault.Data.ImportHint" xml:space="preserve"><value>קובץ zip שהורד, או vault.json או played.json שבתוכו. הדמויות שבו נוספות כחדשות; הקיימות נשארות. zip שלם מחזיר רק את הדמויות שהיו כאן.</value></data>
+  <data name="Vault.Data.ImportHint" xml:space="preserve"><value>קובץ zip שהורדתם, או vault.json או played.json שבתוכו. הדמויות שבו נוספות כחדשות; הקיימות נשארות. קובץ zip שלם מחזיר רק את הדמויות שהיו כאן.</value></data>
   <data name="Vault.Data.TooBig" xml:space="preserve"><value>הקובץ גדול מכדי לייבא אותו.</value></data>
   <data name="Vault.Data.NotAVault" xml:space="preserve"><value>אין בקובץ הזה דמויות לייבוא.</value></data>
   <data name="Vault.Data.Imported" xml:space="preserve"><value>דמויות שנוספו: {0}.</value></data>
-  <data name="Vault.Data.ImportedSome" xml:space="preserve"><value>דמויות שנוספו: {0}. הושמטו, כי שיטת המשחק שלהן לא בשרת הזה: {1}.</value></data>
+  <data name="Vault.Data.ImportedSome" xml:space="preserve"><value>דמויות שנוספו: {0}. דמויות שהושמטו, כי מערכת המשחק שלהן לא נמצאת בשרת הזה: {1}.</value></data>
   <data name="Vault.Data.ImportFailed" xml:space="preserve"><value>לא ניתן היה לייבא את הדמויות: {0}</value></data>
   <data name="Vault.Delete.Open" xml:space="preserve"><value>מחיקת החשבון שלי</value></data>
-  <data name="Vault.Delete.Title" xml:space="preserve"><value>למחוק את החשבון שלך?</value></data>
-  <data name="Vault.Delete.Body" xml:space="preserve"><value>החשבון יימחק לצמיתות. אי אפשר לבטל זאת, לכן כדאי להוריד קודם את הנתונים שלך אם ברצונך לשמור עותק.</value></data>
-  <data name="Vault.Delete.Owned" xml:space="preserve"><value>קמפיינים בבעלותך, ומנחה־שותף שיקבל כל אחד</value></data>
-  <data name="Vault.Delete.NoCoGm" xml:space="preserve"><value>ב־{0} אין מנחה נוסף. קודם יש להפוך שחקן למנחה־שותף בהגדרות הקמפיין, או למחוק אותו.</value></data>
-  <data name="Vault.Delete.Leaves" xml:space="preserve"><value>תצא/י משאר הקמפיינים שבהם את/ה משתתף/ת ({0}). הדמויות שלך שם יישארו בהם.</value></data>
-  <data name="Vault.Delete.Goes" xml:space="preserve"><value>יימחקו עם החשבון: הדמויות כאן ({0}), היומנים הפרטיים שלך, שיחות בניית העולם ובניות הספרים.</value></data>
-  <data name="Vault.Delete.Password" xml:space="preserve"><value>הסיסמה שלך, לאישור</value></data>
-  <data name="Vault.Delete.TypeName" xml:space="preserve"><value>יש להקליד את שמך, {0}, לאישור</value></data>
-  <data name="Vault.Delete.Confirm" xml:space="preserve"><value>מחיקת החשבון</value></data>
-  <data name="Vault.Delete.Wrong" xml:space="preserve"><value>זו לא הסיסמה (או השם) שלך. דבר לא נמחק.</value></data>
-  <data name="Vault.Delete.NeedsOwner" xml:space="preserve"><value>כל קמפיין בבעלותך צריך מנחה־שותף שיקבל אותו. דבר לא נמחק.</value></data>
-  <data name="Vault.Delete.LastAdmin" xml:space="preserve"><value>את/ה המנהל/ת היחיד/ה של השרת. קודם יש למנות מישהו אחר למנהל. דבר לא נמחק.</value></data>
-  <data name="Vault.Delete.LastAdminFirst" xml:space="preserve"><value>את/ה המנהל/ת היחיד/ה של השרת, ולכן החשבון נשאר. קודם יש למנות מישהו אחר למנהל בעמוד הניהול.</value></data>
-  <data name="Vault.Delete.Meanwhile" xml:space="preserve"><value>בזמן מחיקת החשבון הופיע קמפיין שלך, ולכן החשבון נשאר. יש להעביר את הקמפיין הזה ולמחוק שוב.</value></data>
+  <data name="Vault.Delete.Title" xml:space="preserve"><value>למחוק את החשבון שלכם?</value></data>
+  <data name="Vault.Delete.Body" xml:space="preserve"><value>החשבון יימחק לצמיתות. אי אפשר לבטל את זה, ולכן אם אתם רוצים עותק, הורידו קודם את הנתונים שלכם.</value></data>
+  <data name="Vault.Delete.Owned" xml:space="preserve"><value>הקמפיינים שבבעלותכם, ושליט המבוך השותף שיקבל כל אחד</value></data>
+  <data name="Vault.Delete.NoCoGm" xml:space="preserve"><value>בקמפיין {0} אין שליט מבוך נוסף. קודם הפכו שחקן לשליט מבוך שותף בהגדרות הקמפיין, או מחקו את הקמפיין.</value></data>
+  <data name="Vault.Delete.Leaves" xml:space="preserve"><value>תעזבו את שאר הקמפיינים שאתם משתתפים בהם ({0}). הדמויות שלכם יישארו שם.</value></data>
+  <data name="Vault.Delete.Goes" xml:space="preserve"><value>נמחקים עם החשבון: הדמויות שכאן ({0}), היומנים הפרטיים שלכם, השיחות עם בונה העולם וגרסאות הספר שהופקו.</value></data>
+  <data name="Vault.Delete.Password" xml:space="preserve"><value>הסיסמה שלכם, לאישור</value></data>
+  <data name="Vault.Delete.TypeName" xml:space="preserve"><value>הקלידו את השם שלכם, {0}, לאישור</value></data>
+  <data name="Vault.Delete.Confirm" xml:space="preserve"><value>מחיקת החשבון שלי</value></data>
+  <data name="Vault.Delete.Wrong" xml:space="preserve"><value>זו לא הסיסמה שלכם (או לא השם שלכם). שום דבר לא נמחק.</value></data>
+  <data name="Vault.Delete.NeedsOwner" xml:space="preserve"><value>לכל קמפיין שבבעלותכם צריך להיות שליט מבוך שותף שיקבל אותו. שום דבר לא נמחק.</value></data>
+  <data name="Vault.Delete.LastAdmin" xml:space="preserve"><value>אתם המנהל היחיד של השרת. קודם מנו מישהו אחר למנהל. שום דבר לא נמחק.</value></data>
+  <data name="Vault.Delete.LastAdminFirst" xml:space="preserve"><value>אתם המנהל היחיד של השרת, ולכן החשבון נשאר. קודם מנו מישהו אחר למנהל בדף הניהול.</value></data>
+  <data name="Vault.Delete.Meanwhile" xml:space="preserve"><value>בזמן מחיקת החשבון נוצר בו קמפיין, ולכן החשבון נשאר. העבירו את הקמפיין הזה הלאה ומחקו שוב.</value></data>
   <data name="Vault.Password.Open" xml:space="preserve"><value>שינוי סיסמה</value></data>
-  <data name="Vault.Password.Body" xml:space="preserve"><value>כל שאר הדפדפנים והמכשירים שמחוברים לחשבון שלך ינותקו. כאן תישארו מחוברים.</value></data>
+  <data name="Vault.Password.Body" xml:space="preserve"><value>כל שאר הדפדפנים והמכשירים שמחוברים לחשבון שלכם ינותקו. כאן תישארו מחוברים.</value></data>
   <data name="Vault.Password.Current" xml:space="preserve"><value>הסיסמה הנוכחית</value></data>
   <data name="Vault.Password.Changed" xml:space="preserve"><value>הסיסמה שונתה.</value></data>
-  <data name="Vault.Password.Wrong" xml:space="preserve"><value>זו לא הסיסמה הנוכחית שלך. דבר לא שונה.</value></data>
-  <data name="Vault.Password.None" xml:space="preserve"><value>לחשבון שלך אין סיסמה: הכניסה היא דרך שירות אחר, ושם משנים אותה. כדי להיכנס גם עם סיסמה, בקשו ממנהל השרת קישור לאיפוס.</value></data>
+  <data name="Vault.Password.Wrong" xml:space="preserve"><value>זו לא הסיסמה הנוכחית שלכם. שום דבר לא השתנה.</value></data>
+  <data name="Vault.Password.None" xml:space="preserve"><value>לחשבון שלכם אין סיסמה: אתם נכנסים דרך שירות אחר, ושם משנים אותה. כדי להיכנס גם עם סיסמה, בקשו ממנהל השרת קישור לאיפוס.</value></data>
 </root>

@@ -298,7 +298,7 @@ public class FourDegreesRepeatLimitsTests : IAsyncLifetime
 
     [Theory]
     [InlineData("ru", "Вы можете выбрать эту черту до пяти раз.")]
-    [InlineData("he", "ניתן לבחור בכשרון זה עד חמש פעמים.")]
+    [InlineData("he", "ניתן לבחור בכישרון זה עד חמש פעמים.")]
     public void OnATranslatedSheet_TheCapStillHolds_BecauseTheEngineReadsTheLibrarysOwnText(string culture, string translated)
     {
         // A translation pack may replace `special` for display, but the rules read the entries as the Library holds them, so the cap and the repeatability read the same, English, text.

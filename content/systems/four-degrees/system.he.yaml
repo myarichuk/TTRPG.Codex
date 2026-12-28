@@ -2,7 +2,7 @@ name: ארבע רמות הצלחה
 compatibility: d20 עם ארבע רמות הצלחה
 description: >-
   מערכת d20 עם ארבע רמות הצלחה. רמות המיומנות (ממיומן ועד אגדי) שוות לדרגה ועוד 2, 4, 6 או 8;
-  התכונות נבנות מהגברות; לתנאים יש ערך, וחלקם מביאים איתם תנאים אחרים;
+  התכונות נבנות מהגברות; למצבים יש ערך, וחלקם מביאים איתם מצבים אחרים;
   כל התקפה נוספת באותו תור פחות סבירה לפגוע.
 
 setting:
@@ -16,7 +16,7 @@ setting:
   factions: [שלטונות ערים ובריתות סוחרים, כנסיות, בתי ספר לקסם, גילדות גנבים וכתות נסתרות]
   places: [ערי מסחר הומות, יישובי ספר, מאורות מפלצות ומבוכים רב־מפלסיים, ארצות פרא עם סודות ישנים]
   enemies: [שודדים ושכירי חרב, אנשי כתות ומטילי לחשים סוררים, חיות ומפלצות משונות, אל־מתים, שדים ויצורים מלאכותיים]
-  play: [החבורה חוקרת, מפענחת ונלחמת בטקטיקה מחושבת, וצומחת מגיבורים מקומיים לאגדות]
+  play: [הקבוצה חוקרת, מפענחת ונלחמת בטקטיקה מחושבת, וצומחת מגיבורים מקומיים לאגדות]
   notes: החוקים אינם מתארים עולם משלהם. קמפיין יכול להתרחש בכל מקום, ומה שהוא אומר על עצמו קודם לכול.
 
 attributes:
@@ -32,19 +32,19 @@ resources:
 
 actorFields:
   level: { label: דרגה, category: כללי }
-  experience: { label: נקודות ניסיון, category: כללי, description: "ב-1,000 הדרגה עולה ב-1. מפחיתים אז 1,000, והיתרה נספרת לדרגה הבאה." }
+  experience: { label: נקודות ניסיון, category: כללי, description: "ב־1,000 הדרגה עולה ב־1. מפחיתים אז 1,000, והיתרה נספרת לדרגה הבאה." }
   ancestry: { label: מוצא, category: כללי }
   heritage: { label: מורשת, category: כללי }
   background: { label: רקע, category: כללי }
   class: { label: מקצוע, category: כללי }
-  subclass: { label: תת-מקצוע, category: כללי }
+  subclass: { label: תת־מקצוע, category: כללי }
   faith: { label: אמונה, category: אמונה }
-  faithVows: { label: נדרים, category: אמונה, description: מה האמונה דורשת ממאמיניה, במילים שלך. }
-  faithTaboos: { label: איסורים, category: אמונה, description: מה האמונה אוסרת, במילים שלך. }
+  faithVows: { label: נדרים, category: אמונה, description: מה האמונה דורשת ממאמיניה, במילים שלכם. }
+  faithTaboos: { label: איסורים, category: אמונה, description: מה האמונה אוסרת, במילים שלכם. }
   armorClass: { label: דרגת שריון, category: קרב }
   ancestrySpeed: { label: מהירות המוצא, category: קרב, description: מועתק מהמוצא בעת הבחירה, ברגליים; 0 אם המוצא לא קובע מהירות (אז המהירות 25). }
-  ancestrySize: { label: גודל, category: כללי, options: { Tiny: זעיר, Small: קטן, Medium: בינוני, Large: גדול, Huge: ענק, Gargantuan: אדיר }, description: "מועתק מהמוצא בעת הבחירה. הוא קובע כמה אפשר לשאת (ראו «ציוד»): גדלים גדולים נושאים יותר, זעיר פחות." }
-  ancestryExtraLanguages: { label: שפות נוספות של המוצא, category: כללי, description: "מועתק מהמוצא בעת הבחירה: כמה שפות הוא מאפשר לבחור, לפני המתאם של התבונה. זה חלק מ«שפות לבחירה», והמספר ההוא הוא שנקרא." }
+  ancestrySize: { label: גודל, category: כללי, options: { Tiny: זעיר, Small: קטן, Medium: בינוני, Large: גדול, Huge: ענק, Gargantuan: אדיר }, description: "מועתק מהמוצא בעת הבחירה. הוא קובע כמה אפשר לשאת (ראו ״ציוד״): גדלים גדולים נושאים יותר, זעיר פחות." }
+  ancestryExtraLanguages: { label: שפות נוספות של המוצא, category: כללי, description: "מועתק מהמוצא בעת הבחירה: כמה שפות הוא מאפשר לבחור, לפני המתאם של התבונה. זה חלק מ״שפות לבחירה״, והמספר שם הוא הקובע." }
   ancestryLanguages: { label: שפות, category: כללי, description: "השפות שכל בני המוצא מדברים, מועתקות מהמוצא בעת הבחירה." }
   chosenLanguages: { label: שפות שנבחרו, category: כללי, description: "שפות שנבחרו מעבר לשפות המוצא. נבחרות מתוך רשימה. הדף מציג כמה שפות אפשר לבחור (שפות לבחירה) אך אינו מונע לבחור יותר או פחות." }
   cp: { label: מטבעות נחושת, category: ציוד }
@@ -151,7 +151,7 @@ entityTypes:
       boosts: { label: הגברות תכונה }
       skills: { label: מיומנויות מאומנות, options: { acrobatics: אקרובטיקה, arcana: מאגיה, athletics: אתלטיקה, crafting: מלאכה, deception: הונאה, diplomacy: דיפלומטיה, intimidation: הפחדה, medicine: רפואה, nature: טבע, occultism: אוקולטיזם, performance: הופעה, religion: דת, society: חברה, stealth: התגנבות, survival: הישרדות, thievery: גניבה } }
       lore: { label: ידע }
-      skillFeat: { label: כשרון מיומנות }
+      skillFeat: { label: כישרון מיומנות }
       traits: { label: תכונות }
   class:
     label: מקצוע
@@ -168,10 +168,10 @@ entityTypes:
       focusPool: { label: מאגר מיקוד }
       spellcasting: { label: לחשים ליום }
   subclass:
-    label: תת-מקצוע
-    pluralLabel: תתי-מקצועות
+    label: תת־מקצוע
+    pluralLabel: תתי־מקצועות
     fields:
-      spellcasting: { label: לחשים נוספים ליום, description: "שורה לכל דרגה: קסמים פשוטים, תאים ולחשים שהבחירה הזאת מוסיפה למה שהמקצוע נותן (בית הספר של הקוסם)." }
+      spellcasting: { label: לחשים נוספים ליום, description: "שורה לכל דרגה: לחשונים, תאים ולחשים שהבחירה הזאת מוסיפה למה שהמקצוע נותן (בית הספר של האשף)." }
       class: { label: מקצוע }
       keyAttribute: { label: תכונת מפתח }
       tradition: { label: מסורת }
@@ -224,8 +224,8 @@ entityTypes:
     fields:
       rarity: { label: שכיחות, options: { common: נפוצה, uncommon: לא שכיחה }, description: "באיזו תדירות פוגשים את השפה: שפה נפוצה נשמעת גם מאלה שאינם דובריה המקוריים; שפה לא שכיחה נשמעת בעיקר מדוברים מקוריים ומלומדים." }
   feat:
-    label: כשרון
-    pluralLabel: כשרונות
+    label: כישרון
+    pluralLabel: כישרונות
     fields:
       level: { label: רמה }
       actions: { label: פעולות, options: { one: פעולה אחת, two: 2 פעולות, three: 3 פעולות, reaction: תגובה, free: פעולה חופשית } }
@@ -357,7 +357,7 @@ entityTypes:
       disarm: { label: נטרול }
       trigger: { label: מה מפעיל אותה }
       duration: { label: משך }
-      attackBonus: { label: בונוס תקיפה }
+      attackBonus: { label: בונוס התקפה }
       saveAttribute: { label: הצלה }
       saveDc: { label: דרגת קושי להצלה }
       onSave: { label: בהצלה מוצלחת, options: { half: חצי, none: כלום } }
@@ -384,9 +384,9 @@ entityTypes:
       saveWis: { label: הצלת רצון }
       perceptionBonus: { label: תפיסה }
       classDcValue: { label: דרגת קושי מיוחדת }
-      strikes: { label: מכות, description: "שורה לכל מכה. נזק הוא קוביות וסוג, למשל 1d8+4 piercing. טווח והישג נכתבים בתכונות. בשדה האחרון: מה שהפגיעה מוסיפה מעבר לנזק, למשל Grab.", columns: { name: { label: שם }, bonus: { label: בונוס }, range: { label: טווח, options: { melee: קרב מגע, ranged: טווח } }, damage: { label: נזק }, traits: { label: תכונות }, riders: { label: הפגיעה גם } } }
-      abilities: { label: יכולות, description: "שורה לכל יכולת. פעולות: one, two, three, reaction, free או טווח כמו one-three. המיקום הוא החלק של בלוק הנתונים שבו היא מופיעה; ריק פירושו התקפה.", columns: { name: { label: שם }, actions: { label: פעולות }, band: { label: מיקום, options: { interaction: כללי, defense: הגנה, offense: התקפה } }, traits: { label: תכונות }, description: { label: תיאור } } }
-      traits: { label: מאפיינים, description: "מפתחות המאפיינים כפי ששורת המאפיינים של גוש הנתונים נותנת אותם: נדירות, גודל ושאר המאפיינים." }
+      strikes: { label: מכות, description: "שורה לכל מכה. נזק הוא קוביות וסוג, למשל 1d8+4 piercing. טווח והישג יד נכתבים בתכונות. בשדה האחרון: מה שהפגיעה מוסיפה מעבר לנזק, למשל Grab.", columns: { name: { label: שם }, bonus: { label: בונוס }, range: { label: טווח, options: { melee: קרב מגע, ranged: טווח } }, damage: { label: נזק }, traits: { label: תכונות }, riders: { label: הפגיעה גם } } }
+      abilities: { label: יכולות, description: "שורה לכל יכולת. פעולות: one, two, three, reaction, free או טווח כמו one-three. המיקום הוא החלק של גיליון הנתונים שבו היא מופיעה; ריק פירושו התקפה.", columns: { name: { label: שם }, actions: { label: פעולות }, band: { label: מיקום, options: { interaction: כללי, defense: הגנה, offense: התקפה } }, traits: { label: תכונות }, description: { label: תיאור } } }
+      traits: { label: מאפיינים, description: "מפתחות המאפיינים כפי ששורת המאפיינים של גיליון הנתונים נותנת אותם: נדירות, גודל ושאר המאפיינים." }
       size: { label: גודל, options: { tiny: זעיר, small: קטן, medium: בינוני, large: גדול, huge: ענק, gargantuan: עצום }, description: "תכונת הגודל, שחוזרת כאן לצורך הסינון בספרייה." }
       rarity: { label: נדירות, options: { common: נפוץ, uncommon: לא שכיח, rare: נדיר, unique: ייחודי }, description: "תכונת הנדירות, שחוזרת כאן לצורך הסינון בספרייה. ריק: נפוץ." }
       senses: { label: חושים, description: "החושים שאחרי התפיסה, כטקסט." }
@@ -398,7 +398,7 @@ entityTypes:
       weaknesses: { label: חולשות, description: "שורה לכל חולשה: סוג, ערך וחריג.", columns: { type: { label: סוג }, value: { label: ערך }, exception: { label: למעט } } }
       resistances: { label: עמידויות, description: "שורה לכל עמידות: סוג, ערך וחריג.", columns: { type: { label: סוג }, value: { label: ערך }, exception: { label: למעט } } }
       speeds: { label: מהירויות, description: "שורה לכל סוג תנועה.", columns: { type: { label: סוג, options: { land: יבשה, burrow: חפירה, climb: טיפוס, fly: תעופה, swim: שחייה } }, value: { label: רגל }, note: { label: הערה } } }
-      spellcasting: { label: הטלת לחשים, description: "שורה לכל דרך הטלה, עם הלחשים של כל דרגה.", columns: { tradition: { label: מסורת, options: { arcane: ארקני, divine: אלוהי, occult: נסתר, primal: טבעי, ritual: טקס } }, kind: { label: סוג, options: { prepared: מוכן, spontaneous: ספונטני, innate: מולד, focus: מיקוד, ritual: טקס } }, dc: { label: דרגת קושי }, attack: { label: בונוס תקיפה }, ranks: { label: לחשים לפי דרגה, columns: { rank: { label: דרגה }, cantrips: { label: קסמים פשוטים }, constant: { label: פועל תמיד }, spells: { label: לחשים } } } } }
+      spellcasting: { label: הטלת לחשים, description: "שורה לכל דרך הטלה, עם הלחשים של כל דרגה.", columns: { tradition: { label: מסורת, options: { arcane: ארקני, divine: אלוהי, occult: נסתר, primal: טבעי, ritual: טקס } }, kind: { label: סוג, options: { prepared: מוכן, spontaneous: ספונטני, innate: מולד, focus: מיקוד, ritual: טקס } }, dc: { label: דרגת קושי }, attack: { label: בונוס התקפה }, ranks: { label: לחשים לפי דרגה, columns: { rank: { label: דרגה }, cantrips: { label: לחשונים }, constant: { label: פועל תמיד }, spells: { label: לחשים } } } } }
 
 values:
   arcane: ארקנית
@@ -489,14 +489,14 @@ values:
   "Ancestry": "מוצא"
   "Background": "רקע"
   "Class": "מקצוע"
-  "Feats and spells": "כשרונות ולחשים"
+  "Feats and spells": "כישרונות ולחשים"
   "Story": "סיפור"
   "The people your character comes from, and the heritage that sets them apart. They bring hit points, speed, size and languages.": "העם שממנו באה הדמות, והמורשת שמייחדת אותה. הם קובעים נקודות חיים, מהירות, גודל ושפות."
-  "What your character did before adventuring. It trains a skill and a Lore, gives a skill feat, and raises two attributes.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מאמן מיומנות וידע, נותן כשרון מיומנות ומעלה שתי תכונות."
-  "What your character does best. It sets hit points, training, class feats and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות חיים, אימון, כשרונות מקצוע ולחשים."
+  "What your character did before adventuring. It trains a skill and a Lore, gives a skill feat, and raises two attributes.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מאמן מיומנות וידע, נותן כישרון מיומנות ומעלה שתי תכונות."
+  "What your character does best. It sets hit points, training, class feats and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות חיים, אימון, כישרונות מקצוע ולחשים."
   "Your ancestry, background and class each raise some attributes, and you raise four more. Put your class's key attribute first.": "המוצא, הרקע והמקצוע מעלים כל אחד כמה תכונות, ואתם מעלים עוד ארבע. התחילו בתכונת המפתח של המקצוע."
   "Train the skills your class leaves to you. Those your background and class already gave you are marked.": "בחרו את המיומנויות שהמקצוע משאיר לכם. אלה שהרקע והמקצוע כבר נתנו מסומנות."
-  "An ancestry feat for everyone, and the feats and spells your class gives at this level.": "כשרון מוצא לכל דמות, והכשרונות והלחשים שהמקצוע נותן בדרגה הזו."
+  "An ancestry feat for everyone, and the feats and spells your class gives at this level.": "כישרון מוצא לכל דמות, והכישרונות והלחשים שהמקצוע נותן בדרגה הזו."
   "You start with 15 gold pieces to spend. Add what you buy, put on your armor and weapons, and write down the coins you have left.": "יש לכם 15 מטבעות זהב לקניות. הוסיפו את מה שקניתם, לבשו את השריון, קחו את הנשק ורשמו כמה מטבעות נשארו."
   "Which languages your character speaks, what they believe in, and who they are.": "אילו שפות הדמות דוברת, במה היא מאמינה ומי היא."
   Trained skills: מיומנויות מאומנות
@@ -523,7 +523,7 @@ values:
   Flurry: מטח
   Outwit: תחכום
   Precision: דיוק
-  While a composition is active: כל עוד יצירה שלך פעילה
+  While a composition is active: כל עוד היצירה שלכם פעילה
   Perception: תפיסה
   Class DC: דרגת קושי של המקצוע
   Spell attack: התקפת לחש
@@ -563,7 +563,7 @@ values:
   Light armor: שריון קל
   Medium armor: שריון בינוני
   Heavy armor: שריון כבד
-  Unarmed: לא חמוש
+  Unarmed: ללא נשק
   Simple weapons: נשק פשוט
   Martial weapons: נשק צבאי
   Advanced weapons: נשק מתקדם
@@ -573,8 +573,8 @@ values:
   Sense DC: דרגת קושי חושית
   Speed: מהירות
   Check: בדיקה
-  Attack bonus: בונוס תקיפה
-  Attack this turn: תקיפה בתור זה
+  Attack bonus: בונוס התקפה
+  Attack this turn: התקפה בתור זה
   Armor class: דרגת שריון
   Weapon: נשק
   Bonus: בונוס
@@ -611,7 +611,7 @@ values:
   Bonded to: אדון
   Type: סוג
   Abilities: יכולות
-  "They stay until the next daily preparations. Familiar and master abilities count alike, and so does the tough ability.": הן נשארות עד ההכנות היומיות הבאות. יכולות של היצור הקשור ויכולות של אדונו נספרות יחד, וכך גם היכולת «קשוח».
+  "They stay until the next daily preparations. Familiar and master abilities count alike, and so does the tough ability.": הן נשארות עד ההכנות היומיות הבאות. יכולות של היצור הקשור ויכולות של אדונו נספרות יחד, וכך גם היכולת ״קשוח״.
   Level: דרגה
   Stage: שלב
   Specialization: התמחות
@@ -624,9 +624,9 @@ values:
   Fortitude: עמידות
   Reflex: רפלקס
   Will: רצון
-  Attack bonus (Str): בונוס תקיפה (כוח)
-  Attack bonus (Str or Dex): בונוס תקיפה (כוח או זריזות)
-  Damage dice per attack: קוביות נזק לתקיפה
+  Attack bonus (Str): בונוס התקפה (כוח)
+  Attack bonus (Str or Dex): בונוס התקפה (כוח או זריזות)
+  Damage dice per attack: קוביות נזק להתקפה
   Extra damage: נזק נוסף
   Damage bonus: בונוס נזק
   Acrobatics: אקרובטיקה
@@ -640,7 +640,7 @@ values:
   Tough: קשוח
   Hit Points: נקודות חיים
   Defenses: הגנות
-  Attacks: תקיפות
+  Attacks: התקפות
   Skills: מיומנויות
   Attributes: תכונות
   young: צעיר
@@ -676,11 +676,11 @@ sheetRules:
   derivedDescriptions:
     languagesToChoose: "מספר השפות שאפשר לבחור מעבר לאלה שהמוצא מעניק."
   lists:
-    feats: כשרונות
-    ancestryFeats: כשרונות מוצא
-    classFeats: כשרונות מקצוע
-    skillFeats: כשרונות מיומנות
-    generalFeats: כשרונות כלליים
+    feats: כישרונות
+    ancestryFeats: כישרונות מוצא
+    classFeats: כישרונות מקצוע
+    skillFeats: כישרונות מיומנות
+    generalFeats: כישרונות כלליים
     cantrips: לחשונים
     spells: לחשים
     wizardArchetypeSpells: לחשי ארכיטיפ האשף
@@ -692,38 +692,38 @@ sheetRules:
     focusSpells: לחשי מיקוד
     grantedSpells: לחשים מוענקים
   listDescriptions:
-    ancestryFeats: רק כשרונות של המוצא ושל המורשת, כשהיא מוסיפה תכונה. כשרון שיכולת אחרת נותנת בשמו נרשם ב"כשרונות". כשרונות של ארכיטיפ נרשמים ב"כשרונות מקצוע".
-    classFeats: רק כשרונות של המקצוע, וכשרונות של ארכיטיפ כשיש כשרון הקדשה שלו. כשרון שיכולת אחרת נותנת בשמו נרשם ב"כשרונות".
-    skillFeats: רק כשרונות עם תכונת המיומנות. נדרש אימון במיומנות. הכשרון שהרקע נותן נוסף עבורך ואינו תופס מקום.
-    generalFeats: כל כשרון כללי, כולל כשרונות מיומנות. כשרון שיכולת אחרת נותנת בשמו נרשם ב"כשרונות".
-    cantrips: רק המסורת של המקצוע שלך, עד המספר שבטבלת המקצוע. לחשון מיקוד נכנס ללחשים שיכולת מעניקה.
-    spells: הלחשים שאתה מכיר או מכין. רק המסורת של המקצוע שלך, לא גבוהים מהתא הגבוה ביותר שלך, עד המספר שבטבלת המקצוע.
-    wizardArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ האשף. הם צורכים רק את התאים של אותו ארכיטיפ.
-    clericArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ הכוהן. הם צורכים רק את התאים של אותו ארכיטיפ.
-    druidArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ הדרואיד. הם צורכים רק את התאים של אותו ארכיטיפ.
-    witchArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ המכשפה. הם צורכים רק את התאים של אותו ארכיטיפ.
-    bardArchetypeSpells: הלחשים שאתה מכיר בזכות ארכיטיפ הפייטן. הם צורכים רק את התאים של אותו ארכיטיפ.
-    staffSpells: הלחשון והלחש מדרגה 1 שבמטה המאולתר שלך. הלחש צורך מטען אחד, הלחשון אינו צורך דבר.
-    focusSpells: לחשי מיקוד שיכולת מקצוע, כשרון או מסדר מעניקים. הם אינם צורכים תאים; מאגר המיקוד נמצא במקצוע.
-    grantedSpells: לחשים ולחשונים שיכולת מעניקה לך מחוץ לרשימת המקצוע (לחש של מוזה, לחשון של יצירה). הם אינם נספרים בלחשים שלך.
+    ancestryFeats: רק כישרונות של המוצא ושל המורשת, כשהיא מוסיפה תכונה. כישרון שיכולת אחרת מעניקה במפורש נרשם ב־״כישרונות״. כישרונות של ארכיטיפ נרשמים ב־״כישרונות מקצוע״.
+    classFeats: רק כישרונות של המקצוע, וכישרונות של ארכיטיפ כשיש כישרון הקדשה שלו. כישרון שיכולת אחרת מעניקה במפורש נרשם ב־״כישרונות״.
+    skillFeats: רק כישרונות עם תכונת המיומנות. נדרש אימון במיומנות. הכישרון שהרקע נותן נוסף מעצמו ואינו תופס מקום.
+    generalFeats: כל כישרון כללי, כולל כישרונות מיומנות. כישרון שיכולת אחרת מעניקה במפורש נרשם ב־״כישרונות״.
+    cantrips: רק המסורת של המקצוע, עד המספר שבטבלת המקצוע. לחשון מיקוד נכנס ללחשים שיכולת מעניקה.
+    spells: הלחשים שהדמות מכירה או מכינה. רק המסורת של המקצוע, לא גבוהים מהתא הגבוה ביותר, עד המספר שבטבלת המקצוע.
+    wizardArchetypeSpells: הלחשים שהדמות מכינה בזכות ארכיטיפ האשף. הם צורכים רק את התאים של אותו ארכיטיפ.
+    clericArchetypeSpells: הלחשים שהדמות מכינה בזכות ארכיטיפ הכוהן. הם צורכים רק את התאים של אותו ארכיטיפ.
+    druidArchetypeSpells: הלחשים שהדמות מכינה בזכות ארכיטיפ הדרואיד. הם צורכים רק את התאים של אותו ארכיטיפ.
+    witchArchetypeSpells: הלחשים שהדמות מכינה בזכות ארכיטיפ המכשפה. הם צורכים רק את התאים של אותו ארכיטיפ.
+    bardArchetypeSpells: הלחשים שהדמות מכירה בזכות ארכיטיפ הפייטן. הם צורכים רק את התאים של אותו ארכיטיפ.
+    staffSpells: הלחשון והלחש מדרגה 1 שבמטה המאולתר. הלחש צורך מטען אחד, הלחשון אינו צורך דבר.
+    focusSpells: לחשי מיקוד שיכולת מקצוע, כישרון או מסדר מעניקים. הם אינם צורכים תאים; מאגר המיקוד נמצא במקצוע.
+    grantedSpells: לחשים ולחשונים שיכולת מעניקה מחוץ לרשימת המקצוע (לחש של מוזה, לחשון של יצירה). הם אינם נספרים בין הלחשים.
   messages:
     "that heritage belongs to another ancestry.": המורשת הזו שייכת למוצא אחר.
-    "that subclass belongs to another class.": תת-המקצוע הזה שייך למקצוע אחר.
-    "not a feat of your ancestry or heritage.": אינו כשרון של המוצא או של המורשת.
-    "not a feat of your class or of an archetype.": אינו כשרון של המקצוע או של ארכיטיפ.
-    "not a skill feat.": אינו כשרון מיומנות.
-    "not a general feat.": אינו כשרון כללי.
+    "that subclass belongs to another class.": תת־המקצוע הזה שייך למקצוע אחר.
+    "not a feat of your ancestry or heritage.": אינו כישרון של המוצא או של המורשת.
+    "not a feat of your class or of an archetype.": אינו כישרון של המקצוע או של ארכיטיפ.
+    "not a skill feat.": אינו כישרון מיומנות.
+    "not a general feat.": אינו כישרון כללי.
     "that is not a cantrip.": זה אינו לחשון.
     "that is not a focus spell.": זה אינו לחש מיקוד.
-    "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע שלך.
+    "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע.
     "cantrips go in the cantrips list.": לחשונים נכנסים לרשימת הלחשונים.
     "not an arcane spell.": אינו לחש מהמסורת הארקנית.
     "not a divine spell.": אינו לחש מהמסורת האלוהית.
     "not a primal spell.": אינו לחש מהמסורת הטבעית.
     "not an occult spell.": אינו לחש מהמסורת הנסתרת.
-    "not of the tradition your witch dedication chose.": אינו מהמסורת שבחרת בכשרון ההקדשה של המכשפה.
+    "not of the tradition your witch dedication chose.": אינו מהמסורת שנבחרה בכישרון ההקדשה של המכשפה.
     "above your highest spell slot of this archetype.": גבוה מתא הלחשים הגבוה ביותר של הארכיטיפ הזה.
-    "above the highest spell rank you can cast.": גבוה מדרגת הלחש הגבוהה ביותר שאתה יכול להטיל.
+    "above the highest spell rank you can cast.": גבוה מדרגת הלחש הגבוהה ביותר שאפשר להטיל.
     "a companion has one type.": לבן לוויה יש סוג אחד.
     "a specialization needs a nimble or savage companion; it gives nothing before that.": התמחות דורשת בן לוויה זריז או פראי; לפני כן היא אינה נותנת דבר.
   skills:
@@ -749,10 +749,10 @@ sheetRules:
   openSkills:
     lore: "ידע: {0}"
   slots:
-    classFeats: כשרונות מקצוע
-    skillFeats: כשרונות מיומנות
-    generalFeats: כשרונות כלליים
-    ancestryFeats: כשרונות מוצא
+    classFeats: כישרונות מקצוע
+    skillFeats: כישרונות מיומנות
+    generalFeats: כישרונות כלליים
+    ancestryFeats: כישרונות מוצא
     skillIncreases: העלאות מיומנות
   slotPools:
     slots: תאי לחשים
@@ -771,7 +771,7 @@ sheetRules:
   inventoryLabel: ציוד
 encounters:
   difficulty:
-    note: "המספרים האלה הם הערכה של האפליקציה עצמה. המספרים מספר השליט ייובאו בהמשך. עד אז אפשר לשנות אותם, אם הקרבות אצלכם יוצאים קלים או קשים יותר."
+    note: "המספרים האלה הם הערכה של האפליקציה עצמה. המספרים מהספר של שליט המבוך ייובאו בהמשך. עד אז אפשר לשנות אותם, אם הקרבות אצלכם יוצאים קלים או קשים יותר."
     bands:
       easy: קלה
       moderate: בינונית

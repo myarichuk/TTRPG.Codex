@@ -12,22 +12,22 @@
   <data name="Event.Damage.ResistedVulnerable" xml:space="preserve"><value>עמידות ופגיעות: בהטלה יצאו {0}.</value></data>
   <data name="Event.Damage.Absorbed" xml:space="preserve"><value>{0} נבלעו בנקודות חיים זמניות.</value></data>
   <data name="Event.Damage.Died" xml:space="preserve"><value>{0}: מוות.</value></data>
-  <data name="Event.Damage.Down" xml:space="preserve"><value>{0}: ירידה ל-0 ונפילה.</value></data>
-  <data name="Event.Damage.HitWhileDown" xml:space="preserve"><value>{0}: פגיעה בזמן נפילה — {1, plural, one{כישלון # בזריקת הצלה ממוות} two{# כישלונות בזריקות הצלה ממוות} other{# כישלונות בזריקות הצלה ממוות}}.</value></data>
+  <data name="Event.Damage.Down" xml:space="preserve"><value>{0}: ירידה ל־0 ואיבוד הכרה.</value></data>
+  <data name="Event.Damage.HitWhileDown" xml:space="preserve"><value>{0}: פגיעה בזמן חוסר הכרה — {1, plural, one{כישלון אחד בזריקת הצלה ממוות} two{שני כישלונות בזריקות הצלה ממוות} other{# כישלונות בזריקות הצלה ממוות}}.</value></data>
   <data name="Event.Damage.PlayerDied" xml:space="preserve"><value>{0}: נזק ומוות.</value></data>
-  <data name="Event.Damage.PlayerDown" xml:space="preserve"><value>{0}: נזק ונפילה.</value></data>
+  <data name="Event.Damage.PlayerDown" xml:space="preserve"><value>{0}: נזק ואיבוד הכרה.</value></data>
   <data name="Event.Damage.Player" xml:space="preserve"><value>{0}: נזק.</value></data>
-  <data name="Event.Healing.Dead" xml:space="preserve"><value>{0}: מוות; ריפוי של {1} לא השפיע.</value></data>
-  <data name="Event.Healing.Recovered" xml:space="preserve"><value>{0}: התאוששות ב-{1} ({2}).</value></data>
+  <data name="Event.Healing.Dead" xml:space="preserve"><value>{0}: מוות; הריפוי ({1}) לא השפיע.</value></data>
+  <data name="Event.Healing.Recovered" xml:space="preserve"><value>{0}: התאוששות של {1} ({2}).</value></data>
   <data name="Event.Healing.Revived" xml:space="preserve"><value>{0}: שוב על הרגליים.</value></data>
   <data name="Event.Healing.Player" xml:space="preserve"><value>{0}: ריפוי.</value></data>
   <data name="Event.Healing.PlayerRevived" xml:space="preserve"><value>{0}: ריפוי, ושוב על הרגליים.</value></data>
   <data name="Event.TempHp.Gained" xml:space="preserve"><value>{0}: {1} נקודות חיים זמניות.</value></data>
-  <data name="Event.TempHp.Kept" xml:space="preserve"><value>ל-{0} כבר היו לפחות {1} נקודות חיים זמניות.</value></data>
+  <data name="Event.TempHp.Kept" xml:space="preserve"><value>ל־{0} כבר היו לפחות {1} נקודות חיים זמניות.</value></data>
   <data name="Event.TempHp.PlayerGained" xml:space="preserve"><value>{0}: נקודות חיים זמניות.</value></data>
-  <data name="Event.TempHp.PlayerKept" xml:space="preserve"><value>ל-{0} כבר היו נקודות חיים זמניות.</value></data>
+  <data name="Event.TempHp.PlayerKept" xml:space="preserve"><value>ל־{0} כבר היו נקודות חיים זמניות.</value></data>
   <data name="Event.DeathSave.NotApplicable" xml:space="preserve"><value>{0}: אין זריקות הצלה ממוות.</value></data>
-  <data name="Event.DeathSave.Revived" xml:space="preserve"><value>{0}: {1} טבעי בזריקת הצלה ממוות — קימה עם נקודת חיים אחת.</value></data>
+  <data name="Event.DeathSave.Revived" xml:space="preserve"><value>{0}: {1} טבעי בזריקת הצלה ממוות — חזרה להכרה עם נקודת חיים אחת.</value></data>
   <data name="Event.DeathSave.Died" xml:space="preserve"><value>{0}: כישלון בזריקת הצלה ממוות, ומוות.</value></data>
   <data name="Event.DeathSave.Stable" xml:space="preserve"><value>{0}: הצלחה בזריקת הצלה ממוות, ומצב יציב.</value></data>
   <data name="Event.DeathSave.Succeeded" xml:space="preserve"><value>{0}: הצלחה בזריקת הצלה ממוות.</value></data>
@@ -40,46 +40,46 @@
   <data name="Event.Exhaustion.None" xml:space="preserve"><value>{0}: ללא תשישות.</value></data>
   <data name="Event.Exhaustion.Level" xml:space="preserve"><value>{0}: דרגת תשישות {1}.</value></data>
   <data name="Event.Exhaustion.Failed" xml:space="preserve"><value>לא ניתן היה לשנות את התשישות של {0}.</value></data>
-  <data name="Event.Condition.Level" xml:space="preserve"><value>{0}: {1} כעת {2}.</value></data>
-  <data name="Event.Condition.None" xml:space="preserve"><value>{0}: {1} הסתיים.</value></data>
+  <data name="Event.Condition.Level" xml:space="preserve"><value>{0}: {1}, הדרגה כעת {2}.</value></data>
+  <data name="Event.Condition.None" xml:space="preserve"><value>{0}: {1} — הסתיים.</value></data>
   <data name="Event.Condition.Failed" xml:space="preserve"><value>לא ניתן היה לשנות את {1} של {0}.</value></data>
-  <data name="Event.Condition.Drops" xml:space="preserve"><value>{0}: {1}, דרגה {2}.</value></data>
+  <data name="Event.Condition.Drops" xml:space="preserve"><value>{0}: {1}, ירידה לדרגה {2}.</value></data>
   <data name="Event.Condition.Ends" xml:space="preserve"><value>{0}: ללא {1}.</value></data>
   <data name="Event.Condition.Reason" xml:space="preserve"><value>סיבה: {0}.</value></data>
   <data name="Event.Condition.Waived" xml:space="preserve"><value>{0}: השפעת {1} הושעתה עבור {2}.</value></data>
   <data name="Event.Condition.WaivedBecause" xml:space="preserve"><value>{0}: השפעת {1} הושעתה עבור {2}. סיבה: {3}.</value></data>
   <data name="Event.Condition.WaiveLifted" xml:space="preserve"><value>{0}: השפעת {1} הוחזרה עבור {2}.</value></data>
-  <data name="Event.Condition.WaiveRefused" xml:space="preserve"><value>רק למנהל המשחק מותר להשעות או להחזיר את השפעת {0} עבור {1}.</value></data>
+  <data name="Event.Condition.WaiveRefused" xml:space="preserve"><value>רק שליט המבוך יכול להשעות או להחזיר את השפעת {0} עבור {1}.</value></data>
   <data name="Event.Condition.WaiveUnavailable" xml:space="preserve"><value>אי אפשר להשעות את השפעת {0} עבור {1}: הדף אינו מחשב אותה בעצמו.</value></data>
-  <data name="Event.Condition.WaiveUnchanged" xml:space="preserve"><value>{0} עבור {1}: המצב כבר כפי שהתבקש, ולכן דבר לא השתנה.</value></data>
-  <data name="Event.HitDice.Spent" xml:space="preserve"><value>{0}: ניצול קוביות חיים: {1} (d{2}: {3}), התאוששות ב-{4} נקודות חיים.</value></data>
-  <data name="Event.HitDice.None" xml:space="preserve"><value>ל-{0} לא נותרו קוביות חיים לניצול.</value></data>
+  <data name="Event.Condition.WaiveUnchanged" xml:space="preserve"><value>{0} עבור {1}: זה כבר כפי שהתבקש, ולכן שום דבר לא השתנה.</value></data>
+  <data name="Event.HitDice.Spent" xml:space="preserve"><value>{0}: ניצול קוביות חיים: {1} (d{2}: {3}), התאוששות של {4} נקודות חיים.</value></data>
+  <data name="Event.HitDice.None" xml:space="preserve"><value>ל־{0} לא נותרו קוביות חיים לניצול.</value></data>
   <data name="Event.HitDice.Player" xml:space="preserve"><value>{0}: ניצול קוביות חיים והתאוששות.</value></data>
   <data name="Event.Status.Gained" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Status.Indefinite" xml:space="preserve"><value>עד להסרה.</value></data>
   <data name="Event.Status.Lost" xml:space="preserve"><value>{0}: הסרת {1}.</value></data>
-  <data name="Event.Concentration.Save" xml:space="preserve"><value>{0}: בריכוז. הצלה בדרג קושי {1} שומרת עליו.</value></data>
+  <data name="Event.Concentration.Save" xml:space="preserve"><value>{0}: בריכוז. הצלה בדרגת קושי {1} שומרת עליו.</value></data>
   <data name="Event.Concentration.Lost" xml:space="preserve"><value>{0}: הריכוז אבד.</value></data>
   <data name="Event.Concentration.Holds" xml:space="preserve"><value>נשמר בזכות הריכוז של {0}.</value></data>
   <data name="Event.Concentration.Released" xml:space="preserve"><value>{0, plural, one{אפקט אחד שהריכוז החזיק הסתיים.} two{שני אפקטים שהריכוז החזיק הסתיימו.} other{# אפקטים שהריכוז החזיק הסתיימו.}}</value></data>
-  <data name="Event.Killed.Done" xml:space="preserve"><value>{0}: מת/ה.</value></data>
-  <data name="Event.Killed.Already" xml:space="preserve"><value>{0}: כבר מת/ה.</value></data>
-  <data name="Event.Revived.Done" xml:space="preserve"><value>{0}: חזר/ה מהמתים, עם נקודת פגיעה אחת לפחות.</value></data>
-  <data name="Event.Revived.NotDead" xml:space="preserve"><value>{0}: לא מת/ה.</value></data>
+  <data name="Event.Killed.Done" xml:space="preserve"><value>{0}: מוות.</value></data>
+  <data name="Event.Killed.Already" xml:space="preserve"><value>{0}: המוות כבר נרשם קודם.</value></data>
+  <data name="Event.Revived.Done" xml:space="preserve"><value>{0}: חזרה מהמתים, עם נקודת חיים אחת לפחות.</value></data>
+  <data name="Event.Revived.NotDead" xml:space="preserve"><value>{0}: עדיין בחיים, אין צורך בהחייאה.</value></data>
   <data name="Event.Undo.Done" xml:space="preserve"><value>{0}: השינוי האחרון בוטל.</value></data>
   <data name="Event.Undo.Nothing" xml:space="preserve"><value>{0}: אין מה לבטל; משהו השתנה מאז.</value></data>
-  <data name="Event.Visibility.Known" xml:space="preserve"><value>{0}: גלוי/ה עכשיו לשחקנים.</value></data>
-  <data name="Event.Visibility.Unknown" xml:space="preserve"><value>{0}: מופיע/ה עכשיו לשחקנים כזר/ה.</value></data>
-  <data name="Event.Visibility.Hidden" xml:space="preserve"><value>{0}: מוסתר/ת עכשיו מהשחקנים.</value></data>
+  <data name="Event.Visibility.Known" xml:space="preserve"><value>{0}: הזהות גלויה עכשיו לשחקנים.</value></data>
+  <data name="Event.Visibility.Unknown" xml:space="preserve"><value>{0}: השחקנים רואים עכשיו דמות זרה.</value></data>
+  <data name="Event.Visibility.Hidden" xml:space="preserve"><value>{0}: מעכשיו בהסתרה מהשחקנים.</value></data>
   <data name="Event.Visibility.Player" xml:space="preserve"><value>{0}: כאן.</value></data>
   <data name="Event.Someone" xml:space="preserve"><value>מישהו</value></data>
   <data name="Event.Somewhere" xml:space="preserve"><value>איפשהו</value></data>
   <data name="Event.Something" xml:space="preserve"><value>משהו</value></data>
   <data name="Event.Turn.Ended" xml:space="preserve"><value>התור של {0} הסתיים.</value></data>
-  <data name="Event.Turn.Passed" xml:space="preserve"><value>התור עבר ל-{0} (סבב {1}).</value></data>
-  <data name="Event.Turn.PassedNobody" xml:space="preserve"><value>התור לא עבר לאיש (סבב {0}).</value></data>
-  <data name="Event.Turn.Back" xml:space="preserve"><value>התור חזר ל-{0}.</value></data>
-  <data name="Event.Turn.BackNobody" xml:space="preserve"><value>התור לא חזר לאיש.</value></data>
+  <data name="Event.Turn.Passed" xml:space="preserve"><value>התור עבר ל־{0} (סבב {1}).</value></data>
+  <data name="Event.Turn.PassedNobody" xml:space="preserve"><value>התור לא עבר לאף אחד (סבב {0}).</value></data>
+  <data name="Event.Turn.Back" xml:space="preserve"><value>התור חזר ל־{0}.</value></data>
+  <data name="Event.Turn.BackNobody" xml:space="preserve"><value>התור לא חזר לאף אחד.</value></data>
   <data name="Event.Turn.ActsNow" xml:space="preserve"><value>התור של {0} עכשיו (סבב {1}).</value></data>
   <data name="Event.Turn.Delayed" xml:space="preserve"><value>{0}: דחיית התור.</value></data>
   <data name="Event.Turn.Readied" xml:space="preserve"><value>{0}: הכנת פעולה.</value></data>
@@ -89,14 +89,14 @@
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0}: יציאה מסדר היוזמה.</value></data>
   <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0}: לא בסדר היוזמה.</value></data>
   <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0}: מקום חדש בסדר היוזמה, ממש לפני התור הנוכחי.</value></data>
-  <data name="Event.Offer.DeathUndone" xml:space="preserve"><value>{0}: מה שהמוות סיים אצל יצורים אחרים (ריכוז, השפעות שנספרות לפי התורות שלו) לא חוזר. יש להחזיר אותו ידנית.</value></data>
-  <data name="Event.Offer.NotAButton" xml:space="preserve"><value>{0}: "{1}" הוא בחירה שהשולחן מציע אחרי שינוי, ולכן אי אפשר להשתמש בו ככפתור נפרד.</value></data>
-  <data name="Event.Offer.NotAnOffer" xml:space="preserve"><value>{0}: הכלל הציע "{1}", אבל המערכת לא מכריזה על בחירה כזאת, ולכן לא הוצע דבר.</value></data>
-  <data name="Event.Undo.OrderKept" xml:space="preserve"><value>{0}: סדר היוזמה לא הוחזר, כי מאז הוזז מישהו.</value></data>
+  <data name="Event.Offer.DeathUndone" xml:space="preserve"><value>{0}: מה שהמוות סיים אצל יצורים אחרים (ריכוז, השפעות שנספרות לפי התורות של המת) לא חוזר. יש להחזיר אותו ידנית.</value></data>
+  <data name="Event.Offer.NotAButton" xml:space="preserve"><value>{0}: ״{1}״ היא בחירה שהשולחן מציע אחרי שינוי, ולכן אי אפשר להשתמש בה ככפתור נפרד.</value></data>
+  <data name="Event.Offer.NotAnOffer" xml:space="preserve"><value>{0}: הכלל הציע את ״{1}״, אבל אין במערכת בחירה כזאת, ולכן לא הוצע דבר.</value></data>
+  <data name="Event.Undo.OrderKept" xml:space="preserve"><value>{0}: סדר היוזמה לא הוחזר, כי מישהו הוזז מאז.</value></data>
   <data name="Event.Offer.Taken" xml:space="preserve"><value>הבחירה של {0}: {1}.</value></data>
   <data name="Event.Offer.Gone" xml:space="preserve"><value>{0}: הבחירה הזאת כבר לא זמינה, כי משהו השתנה מאז.</value></data>
   <data name="Event.Encounter.Ended" xml:space="preserve"><value>מפגש הקרב הסתיים אחרי {0, plural, one{סבב אחד} two{שני סבבים} other{# סבבים}}.</value></data>
-  <data name="Event.Encounter.None" xml:space="preserve"><value>אין מפגש קרב לסיים.</value></data>
+  <data name="Event.Encounter.None" xml:space="preserve"><value>לא היה מפגש קרב לסיים.</value></data>
   <data name="Event.Actor.Left" xml:space="preserve"><value>{0}: עזיבת השולחן.</value></data>
   <data name="Event.Actor.Joined" xml:space="preserve"><value>{0}: הצטרפות לשולחן.</value></data>
   <data name="Event.Sheet.Edited" xml:space="preserve"><value>דף הדמות של {0} נערך.</value></data>
@@ -116,7 +116,7 @@
   <data name="Event.Roll.Name.Healing" xml:space="preserve"><value>{0}: ריפוי</value></data>
   <data name="Event.Roll.Name.Check" xml:space="preserve"><value>בדיקת {0}</value></data>
   <data name="Event.Roll.Name.Save" xml:space="preserve"><value>הצלה: {0}</value></data>
-  <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (הצלת {0}, ד"ק {1})</value></data>
+  <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (הצלת {0}, ד״ק {1})</value></data>
   <data name="Event.Roll.Name.WithDice" xml:space="preserve"><value>{1} ({0})</value></data>
   <data name="Event.Roll.Name.Critical" xml:space="preserve"><value>{0}, פגיעה קריטית</value></data>
   <data name="Event.Roll.Why.Part" xml:space="preserve"><value>{0} {1}</value></data>
@@ -132,10 +132,10 @@
   <data name="Event.Roll.Added" xml:space="preserve"><value>{0}: ‎+{2} ל{3} ({1}) — {4} (היה {5}).</value></data>
   <data name="Event.Roll.AddedDegree" xml:space="preserve"><value>{0}: ‎+{2} ל{3} ({1}) — {4} (היה {5}). {6}.</value></data>
   <data name="Event.Roll.Added.Secret" xml:space="preserve"><value>{0}: נוספו נקודות להטלה סודית.</value></data>
-  <data name="Event.Undo.NotAllowed" xml:space="preserve"><value>{0}: רק מנהל המשחק, או שחקן שבבעלותו שניהם, יכול לבטל זאת.</value></data>
-  <data name="Event.Undo.Returned" xml:space="preserve"><value>{1}: הוחזר מה ששולם עבור {0}.</value></data>
+  <data name="Event.Undo.NotAllowed" xml:space="preserve"><value>{0}: רק שליט המבוך, או שחקן ששתי הדמויות שלו, יכול לבטל את זה.</value></data>
+  <data name="Event.Undo.Returned" xml:space="preserve"><value>{1}: הוחזר מה ששולם בשביל {0}.</value></data>
   <data name="Event.Roll.Reroll.Secret" xml:space="preserve"><value>{0}: הטלה סודית הוטלה מחדש.</value></data>
-  <data name="Event.Roll.Reroll.Short" xml:space="preserve"><value>{0}: אין מספיק כדי לשלם על {1}.</value></data>
+  <data name="Event.Roll.Reroll.Short" xml:space="preserve"><value>{0}: אין מספיק כדי לשלם עבור {1}.</value></data>
   <data name="Event.Roll.Reroll.Refused" xml:space="preserve"><value>{0}: אי אפשר להטיל את ההטלה מחדש.</value></data>
   <data name="Event.Resource.Used" xml:space="preserve"><value>{0}: שימוש — {2} ×{1}.</value></data>
   <data name="Event.Resource.Regained" xml:space="preserve"><value>{0}: החזרה — {2} ×{1}.</value></data>
@@ -158,7 +158,7 @@
   <data name="Event.Rest.ConditionDrops" xml:space="preserve"><value>{0}: דרגה {1}</value></data>
   <data name="Event.Rest.ConditionEnds" xml:space="preserve"><value>ללא {0}</value></data>
   <data name="Event.Wiki.Revealed" xml:space="preserve"><value>נחשף משהו חדש על {0} בוויקי.</value></data>
-  <data name="Event.Actor.ChoiceChanged" xml:space="preserve"><value>{0}: הבחירה ב"{1}" שונתה ל{2}.</value></data>
+  <data name="Event.Actor.ChoiceChanged" xml:space="preserve"><value>{0}: הבחירה ב״{1}״ שונתה ל{2}.</value></data>
   <data name="Event.Note.Added" xml:space="preserve"><value>הוספת {0}.</value></data>
   <data name="Event.Note.AddedSecret" xml:space="preserve"><value>הוספת {0} בסוד.</value></data>
   <data name="Event.Note.Corrected" xml:space="preserve"><value>תיקון {0}.</value></data>
@@ -173,22 +173,22 @@
   <data name="Event.Note.Noun.Note" xml:space="preserve"><value>הערה</value></data>
   <data name="Event.Note.Noun.Clue" xml:space="preserve"><value>רמז</value></data>
   <data name="Event.Note.Noun.Loot" xml:space="preserve"><value>רשומת שלל</value></data>
-  <data name="Event.Note.Noun.Ruling" xml:space="preserve"><value>פסיקה</value></data>
-  <data name="Event.Note.Noun.FollowUp" xml:space="preserve"><value>מעקב</value></data>
-  <data name="Event.Damage.ImmuneFrom" xml:space="preserve"><value>{0}: חסינות לנזק ({1}); {2} מ-{3} לא השפיעו.</value></data>
-  <data name="Event.Damage.TookFrom" xml:space="preserve"><value>{0}: {1} נזק מ-{2}.</value></data>
-  <data name="Event.Damage.TookTypedFrom" xml:space="preserve"><value>{0}: {1} נזק ({2}) מ-{3}.</value></data>
-  <data name="Event.Healing.DeadFrom" xml:space="preserve"><value>{0}: מוות; ריפוי של {1} מ-{2} לא השפיע.</value></data>
-  <data name="Event.Healing.RecoveredFrom" xml:space="preserve"><value>{0}: התאוששות ב-{1} ({2}) מ-{3}.</value></data>
-  <data name="Event.TempHp.GainedFrom" xml:space="preserve"><value>{0}: {1} נקודות חיים זמניות מ-{2}.</value></data>
-  <data name="Event.TempHp.KeptFrom" xml:space="preserve"><value>ל-{0} כבר היו לפחות {1} נקודות חיים זמניות; ללא שינוי מ-{2}.</value></data>
+  <data name="Event.Note.Noun.Ruling" xml:space="preserve"><value>הכרעה</value></data>
+  <data name="Event.Note.Noun.FollowUp" xml:space="preserve"><value>עניין להמשך</value></data>
+  <data name="Event.Damage.ImmuneFrom" xml:space="preserve"><value>{0}: חסינות לנזק ({1}); {2} מ־{3} לא השפיעו.</value></data>
+  <data name="Event.Damage.TookFrom" xml:space="preserve"><value>{0}: {1} נזק מ־{2}.</value></data>
+  <data name="Event.Damage.TookTypedFrom" xml:space="preserve"><value>{0}: {1} נזק ({2}) מ־{3}.</value></data>
+  <data name="Event.Healing.DeadFrom" xml:space="preserve"><value>{0}: מוות; הריפוי ({1}) מ־{2} לא השפיע.</value></data>
+  <data name="Event.Healing.RecoveredFrom" xml:space="preserve"><value>{0}: התאוששות של {1} ({2}) מ־{3}.</value></data>
+  <data name="Event.TempHp.GainedFrom" xml:space="preserve"><value>{0}: {1} נקודות חיים זמניות מ־{2}.</value></data>
+  <data name="Event.TempHp.KeptFrom" xml:space="preserve"><value>ל־{0} כבר היו לפחות {1} נקודות חיים זמניות; {2}: ללא שינוי.</value></data>
   <data name="Event.Stabilized.DoneBy" xml:space="preserve"><value>{0}: ייצוב על ידי {1}.</value></data>
   <data name="Event.Status.GainedFrom" xml:space="preserve"><value>{0}: {1}, מקור: {2}.</value></data>
-  <data name="Event.Status.UntilStart" xml:space="preserve"><value>למשך סבבים: {0}, עד תחילת התור של {1}.</value></data>
-  <data name="Event.Status.UntilEnd" xml:space="preserve"><value>למשך סבבים: {0}, עד סוף התור של {1}.</value></data>
+  <data name="Event.Status.UntilStart" xml:space="preserve"><value>נמשך {0, plural, one{סבב אחד} two{שני סבבים} other{# סבבים}}, עד תחילת התור של {1}.</value></data>
+  <data name="Event.Status.UntilEnd" xml:space="preserve"><value>נמשך {0, plural, one{סבב אחד} two{שני סבבים} other{# סבבים}}, עד סוף התור של {1}.</value></data>
   <data name="Event.Status.UntilMoment" xml:space="preserve"><value>עד האירוע הבא: {1}, עבור {0}.</value></data>
-  <data name="Event.Status.UntilMomentTimes" xml:space="preserve"><value>עד האירוע: {1}, עבור {0}. מספר הפעמים שנותרו: {2}.</value></data>
-  <data name="Event.Rest.ConditionTimes" xml:space="preserve"><value>{0} — מספר הפעמים שנותרו: {1}</value></data>
+  <data name="Event.Status.UntilMomentTimes" xml:space="preserve"><value>עד האירוע: {1}, עבור {0}. פעמים שנותרו: {2}.</value></data>
+  <data name="Event.Rest.ConditionTimes" xml:space="preserve"><value>{0} — פעמים שנותרו: {1}</value></data>
   <data name="Event.Slot.Other" xml:space="preserve"><value>{1} בדרגה {0}</value></data>
   <data name="Event.Type.ActorJoined" xml:space="preserve"><value>הצטרפות</value></data>
   <data name="Event.Type.ActorLeft" xml:space="preserve"><value>עזיבה</value></data>
@@ -212,36 +212,36 @@
   <data name="Event.Type.StatusEffect" xml:space="preserve"><value>מצב</value></data>
   <data name="Event.Type.StatusEffectRemoved" xml:space="preserve"><value>הסרת מצב</value></data>
   <data name="Event.Type.ConditionWaive" xml:space="preserve"><value>השעיית השפעת מצב</value></data>
-  <data name="Event.Type.TemporaryHitPoints" xml:space="preserve"><value>נק' חיים זמניות</value></data>
+  <data name="Event.Type.TemporaryHitPoints" xml:space="preserve"><value>נק׳ חיים זמניות</value></data>
   <data name="Event.Type.TurnAdvance" xml:space="preserve"><value>תור</value></data>
   <data name="Event.Type.TurnState" xml:space="preserve"><value>מצב תור</value></data>
   <data name="Event.Type.Killed" xml:space="preserve"><value>מוות</value></data>
   <data name="Event.Type.Revived" xml:space="preserve"><value>החייאה</value></data>
   <data name="Event.Type.Undo" xml:space="preserve"><value>ביטול</value></data>
   <data name="Event.Type.ActorVisibility" xml:space="preserve"><value>נראות</value></data>
-  <data name="Event.Type.SheetEvent" xml:space="preserve"><value>גיליון</value></data>
+  <data name="Event.Type.SheetEvent" xml:space="preserve"><value>דף דמות</value></data>
   <data name="Event.Sheet.Failed" xml:space="preserve"><value>{0}: כלל המערכת עבור {1} לא רץ ({2}).</value></data>
-  <data name="Event.Sheet.NotAtTable" xml:space="preserve"><value>{0} לא ליד השולחן, ולכן {1} לא בוצע.</value></data>
-  <data name="Event.Sheet.Nothing" xml:space="preserve"><value>{0}: {1}, שום דבר לא משתנה.</value></data>
-  <data name="Event.Sheet.ConditionAdded" xml:space="preserve"><value>{0}: כעת {1}.</value></data>
-  <data name="Event.Sheet.ConditionRemoved" xml:space="preserve"><value>{0}: כבר לא {1}.</value></data>
+  <data name="Event.Sheet.NotAtTable" xml:space="preserve"><value>{0}: לא ליד השולחן, ולכן {1} — לא בוצע.</value></data>
+  <data name="Event.Sheet.Nothing" xml:space="preserve"><value>{0}: {1}, שום דבר לא השתנה.</value></data>
+  <data name="Event.Sheet.ConditionAdded" xml:space="preserve"><value>{0}: נוסף מצב — {1}.</value></data>
+  <data name="Event.Sheet.ConditionRemoved" xml:space="preserve"><value>{0}: הוסר מצב — {1}.</value></data>
   <data name="Event.Sheet.TrackChanged" xml:space="preserve"><value>{0}: {1} {2} ← {3}.</value></data>
   <data name="Event.Sheet.SlotsChanged" xml:space="preserve"><value>{0}: {1} מכיל {2}.</value></data>
   <data name="Event.Sheet.ListChanged" xml:space="preserve"><value>{0}: {1} השתנה.</value></data>
-  <data name="Event.Sheet.RollAsked" xml:space="preserve"><value>{0} צריך להטיל {1}.</value></data>
-  <data name="Event.Sheet.AskGm" xml:space="preserve"><value>המנחה בוחר עבור {0}: {1}.</value></data>
+  <data name="Event.Sheet.RollAsked" xml:space="preserve"><value>{0}: צריך להטיל {1}.</value></data>
+  <data name="Event.Sheet.AskGm" xml:space="preserve"><value>שליט המבוך בוחר עבור {0}: {1}.</value></data>
   <data name="Event.Sheet.AskPlayer" xml:space="preserve"><value>השחקן של {0} בוחר: {1}.</value></data>
   <data name="Event.Sheet.Log" xml:space="preserve"><value>{0}: {1} {2}</value></data>
   <data name="Event.Sheet.ScriptRolled" xml:space="preserve"><value>{0}: הכלל {1} הטיל {2}.</value></data>
-  <data name="Event.Sheet.Killed" xml:space="preserve"><value>{0} מת.</value></data>
-  <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0} מפסיק להתרכז; {1} השפעות מוחזקות מסתיימות.</value></data>
-  <data name="Event.Sheet.CounterChanged" xml:space="preserve"><value>{0}: {1} {2} → {3}.</value></data>
+  <data name="Event.Sheet.Killed" xml:space="preserve"><value>{0}: מוות.</value></data>
+  <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0}: הריכוז נגמר; השפעות שהסתיימו איתו: {1}.</value></data>
+  <data name="Event.Sheet.CounterChanged" xml:space="preserve"><value>{0}: {1} {2} ← {3}.</value></data>
   <data name="Event.Sheet.NotDone" xml:space="preserve"><value>{0}: השולחן עדיין לא מבצע {1}.</value></data>
   <data name="Event.Roll.Degree" xml:space="preserve"><value>{0}: {1} ({2}) מול {5} — {3} ({4}).</value></data>
   <data name="Event.Roll.Outcome" xml:space="preserve"><value>{0}: {1} — {2} ({3}).</value></data>
   <data name="Event.Check.Made" xml:space="preserve"><value>{0}: {1} {2} מול דרגת קושי {3}, {4}</value></data>
-  <data name="Event.Check.Passive" xml:space="preserve"><value>{0}: {1} קבועה {2} מול דרגת קושי {3}</value></data>
-  <data name="Event.Check.NeedsBonus" xml:space="preserve"><value>{0}: {1} — נדרש בונוס שיוקלד, ולכן לא בוצעה הטלה.</value></data>
+  <data name="Event.Check.Passive" xml:space="preserve"><value>{0}: {1} (ציון קבוע) {2} מול דרגת קושי {3}</value></data>
+  <data name="Event.Check.NeedsBonus" xml:space="preserve"><value>{0}: {1} — צריך להקליד בונוס, ולכן לא בוצעה הטלה.</value></data>
   <data name="Event.Check.Unresolved" xml:space="preserve"><value>{0}: ל{1} אין ציון קבוע, ולכן לא נקרא דבר.</value></data>
   <data name="Event.Check.ArmorClass" xml:space="preserve"><value>{0}: דרגת שריון {1} מול דרגת קושי {2}</value></data>
   <data name="Event.Check.Failed" xml:space="preserve"><value>{0}: לא ניתן היה לבצע את {1}.</value></data>
@@ -256,27 +256,27 @@
   <data name="Event.Hazard.Sweep" xml:space="preserve"><value>{0}: חיפוש.</value></data>
   <data name="Event.Hazard.Refused.NothingToTry" xml:space="preserve"><value>{0}: לא נשאר מה לחפש בהטלה.</value></data>
   <data name="Event.Hazard.Refused.NoRoute" xml:space="preserve"><value>{0}: אין דרך כזו.</value></data>
-  <data name="Event.Hazard.Refused.Locked" xml:space="preserve"><value>{0}: עוד אי אפשר לנסות את "{1}"; קודם צריך למצוא את "{2}".</value></data>
+  <data name="Event.Hazard.Refused.Locked" xml:space="preserve"><value>{0}: עוד אי אפשר לנסות את ״{1}״; קודם צריך למצוא את ״{2}״.</value></data>
   <data name="Event.Hazard.Refused.NoActor" xml:space="preserve"><value>{0}: לא נבחר אף אחד.</value></data>
   <data name="Event.Hazard.Refused.AlreadyDisabled" xml:space="preserve"><value>{0}: הנטרול כבר נעשה.</value></data>
   <data name="Event.Hazard.Noticed" xml:space="preserve"><value>{0}: {1} — זיהוי מוצלח ({2}).</value></data>
   <data name="Event.Hazard.Missed" xml:space="preserve"><value>{0}: {1} — זיהוי לא מוצלח ({2}).</value></data>
-  <data name="Event.Hazard.Revealed" xml:space="preserve"><value>{0}: הסכנה ידועה עכשיו ל-{1}.</value></data>
+  <data name="Event.Hazard.Revealed" xml:space="preserve"><value>{0}: הסכנה ידועה עכשיו ל־{1}.</value></data>
   <data name="Event.Hazard.NoRoll" xml:space="preserve"><value>{0}: {1} — הצלחה בלי הטלה ({2}).</value></data>
   <data name="Event.Hazard.DisableProgress" xml:space="preserve"><value>{0}: {1} מתוך {2} הצלחות.</value></data>
   <data name="Event.Hazard.Disabled" xml:space="preserve"><value>{0}: הסכנה נוטרלה.</value></data>
   <data name="Event.Hazard.SetOffAlso" xml:space="preserve"><value>{0}: גם {1} בטווח.</value></data>
-  <data name="Event.Hazard.Refused.RankTooLow" xml:space="preserve"><value>{0}: ״{1}״ — נדרש דירוג ״{2}״ ; הדירוג נמוך יותר אצל: {3}.</value></data>
+  <data name="Event.Hazard.Refused.RankTooLow" xml:space="preserve"><value>{0}: ״{1}״ — נדרש דירוג ״{2}״; הדירוג נמוך יותר אצל {3}.</value></data>
   <data name="Event.Hazard.SetOff" xml:space="preserve"><value>{0}: הניסיון שנכשל מפעיל את הסכנה, על {1}.</value></data>
-  <data name="Event.Hazard.Triggered" xml:space="preserve"><value>{0}: הפעלה.</value></data>
+  <data name="Event.Hazard.Triggered" xml:space="preserve"><value>{0}: הסכנה הופעלה.</value></data>
   <data name="Event.Hazard.Step" xml:space="preserve"><value>{0}: ביצוע השלב ״{1}״.</value></data>
   <data name="Event.Hazard.StepOn" xml:space="preserve"><value>{0}: ביצוע השלב ״{1}״ על היצורים.</value></data>
   <data name="Event.Hazard.Left" xml:space="preserve"><value>{0}: יציאה מסדר היוזמה.</value></data>
-  <data name="Event.Hazard.Returned" xml:space="preserve"><value>{0}: חזרה לסדר היוזמה במקום {1}.</value></data>
-  <data name="Event.Hazard.Joined" xml:space="preserve"><value>{0}: כניסה לסדר היוזמה במקום {1}.</value></data>
-  <data name="Event.Hazard.Hit" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, פגיעה ב-{3}.</value></data>
+  <data name="Event.Hazard.Returned" xml:space="preserve"><value>{0}: חזרה לסדר היוזמה עם יוזמה {1}.</value></data>
+  <data name="Event.Hazard.Joined" xml:space="preserve"><value>{0}: כניסה לסדר היוזמה עם יוזמה {1}.</value></data>
+  <data name="Event.Hazard.Hit" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, פגיעה ב־{3}.</value></data>
   <data name="Event.Hazard.CriticalHit" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, פגיעה קריטית. המטרה: {3}.</value></data>
-  <data name="Event.Hazard.Miss" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, ללא פגיעה ב-{3}.</value></data>
+  <data name="Event.Hazard.Miss" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, ללא פגיעה ב־{3}.</value></data>
   <data name="Event.Hazard.NeedsNumber" xml:space="preserve"><value>{0}: עבור {1} צריך להקליד מספר, ולכן לא נעשה דבר.</value></data>
   <data name="Event.Hazard.SavedHalf" xml:space="preserve"><value>{0}: {1} — הצלה מוצלחת, חצי נזק.</value></data>
   <data name="Event.Hazard.SavedNone" xml:space="preserve"><value>{0}: {1} — הצלה מוצלחת, ללא נזק.</value></data>
@@ -285,13 +285,13 @@
   <data name="Event.Hazard.Refused.DamageChanged" xml:space="preserve"><value>{0}: יצור שנפגע השתנה מאז, ולכן דבר לא בוטל.</value></data>
   <data name="Event.Hazard.NotWritten" xml:space="preserve"><value>{0}: הסכנה השתנתה בינתיים בדף המקום, ולכן מצב השולחן לא נכתב.</value></data>
   <data name="Event.Hazard.WriteFailed" xml:space="preserve"><value>{0}: לא ניתן היה לשמור את מצב השולחן במקום.</value></data>
-  <data name="Event.Hazard.Immune" xml:space="preserve"><value>{0}: {1} — חסינות לנזק {2}.</value></data>
+  <data name="Event.Hazard.Immune" xml:space="preserve"><value>{0}: {1} — חסינות לנזק ({2}).</value></data>
   <data name="Event.Hazard.Resisted" xml:space="preserve"><value>{0}: {1} — עמידות לנזק הזה.</value></data>
   <data name="Event.Hazard.Vulnerable" xml:space="preserve"><value>{0}: {1} — פגיעות לנזק הזה.</value></data>
   <data name="Event.Hazard.Absorbed" xml:space="preserve"><value>{0}: נקודות חיים זמניות ספגו {2} מהנזק של {1}.</value></data>
   <data name="Event.Hazard.Died" xml:space="preserve"><value>{0}: {1} — מוות.</value></data>
-  <data name="Event.Hazard.Down" xml:space="preserve"><value>{0}: {1} — ירידה ל-0 ונפילה.</value></data>
-  <data name="Event.Hazard.HitWhileDown" xml:space="preserve"><value>{0}: {1} — פגיעה בזמן נפילה, ועוד {2} כישלונות בזריקות הצלה ממוות.</value></data>
+  <data name="Event.Hazard.Down" xml:space="preserve"><value>{0}: {1} — ירידה ל־0 ואיבוד הכרה.</value></data>
+  <data name="Event.Hazard.HitWhileDown" xml:space="preserve"><value>{0}: {1} — פגיעה בזמן חוסר הכרה, ועוד {2} כישלונות בזריקות הצלה ממוות.</value></data>
   <data name="Event.Hazard.ConcentrationLost" xml:space="preserve"><value>{0}: {1} — אובדן ריכוז.</value></data>
   <data name="Event.Hazard.ConcentrationSave" xml:space="preserve"><value>{0}: {1} — נדרשת הצלת ריכוז, דרגת קושי {2}.</value></data>
   <data name="Event.Hazard.Conditions" xml:space="preserve"><value>{0}: {1} — מצב: {2}; יש להוסיף אותו ידנית.</value></data>
@@ -299,14 +299,14 @@
   <data name="Event.Hazard.State.Noticed" xml:space="preserve"><value>{0}: הסכנה זוהתה עכשיו.</value></data>
   <data name="Event.Hazard.State.Disabled" xml:space="preserve"><value>{0}: הסכנה נוטרלה עכשיו.</value></data>
   <data name="Event.Hazard.State.Triggered" xml:space="preserve"><value>{0}: הסכנה הופעלה עכשיו.</value></data>
-  <data name="Event.Type.Campaign" xml:space="preserve"><value>מערכה</value></data>
+  <data name="Event.Type.Campaign" xml:space="preserve"><value>קמפיין</value></data>
   <data name="Event.Campaign.ClockChanged" xml:space="preserve"><value>{0}: {1} ← {2} מתוך {3}.</value></data>
   <data name="Event.Campaign.ClockFull" xml:space="preserve"><value>השעון {0} מלא.</value></data>
   <data name="Event.Campaign.RowChanged" xml:space="preserve"><value>{0}, {1}: {2} {3} ← {4}.</value></data>
-  <data name="Event.Campaign.NotThere" xml:space="preserve"><value>במערכה אין דבר בשם {0}.</value></data>
+  <data name="Event.Campaign.NotThere" xml:space="preserve"><value>בקמפיין אין דבר בשם {0}.</value></data>
   <data name="Event.Campaign.Failed" xml:space="preserve"><value>כלל המערכת עבור {0} לא רץ ({1}).</value></data>
-  <data name="Event.Campaign.Nothing" xml:space="preserve"><value>{0}: שום דבר לא משתנה.</value></data>
-  <data name="Event.Campaign.Unchanged" xml:space="preserve"><value>השעונים והטבלאות של המערכה: שום דבר לא משתנה.</value></data>
+  <data name="Event.Campaign.Nothing" xml:space="preserve"><value>{0}: שום דבר לא השתנה.</value></data>
+  <data name="Event.Campaign.Unchanged" xml:space="preserve"><value>השעונים והטבלאות של הקמפיין: שום דבר לא השתנה.</value></data>
   <data name="Event.Campaign.ClockAdded" xml:space="preserve"><value>שעון חדש: {0}, {1} מקטעים.</value></data>
   <data name="Event.Campaign.ClockEdited" xml:space="preserve"><value>השעון {0} שונה.</value></data>
   <data name="Event.Campaign.ClockRemoved" xml:space="preserve"><value>השעון {0} הוסר.</value></data>
@@ -325,8 +325,8 @@
   <data name="Event.Type.OrderJoined" xml:space="preserve"><value>הצטרפות לסדר</value></data>
   <data name="Event.Type.OrderLeft" xml:space="preserve"><value>יציאה מהסדר</value></data>
   <data name="Event.Roll.Name.FlatCheck" xml:space="preserve"><value>בדיקה שטוחה: {0}</value></data>
-  <data name="Event.Ongoing.Helped" xml:space="preserve"><value>{0} מקבל עזרה.</value></data>
-  <data name="Event.Ongoing.HelpedWell" xml:space="preserve"><value>{0} מקבל עזרה מתאימה במיוחד.</value></data>
+  <data name="Event.Ongoing.Helped" xml:space="preserve"><value>{0}: קבלת עזרה.</value></data>
+  <data name="Event.Ongoing.HelpedWell" xml:space="preserve"><value>{0}: קבלת עזרה מתאימה במיוחד.</value></data>
   <data name="Event.Ongoing.Rolled" xml:space="preserve"><value>{0}, {1}: יצאו {2}.</value></data>
   <data name="Event.Ongoing.Fixed" xml:space="preserve"><value>{0}.</value></data>
   <data name="Event.Ongoing.Ends" xml:space="preserve"><value>בדיקה שטוחה, דרגת קושי {0}: יצא {1}. {2}: הסתיים.</value></data>
@@ -335,13 +335,13 @@
   <data name="Event.Ongoing.StaysTyped" xml:space="preserve"><value>בדיקה שטוחה, דרגת קושי {0}: יצא {1}. {2} ({3}): נמשך.</value></data>
   <data name="Event.Status.Deals" xml:space="preserve"><value>נזק בסוף כל תור: {0}.</value></data>
   <data name="Event.Status.DealsTyped" xml:space="preserve"><value>נזק בסוף כל תור: {0} ({1}).</value></data>
-  <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: כבר יש {1} {2}, גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
-  <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: כבר יש {1} {2} ({3}), גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
+  <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: כבר יש {1} {2}, בערך שווה לחדש או גבוה ממנו, ולכן הקודם נשאר.</value></data>
+  <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: כבר יש {1} {2} ({3}), בערך שווה לחדש או גבוה ממנו, ולכן הקודם נשאר.</value></data>
   <data name="Event.Type.Improvise" xml:space="preserve"><value>אתגר</value></data>
   <data name="Event.Type.Challenge" xml:space="preserve"><value>אתגר</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
-  <data name="Event.Improvise.RealDie" xml:space="preserve"><value>הוטל על השולחן, בקובייה יצא {0}.</value></data>
+  <data name="Event.Improvise.RealDie" xml:space="preserve"><value>ההטלה נעשתה בקובייה אמיתית, ויצא בה {0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>זה הצליח.</value></data>
   <data name="Event.Improvise.Failed" xml:space="preserve"><value>זה לא הצליח.</value></data>
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: נזק</value></data>

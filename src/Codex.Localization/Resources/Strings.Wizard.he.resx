@@ -15,9 +15,9 @@
   <data name="Wizard.ChooseType" xml:space="preserve"><value>— בחרו סוג —</value></data>
   <data name="Wizard.Name" xml:space="preserve"><value>שם</value></data>
   <data name="Wizard.Tags" xml:space="preserve"><value>תגיות</value></data>
-  <data name="Wizard.TagsPlaceholder" xml:space="preserve"><value>מופרדות בפסיקים, למשל: אל-מת, ביצה</value></data>
+  <data name="Wizard.TagsPlaceholder" xml:space="preserve"><value>מופרדות בפסיקים, למשל: אל־מת, ביצה</value></data>
   <data name="Wizard.Visible" xml:space="preserve"><value>גלוי לשחקנים</value></data>
-  <data name="Wizard.HiddenTypeHint" xml:space="preserve"><value>{0} בכל מקרה לא מופיעים בספרייה של השחקנים; זה משנה רק אם תחליפו את הסוג.</value></data>
+  <data name="Wizard.HiddenTypeHint" xml:space="preserve"><value>רשומות מסוג {0} בכל מקרה לא מופיעות בספרייה של השחקנים; זה משנה רק אם תחליפו את הסוג.</value></data>
   <data name="Wizard.DraftHint" xml:space="preserve"><value>בטלו את הסימון כדי לשמור אותו כטיוטה שרק אתם רואים.</value></data>
   <data name="Wizard.Description" xml:space="preserve"><value>תיאור</value></data>
   <data name="Wizard.HintPublished" xml:space="preserve"><value>השחקנים יוכלו לקרוא זאת כשהרשומה תהיה גלויה להם; הבינה המלאכותית כותבת עבורם. **מודגש**, *נטוי* ותבליטים עם "- " מוצגים.</value></data>
@@ -27,7 +27,7 @@
   <data name="Wizard.ArtAlt" xml:space="preserve"><value>איור עבור {0}</value></data>
   <data name="Wizard.TipA" xml:space="preserve"><value>טיפ:</value></data>
   <data name="Wizard.TipB" xml:space="preserve"><value>הנחיית איור</value></data>
-  <data name="Wizard.TipC" xml:space="preserve"><value>בשלב התיאור (משפט חזותי אחד) נותנת למודל התמונות הנחיה טובה יותר מהתיאור לבדו.</value></data>
+  <data name="Wizard.TipC" xml:space="preserve"><value>בשלב התיאור (משפט חזותי אחד) נותן למודל התמונות הנחיה טובה יותר מהתיאור לבדו.</value></data>
   <data name="Wizard.ReviewNote" xml:space="preserve"><value>שלבים ריקים זה בסדר: חובה רק סוג ושם. אפשר לשנות הכול אחר כך מהספרייה.</value></data>
   <data name="Wizard.Preview" xml:space="preserve"><value>תצוגה מקדימה</value></data>
   <data name="Wizard.PreviewEmpty" xml:space="preserve"><value>בחרו סוג ושם כדי לראות את הרשומה מתעצבת.</value></data>
@@ -40,37 +40,37 @@
   <data name="Wizard.Step.Basics" xml:space="preserve"><value>בסיס</value></data>
   <data name="Wizard.Step.Details" xml:space="preserve"><value>פרטים</value></data>
   <data name="Wizard.Step.General" xml:space="preserve"><value>כללי</value></data>
-  <data name="Wizard.Step.Review" xml:space="preserve"><value>סקירה</value></data>
-  <data name="Wizard.Intro.Basics" xml:space="preserve"><value>מה זה וכיצד זה נקרא.</value></data>
-  <data name="Wizard.Intro.StoryCreature" xml:space="preserve"><value>איך זה נראה, מה זה רוצה, איך זה נלחם. כתבו בעצמכם, או תנו לבינה המלאכותית לנסח לפי הנתונים.</value></data>
-  <data name="Wizard.Intro.Story" xml:space="preserve"><value>טקסט הכללים והאגדות.</value></data>
+  <data name="Wizard.Step.Review" xml:space="preserve"><value>בדיקה</value></data>
+  <data name="Wizard.Intro.Basics" xml:space="preserve"><value>מה זה ואיך זה נקרא.</value></data>
+  <data name="Wizard.Intro.StoryCreature" xml:space="preserve"><value>איך היצור נראה, מה הוא רוצה ואיך הוא נלחם. כתבו בעצמכם, או תנו לבינה המלאכותית לנסח לפי הנתונים.</value></data>
+  <data name="Wizard.Intro.Story" xml:space="preserve"><value>טקסט הכללים ואגדות העולם.</value></data>
   <data name="Wizard.Intro.Art" xml:space="preserve"><value>לא חובה. מוצג בראש הרשומה בספרייה.</value></data>
   <data name="Wizard.Intro.Review" xml:space="preserve"><value>בדקו את התצוגה המקדימה ואז שמרו.</value></data>
   <data name="Wizard.Sum.Visible" xml:space="preserve"><value>{0} · גלוי לשחקנים</value></data>
   <data name="Wizard.Sum.Draft" xml:space="preserve"><value>{0} · טיוטה</value></data>
   <data name="Wizard.Sum.NeedBasics" xml:space="preserve"><value>נדרשים סוג ושם</value></data>
   <data name="Wizard.Sum.NoDescription" xml:space="preserve"><value>עדיין אין תיאור</value></data>
-  <data name="Wizard.Sum.Words" xml:space="preserve"><value>{0, plural, one{מילה #} two{# מילים} other{# מילים}}</value></data>
+  <data name="Wizard.Sum.Words" xml:space="preserve"><value>{0, plural, one{מילה אחת} two{שתי מילים} other{# מילים}}</value></data>
   <data name="Wizard.Sum.NewImage" xml:space="preserve"><value>תמונה חדשה מוכנה</value></data>
   <data name="Wizard.Sum.HasArt" xml:space="preserve"><value>יש איור</value></data>
   <data name="Wizard.Sum.NoArt" xml:space="preserve"><value>אין איור</value></data>
   <data name="Wizard.Sum.Filled" xml:space="preserve"><value>{0} מתוך {1} מולאו</value></data>
   <data name="Wizard.Placeholder.Creature" xml:space="preserve"><value>למשל: קרפדה נפוחה בגודל עגלה, גבה זרוע שלפוחיות זוהרות…</value></data>
   <data name="Wizard.Placeholder.Other" xml:space="preserve"><value>מה זה עושה, במילים שהשחקנים יקראו.</value></data>
-  <data name="Wizard.Error.TypeNameFirst" xml:space="preserve"><value>קודם בחרו סוג ותנו שם.</value></data>
+  <data name="Wizard.Error.TypeNameFirst" xml:space="preserve"><value>קודם בחרו סוג ותנו שם לרשומה.</value></data>
   <data name="Wizard.Error.TypeNameRequired" xml:space="preserve"><value>חובה לציין סוג ושם.</value></data>
   <data name="Wizard.Error.OnlyDm" xml:space="preserve"><value>רק שליט המבוך יכול לערוך תוכן ביתי.</value></data>
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>נשמר, אך לא ניתן היה לאחסן את האיור. נסו להוסיף אותו שוב מהספרייה.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>לא ניתן היה למחוק את הרשומה.</value></data>
-  <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>המצב חל כעת על: {0}. יש להסיר אותו קודם, או ליצור מצב חדש.</value></data>
-  <data name="Wizard.Condition.HeldByRetired" xml:space="preserve"><value>המצב חל כעת על: {0}. מתוכם פרשו: {1}. יש להחזיר את הפורשים ולהסיר ממנו את המצב קודם, או ליצור מצב חדש.</value></data>
+  <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>המצב חל כעת על: {0}. הסירו אותו קודם, או צרו מצב חדש.</value></data>
+  <data name="Wizard.Condition.HeldByRetired" xml:space="preserve"><value>המצב חל כעת על: {0}. מתוכם פרשו: {1}. החזירו קודם את הפורשים והסירו מהם את המצב, או צרו מצב חדש.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>לבטל את השינויים?</value></data>
-  <data name="Wizard.DiscardBody" xml:space="preserve"><value>שום דבר מ-״{0}״ עדיין לא נשמר.</value></data>
+  <data name="Wizard.DiscardBody" xml:space="preserve"><value>שום דבר ב״{0}״ עדיין לא נשמר.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>הרשומה הזו</value></data>
   <data name="Wizard.Discard" xml:space="preserve"><value>ביטול שינויים</value></data>
   <data name="Wizard.KeepEditing" xml:space="preserve"><value>המשך עריכה</value></data>
   <data name="Wizard.DeleteTitle" xml:space="preserve"><value>למחוק את ״{0}״?</value></data>
-  <data name="Wizard.DeleteBody" xml:space="preserve"><value>היא תיעלם מהספרייה, ואיתה האיור. דמויות ויצורים שכבר נוצרו ממנה ישמרו את הדפים שלהם.</value></data>
+  <data name="Wizard.DeleteBody" xml:space="preserve"><value>הרשומה תיעלם מהספרייה, ואיתה האיור שלה. דמויות ויצורים שכבר נוצרו ממנה ישמרו את הדפים שלהם.</value></data>
   <data name="Wizard.Hazard.Step.Routine" xml:space="preserve"><value>סדר פעולות</value></data>
   <data name="Wizard.Hazard.Step.Bands" xml:space="preserve"><value>טווחי דרגות</value></data>
   <data name="Wizard.Hazard.Intro.Routine" xml:space="preserve"><value>מה סכנה מורכבת עושה בכל סבב. סמנו לכל היותר שלב אחד שמפעיל את אפקט הסכנה על יצורים; שאר השלבים הם הערות.</value></data>
@@ -94,7 +94,7 @@
   <data name="Wizard.Hazard.Col.After" xml:space="preserve"><value>רק אחרי</value></data>
   <data name="Wizard.Hazard.Col.Successes" xml:space="preserve"><value>הצלחות נדרשות</value></data>
   <data name="Wizard.Hazard.Col.SetsOff" xml:space="preserve"><value>כישלון מפעיל את הסכנה</value></data>
-  <data name="Wizard.Hazard.Col.Passive" xml:space="preserve"><value>ציונים קבועים יכולים לזהות את הסכנה</value></data>
+  <data name="Wizard.Hazard.Col.Passive" xml:space="preserve"><value>אפשר לזהות את הסכנה בציונים קבועים</value></data>
   <data name="Wizard.Hazard.Col.Rank" xml:space="preserve"><value>דירוג מינימלי</value></data>
   <data name="Wizard.Hazard.Col.Text" xml:space="preserve"><value>הערות</value></data>
   <data name="Wizard.Hazard.Col.Dice" xml:space="preserve"><value>קוביות (למשל 2d8)</value></data>
@@ -107,12 +107,12 @@
   <data name="Wizard.Hazard.Col.Levels" xml:space="preserve"><value>דרגות (למשל 5-10)</value></data>
   <data name="Wizard.Hazard.Fill" xml:space="preserve"><value>מילוי מספרים מהמדריך</value></data>
   <data name="Wizard.Hazard.Fill.Hint" xml:space="preserve"><value>מדריך המערכת נותן דרגת קושי להצלה ונזק לכל דרגה. אפשר לשנות אותם אחר כך כרצונכם.</value></data>
-  <data name="Wizard.Hazard.Fill.NeedLevel" xml:space="preserve"><value>מלאו קודם את הדרגות: מספר כמו 5, או טווח כמו 1-4.</value></data>
+  <data name="Wizard.Hazard.Fill.NeedLevel" xml:space="preserve"><value>מלאו קודם את הדרגות: מספר, כמו 5, או טווח, כמו 1-4.</value></data>
   <data name="Wizard.Hazard.Fill.Nothing" xml:space="preserve"><value>אין מה למלא: מספרים שכתבתם נשמרים, ודרגת הקושי של ההצלה ממתינה עד שתהיה לסכנה הצלה.</value></data>
   <data name="Wizard.Hazard.Fill.Done" xml:space="preserve"><value>מולא מהמדריך עבור דרגה {0}: {1}.</value></data>
   <data name="Wizard.Hazard.Check.Shape" xml:space="preserve"><value>יש לתקן את אלה לפני השמירה</value></data>
-  <data name="Wizard.Modifiers.Unreached" xml:space="preserve"><value>שינויים שלא ישפיעו על דבר (אפשר לשמור בכל זאת)</value></data>
-  <data name="Wizard.Modifiers.UnreachedLine" xml:space="preserve"><value>{0} '{1}': modifiers[{2}] פונה אל '{3}', שרק כללי הדף קוראים; תכונה של סוג דף לא מגיעה אליו, ולכן אין לה השפעה.</value></data>
+  <data name="Wizard.Modifiers.Unreached" xml:space="preserve"><value>מתאמים שלא ישפיעו על דבר (אפשר לשמור בכל זאת)</value></data>
+  <data name="Wizard.Modifiers.UnreachedLine" xml:space="preserve"><value>{0} ״{1}״: modifiers[{2}] פונה אל ״{3}״, שרק כללי הדף קוראים; תכונה של סוג דף לא מגיעה אליו, ולכן אין לה השפעה.</value></data>
   <data name="Wizard.Hazard.Check.Scale" xml:space="preserve"><value>מספרים שכדאי לבדוק (אפשר לשמור בכל זאת)</value></data>
   <data name="Wizard.Hazard.Blocked" xml:space="preserve"><value>השולחן עדיין לא יכול להריץ את הסכנה הזאת. {0}</value></data>
   <data name="Wizard.Hazard.Problem.Band" xml:space="preserve"><value>טווח {0}: </value></data>
@@ -138,18 +138,18 @@
   <data name="Wizard.Hazard.Problem.Low.Average.Severity" xml:space="preserve"><value>{0}{1}: ממוצע {2}, מתחת למה שמדריך המערכת נותן לסכנה בדרגה {3} ובחומרה ״{6}״ (ממוצע של {4} עד {5}).</value></data>
   <data name="Wizard.Hazard.Problem.Low.Dice" xml:space="preserve"><value>{0}{1}: ממוצע {2}, מתחת למה שמדריך המערכת נותן לסכנה בדרגה {3} ({4} עד {5}).</value></data>
   <data name="Wizard.Hazard.Problem.Low.Dice.Severity" xml:space="preserve"><value>{0}{1}: ממוצע {2}, מתחת למה שמדריך המערכת נותן לסכנה בדרגה {3} ובחומרה ״{6}״ ({4} עד {5}).</value></data>
-  <data name="Wizard.Hazard.Problem.StrikesBad" xml:space="preserve"><value>שלב ״{0}״: הערך של strikes הוא ״{1}״, אך חייב להיות true או false.</value></data>
+  <data name="Wizard.Hazard.Problem.StrikesBad" xml:space="preserve"><value>שלב ״{0}״: הערך של strikes הוא ״{1}״, אבל הוא חייב להיות true או false.</value></data>
   <data name="Wizard.Hazard.Problem.StrikesNoEffect" xml:space="preserve"><value>שלב ״{0}״ מפעיל את האפקט, אך לסכנה אין אפקט (אין הצלה, התקפה או נזק).</value></data>
   <data name="Wizard.Hazard.Problem.StrikesMany" xml:space="preserve"><value>יותר משלב אחד בסדר הפעולות מפעיל את האפקט; רק שלב אחד יכול להפעילו.</value></data>
   <data name="Wizard.Hazard.Problem.SaveNoDc" xml:space="preserve"><value>יש הצלה אך אין דרגת קושי להצלה.</value></data>
   <data name="Wizard.Hazard.Problem.DcNoSave" xml:space="preserve"><value>יש דרגת קושי להצלה אך אין הצלה.</value></data>
-  <data name="Wizard.Hazard.Problem.OnSaveBad" xml:space="preserve"><value>הערך של onSave הוא ״{0}״, אך חייב להיות half או none.</value></data>
+  <data name="Wizard.Hazard.Problem.OnSaveBad" xml:space="preserve"><value>הערך של onSave הוא ״{0}״, אבל הוא חייב להיות half או none.</value></data>
   <data name="Wizard.Hazard.Problem.OnSaveNoSave" xml:space="preserve"><value>יש onSave אך אין הצלה.</value></data>
-  <data name="Wizard.Hazard.Problem.ListNotRows.detect" xml:space="preserve"><value>{0}השדה ״{1}״ (דרכי הזיהוי) ניתן כערך אחד; נדרשת רשימת שורות, וכל אחת מהן מפתחות.</value></data>
-  <data name="Wizard.Hazard.Problem.ListNotRows.disarm" xml:space="preserve"><value>{0}השדה ״{1}״ (דרכי הנטרול) ניתן כערך אחד; נדרשת רשימת שורות, וכל אחת מהן מפתחות.</value></data>
-  <data name="Wizard.Hazard.Problem.ListNotRows.other-way" xml:space="preserve"><value>{0}השדה ״{1}״ (הדרכים האחרות) ניתן כערך אחד; נדרשת רשימת שורות, וכל אחת מהן מפתחות.</value></data>
-  <data name="Wizard.Hazard.Problem.ListNotRows.damage" xml:space="preserve"><value>{0}השדה ״{1}״ (חלקי הנזק) ניתן כערך אחד; נדרשת רשימת שורות, וכל אחת מהן מפתחות.</value></data>
-  <data name="Wizard.Hazard.Problem.ListNotRows.condition" xml:space="preserve"><value>{0}השדה ״{1}״ (המצבים) ניתן כערך אחד; נדרשת רשימת שורות, וכל אחת מהן מפתחות.</value></data>
+  <data name="Wizard.Hazard.Problem.ListNotRows.detect" xml:space="preserve"><value>{0}השדה ״{1}״ (דרכי הזיהוי) ניתן כערך אחד; נדרשת רשימת שורות, וכל שורה היא אוסף מפתחות.</value></data>
+  <data name="Wizard.Hazard.Problem.ListNotRows.disarm" xml:space="preserve"><value>{0}השדה ״{1}״ (דרכי הנטרול) ניתן כערך אחד; נדרשת רשימת שורות, וכל שורה היא אוסף מפתחות.</value></data>
+  <data name="Wizard.Hazard.Problem.ListNotRows.other-way" xml:space="preserve"><value>{0}השדה ״{1}״ (הדרכים האחרות) ניתן כערך אחד; נדרשת רשימת שורות, וכל שורה היא אוסף מפתחות.</value></data>
+  <data name="Wizard.Hazard.Problem.ListNotRows.damage" xml:space="preserve"><value>{0}השדה ״{1}״ (חלקי הנזק) ניתן כערך אחד; נדרשת רשימת שורות, וכל שורה היא אוסף מפתחות.</value></data>
+  <data name="Wizard.Hazard.Problem.ListNotRows.condition" xml:space="preserve"><value>{0}השדה ״{1}״ (המצבים) ניתן כערך אחד; נדרשת רשימת שורות, וכל שורה היא אוסף מפתחות.</value></data>
   <data name="Wizard.Hazard.Problem.ItemNotRow.detect" xml:space="preserve"><value>{0}ברשימת דרכי הזיהוי יש ״{1}״ במקום שורה של מפתחות (כתבו כך: {{ name: ... }}).</value></data>
   <data name="Wizard.Hazard.Problem.ItemNotRow.disarm" xml:space="preserve"><value>{0}ברשימת דרכי הנטרול יש ״{1}״ במקום שורה של מפתחות (כתבו כך: {{ name: ... }}).</value></data>
   <data name="Wizard.Hazard.Problem.ItemNotRow.other-way" xml:space="preserve"><value>{0}ברשימת הדרכים האחרות יש ״{1}״ במקום שורה של מפתחות (כתבו כך: {{ name: ... }}).</value></data>
@@ -182,7 +182,7 @@
   <data name="Wizard.Hazard.Problem.SuccessesBad.detect" xml:space="preserve"><value>{0}דרך הזיהוי ״{1}״: מספר ההצלחות חייב להיות שלם, אחד לפחות.</value></data>
   <data name="Wizard.Hazard.Problem.SuccessesBad.disarm" xml:space="preserve"><value>{0}דרך הנטרול ״{1}״: מספר ההצלחות חייב להיות שלם, אחד לפחות.</value></data>
   <data name="Wizard.Hazard.Problem.SuccessesBad.other-way" xml:space="preserve"><value>{0}הדרך האחרת ״{1}״: מספר ההצלחות חייב להיות שלם, אחד לפחות.</value></data>
-  <data name="Wizard.Hazard.Problem.Circle" xml:space="preserve"><value>{0}דרך הזיהוי ״{1}״ ממתינה לעצמה דרך דרכים אחרות.</value></data>
+  <data name="Wizard.Hazard.Problem.Circle" xml:space="preserve"><value>{0}דרך הזיהוי ״{1}״ ממתינה לעצמה, דרך דרכי זיהוי אחרות.</value></data>
   <data name="Wizard.Hazard.Problem.DamageDice" xml:space="preserve"><value>{0}בחלק נזק יש קוביות ״{1}״; נדרשות קוביות כמו 2d8.</value></data>
   <data name="Wizard.Hazard.Problem.DamageCount" xml:space="preserve"><value>{0}בחלק נזק הכמות היא ״{1}״; נדרשות קוביות או מספר שלם.</value></data>
   <data name="Wizard.Hazard.Problem.ConditionNoName" xml:space="preserve"><value>{0}למצב אין שם.</value></data>
@@ -190,21 +190,21 @@
   <data name="Wizard.Condition.Step.Effects" xml:space="preserve"><value>מה זה עושה</value></data>
   <data name="Wizard.Condition.Step.Brings" xml:space="preserve"><value>מה זה מביא איתו</value></data>
   <data name="Wizard.Condition.Step.Ends" xml:space="preserve"><value>איך זה מסתיים</value></data>
-  <data name="Wizard.Condition.Intro.Effects" xml:space="preserve"><value>מה משתנה כל עוד זה חל על יצור, והאם יש לזה ערך. השפעה מוצעת רק אם הדף של המערכת הזאת יכול ליישם אותה.</value></data>
-  <data name="Wizard.Condition.Intro.Brings" xml:space="preserve"><value>מצבים והשפעות אחרים של המערכת הזאת שמגיעים יחד איתו.</value></data>
-  <data name="Wizard.Condition.Intro.Ends" xml:space="preserve"><value>מתי זה חולף מעצמו. מנהל המשחק יכול תמיד לסיים את זה מוקדם יותר.</value></data>
+  <data name="Wizard.Condition.Intro.Effects" xml:space="preserve"><value>מה משתנה כל עוד המצב חל על יצור, והאם יש לו ערך. השפעה מוצעת רק אם הדף של המערכת הזאת יכול ליישם אותה.</value></data>
+  <data name="Wizard.Condition.Intro.Brings" xml:space="preserve"><value>מצבים והשפעות אחרים של המערכת הזאת שמגיעים יחד עם המצב.</value></data>
+  <data name="Wizard.Condition.Intro.Ends" xml:space="preserve"><value>מתי המצב חולף מעצמו. שליט המבוך יכול תמיד לסיים אותו מוקדם יותר.</value></data>
   <data name="Wizard.Condition.Sum.Effects" xml:space="preserve"><value>מספר ההשפעות: {0}</value></data>
   <data name="Wizard.Condition.Sum.NoEffects" xml:space="preserve"><value>ללא השפעות (טקסט בלבד)</value></data>
   <data name="Wizard.Condition.Sum.Brings" xml:space="preserve"><value>{0, plural, =0{לא מביא דבר} other{מספר המצבים שהוא מביא: #}}</value></data>
   <data name="Wizard.Condition.Checks" xml:space="preserve"><value>יש לתקן את אלה לפני השמירה</value></data>
   <data name="Wizard.Condition.Blocked" xml:space="preserve"><value>עדיין אי אפשר לשמור את המצב הזה. {0}</value></data>
   <data name="Wizard.Condition.Form.OnlyWhatApplies" xml:space="preserve"><value>כאן מוצעות רק השפעות שהדף של המערכת הזאת יכול ליישם.</value></data>
-  <data name="Wizard.Condition.Form.NoTargets" xml:space="preserve"><value>בדף של המערכת הזאת אין מספרים שמצב יכול לשנות. כאן מצב הוא הטקסט שלו, סיום, ומה שהוא מביא איתו.</value></data>
+  <data name="Wizard.Condition.Form.NoTargets" xml:space="preserve"><value>בדף של המערכת הזאת אין מספרים שמצב יכול לשנות. כאן מצב הוא רק הטקסט שלו, הסיום שלו ומה שהוא מביא איתו.</value></data>
   <data name="Wizard.Condition.Form.ModifierN" xml:space="preserve"><value>מתאם {0}</value></data>
   <data name="Wizard.Condition.Form.Group.Rules" xml:space="preserve"><value>מספרים והטלות</value></data>
-  <data name="Wizard.Condition.Form.Group.Kinds" xml:space="preserve"><value>ערכים ופסים</value></data>
+  <data name="Wizard.Condition.Form.Group.Kinds" xml:space="preserve"><value>ערכים ומדדים</value></data>
   <data name="Wizard.Condition.Form.ValueLegend" xml:space="preserve"><value>ערך</value></data>
-  <data name="Wizard.Condition.Form.Valued" xml:space="preserve"><value>יש לזה ערך</value></data>
+  <data name="Wizard.Condition.Form.Valued" xml:space="preserve"><value>יש למצב ערך</value></data>
   <data name="Wizard.Condition.Form.ValuedHint" xml:space="preserve"><value>ערך עולה ויורד (1, 2, 3) במקום להיות פעיל או כבוי. בכמות של מתאם אפשר לכתוב value, למשל -value.</value></data>
   <data name="Wizard.Condition.Form.Max" xml:space="preserve"><value>הערך הגבוה ביותר</value></data>
   <data name="Wizard.Condition.Form.MaxHint" xml:space="preserve"><value>מספר. אם משאירים ריק, אין גבול.</value></data>
@@ -213,26 +213,26 @@
   <data name="Wizard.Condition.Form.StepsWhen" xml:space="preserve"><value>מתי</value></data>
   <data name="Wizard.Condition.Form.Turn.End" xml:space="preserve"><value>בסוף כל תור</value></data>
   <data name="Wizard.Condition.Form.Turn.Start" xml:space="preserve"><value>בתחילת כל תור</value></data>
-  <data name="Wizard.Condition.Form.BringsHint" xml:space="preserve"><value>מצבים והשפעות של המערכת הזאת שמגיעים יחד עם זה. כל אחד חל כל עוד זה חל.</value></data>
+  <data name="Wizard.Condition.Form.BringsHint" xml:space="preserve"><value>מצבים והשפעות של המערכת הזאת שמגיעים יחד עם המצב הזה. כל אחד מהם חל כל עוד המצב הזה חל.</value></data>
   <data name="Wizard.Condition.Form.BringsN" xml:space="preserve"><value>מצב נלווה {0}</value></data>
   <data name="Wizard.Condition.Form.BringsCondition" xml:space="preserve"><value>מצב או השפעה</value></data>
   <data name="Wizard.Condition.Form.BringsOf" xml:space="preserve"><value>מצב נלווה {0}: איזה</value></data>
   <data name="Wizard.Condition.Form.BringsValue" xml:space="preserve"><value>ערך</value></data>
-  <data name="Wizard.Condition.Form.Stays" xml:space="preserve"><value>נשאר כשזה מסתיים</value></data>
+  <data name="Wizard.Condition.Form.Stays" xml:space="preserve"><value>נשאר כשהמצב הזה מסתיים</value></data>
   <data name="Wizard.Condition.Form.RemoveBrings" xml:space="preserve"><value>הסרת מצב נלווה {0}</value></data>
   <data name="Wizard.Condition.Form.AddBrings" xml:space="preserve"><value>הוספת מצב נלווה</value></data>
-  <data name="Wizard.Condition.Form.EndsValued" xml:space="preserve"><value>זה מסתיים כשהערך מגיע לאפס.</value></data>
+  <data name="Wizard.Condition.Form.EndsValued" xml:space="preserve"><value>המצב מסתיים כשהערך שלו מגיע ל־0.</value></data>
   <data name="Wizard.Condition.Form.RemoveEnding" xml:space="preserve"><value>הסרת הסיום</value></data>
-  <data name="Wizard.Condition.Form.EndsLegend" xml:space="preserve"><value>זה מסתיים</value></data>
+  <data name="Wizard.Condition.Form.EndsLegend" xml:space="preserve"><value>המצב מסתיים</value></data>
   <data name="Wizard.Condition.Form.EndsRounds" xml:space="preserve"><value>אחרי מספר סבבים</value></data>
   <data name="Wizard.Condition.Form.Rounds" xml:space="preserve"><value>סבבים</value></data>
-  <data name="Wizard.Condition.Form.RoundsHint" xml:space="preserve"><value>מספר שלם בטווח 1 עד {0}.</value></data>
+  <data name="Wizard.Condition.Form.RoundsHint" xml:space="preserve"><value>מספר שלם מ־1 עד {0}.</value></data>
   <data name="Wizard.Condition.Form.CountedAt" xml:space="preserve"><value>נקודת הספירה</value></data>
   <data name="Wizard.Condition.Form.EndsMoment" xml:space="preserve"><value>במנוחה או באירוע הבא של היצור</value></data>
   <data name="Wizard.Condition.Form.Moment" xml:space="preserve"><value>מנוחה או אירוע</value></data>
   <data name="Wizard.Condition.Form.Times" xml:space="preserve"><value>מספר פעמים</value></data>
-  <data name="Wizard.Condition.Form.TimesHint" xml:space="preserve"><value>כמה פעמים זה צריך לחול, בטווח 1 עד {0}. אם משאירים ריק, באירוע הבא.</value></data>
-  <data name="Wizard.Condition.Form.EndsRemoved" xml:space="preserve"><value>עד שמישהו מסיר את זה</value></data>
+  <data name="Wizard.Condition.Form.TimesHint" xml:space="preserve"><value>כמה פעמים האירוע צריך לקרות, מ־1 עד {0}. השאירו ריק כדי לסיים באירוע הבא.</value></data>
+  <data name="Wizard.Condition.Form.EndsRemoved" xml:space="preserve"><value>כשמישהו מסיר אותו</value></data>
   <data name="Wizard.Condition.Card.Does" xml:space="preserve"><value>מה זה עושה</value></data>
   <data name="Wizard.Condition.Card.DoesNothing" xml:space="preserve"><value>זה לא משנה דבר בדף.</value></data>
   <data name="Wizard.Condition.Card.Ends" xml:space="preserve"><value>איך זה מסתיים</value></data>
@@ -241,62 +241,62 @@
   <data name="Wizard.Condition.Words.UntilMoment" xml:space="preserve"><value>עד האירוע הבא של היצור: {0}</value></data>
   <data name="Wizard.Condition.Words.UntilMomentTimes" xml:space="preserve"><value>עד האירוע של היצור: {0}. מספר הפעמים שהוא צריך לחול: {1}</value></data>
   <data name="Wizard.Condition.NameEmpty" xml:space="preserve"><value>למצב נדרש שם.</value></data>
-  <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>השם '{0}' ארוך מדי. מספר התווים המרבי: {1}.</value></data>
-  <data name="Wizard.Condition.NameMarker" xml:space="preserve"><value>שם של מצב הוא שורה אחת של טקסט פשוט, ואסור שתהיה בו שורה שמתחילה ב-':::'.</value></data>
-  <data name="Wizard.Condition.ImpliesEmpty" xml:space="preserve"><value>מצב נלווה חייב שם.</value></data>
-  <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>'{0}' כבר קיים כמצב או כהשפעה במערכת הזאת; למצב של הקמפיין נדרש שם משלו.</value></data>
-  <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>'{0}' הוא שם שכללי המערכת הזאת משתמשים בו למצב (מת, יציב, ריכוז, התמוטטות או תשישות); למצב של הקמפיין נדרש שם משלו.</value></data>
-  <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>'{0}' הוא השם של '{1}' בשפה: {2}. למצב של הקמפיין נדרש שם משלו.</value></data>
-  <data name="Wizard.Condition.NameClashCampaign" xml:space="preserve"><value>'{0}' כבר קיים כמצב בקמפיין הזה; לכל מצב נדרש שם משלו.</value></data>
+  <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>השם ״{0}״ ארוך מדי. מספר התווים המרבי: {1}.</value></data>
+  <data name="Wizard.Condition.NameMarker" xml:space="preserve"><value>שם של מצב הוא שורה אחת של טקסט פשוט, ואסור שתהיה בו שורה שמתחילה ב־״:::״.</value></data>
+  <data name="Wizard.Condition.ImpliesEmpty" xml:space="preserve"><value>למצב נלווה נדרש שם.</value></data>
+  <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>״{0}״ כבר קיים כמצב או כהשפעה במערכת הזאת; למצב של הקמפיין נדרש שם משלו.</value></data>
+  <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>״{0}״ הוא שם שכללי המערכת הזאת משתמשים בו למצב (מת, יציב, ריכוז, התמוטטות או תשישות); למצב של הקמפיין נדרש שם משלו.</value></data>
+  <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>״{0}״ הוא השם של ״{1}״ בשפה: {2}. למצב של הקמפיין נדרש שם משלו.</value></data>
+  <data name="Wizard.Condition.NameClashCampaign" xml:space="preserve"><value>״{0}״ כבר קיים כמצב בקמפיין הזה; לכל מצב נדרש שם משלו.</value></data>
   <data name="Wizard.Condition.IdEmpty" xml:space="preserve"><value>למצב נדרש מזהה משלו.</value></data>
-  <data name="Wizard.Condition.IdTaken" xml:space="preserve"><value>מצב אחר בקמפיין הזה כבר משתמש במזהה '{0}'; לכל מצב נדרש מזהה משלו.</value></data>
-  <data name="Wizard.Condition.ModifierShape" xml:space="preserve"><value>'modifiers' הוא רשימה בצורה {{ target, amount, type }}; '{0}' אינו כזה.</value></data>
-  <data name="Wizard.Condition.ModifierKey" xml:space="preserve"><value>מתאם נכתב בצורה {{ target, amount, type }}; '{0}' אינו חלק מזה.</value></data>
+  <data name="Wizard.Condition.IdTaken" xml:space="preserve"><value>מצב אחר בקמפיין הזה כבר משתמש במזהה ״{0}״; לכל מצב נדרש מזהה משלו.</value></data>
+  <data name="Wizard.Condition.ModifierShape" xml:space="preserve"><value>״modifiers״ הוא רשימה בצורה {{ target, amount, type }}; ״{0}״ אינו כזה.</value></data>
+  <data name="Wizard.Condition.ModifierKey" xml:space="preserve"><value>מתאם נכתב בצורה {{ target, amount, type }}; ״{0}״ אינו חלק מזה.</value></data>
   <data name="Wizard.Condition.TargetEmpty" xml:space="preserve"><value>למתאם נדרשת מטרה.</value></data>
-  <data name="Wizard.Condition.TargetUnknown" xml:space="preserve"><value>'{0}' אינו מספר שיש בדף של המערכת הזאת, ולכן ההשפעה לא תשנה דבר.</value></data>
+  <data name="Wizard.Condition.TargetUnknown" xml:space="preserve"><value>״{0}״ אינו מספר שיש בדף של המערכת הזאת, ולכן ההשפעה לא תשנה דבר.</value></data>
   <data name="Wizard.Condition.AmountEmpty" xml:space="preserve"><value>למתאם נדרשת כמות.</value></data>
-  <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את '{0}': {1}</value></data>
-  <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>'{0}' קורא את value, אבל למצב הזה אין ערך.</value></data>
-  <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>'{0}' הן קוביות, אבל אף הטלה בכללי הדף לא קוראת את '{1}' כקוביות, ולכן זה לא ישפיע על דבר.</value></data>
-  <data name="Wizard.Condition.AmountEdgeUnread" xml:space="preserve"><value>'{0}' פועל רק על התקפה, הצלה, בדיקה או יוזמה, ולא על '{1}'.</value></data>
-  <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>'{0}' אינו אחד מסוגי המתאמים של המערכת הזאת.</value></data>
-  <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>'ends' נכתב בצורה {{ rounds, turn }} או {{ moment, times }}; '{0}' אינו חלק מזה.</value></data>
-  <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>לקמפיין עדיין אין לוח שנה, ולכן 'ends' לא מקבל '{0}'. יש להשתמש בסבבים או באירוע כמו מנוחה.</value></data>
-  <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>'ends' דורש בדיוק אחד משני אלה: סבבים או אירוע.</value></data>
-  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>סבבים הם מספר שלם מ-1 עד {1}, ולא '{0}'.</value></data>
-  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>'times' הוא מספר שלם מ-1 עד {1}, ולא '{0}'.</value></data>
-  <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>'times' סופר אירוע: הוא הולך עם 'moment', לא עם סבבים.</value></data>
-  <data name="Wizard.Condition.EndsTurn" xml:space="preserve"><value>'turn' הוא end או start, ולא '{0}'.</value></data>
-  <data name="Wizard.Condition.EndsTurnMoment" xml:space="preserve"><value>'turn' הולך עם סבבים; לסיום באירוע אין כזה.</value></data>
-  <data name="Wizard.Condition.EndsMoment" xml:space="preserve"><value>'{0}' אינו מנוחה או אירוע שהמערכת הזאת מגדירה.</value></data>
-  <data name="Wizard.Condition.EndsOnValued" xml:space="preserve"><value>למצב עם ערך אין 'ends': הערך שלו הוא הסיום שלו (value.decrease מוריד אותו מעצמו).</value></data>
-  <data name="Wizard.Condition.ValueShape" xml:space="preserve"><value>'value' נכתב בצורה {{ max, decrease: {{ on, by }} }}; '{0}' אינו חלק מזה.</value></data>
-  <data name="Wizard.Condition.ValueKeyWritten" xml:space="preserve"><value>מפתח הערך של מצב בקמפיין לא נכתב: היישום נותן לו מפתח משלו.</value></data>
-  <data name="Wizard.Condition.ImpliesShape" xml:space="preserve"><value>מצב נלווה הוא שם או {{ condition, value, stays }}; '{0}' אינו חלק מזה.</value></data>
-  <data name="Wizard.Condition.ImpliesCampaign" xml:space="preserve"><value>'{0}' הוא מצב של הקמפיין; מצב של הקמפיין יכול להביא איתו רק מצב או השפעה של המערכת.</value></data>
-  <data name="Wizard.Condition.ImpliesUnknown" xml:space="preserve"><value>'{0}' אינו מצב או השפעה של המערכת הזאת שמצב של הקמפיין יכול להביא איתו.</value></data>
-  <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>לא ניתן לקבוע ערך עבור '{0}': אין לו ערך משלו, או שזו רמת התשישות.</value></data>
+  <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את ״{0}״: {1}</value></data>
+  <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>״{0}״ קורא את value, אבל למצב הזה אין ערך.</value></data>
+  <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>״{0}״ הן קוביות, אבל אף הטלה בכללי הדף לא קוראת את ״{1}״ כקוביות, ולכן זה לא ישפיע על דבר.</value></data>
+  <data name="Wizard.Condition.AmountEdgeUnread" xml:space="preserve"><value>״{0}״ פועל רק על התקפה, הצלה, בדיקה או יוזמה, ולא על ״{1}״.</value></data>
+  <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>״{0}״ אינו אחד מסוגי המתאמים של המערכת הזאת.</value></data>
+  <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>״ends״ נכתב בצורה {{ rounds, turn }} או {{ moment, times }}; ״{0}״ אינו חלק מזה.</value></data>
+  <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>לקמפיין עדיין אין לוח שנה, ולכן ״ends״ לא מקבל ״{0}״. יש להשתמש בסבבים או באירוע כמו מנוחה.</value></data>
+  <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>״ends״ דורש בדיוק אחד משני אלה: סבבים או אירוע.</value></data>
+  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>סבבים הם מספר שלם מ־1 עד {1}, ולא ״{0}״.</value></data>
+  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>״times״ הוא מספר שלם מ־1 עד {1}, ולא ״{0}״.</value></data>
+  <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>״times״ סופר אירוע: הוא הולך עם ״moment״, לא עם סבבים.</value></data>
+  <data name="Wizard.Condition.EndsTurn" xml:space="preserve"><value>״turn״ הוא end או start, ולא ״{0}״.</value></data>
+  <data name="Wizard.Condition.EndsTurnMoment" xml:space="preserve"><value>״turn״ הולך עם סבבים; לסיום באירוע אין כזה.</value></data>
+  <data name="Wizard.Condition.EndsMoment" xml:space="preserve"><value>״{0}״ אינו מנוחה או אירוע שהמערכת הזאת מגדירה.</value></data>
+  <data name="Wizard.Condition.EndsOnValued" xml:space="preserve"><value>למצב עם ערך אין ״ends״: הערך שלו הוא הסיום שלו (value.decrease מוריד אותו מעצמו).</value></data>
+  <data name="Wizard.Condition.ValueShape" xml:space="preserve"><value>״value״ נכתב בצורה {{ max, decrease: {{ on, by }} }}; ״{0}״ אינו חלק מזה.</value></data>
+  <data name="Wizard.Condition.ValueKeyWritten" xml:space="preserve"><value>מפתח הערך של מצב בקמפיין לא נכתב: האפליקציה נותנת לו מפתח משלו.</value></data>
+  <data name="Wizard.Condition.ImpliesShape" xml:space="preserve"><value>מצב נלווה הוא שם או {{ condition, value, stays }}; ״{0}״ אינו חלק מזה.</value></data>
+  <data name="Wizard.Condition.ImpliesCampaign" xml:space="preserve"><value>״{0}״ הוא מצב של הקמפיין; מצב של הקמפיין יכול להביא איתו רק מצב או השפעה של המערכת.</value></data>
+  <data name="Wizard.Condition.ImpliesUnknown" xml:space="preserve"><value>״{0}״ אינו מצב או השפעה של המערכת הזאת שמצב של הקמפיין יכול להביא איתו.</value></data>
+  <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>לא ניתן לקבוע ערך עבור ״{0}״: אין לו ערך משלו, או שזו דרגת התשישות.</value></data>
   <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>מספר המתאמים במצב לא יעלה על {1}. כרגע: {0}.</value></data>
   <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>מספר המצבים הנלווים לא יעלה על {1}. כרגע: {0}.</value></data>
-  <data name="Wizard.Condition.Loader.DicePool" xml:space="preserve"><value>'{0}' הן קוביות, אבל המטרה '{1}' נקראת בהטלת מאגר, שבה הכמות היא מספר קוביות.</value></data>
-  <data name="Wizard.Condition.Loader.KeyClash" xml:space="preserve"><value>המפתח '{0}' של ערך המצב הזה כבר תפוס בחלק אחר של הדף; לערך של מצב נדרש מפתח משלו.</value></data>
-  <data name="Wizard.Condition.Loader.KeyShared" xml:space="preserve"><value>המפתח '{0}' כבר משמש כערך של המצב '{1}'; לכל מצב עם ערך נדרש מפתח משלו.</value></data>
-  <data name="Wizard.Condition.Loader.KeyExhaustion" xml:space="preserve"><value>המפתח '{0}' שייך לרמת התשישות; לערך של מצב נדרש מפתח משלו.</value></data>
-  <data name="Wizard.Condition.Loader.MaxUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הערך המרבי '{0}': {1}</value></data>
-  <data name="Wizard.Condition.Loader.DecreaseOn" xml:space="preserve"><value>'{0}' אינו turnEnd, turnStart, מנוחה או אירוע שהמערכת הזאת מגדירה.</value></data>
+  <data name="Wizard.Condition.Loader.DicePool" xml:space="preserve"><value>״{0}״ הן קוביות, אבל המטרה ״{1}״ נקראת בהטלת מאגר, שבה הכמות היא מספר קוביות.</value></data>
+  <data name="Wizard.Condition.Loader.KeyClash" xml:space="preserve"><value>המפתח ״{0}״ של ערך המצב הזה כבר תפוס בחלק אחר של הדף; לערך של מצב נדרש מפתח משלו.</value></data>
+  <data name="Wizard.Condition.Loader.KeyShared" xml:space="preserve"><value>המפתח ״{0}״ כבר משמש כערך של המצב ״{1}״; לכל מצב עם ערך נדרש מפתח משלו.</value></data>
+  <data name="Wizard.Condition.Loader.KeyExhaustion" xml:space="preserve"><value>המפתח ״{0}״ שייך לדרגת התשישות; לערך של מצב נדרש מפתח משלו.</value></data>
+  <data name="Wizard.Condition.Loader.MaxUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הערך המרבי ״{0}״: {1}</value></data>
+  <data name="Wizard.Condition.Loader.DecreaseOn" xml:space="preserve"><value>״{0}״ אינו turnEnd, turnStart, מנוחה או אירוע שהמערכת הזאת מגדירה.</value></data>
   <data name="Wizard.Condition.Loader.DecreaseBy" xml:space="preserve"><value>גודל הירידה בכל צעד חייב להיות 1 או יותר.</value></data>
-  <data name="Wizard.Condition.Loader.Routing" xml:space="preserve"><value>המטרה '{0}' תפוסה גם בכללי הדף וגם בסוג דף, ולכן המצב ייספר פעמיים. יש לתת שם אחר לערך של סוג הדף או למספר בכללי הדף.</value></data>
-  <data name="Wizard.Condition.Loader.ImpliesTwice" xml:space="preserve"><value>'{0}' מופיע פעמיים בין המצבים שהמצב '{1}' מביא איתו.</value></data>
-  <data name="Wizard.Condition.Loader.StaysUnderValued" xml:space="preserve"><value>'stays' אסור תחת המצב '{0}', שיש לו ערך: הוא מסתיים לפי המספר שלו (ירידה או הכפתורים), והמצב שנשאר נרשם רק כשמסירים אותו.</value></data>
-  <data name="Wizard.Condition.Loader.StaysOnValued" xml:space="preserve"><value>'stays' מיועד למצב בלי ערך; המצב '{0}' הוא מצב עם ערך.</value></data>
-  <data name="Wizard.Condition.Loader.AboveMax" xml:space="preserve"><value>הערך {0} גבוה מהערך המרבי של '{1}' ({2}).</value></data>
-  <data name="Wizard.Condition.Loader.ValueUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הערך '{0}': {1}</value></data>
+  <data name="Wizard.Condition.Loader.Routing" xml:space="preserve"><value>המטרה ״{0}״ תפוסה גם בכללי הדף וגם בסוג דף, ולכן המצב ייספר פעמיים. יש לתת שם אחר לערך של סוג הדף או למספר בכללי הדף.</value></data>
+  <data name="Wizard.Condition.Loader.ImpliesTwice" xml:space="preserve"><value>״{0}״ מופיע פעמיים בין המצבים שהמצב ״{1}״ מביא איתו.</value></data>
+  <data name="Wizard.Condition.Loader.StaysUnderValued" xml:space="preserve"><value>״stays״ אסור תחת המצב ״{0}״, שיש לו ערך: הוא מסתיים לפי המספר שלו (ירידה או הכפתורים), והמצב שנשאר נרשם רק כשמסירים אותו.</value></data>
+  <data name="Wizard.Condition.Loader.StaysOnValued" xml:space="preserve"><value>״stays״ מיועד למצב בלי ערך; המצב ״{0}״ הוא מצב עם ערך.</value></data>
+  <data name="Wizard.Condition.Loader.AboveMax" xml:space="preserve"><value>הערך {0} גבוה מהערך המרבי של ״{1}״ ({2}).</value></data>
+  <data name="Wizard.Condition.Loader.ValueUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הערך ״{0}״: {1}</value></data>
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
-  <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>הרשומה נמחקה, אך עדיין מופיעה ברשימות: {0}. יש להסיר אותה משם ידנית.</value></data>
-  <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה ותוסר מהמקומות ומהמפגשים המוכנים שמפרטים אותה: {0}.</value></data>
+  <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>הרשומה נמחקה, אבל עדיין מופיעה ברשימות: {0}. הסירו אותה משם ידנית.</value></data>
+  <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה ותוסר מהמקומות וממפגשי הקרב המוכנים שמופיעה בהם: {0}.</value></data>
   <data name="Wizard.Step.Rolls" xml:space="preserve"><value>מה מטילים</value></data>
-  <data name="Wizard.Intro.Rolls" xml:space="preserve"><value>מה גיליון הדמות והשולחן מטילים כשמשתמשים בזה. התיאור לבדו לא מטיל דבר.</value></data>
-  <data name="Wizard.Sum.Rolls" xml:space="preserve"><value>מוטל מהגיליון</value></data>
+  <data name="Wizard.Intro.Rolls" xml:space="preserve"><value>מה דף הדמות והשולחן מטילים כשמשתמשים ברשומה. התיאור לבדו לא מטיל דבר.</value></data>
+  <data name="Wizard.Sum.Rolls" xml:space="preserve"><value>מוטל מדף הדמות</value></data>
   <data name="Wizard.Sum.NoRolls" xml:space="preserve"><value>עדיין לא מוטל דבר</value></data>
   <data name="Wizard.Rolls.Kind" xml:space="preserve"><value>בשימוש</value></data>
   <data name="Wizard.Rolls.Kind.none" xml:space="preserve"><value>לא מוטל דבר</value></data>
@@ -305,7 +305,7 @@
   <data name="Wizard.Rolls.Kind.save" xml:space="preserve"><value>המטרה מטילה זריקת הצלה</value></data>
   <data name="Wizard.Rolls.Kind.dice" xml:space="preserve"><value>קוביות בלבד, כמו ריפוי</value></data>
   <data name="Wizard.Rolls.Dice" xml:space="preserve"><value>קוביות נזק או ריפוי</value></data>
-  <data name="Wizard.Rolls.DiceHint" xml:space="preserve"><value>למשל 1d8, או 2d6+1d4 עם קוביות נוספות. את המתאם של הדמות הגיליון מוסיף בעצמו.</value></data>
+  <data name="Wizard.Rolls.DiceHint" xml:space="preserve"><value>למשל 1d8, או 2d6+1d4 עם קוביות נוספות. את המתאם של הדמות דף הדמות מוסיף בעצמו.</value></data>
   <data name="Wizard.Rolls.DiceError" xml:space="preserve"><value>אי אפשר להטיל את זה. כתבו קוביות כמו 1d8 או 2d6+3.</value></data>
   <data name="Wizard.Rolls.DamageType" xml:space="preserve"><value>סוג נזק</value></data>
   <data name="Wizard.Rolls.NoType" xml:space="preserve"><value>לא צוין</value></data>
@@ -314,15 +314,15 @@
   <data name="Wizard.Rolls.TwoHanded" xml:space="preserve"><value>קוביות בשתי ידיים</value></data>
   <data name="Wizard.Rolls.Training" xml:space="preserve"><value>סוג הנשק</value></data>
   <data name="Wizard.Rolls.TrainingNone" xml:space="preserve"><value>ללא סוג</value></data>
-  <data name="Wizard.Rolls.TrainingHint" xml:space="preserve"><value>דמות שמיומנת בסוג הזה מוסיפה את תוסף השליטה.</value></data>
+  <data name="Wizard.Rolls.TrainingHint" xml:space="preserve"><value>דמות שיש לה שליטה בסוג הזה מוסיפה את תוסף השליטה.</value></data>
   <data name="Wizard.Rolls.Save" xml:space="preserve"><value>זריקת הצלה</value></data>
   <data name="Wizard.Rolls.Abilities" xml:space="preserve"><value>התכונה להתקפה</value></data>
   <data name="Wizard.Rolls.AbilitiesHint" xml:space="preserve"><value>אם יש כמה, נבחרת הטובה ביותר של הדמות.</value></data>
   <data name="Wizard.Rolls.PerSlot" xml:space="preserve"><value>תוספת לכל דרגת תא גבוהה יותר</value></data>
-  <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>קוביות ברמות דמות גבוהות</value></data>
-  <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>ללחשון שגדל: הרמה, נקודתיים והקוביות, מופרדים בפסיקים.</value></data>
+  <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>קוביות בדרגות דמות גבוהות</value></data>
+  <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>ללחשון שמתחזק עם הדרגות: הדרגה, נקודתיים והקוביות, מופרדים בפסיקים.</value></data>
   <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>כתבו כך: 5: 2d10, 11: 3d10.</value></data>
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>הקוביות מרפאות במקום לפגוע</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>להוסיף את מתאם התכונה של מטיל הלחש</value></data>
-  <data name="Wizard.DeleteUsed" xml:space="preserve"><value>הערך ייעלם מהספרייה, והציור שלו איתו. הגיליונות האלה משתמשים בו, והוא יחסר להם עד שתשנו אותם: {0}.</value></data>
+  <data name="Wizard.DeleteUsed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה, ואיתה האיור שלה. הדפים האלה משתמשים בה, והיא תחסר בהם עד שתשנו אותם: {0}.</value></data>
 </root>

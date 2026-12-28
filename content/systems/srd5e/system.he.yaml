@@ -2,8 +2,8 @@ name: מהדורה חמישית SRD‏ (5.2.1)
 compatibility: תואם 5E
 description: >-
   מהדורת 2024 של חוקי המהדורה החמישית כפי שפורסמה במסמך ההתייחסות למערכת 5.2.1:
-  שנים-עשר מקצועות עם תת-מקצוע אחד לכל אחד, תשעה גזעים, ארבע רקעים, שבעה-עשר כשרונות,
-  339 לחשים ו-340 יצורים.
+  שנים־עשר מקצועות עם תת־מקצוע אחד לכל אחד, תשעה גזעים, ארבעה רקעים, שבעה־עשר כישרונות,
+  339 לחשים ו־340 יצורים.
 
 setting:
   summary: >-
@@ -16,7 +16,7 @@ setting:
   factions: [ממלכות ומועצות ערים, מקדשים ומסדרי אבירים, גילדות של גנבים ושל קוסמים, כתות של כוחות אסורים]
   places: [עיירות שוק וערים מוקפות חומה, מבוכים ומקדשים חרבים, יערות עבותים ומעברי הרים]
   enemies: [שודדים ושומרים מושחתים, אנשי כתות והמשרתים שזימנו, מפלצות משוטטות, מתים מהלכים, דרקונים וחסידיהם]
-  play: [החבורה חוקרת, מדברת ונלחמת, דרגות ואוצרות מסמנים את הדרך שעברה]
+  play: [הקבוצה חוקרת, מדברת ונלחמת, דרגות ואוצרות מסמנים את הדרך שעברה]
   notes: החוקים אינם מתארים עולם משלהם. קמפיין יכול להתרחש בכל מקום, ומה שהוא אומר על עצמו קודם לכול.
 
 attributes:
@@ -34,7 +34,7 @@ resources:
 actorFields:
   level: { label: דרגה, category: כללי }
   class: { label: מקצוע, category: כללי }
-  subclass: { label: תת-מקצוע, category: כללי }
+  subclass: { label: תת־מקצוע, category: כללי }
   species: { label: גזע, category: כללי }
   background: { label: רקע, category: כללי }
   alignment:
@@ -52,9 +52,9 @@ actorFields:
       Chaotic Evil: רע וכאוטי
       Unaligned: ללא נטייה
   originFeat:
-    label: כשרון מוצא
+    label: כישרון מוצא
     category: כללי
-    description: הרקע שלך מעניק כשרון מוצא מסוים.
+    description: הרקע מעניק כישרון מוצא מסוים.
   languages:
     label: שפות
     category: כללי
@@ -63,12 +63,12 @@ actorFields:
   armorClassMisc:
     label: בונוסים אחרים לדרגת שריון
     category: קרב
-    description: השפעות קסם או לחשים שאינם פריט שאתה נושא.
+    description: השפעות קסם או לחשים שאינם פריט שהדמות נושאת.
   speed:
     label: מהירות (רגל)
     unit: רגל
     category: קרב
-    description: מועתקת מהגזע שלך כשאתה בוחר בו; שנה כאן עבור יכולות ששינו אותה.
+    description: מועתקת מהגזע כשבוחרים בו; משנים כאן עבור יכולות ששינו אותה.
   size:
     label: גודל
     category: קרב
@@ -82,11 +82,11 @@ actorFields:
   training:
     label: שליטות נוספות
     category: קרב
-    description: שריון ונשק שאתה מאומן בהם מעבר למה שהמקצוע שלך מעניק.
+    description: שריון ונשק שהדמות מאומנת בהם מעבר למה שהמקצוע מעניק.
   darkvision:
     label: ראיית חושך (רגל)
     category: קרב
-    description: מועתקת מהגזע שלך כשאתה בוחר בו.
+    description: מועתקת מהגזע כשבוחרים בו.
   notes: { label: הערות, category: הערות }
 
 maxSuffix: מקס׳
@@ -95,7 +95,7 @@ categories:
   Attributes: תכונות
   Resources: משאבים
   Spellcasting: הטלת לחשים
-  Feats: כשרונות
+  Feats: כישרונות
   Combat: קרב
   General: כללי
 
@@ -132,19 +132,19 @@ entityTypes:
       weaponProficiencies: { label: שליטה בנשק }
       skillChoices: { label: מיומנויות }
       startingEquipment: { label: ציוד התחלתי }
-      multiclassing: { label: רב-מקצועיות }
+      multiclassing: { label: רב־מקצועיות }
       unarmoredDefense:
         label: הגנה ללא שריון
         description: נוסחת דרגת שריון כשאין שריון, למשל 10 + mod(dex) + mod(con).
       unarmoredDefenseShield: { label: הגנה ללא שריון מתירה מגן }
       multiclassPrerequisites:
-        label: דרישות לרב-מקצועיות
+        label: דרישות לרב־מקצועיות
         description: 'אפשרויות כמו "STR 13+" או "DEX 13+, WIS 13+"; מספיק לעמוד באחת מהן.'
-      subclasses: { label: תתי-מקצועות }
+      subclasses: { label: תתי־מקצועות }
       casterType: { label: הטלת לחשים }
       spellcastingAbility:
         label: תכונת הטלת לחשים
-        description: התכונה שקובעת את דרגת הקושי להצלה נגד לחשים ואת בונוס התקיפה בלחשים.
+        description: התכונה שקובעת את דרגת הקושי להצלה נגד לחשים ואת בונוס ההתקפה בלחשים.
       features:
         label: יכולות המקצוע
         description: "שורה לכל יכולת: דרגה, שם, תיאור."
@@ -152,11 +152,11 @@ entityTypes:
         label: טבלת לחשים
         description: 'שורה לכל דרגה: cantrips, preparedSpells, maxSpellLevel, slots.'
       featSlots:
-        label: תאי כשרונות
-        description: 'שורה לכל דרגה: slots (כשרונות של העלאת ערך תכונה או מתנות) ו-styles (סגנונות לחימה) שיש לך עד אותה דרגה.'
+        label: תאי כישרונות
+        description: 'שורה לכל דרגה: slots (כישרונות של העלאת תכונות או מתת אפית) ו־styles (סגנונות לחימה) שיש לדמות עד אותה דרגה.'
       invocationSlots:
         label: תאי קריאות
-        description: 'שורה לכל דרגה: slots, כמה קריאות קמאיות יש לך עד אותה דרגה (הכשף).'
+        description: 'שורה לכל דרגה: slots, כמה קריאות קמאיות יש לדמות עד אותה דרגה (המכשף).'
       weaponMastery:
         label: אומנות נשק
         description: 'שורה לכל דרגה: kinds, בכמה סוגי נשק אפשר להשתמש בתכונת האומנות עד אז.'
@@ -171,11 +171,11 @@ entityTypes:
       class: { label: מקצוע }
       prerequisites:
         label: דרישות
-        description: "מה הקריאה צריכה מלבד דרגה: קריאה אחרת או סוג של לחש קטן. הדף בודק את הדרגה בלבד."
+        description: "מה הקריאה צריכה מלבד דרגה: קריאה אחרת או סוג של לחשון. הדף בודק את הדרגה בלבד."
       minLevel:
         label: דרגה מינימלית
         description: דרגת המקצוע שהיא דורשת.
-      repeatable: { label: ניתנת לחזרה }
+      repeatable: { label: ניתנת לבחירה חוזרת }
 
   hazard:
     label: סכנה
@@ -188,7 +188,7 @@ entityTypes:
       disarm: { label: נטרול }
       trigger: { label: מה מפעיל אותה }
       duration: { label: משך }
-      saveAttribute: { label: הצלת מגן }
+      saveAttribute: { label: זריקת הצלה }
       saveDc: { label: דרגת קושי להצלה }
       onSave: { label: בהצלה מוצלחת }
       damage: { label: נזק }
@@ -208,15 +208,15 @@ entityTypes:
       methods: { label: דרכים אחרות }
 
   subclass:
-    label: תת-מקצוע
-    pluralLabel: תתי-מקצועות
+    label: תת־מקצוע
+    pluralLabel: תתי־מקצועות
     fields:
       class: { label: מקצוע }
       summary: { label: תקציר }
       features: { label: יכולות }
       featSlots:
-        label: תאי כשרונות
-        description: כשרונות נוספים שהמקצוע מעניק ותת-מקצוע זה מוסיף, לפי דרגה (סגנון לחימה שני של האלוף).
+        label: תאי כישרונות
+        description: כישרונות נוספים שהמקצוע מעניק ותת־מקצוע זה מוסיף, לפי דרגה (סגנון לחימה שני של האלוף).
 
   species:
     label: גזע
@@ -230,8 +230,8 @@ entityTypes:
         label: נקודות חיים לדרגה
         description: מתווספות לנקודות החיים בכל דרגה (קשיחות הגמדים).
       extraOriginFeats:
-        label: כשרונות מוצא נוספים
-        description: כשרונות מוצא מעבר לזה של הרקע (הרבגוניות של בני-האנוש).
+        label: כישרונות מוצא נוספים
+        description: כישרונות מוצא מעבר לזה של הרקע (הרבגוניות של בני־האנוש).
       traits: { label: תכונות הגזע }
       lineages: { label: שושלות }
 
@@ -240,14 +240,14 @@ entityTypes:
     pluralLabel: רקעים
     fields:
       abilityScores: { label: ציוני תכונות }
-      feat: { label: כשרון }
+      feat: { label: כישרון }
       skillProficiencies: { label: מיומנויות }
       toolProficiency: { label: שליטה בכלי }
       equipment: { label: ציוד }
 
   feat:
-    label: כשרון
-    pluralLabel: כשרונות
+    label: כישרון
+    pluralLabel: כישרונות
     fields:
       category:
         label: קטגוריה
@@ -255,7 +255,7 @@ entityTypes:
           origin: מוצא
           general: כללית
           fighting-style: סגנון לחימה
-          epic-boon: מתנה אפית
+          epic-boon: מתת אפית
       prerequisites: { label: דרישות קדם }
       minLevel: { label: דרגה מינימלית }
       repeatable: { label: ניתנת לבחירה חוזרת }
@@ -265,10 +265,10 @@ entityTypes:
       armorClassRequiresArmor: { label: הבונוס דורש שריון לבוש }
       abilityIncrease:
         label: נקודות תכונה
-        description: כמה נקודות התכונה הזו מוסיפה לציוני התכונות.
+        description: כמה נקודות הכישרון הזה מוסיף לציוני התכונות.
       abilityIncreaseOptions:
         label: תכונות שניתן להעלות
-        description: השאר ריק לכל תכונה.
+        description: משאירים ריק כדי להתיר כל תכונה.
       abilityIncreaseCap: { label: מעלה ציונים עד }
 
   spell:
@@ -398,7 +398,7 @@ entityTypes:
     fields:
       kind:
         label: סוג
-        description: האם השפה נמנית עם השפות הרגילות של ה-SRD או עם הנדירות.
+        description: האם השפה נמנית עם השפות הרגילות של ה־SRD או עם הנדירות.
         options:
           Standard: רגילה
           Rare: נדירה
@@ -417,14 +417,14 @@ values:
   "Class": "מקצוע"
   "Species": "גזע"
   "Background": "רקע"
-  "Abilities": "מאפיינים"
-  "Spells and feats": "לחשים וכשרונות"
+  "Abilities": "תכונות"
+  "Spells and feats": "לחשים וכישרונות"
   "Equipment": "ציוד"
   "Story": "סיפור"
-  "What your character does best. It sets hit points, training and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות פגיעה, מיומנויות ולחשים."
+  "What your character does best. It sets hit points, training and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות חיים, מיומנויות ולחשים."
   "Who your character's people are. Speed, size and traits come with it.": "מי העם של הדמות. מכאן מגיעים המהירות, הגודל והתכונות."
-  "What your character did before adventuring. It trains two skills, gives a feat, and names the abilities you may raise.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מעניק שתי מיומנויות וכשרון, וקובע אילו מאפיינים אפשר להעלות."
-  "Set the six scores, then add the bonuses your background gives. Put the best score in your class's primary ability.": "קובעים את ששת הערכים ואז מוסיפים את התוספות מהרקע. את הערך הגבוה ביותר כדאי לשים במאפיין העיקרי של המקצוע."
+  "What your character did before adventuring. It trains two skills, gives a feat, and names the abilities you may raise.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מעניק שתי מיומנויות וכישרון, וקובע אילו תכונות אפשר להעלות."
+  "Set the six scores, then add the bonuses your background gives. Put the best score in your class's primary ability.": "קובעים את ששת הערכים ואז מוסיפים את התוספות מהרקע. את הערך הגבוה ביותר כדאי לשים בתכונה העיקרית של המקצוע."
   "What your class and species let you pick at this level. Some classes pick nothing here.": "מה המקצוע והגזע מאפשרים לבחור בדרגה הזו. יש מקצועות שאין להם כאן מה לבחור."
   "Your class and background each say what you start with. Add it here, and put on what you wear and wield.": "המקצוע והרקע מפרטים עם מה מתחילים. מוסיפים את הציוד כאן, ומסמנים מה לובשים ומה מחזיקים."
   "Which languages your character speaks, what they believe in, and who they are.": "אילו שפות הדמות מדברת, במה היא מאמינה ומי היא."
@@ -507,15 +507,15 @@ values:
   dragon: דרקון
   elemental: יסודן
   fey: יצור פייה
-  fiend: בן-תופת
+  fiend: בן־תופת
   giant: ענק
   humanoid: דמוי אדם
   monstrosity: תפלץ
   ooze: רפש
   plant: צמח
-  undead: אל-מת
+  undead: אל־מת
   swarm of tiny beasts: נחיל של חיות קטנטנות
-  swarm of tiny undead: נחיל של אל-מתים קטנטנים
+  swarm of tiny undead: נחיל של אל־מתים קטנטנים
   Rarity Varies: משתנה
   Wondrous Items: חפצים פלאיים
   Adventuring Gear: ציוד הרפתקנות
@@ -601,30 +601,30 @@ sheetRules:
   bonusesLabel: בונוסים מהרקע
   increasesLabel: העלאות ציוני תכונות
   listDescriptions:
-    cantrips: לחשונים ידועים. רק הלחשונים של המקצוע שלך, עד המספר שבטבלת המקצוע.
-    spells: לחשים מדרגה 1 ומעלה. רק מהרשימה של המקצוע שלך, לא גבוהים מתא הלחשים הגבוה ביותר שלך, עד מספר הלחשים המוכנים.
-    grantedSpells: לחשים שיכולת מעניקה לך מחוץ לרשימת המקצוע (לחשי תת-מקצוע, חניך קסם, שושלת גזע, ארקנום מסתורי). הם אינם נספרים בלחשים המוכנים שלך.
-    feats: כשרונות שמתקבלים מיכולות מקצוע (שיפור תכונות או כשרון אחר שאתה עומד בתנאיו). לכשרון המוצא של הרקע יש שדה משלו, ולסגנונות לחימה יש רשימה משלהם.
-    invocations: הקריאות הקמאיות של הכשף, עד המספר שבטבלת המקצוע. דרישה שמזכירה קריאה אחרת או לחש קטן את בודק בעצמך.
+    cantrips: לחשונים ידועים. רק הלחשונים של המקצוע, עד המספר שבטבלת המקצוע.
+    spells: לחשים מדרגה 1 ומעלה. רק מהרשימה של המקצוע, לא גבוהים מתא הלחשים הגבוה ביותר, עד מספר הלחשים המוכנים.
+    grantedSpells: לחשים שיכולת מעניקה מחוץ לרשימת המקצוע (לחשי תת־מקצוע, חניך קסם, שושלת גזע, ארקנום מסתורי). הם אינם נספרים בלחשים המוכנים.
+    feats: כישרונות שמתקבלים מיכולות מקצוע (שיפור תכונות או כישרון אחר שהדמות עומדת בתנאיו). לכישרון המוצא של הרקע יש שדה משלו, ולסגנונות לחימה יש רשימה משלהם.
+    invocations: הקריאות הקמאיות של המכשף, עד המספר שבטבלת המקצוע. דרישה שמזכירה קריאה אחרת או לחשון בודקים בעצמכם.
     masteries: סוגי נשק שאפשר להשתמש בתכונת האומנות שלהם, עד המספר שהמקצוע נותן. כדאי לבחור נשקים שיש לכם מיומנות בהם. אפשר להחליף אחרי מנוחה ארוכה.
-    fightingStyles: כשרוני סגנון לחימה מיכולות מקצוע, כמו סגנון הלחימה של הלוחם וסגנון הלחימה הנוסף של האלוף.
-    extraOriginFeats: כשרון מוצא מעבר לזה של הרקע שלך, כמו זה שמעניקה התכונה "רב-גוניות" של בן אנוש.
+    fightingStyles: כישרוני סגנון לחימה מיכולות מקצוע, כמו סגנון הלחימה של הלוחם וסגנון הלחימה הנוסף של האלוף.
+    extraOriginFeats: כישרון מוצא מעבר לזה של הרקע, כמו זה שמעניקה התכונה ״רבגוניות״ של בן אנוש.
   messages:
     "this choice is not allowed by the rules.": זה אינו מותר לפי החוקים.
     "not allowed by the rules.": זה אינו מותר לפי החוקים.
     "that is not a cantrip.": זה אינו לחשון.
-    "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע שלך.
+    "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע.
     "cantrips go in the cantrips list.": לחשונים נכנסים לרשימת הלחשונים.
-    "above the highest spell level you can cast.": גבוה מדרגת הלחש הגבוהה ביותר שאתה יכול להטיל.
+    "above the highest spell level you can cast.": גבוה מדרגת הלחש הגבוהה ביותר שאפשר להטיל.
     "fighting styles have their own list.": לסגנונות לחימה יש רשימה משלהם.
-    "you are not high enough level for it.": הדרגה שלך אינה גבוהה מספיק בשביל זה.
+    "you are not high enough level for it.": הדרגה נמוכה מדי בשביל זה.
     "that has no mastery property.": לזה אין תכונת אומנות.
-    "your class can't master that kind of weapon.": המקצוע שלך לא יכול ללמוד אומנות של נשק כזה.
+    "your class can't master that kind of weapon.": המקצוע לא יכול להשתמש בתכונת האומנות של נשק כזה.
     "that is not a fighting style.": זה אינו סגנון לחימה.
-    "only an origin feat can go here.": רק כשרון מוצא יכול להיכנס כאן.
-    "that subclass belongs to another class.": תת-המקצוע הזה שייך למקצוע אחר.
+    "only an origin feat can go here.": רק כישרון מוצא יכול להיכנס כאן.
+    "that subclass belongs to another class.": תת־המקצוע הזה שייך למקצוע אחר.
     "that invocation belongs to another class.": הקריאה הזאת שייכת למקצוע אחר.
-    "your background grants a different origin feat.": הרקע שלך מעניק כשרון מוצא אחר.
+    "your background grants a different origin feat.": הרקע מעניק כישרון מוצא אחר.
   derived:
     proficiencyBonus: תוסף שליטה
     initiative: יוזמה
@@ -633,21 +633,21 @@ sheetRules:
     carryMultiplier: מכפיל כושר הנשיאה
     languagesKnown: שפות ידועות
   derivedDescriptions:
-    proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, גלגולי הצלה ולחשים. גדל עם הדרגה."
-    initiative: "מתווסף לגלגול שקובע את סדר התורות בקרב."
+    proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, זריקות הצלה ולחשים. גדל עם הדרגה."
+    initiative: "מתווסף להטלה שקובעת את סדר התורות בקרב."
     attacks: "מספר ההתקפות בפעולת התקפה אחת."
     critFrom: "המספר הנמוך ביותר בקוביית d20 שהופך התקפה לפגיעה קריטית."
-    carryMultiplier: "במה מוכפל כושר הנשיאה שלך. מי שנחשב גדול בקטגוריית גודל אחת מוסיף 1 למכפיל של דמות קטנה או בינונית."
-    languagesKnown: "כמה שפות הדמות שלך יודעת."
+    carryMultiplier: "במה מוכפל כושר הנשיאה. מי שנחשב גדול בקטגוריית גודל אחת מוסיף 1 למכפיל של דמות קטנה או בינונית."
+    languagesKnown: "כמה שפות הדמות יודעת."
   lists:
     cantrips: לחשונים
     spells: לחשים מוכנים
     grantedSpells: לחשים מוענקים
-    feats: כשרונות
+    feats: כישרונות
     invocations: קריאות קמאיות
     masteries: אומנות נשק
     fightingStyles: סגנונות לחימה
-    extraOriginFeats: כשרונות מוצא נוספים
+    extraOriginFeats: כישרונות מוצא נוספים
   skills:
     acrobatics: אקרובטיקה
     animal-handling: טיפול בחיות
@@ -666,7 +666,7 @@ sheetRules:
     religion: דת
     sleight-of-hand: זריזות ידיים
     stealth: התגנבות
-    survival: השרדות
+    survival: הישרדות
   passives:
     passivePerception: הבחנה קבועה
     passiveInsight: תובנה קבועה

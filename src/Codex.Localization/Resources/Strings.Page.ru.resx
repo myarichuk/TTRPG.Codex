@@ -31,7 +31,7 @@
   <data name="Page.Home.NameRequired" xml:space="preserve"><value>Дайте кампании название.</value></data>
   <data name="Page.Home.NoSystem" xml:space="preserve"><value>Ни одна игровая система не загружена. Добавьте system.yaml в папку с материалами и перезапустите приложение.</value></data>
   <data name="Page.Home.DeleteTitle" xml:space="preserve"><value>Удалить «{0}»?</value></data>
-  <data name="Page.Home.DeleteBody" xml:space="preserve"><value>Кампания будет удалена вместе со всем содержимым: персонажами, сессиями, преданиями, заметками и собственным контентом. Если хотите что-то сохранить, сначала сделайте резервную копию. Это действие нельзя отменить.</value></data>
+  <data name="Page.Home.DeleteBody" xml:space="preserve"><value>Кампания будет удалена вместе со всем содержимым: персонажами, сессиями, преданиями, заметками и собственными материалами. Если хотите что-то сохранить, сначала сделайте резервную копию. Это действие нельзя отменить.</value></data>
   <data name="Page.Home.Deleted" xml:space="preserve"><value>Кампания «{0}» удалена.</value></data>
   <data name="Page.Home.Forbidden" xml:space="preserve"><value>Удалить кампанию может только её владелец.</value></data>
   <data name="Page.Home.Gone" xml:space="preserve"><value>Такой кампании больше нет.</value></data>
@@ -45,7 +45,7 @@
   <data name="Page.Join.InText" xml:space="preserve"><value>Теперь вы игрок в этой кампании.</value></data>
   <data name="Page.Join.Go" xml:space="preserve"><value>Перейти к кампании</value></data>
   <data name="Page.Library.Title" xml:space="preserve"><value>Библиотека</value></data>
-  <data name="Page.Library.Subtitle" xml:space="preserve"><value>Справочные материалы всех загруженных систем. Внутри кампании в Библиотеке есть и собственный контент этого стола.</value></data>
+  <data name="Page.Library.Subtitle" xml:space="preserve"><value>Справочные материалы всех загруженных систем. Внутри кампании в Библиотеке есть и собственные материалы этого стола.</value></data>
   <data name="Page.Library.System" xml:space="preserve"><value>Система</value></data>
   <data name="Page.Library.NoneTitle" xml:space="preserve"><value>Игровые системы не загружены</value></data>
   <data name="Page.Library.NoneBefore" xml:space="preserve"><value>Добавьте </value></data>
@@ -66,7 +66,7 @@
   <data name="Page.Login.CreateAccount" xml:space="preserve"><value>Создать учётную запись</value></data>
   <data name="Page.Login.Stale" xml:space="preserve"><value>Форму входа нужно отправлять с только что загруженной страницы. Перезагрузите страницу и попробуйте снова.</value></data>
   <data name="Page.Login.Invalid" xml:space="preserve"><value>Неверное имя пользователя или пароль.</value></data>
-  <data name="Page.Login.Error.UnknownProvider" xml:space="preserve"><value>Этот способ входа не настроен на сервере.</value></data>
+  <data name="Page.Login.Error.UnknownProvider" xml:space="preserve"><value>Этот способ входа на сервере не настроен.</value></data>
   <data name="Page.Login.Error.ExternalFailed" xml:space="preserve"><value>Не удалось войти через этого провайдера. Попробуйте ещё раз.</value></data>
   <data name="Page.Login.Error.ExternalInvalid" xml:space="preserve"><value>Провайдер входа не сообщил, кто вы. Попробуйте ещё раз или войдите другим способом.</value></data>
   <data name="Page.Login.Error.NoUsername" xml:space="preserve"><value>Не удалось подобрать свободное имя пользователя. Попробуйте ещё раз.</value></data>
@@ -79,7 +79,7 @@
   <data name="Page.Register.Stale" xml:space="preserve"><value>Форму нужно отправлять с только что загруженной страницы. Перезагрузите страницу и попробуйте снова.</value></data>
   <data name="Page.Register.Mismatch" xml:space="preserve"><value>Пароли не совпадают.</value></data>
   <data name="Page.Register.Required" xml:space="preserve"><value>Нужны имя пользователя и пароль.</value></data>
-  <data name="Page.Register.BadName" xml:space="preserve"><value>Имя пользователя — не длиннее 64 символов, без табуляций и переносов строк.</value></data>
+  <data name="Page.Register.BadName" xml:space="preserve"><value>Имя пользователя: не длиннее 64 символов, без табуляции и переносов строк.</value></data>
   <data name="Page.Register.TooShort" xml:space="preserve"><value>Пароль должен содержать не менее 8 символов.</value></data>
   <data name="Page.Register.Weak" xml:space="preserve"><value>В пароле нужны заглавная буква, строчная буква и цифра.</value></data>
   <data name="Page.Register.Taken" xml:space="preserve"><value>Это имя пользователя уже занято.</value></data>
@@ -107,7 +107,7 @@
   <data name="Page.About.BackupsWhere" xml:space="preserve"><value>Каждый день сервер записывает каждую кампанию (как при экспорте, с изображениями и журналами игроков) и учётные записи (без ключей ИИ) в новую папку здесь и хранит последние {0}:</value></data>
   <data name="Page.About.BackupsLast" xml:space="preserve"><value>Последняя копия: {0}.</value></data>
   <data name="Page.About.BackupsNone" xml:space="preserve"><value>Копий пока нет: первая создаётся через минуту после запуска сервера.</value></data>
-  <data name="Page.About.BackupsFailed" xml:space="preserve"><value>Последняя копия не удалась: {0}. Новая попытка — каждый час.</value></data>
+  <data name="Page.About.BackupsFailed" xml:space="preserve"><value>Последнюю копию создать не удалось: {0}. Новая попытка — каждый час.</value></data>
   <data name="Page.About.BackupsIncomplete" xml:space="preserve"><value>Последняя копия записана не полностью: {0}. Остальное сохранено. Новая попытка — каждые 6 часов, либо нажмите «Создать копию сейчас».</value></data>
   <data name="Page.About.BackupsLeftOut" xml:space="preserve"><value>Нет ни в одной копии: {0}. Кампания сохраняется, только если её владелец — один из её мастеров.</value></data>
   <data name="Page.About.BackUpNow" xml:space="preserve"><value>Создать копию сейчас</value></data>
@@ -118,7 +118,7 @@
   <data name="Page.About.DatabaseBackupsFailed" xml:space="preserve"><value>Не удалось настроить собственные копии базы данных (см. журнал сервера). Ежедневная копия выше продолжает работать.</value></data>
   <data name="Page.About.DatabaseBackupsUnknown" xml:space="preserve"><value>Собственные копии базы данных ещё не проверены.</value></data>
   <data name="Page.AiSettings.ImageStyle" xml:space="preserve"><value>Стиль картинок</value></data>
-  <data name="Page.AiSettings.ImageStyleHint" xml:space="preserve"><value>Ваши слова о том, как должна выглядеть каждая картинка: портреты, места, иллюстрации книги. Они попадают в запрос каждой картинки как написаны, вместо встроенного стиля. Назовите любой стиль, какой хотите.</value></data>
+  <data name="Page.AiSettings.ImageStyleHint" xml:space="preserve"><value>Опишите своими словами, как должна выглядеть каждая картинка: портреты, места, иллюстрации книги. Эти слова попадают в запрос каждой картинки как есть, вместо встроенного стиля. Подойдёт любой стиль.</value></data>
   <data name="Page.AiSettings.ImageStylePlaceholder" xml:space="preserve"><value>например: живописный концепт-арт, крупные стилизованные формы, насыщенные цвета, заметный мазок</value></data>
   <data name="Page.AiSettings.ImageStyleTip" xml:space="preserve"><value>Картинки похожи друг на друга, когда их рисует одна и та же модель по одним и тем же словам. Оставьте пустым для встроенного стиля.</value></data>
   <data name="Page.AiSettings.ImageStyleSave" xml:space="preserve"><value>Сохранить стиль</value></data>
@@ -134,7 +134,7 @@
   <data name="Page.Campaign.More" xml:space="preserve"><value>Ещё</value></data>
   <data name="Page.Campaign.BackTo" xml:space="preserve"><value>Назад: {0}</value></data>
   <data name="Page.Campaign.Live" xml:space="preserve"><value>Идёт игра</value></data>
-  <data name="Page.Campaign.TableRunning" xml:space="preserve"><value>Стол запущен</value></data>
+  <data name="Page.Campaign.TableRunning" xml:space="preserve"><value>За столом идёт игра</value></data>
   <data name="Page.Campaign.Group.Play" xml:space="preserve"><value>Игра</value></data>
   <data name="Page.Campaign.Group.World" xml:space="preserve"><value>Мир</value></data>
   <data name="Page.Campaign.Group.Publish" xml:space="preserve"><value>Публикация</value></data>
@@ -145,7 +145,7 @@
   <data name="Page.Campaign.Section.Items" xml:space="preserve"><value>Предметы</value></data>
   <data name="Page.Campaign.Section.Requests" xml:space="preserve"><value>Просьбы</value></data>
   <data name="Page.Campaign.Section.Journal" xml:space="preserve"><value>Мой журнал</value></data>
-  <data name="Page.Campaign.Section.Cast" xml:space="preserve"><value>Персонажи</value></data>
+  <data name="Page.Campaign.Section.Cast" xml:space="preserve"><value>Состав</value></data>
   <data name="Page.Campaign.Section.Bestiary" xml:space="preserve"><value>Бестиарий</value></data>
   <data name="Page.Campaign.Section.Encounters" xml:space="preserve"><value>Столкновения</value></data>
   <data name="Page.Campaign.Section.Creatures" xml:space="preserve"><value>Существа</value></data>
@@ -172,13 +172,13 @@
   <data name="Page.AiSettings.FeatHistoriesTitle" xml:space="preserve"><value>Предыстории и описания</value></data>
   <data name="Page.AiSettings.FeatHistoriesText" xml:space="preserve"><value>Отшлифуйте предысторию, личные заметки о НПС, собственное существо или место, не противореча характеристикам.</value></data>
   <data name="Page.AiSettings.FeatLevelTitle" xml:space="preserve"><value>Советы по повышению уровня</value></data>
-  <data name="Page.AiSettings.FeatLevelText" xml:space="preserve"><value>Что даёт следующий уровень, какие выборы он ставит и что подойдёт персонажу.</value></data>
+  <data name="Page.AiSettings.FeatLevelText" xml:space="preserve"><value>Что даёт следующий уровень, какой выбор придётся сделать и что подойдёт персонажу.</value></data>
   <data name="Page.AiSettings.FeatCharsTitle" xml:space="preserve"><value>Персонажи по замыслу</value></data>
   <data name="Page.AiSettings.FeatCharsText" xml:space="preserve"><value>Одна строка замысла превращается в черновик листа персонажа, собранный только из материалов Библиотеки кампании.</value></data>
   <data name="Page.AiSettings.FeatWikiTitle" xml:space="preserve"><value>Страницы вики</value></data>
   <data name="Page.AiSettings.FeatWikiText" xml:space="preserve"><value>Превратите черновые заметки в страницу вики мира со ссылками.</value></data>
   <data name="Page.AiSettings.FeatArtTitle" xml:space="preserve"><value>Иллюстрации</value></data>
-  <data name="Page.AiSettings.FeatArtText" xml:space="preserve"><value>Портреты существ и картинки для записей Библиотеки и мест по их описанию для рисования или обычному описанию. Нужна модель изображений.</value></data>
+  <data name="Page.AiSettings.FeatArtText" xml:space="preserve"><value>Портреты существ и картинки для записей Библиотеки и мест: по описанию для рисования или по обычному описанию. Нужна модель изображений.</value></data>
   <data name="Page.AiSettings.NewText" xml:space="preserve"><value>Новая текстовая модель</value></data>
   <data name="Page.AiSettings.NewImage" xml:space="preserve"><value>Новая модель изображений</value></data>
   <data name="Page.AiSettings.EditText" xml:space="preserve"><value>Изменение текстовой модели</value></data>
@@ -194,7 +194,7 @@
   <data name="Page.AiSettings.ModelPhText" xml:space="preserve"><value>например, openai/gpt-4o-mini</value></data>
   <data name="Page.AiSettings.HintOpenRouterImage" xml:space="preserve"><value>Выберите из списка моделей изображений OpenRouter или введите любой идентификатор с openrouter.ai/models.</value></data>
   <data name="Page.AiSettings.HintOpenRouterText" xml:space="preserve"><value>Выберите из актуального списка OpenRouter или введите любой идентификатор с openrouter.ai/models.</value></data>
-  <data name="Page.AiSettings.ModelListLabel" xml:space="preserve"><value>Подсказки моделей</value></data>
+  <data name="Page.AiSettings.ModelListLabel" xml:space="preserve"><value>Предлагаемые модели</value></data>
   <data name="Page.AiSettings.ModelTools" xml:space="preserve"><value>Инструменты</value></data>
   <data name="Page.AiSettings.ModelToolsHint" xml:space="preserve"><value>Умеет вызывать инструменты, которые нужны чату мира и помощнику по персонажу.</value></data>
   <data name="Page.AiSettings.ModelListLoading" xml:space="preserve"><value>Загружаю модели OpenRouter…</value></data>
@@ -233,7 +233,7 @@
   <data name="Page.AiSettings.Required" xml:space="preserve"><value>Нужны название, базовый URL и модель.</value></data>
   <data name="Page.AiSettings.BadUrl" xml:space="preserve"><value>Базовый URL должен быть полным, например https://openrouter.ai/api/v1.</value></data>
   <data name="Page.AiSettings.NeedsKey" xml:space="preserve"><value>Для этого сервиса нужен API-ключ.</value></data>
-  <data name="Page.AiSettings.Saved" xml:space="preserve"><value>«{0}» сохранено.</value></data>
+  <data name="Page.AiSettings.Saved" xml:space="preserve"><value>Модель «{0}» сохранена.</value></data>
   <data name="Page.AiSettings.NowImage" xml:space="preserve"><value>Теперь иллюстрации рисует {0}.</value></data>
   <data name="Page.AiSettings.NowText" xml:space="preserve"><value>Кнопки ИИ теперь используют {0}.</value></data>
   <data name="Page.AiSettings.Removed" xml:space="preserve"><value>Удалено: {0}.</value></data>
@@ -241,9 +241,9 @@
   <data name="Page.AiSettings.ServerWho.Everyone" xml:space="preserve"><value>Каждая учётная запись на этом сервере использует эти модели, если у неё нет своих, — за счёт ключа сервера.</value></data>
   <data name="Page.AiSettings.ServerWho.GameMasters" xml:space="preserve"><value>Мастера и администратор используют эти модели, если у них нет своих, — за счёт ключа сервера. Игрокам нужна своя модель.</value></data>
   <data name="Page.AiSettings.ServerWho.Admins" xml:space="preserve"><value>Эти модели использует только администратор сервера. Всем остальным нужна своя модель.</value></data>
-  <data name="Page.AiSettings.ServerAllowance" xml:space="preserve"><value>Каждой учётной записи доступно {0} запросов и {1} изображений в день; у администратора сервера ограничений нет.</value></data>
+  <data name="Page.AiSettings.ServerAllowance" xml:space="preserve"><value>Каждой учётной записи доступно в день: запросов — {0}, изображений — {1}. У администратора сервера ограничений нет.</value></data>
   <data name="Page.AiSettings.ServerNotYours" xml:space="preserve"><value>Ваша учётная запись не может использовать ключ сервера, поэтому для кнопок ИИ нужна своя модель (выше). Кто может им пользоваться, решает администратор.</value></data>
-  <data name="Page.AiSettings.ServerUsedByYou" xml:space="preserve"><value>Сегодня вы использовали {0} запросов и {1} изображений.</value></data>
+  <data name="Page.AiSettings.ServerUsedByYou" xml:space="preserve"><value>Сегодня вы использовали: запросов — {0}, изображений — {1}.</value></data>
   <data name="Page.AiSettings.ServerUsedByNoOne" xml:space="preserve"><value>Сегодня ими никто не пользовался.</value></data>
   <data name="Page.AiSettings.ServerUsedHeading" xml:space="preserve"><value>Использовано сегодня:</value></data>
   <data name="Page.AiSettings.ServerUsedBy" xml:space="preserve"><value>{0}: запросов — {1}, изображений — {2}</value></data>
@@ -273,10 +273,10 @@
   <data name="Page.AiSettings.Price" xml:space="preserve"><value>Цена (необязательно)</value></data>
   <data name="Page.AiSettings.PriceIn" xml:space="preserve"><value>Вход, за 1 млн токенов</value></data>
   <data name="Page.AiSettings.PriceOut" xml:space="preserve"><value>Выход, за 1 млн токенов</value></data>
-  <data name="Page.AiSettings.PriceCached" xml:space="preserve"><value>Ввод из кэша, за 1 млн токенов</value></data>
-  <data name="Page.AiSettings.PriceCachedHint" xml:space="preserve"><value>Необязательно: цена ввода, который провайдер взял из кэша промптов. Если пусто, такие токены считаются по цене ввода. Если провайдер берёт плату за запись в кэш (Anthropic), она считается по двойной цене ввода.</value></data>
+  <data name="Page.AiSettings.PriceCached" xml:space="preserve"><value>Вход из кэша, за 1 млн токенов</value></data>
+  <data name="Page.AiSettings.PriceCachedHint" xml:space="preserve"><value>Необязательно: сколько провайдер берёт за входные токены из своего кэша промптов. Если пусто, такие токены считаются по цене входа. Если провайдер берёт плату за запись в кэш (Anthropic), она считается по двойной цене входа.</value></data>
   <data name="Page.AiSettings.PriceLabel" xml:space="preserve"><value>Обозначение валюты</value></data>
-  <data name="Page.AiSettings.PriceHint" xml:space="preserve"><value>Возьмите их из прайс-листа провайдера. Приложение не знает цен, поэтому без них показывает только токены, а не выдуманную стоимость.</value></data>
+  <data name="Page.AiSettings.PriceHint" xml:space="preserve"><value>Возьмите их из прайс-листа провайдера. Приложение не знает цен, поэтому без них показывает только токены, а стоимость не угадывает.</value></data>
   <data name="Page.AiSettings.PriceBad" xml:space="preserve"><value>Цена должна быть числом от 0 до {0} или пустой.</value></data>
   <data name="Page.AiSettings.PriceNote" xml:space="preserve"><value>вход {0} / выход {1} за 1 млн токенов</value></data>
   <data name="Page.About.FailedSystems" xml:space="preserve"><value>Системы, которые не загрузились</value></data>
@@ -300,10 +300,10 @@
   <data name="Page.About.Setting.Notes" xml:space="preserve"><value>Ещё</value></data>
   <data name="Page.About.Version" xml:space="preserve"><value>Версия {0}</value></data>
   <data name="Page.About.Install" xml:space="preserve"><value>Установить систему</value></data>
-  <data name="Page.About.InstallHint" xml:space="preserve"><value>Система — это zip-архив её папки: system.yaml, переводы, скрипты и пакеты контента, не больше {0} МБ. Перед установкой он проверяется. Систему со скомпилированным кодом (DLL) загрузить нельзя: её папку копирует на сервер тот, кто его запускает.</value></data>
+  <data name="Page.About.InstallHint" xml:space="preserve"><value>Система — это zip-архив её папки: system.yaml, переводы, скрипты и наборы материалов, не больше {0} МБ. Перед установкой он проверяется. Систему со скомпилированным кодом (DLL) загрузить нельзя: её папку копирует на сервер тот, кто его запускает.</value></data>
   <data name="Page.About.InstallChoose" xml:space="preserve"><value>Выбрать zip с системой</value></data>
-  <data name="Page.Systems.Title" xml:space="preserve"><value>Получить другие игровые системы</value></data>
-  <data name="Page.Systems.GetLink" xml:space="preserve"><value>Получить другие игровые системы</value></data>
+  <data name="Page.Systems.Title" xml:space="preserve"><value>Добавить игровые системы</value></data>
+  <data name="Page.Systems.GetLink" xml:space="preserve"><value>Добавить игровые системы</value></data>
   <data name="Page.Systems.More" xml:space="preserve"><value>Другие игровые системы</value></data>
   <data name="Page.Systems.FreeToAdd" xml:space="preserve"><value>Можно добавить бесплатно</value></data>
   <data name="Page.Systems.AskAdmin" xml:space="preserve"><value>Чтобы играть по одной из них, попросите администратора сервера её установить.</value></data>
@@ -326,37 +326,37 @@
   <data name="Page.Systems.Bundled" xml:space="preserve"><value>Входит в приложение</value></data>
   <data name="Page.Systems.Downloading" xml:space="preserve"><value>Скачиваем «{0}»…</value></data>
   <data name="Page.Systems.Checking" xml:space="preserve"><value>Проверяем «{0}»…</value></data>
-  <data name="Page.Systems.Ready" xml:space="preserve"><value>Система «{0}» скачана и проверена. Посмотрите, что изменится, выше и подтвердите установку.</value></data>
+  <data name="Page.Systems.Ready" xml:space="preserve"><value>Система «{0}» скачана и проверена. Перед установкой посмотрите выше, что изменится.</value></data>
   <data name="Page.Systems.DownloadFailed" xml:space="preserve"><value>Не удалось скачать «{0}». Проверьте соединение и повторите или установите скачанный файл.</value></data>
   <data name="Page.Systems.DownloadRefused" xml:space="preserve"><value>Файл системы «{0}» не совпал с тем, что описан в списке, поэтому он не использован. Ничего не установлено.</value></data>
   <data name="Page.Systems.FileHeading" xml:space="preserve"><value>Установить из файла</value></data>
-  <data name="Page.Systems.FileHint" xml:space="preserve"><value>Для сервера без интернета или для системы от другого автора: выберите скачанный zip с системой (не больше {0} МБ). Перед установкой он проверяется.</value></data>
-  <data name="Page.Systems.AboutLink" xml:space="preserve"><value>Назад к странице «О приложении»</value></data>
+  <data name="Page.Systems.FileHint" xml:space="preserve"><value>Для сервера без интернета или для системы от другого автора: выберите скачанный zip-файл системы (не больше {0} МБ). Перед установкой он проверяется.</value></data>
+  <data name="Page.Systems.AboutLink" xml:space="preserve"><value>Назад к странице «О проекте и лицензии»</value></data>
   <data name="Page.About.InstallScripts" xml:space="preserve"><value>скрипты</value></data>
   <data name="Page.About.ScriptsOff" xml:space="preserve"><value>Скрипты выключены</value></data>
   <data name="Page.About.ScriptsOffHint" xml:space="preserve"><value>Часть правил этой системы выполняется вручную, потому что на этом сервере скрипты выключены.</value></data>
   <data name="Page.About.ScriptsTurnOn" xml:space="preserve"><value>Включить скрипты</value></data>
-  <data name="Page.About.InstallPacks" xml:space="preserve"><value>Пакетов контента: {0}</value></data>
-  <data name="Page.About.InstallReplaces" xml:space="preserve"><value>Заменяет установленную версию {0}, по которой играют кампании: {1}. С этого момента они играют по новой версии, и каждому мастеру покажут, что изменилось. Идущий стол работает по старой версии до конца.</value></data>
+  <data name="Page.About.InstallPacks" xml:space="preserve"><value>Наборов материалов: {0}</value></data>
+  <data name="Page.About.InstallReplaces" xml:space="preserve"><value>Заменяет установленную версию {0}, по которой играют кампании: {1}. С этого момента они играют по новой версии, и каждому мастеру покажут, что изменилось. Идущая сейчас игра продолжается по старой версии до конца.</value></data>
   <data name="Page.About.InstallSame" xml:space="preserve"><value>Она совпадает с установленной версией.</value></data>
   <data name="Page.About.InstallCannot" xml:space="preserve"><value>Установить нельзя:</value></data>
   <data name="Page.About.InstallWarnings" xml:space="preserve"><value>Установится с проблемами ({0}), их покажет страница «О проекте и лицензии»</value></data>
   <data name="Page.About.InstallConfirm" xml:space="preserve"><value>Установить</value></data>
   <data name="Page.About.InstallReplace" xml:space="preserve"><value>Заменить установленную версию</value></data>
-  <data name="Page.About.InstallNotAllowed" xml:space="preserve"><value>Вам нельзя устанавливать системы на этот сервер.</value></data>
+  <data name="Page.About.InstallNotAllowed" xml:space="preserve"><value>У вас нет права устанавливать системы на этом сервере.</value></data>
   <data name="Page.About.InstallTooBig" xml:space="preserve"><value>Не удалось прочитать файл (система — не больше {0} МБ): {1}</value></data>
   <data name="Page.About.Installed" xml:space="preserve"><value>Система «{0}» установлена.</value></data>
   <data name="Page.About.Reload" xml:space="preserve"><value>Перезагрузить системы</value></data>
-  <data name="Page.About.ReloadHint" xml:space="preserve"><value>Заново читает все папки систем — после изменений на диске сервера. Идущие столы сохраняют свою систему до конца; изменившийся скомпилированный код загружается заново.</value></data>
+  <data name="Page.About.ReloadHint" xml:space="preserve"><value>Заново читает все папки систем — после изменений на диске сервера. Идущие сейчас игры сохраняют свою систему до конца; изменившийся скомпилированный код загружается заново.</value></data>
   <data name="Page.About.Reloaded" xml:space="preserve"><value>Системы перезагружены. Добавлены: {0}. Удалены: {1}. Изменены: {2}.</value></data>
   <data name="Page.About.ReloadedNothing" xml:space="preserve"><value>Системы перезагружены; ничего не изменилось.</value></data>
   <data name="Page.About.Remove" xml:space="preserve"><value>Удалить</value></data>
   <data name="Page.About.RemoveTitle" xml:space="preserve"><value>Удалить «{0}»?</value></data>
-  <data name="Page.About.RemoveUsed" xml:space="preserve"><value>По системе «{0}» играют кампании: {1}. После удаления их можно читать и экспортировать, но не менять, пока систему не установят снова или их мастера не выберут другую. Идущий стол сохраняет её до конца.</value></data>
+  <data name="Page.About.RemoveUsed" xml:space="preserve"><value>По системе «{0}» играют кампании: {1}. После удаления их можно читать и экспортировать, но не менять, пока систему не установят снова или их мастера не выберут другую. Идущая сейчас игра сохраняет её до конца.</value></data>
   <data name="Page.About.RemoveUnused" xml:space="preserve"><value>Ни одна кампания не играет по системе «{0}».</value></data>
   <data name="Page.About.Removed" xml:space="preserve"><value>Система «{0}» удалена.</value></data>
   <data name="Page.AiSettings.PricePerImage" xml:space="preserve"><value>За картинку</value></data>
-  <data name="Page.AiSettings.PriceImageHint" xml:space="preserve"><value>Возьмите её из прайс-листа провайдера. Без неё приложение считает картинки и не выдумывает стоимость.</value></data>
+  <data name="Page.AiSettings.PriceImageHint" xml:space="preserve"><value>Возьмите её из прайс-листа провайдера. Без неё приложение считает картинки, а стоимость не угадывает.</value></data>
   <data name="Page.AiSettings.PriceImageBad" xml:space="preserve"><value>Цена за картинку должна быть числом от 0 до {0} или пустой.</value></data>
   <data name="Page.AiSettings.PriceNoteImage" xml:space="preserve"><value>{0} за картинку</value></data>
   <data name="Page.Setup.Elsewhere" xml:space="preserve"><value>Этот сервер ещё не настроен. Откройте его на компьютере, где он запущен, чтобы создать учётную запись администратора.</value></data>

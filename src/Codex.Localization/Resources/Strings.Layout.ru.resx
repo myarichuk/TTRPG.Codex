@@ -32,9 +32,9 @@
   <data name="Layout.Reconnect.Failed" xml:space="preserve"><value>Не удалось восстановить соединение с сервером.</value></data>
   <data name="Layout.Reconnect.Paused" xml:space="preserve"><value>Работа приостановлена, пока вкладка была в фоне.</value></data>
   <data name="Layout.Reconnect.ResumeFailed" xml:space="preserve"><value>Не удалось возобновить работу. Перезагрузите страницу, чтобы продолжить.</value></data>
-  <data name="Layout.Reconnect.Rejected" xml:space="preserve"><value>Сервер больше не держит эту страницу открытой, поэтому её нужно перезагрузить. Всё, что вы ввели и не сохранили, сохранено и будет предложено снова после перезагрузки.</value></data>
-  <data name="Layout.Drafts.FoundOne" xml:space="preserve"><value>Страница перезагрузилась после потери соединения. В одном поле здесь был введённый вами и не сохранённый текст.</value></data>
-  <data name="Layout.Drafts.FoundMany" xml:space="preserve"><value>Страница перезагрузилась после потери соединения. В полях здесь ({0}) был введённый вами и не сохранённый текст.</value></data>
+  <data name="Layout.Reconnect.Rejected" xml:space="preserve"><value>Эта страница больше не открыта на сервере, поэтому её нужно перезагрузить. Всё, что вы ввели, но не сохранили, останется и будет предложено снова после перезагрузки.</value></data>
+  <data name="Layout.Drafts.FoundOne" xml:space="preserve"><value>Страница перезагрузилась после потери соединения. В одном поле здесь остался введённый вами, но не сохранённый текст.</value></data>
+  <data name="Layout.Drafts.FoundMany" xml:space="preserve"><value>Страница перезагрузилась после потери соединения. В полях здесь ({0}) остался введённый вами, но не сохранённый текст.</value></data>
   <data name="Layout.Drafts.Restore" xml:space="preserve"><value>Вернуть текст</value></data>
   <data name="Layout.Preview.Pin" xml:space="preserve"><value>Закрепить: карточка останется открытой</value></data>
   <data name="Layout.Preview.Unpin" xml:space="preserve"><value>Открепить</value></data>
@@ -51,10 +51,10 @@
   <data name="Layout.Picker.Nothing" xml:space="preserve"><value>Пока ничего не выбрано.</value></data>
   <data name="Layout.Picker.Picked" xml:space="preserve"><value>Выбрано: {0}</value></data>
   <data name="Layout.Picker.Remove" xml:space="preserve"><value>Убрать: {0}</value></data>
-  <data name="Layout.Picker.Homebrew" xml:space="preserve"><value>самоделка</value></data>
+  <data name="Layout.Picker.Homebrew" xml:space="preserve"><value>собственный</value></data>
   <data name="Layout.Picker.MissingTitle" xml:space="preserve"><value>Этого больше нет в Библиотеке. Уберите его или попросите мастера вернуть запись.</value></data>
   <data name="Layout.Picker.LimitReached" xml:space="preserve"><value>Достигнут предел</value></data>
-  <data name="Layout.Picker.EmptyOptions" xml:space="preserve"><value>Сейчас ничего не доступно. Проверьте класс, уровень и правила выше.</value></data>
+  <data name="Layout.Picker.EmptyOptions" xml:space="preserve"><value>Сейчас ничего недоступно. Проверьте класс, уровень и правила выше.</value></data>
   <data name="Layout.AiKeyUnreadable" xml:space="preserve"><value>Сохранённый ключ ИИ больше не читается, поэтому кнопки ИИ скрыты. Введите ключ заново, чтобы вернуть их.</value></data>
   <data name="Layout.AiKeyUnreadable.Link" xml:space="preserve"><value>Открыть настройки ИИ</value></data>
   <data name="Layout.Nav.Admin" xml:space="preserve"><value>Администрирование</value></data>

@@ -806,7 +806,7 @@ else if (chat != null)
         if (chat == null || chat.IsBusy || applying || wanted.Count == 0) return;
         var ask = wanted.Count == 1
             ? L["WorldChat.Fill.Message", wanted[0].Name, string.Join(", ", wanted[0].By)]
-            : L["WorldChat.Fill.All", string.Join("; ", wanted.Select(m => $"“{m.Name}” ({string.Join(", ", m.By)})"))];
+            : L["WorldChat.Fill.All", string.Join("; ", wanted.Select(m => $"{L["Common.Quoted", m.Name]} ({string.Join(", ", m.By)})"))];
         await SendTextAsync(ask, fromBox: false);
     }
 

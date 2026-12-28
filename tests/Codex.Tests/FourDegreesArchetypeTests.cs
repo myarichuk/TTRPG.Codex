@@ -460,7 +460,7 @@ public class FourDegreesArchetypeTests : IAsyncLifetime
 
     [Theory]
     [InlineData("ru", "не черта вашего класса и не черта архетипа.")]
-    [InlineData("he", "אינו כשרון של המקצוע או של ארכיטיפ.")]
+    [InlineData("he", "אינו כישרון של המקצוע או של ארכיטיפ.")]
     public void TheClassFeatMessage_IsTranslated_AndTheArchetypeRulesStillWork(string culture, string message)
     {
         var localized = _system.Localize(culture);

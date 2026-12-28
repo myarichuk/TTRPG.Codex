@@ -5,17 +5,17 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="WorldChat.Title" xml:space="preserve"><value>בונה העולם</value></data>
-  <data name="WorldChat.DmOnly" xml:space="preserve"><value>רק המנחה בונה את העולם.</value></data>
+  <data name="WorldChat.DmOnly" xml:space="preserve"><value>רק שליט המבוך בונה את העולם.</value></data>
   <data name="WorldChat.NoAi.Title" xml:space="preserve"><value>עדיין לא הוגדר מודל בינה מלאכותית</value></data>
-  <data name="WorldChat.NoAi.Body" xml:space="preserve"><value>הוסיפו מודל טקסט בהגדרות הבינה המלאכותית. עליו לתמוך בקריאה לכלים.</value></data>
+  <data name="WorldChat.NoAi.Body" xml:space="preserve"><value>הוסיפו מודל טקסט בהגדרות הבינה המלאכותית כדי לבנות בעזרתו. עליו לתמוך בקריאה לכלים.</value></data>
   <data name="WorldChat.NoAi.Settings" xml:space="preserve"><value>פתיחת הגדרות הבינה המלאכותית</value></data>
   <data name="WorldChat.Conversation" xml:space="preserve"><value>שיחה</value></data>
-  <data name="WorldChat.Intro" xml:space="preserve"><value>כתבו מה תרצו, או בחרו אחת מאלה. הבינה המלאכותית קוראת קודם את המערכה, שואלת כשההחלטה שלכם, ומציעה הכול יחד לבדיקה.</value></data>
+  <data name="WorldChat.Intro" xml:space="preserve"><value>כתבו מה תרצו, או בחרו אחת מהאפשרויות האלה. הבינה המלאכותית קוראת קודם את הקמפיין, שואלת אתכם כשההחלטה בידיכם, ומציעה הכול יחד לבדיקה.</value></data>
   <data name="WorldChat.Starters" xml:space="preserve"><value>דרכים להתחיל</value></data>
   <data name="WorldChat.Starter.settlement.Label" xml:space="preserve"><value>יישוב</value></data>
-  <data name="WorldChat.Starter.settlement.Text" xml:space="preserve"><value>בנה יישוב למערכה הזו: הרבעים והמקומות הבולטים בו, האנשים שהקבוצה תפגוש שם, וסוד או שניים ששווה לגלות.</value></data>
+  <data name="WorldChat.Starter.settlement.Text" xml:space="preserve"><value>בנה יישוב לקמפיין הזה: הרבעים והמקומות הבולטים בו, האנשים שהקבוצה תפגוש שם, וסוד או שניים ששווה לגלות.</value></data>
   <data name="WorldChat.Starter.faction.Label" xml:space="preserve"><value>פלג</value></data>
-  <data name="WorldChat.Starter.faction.Text" xml:space="preserve"><value>צור פלג למערכה הזו: מה הוא רוצה, מי מוביל אותו, כמה חברים שהקבוצה עשויה לפגוש, היכן הוא נפגש ומה הוא מסתיר.</value></data>
+  <data name="WorldChat.Starter.faction.Text" xml:space="preserve"><value>צור פלג לקמפיין הזה: מה הוא רוצה, מי מוביל אותו, כמה חברים שהקבוצה עשויה לפגוש, היכן נפגשים ומה הפלג מסתיר.</value></data>
   <data name="WorldChat.Starter.quest.Label" xml:space="preserve"><value>משימה</value></data>
   <data name="WorldChat.Starter.quest.Text" xml:space="preserve"><value>תכנן משימה לקבוצה: מי מבקש עזרה ולמה, לאן היא מובילה, מי עומד בדרך, ואילו רמזים מראים את הדרך.</value></data>
   <data name="WorldChat.Starter.people.Label" xml:space="preserve"><value>אנשים למקום</value></data>
@@ -28,24 +28,24 @@
   <data name="WorldChat.Working" xml:space="preserve"><value>חושב על זה…</value></data>
   <data name="WorldChat.Error" xml:space="preserve"><value>הבינה המלאכותית לא הצליחה לענות: {0}</value></data>
   <data name="WorldChat.Retry" xml:space="preserve"><value>נסו שוב</value></data>
-  <data name="WorldChat.Kind.edit" xml:space="preserve"><value>שינויים בערכים קיימים</value></data>
+  <data name="WorldChat.Kind.edit" xml:space="preserve"><value>שינויים ברשומות קיימות</value></data>
   <data name="WorldChat.Edit.Page" xml:space="preserve"><value>מחליף את הטקסט של הדף</value></data>
   <data name="WorldChat.Edit.Place" xml:space="preserve"><value>מחליף את תיאור המקום</value></data>
   <data name="WorldChat.Edit.Actor" xml:space="preserve"><value>מחליף את הרקע של הדמות</value></data>
   <data name="WorldChat.Edit.Region" xml:space="preserve"><value>משנה את האזור</value></data>
   <data name="WorldChat.Edit.Fact" xml:space="preserve"><value>משנה את הסוד</value></data>
-  <data name="WorldChat.Proposal.DeletesRegion" xml:space="preserve"><value>מוחק את האזור „{0}” ואת כל המקומות שבו.</value></data>
-  <data name="WorldChat.Proposal.Restat" xml:space="preserve"><value>מניח את גיליון הנתונים של {0} על הדמות; שאר הגיליון נשאר.</value></data>
+  <data name="WorldChat.Proposal.DeletesRegion" xml:space="preserve"><value>מוחק את האזור ״{0}״ ואת כל המקומות שבו.</value></data>
+  <data name="WorldChat.Proposal.Restat" xml:space="preserve"><value>מניח את גיליון הנתונים של {0} על הדמות; שאר הדף נשאר.</value></data>
   <data name="WorldChat.Proposal.Current" xml:space="preserve"><value>הטקסט הנוכחי</value></data>
   <data name="WorldChat.Proposal.Shared" xml:space="preserve"><value>השחקנים כבר יכולים לקרוא את זה, ולכן החלה תשנה את מה שהם רואים.</value></data>
   <data name="WorldChat.Steps" xml:space="preserve"><value>{0, plural, one{צעד אחד} two{# צעדים} other{# צעדים}}</value></data>
-  <data name="WorldChat.Error.NoTools" xml:space="preserve"><value>המודל הזה לא יודע לקרוא לכלים, ובונה העולם צריך זאת. בחרו בהגדרות מודל שתומך בקריאה לכלים.</value></data>
+  <data name="WorldChat.Error.NoTools" xml:space="preserve"><value>המודל הזה לא יודע לקרוא לכלים, ובונה העולם צריך את זה. בחרו בהגדרות הבינה המלאכותית מודל שתומך בקריאה לכלים.</value></data>
   <data name="WorldChat.Error.NoProposal" xml:space="preserve"><value>אין הצעה להחיל.</value></data>
-  <data name="WorldChat.Error.ChangedElsewhere" xml:space="preserve"><value>השיחה הזו שונתה בכרטיסייה אחרת, ולכן נטענה מחדש כאן. שום דבר מהכרטיסייה הזו לא נשמר; שלחו או החילו שוב אם עדיין צריך.</value></data>
+  <data name="WorldChat.Error.ChangedElsewhere" xml:space="preserve"><value>השיחה הזו שונתה בכרטיסייה אחרת, ולכן נטענה מחדש כאן. שום דבר מהכרטיסייה הזו לא נשמר; שלחו או החילו שוב אם אתם עדיין רוצים.</value></data>
   <data name="WorldChat.Error.ApplyingElsewhere" xml:space="preserve"><value>ההצעה הזו מוחלת עכשיו בכרטיסייה אחרת. חכו שזה יסתיים, ואז פתחו את השיחה שוב כדי לראות מה נוצר.</value></data>
   <data name="WorldChat.Error.Gone" xml:space="preserve"><value>השיחה הזו נמחקה בכרטיסייה אחרת.</value></data>
   <data name="WorldChat.Error.TooLong" xml:space="preserve"><value>השיחה הזו ארוכה מדי בשביל המודל. המשיכו בשיחה חדשה: היא תיפתח בסיכום של השיחה הזו, שאפשר לערוך לפני השליחה.</value></data>
-  <data name="WorldChat.CarryOn" xml:space="preserve"><value>להמשיך בשיחה חדשה</value></data>
+  <data name="WorldChat.CarryOn" xml:space="preserve"><value>המשך בשיחה חדשה</value></data>
   <data name="WorldChat.CarryOn.Intro" xml:space="preserve"><value>בואו נמשיך משיחה קודמת. כך היא הסתיימה:</value></data>
   <data name="WorldChat.CarryOn.Me" xml:space="preserve"><value>אני</value></data>
   <data name="WorldChat.CarryOn.You" xml:space="preserve"><value>אתה</value></data>
@@ -54,59 +54,59 @@
   <data name="WorldChat.Placeholder" xml:space="preserve"><value>מה נוסיף לעולם?</value></data>
   <data name="WorldChat.Send" xml:space="preserve"><value>שליחה</value></data>
   <data name="WorldChat.Hint" xml:space="preserve"><value>Enter לשליחה · Shift+Enter לשורה חדשה</value></data>
-  <data name="WorldChat.Error.Empty" xml:space="preserve"><value>המודל לא החזיר תשובה, פעמיים. שלחו שוב את ההודעה, או בחרו בהגדרות מודל חזק יותר.</value></data>
+  <data name="WorldChat.Error.Empty" xml:space="preserve"><value>המודל לא החזיר תשובה פעמיים ברציפות. שלחו את ההודעה שוב, או בחרו בהגדרות הבינה המלאכותית מודל חזק יותר.</value></data>
   <data name="WorldChat.ProposalReady" xml:space="preserve"><value>ההצעה מוכנה לבדיקה.</value></data>
-  <data name="WorldChat.Applied" xml:space="preserve"><value>הוחל: נוספו {0}, מוסתרים מהשחקנים.</value></data>
-  <data name="WorldChat.Discarded" xml:space="preserve"><value>ההצעה נמחקה.</value></data>
-  <data name="WorldChat.DiscardedRest" xml:space="preserve"><value>שאר ההצעה נמחק. מה שכבר נשמר בהחלה קודמת נשאר:</value></data>
-  <data name="WorldChat.Tool.Search" xml:space="preserve"><value>חיפוש במערכה: „{0}”</value></data>
-  <data name="WorldChat.Tool.Page" xml:space="preserve"><value>נקרא הדף „{0}”</value></data>
+  <data name="WorldChat.Applied" xml:space="preserve"><value>הוחל. רשומות שנוספו: {0}, והן מוסתרות מהשחקנים.</value></data>
+  <data name="WorldChat.Discarded" xml:space="preserve"><value>ההצעה בוטלה.</value></data>
+  <data name="WorldChat.DiscardedRest" xml:space="preserve"><value>שאר ההצעה בוטל. מה שכבר נשמר בהחלה קודמת נשאר:</value></data>
+  <data name="WorldChat.Tool.Search" xml:space="preserve"><value>חיפוש בקמפיין: ״{0}״</value></data>
+  <data name="WorldChat.Tool.Page" xml:space="preserve"><value>נקרא הדף ״{0}״</value></data>
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>נבדקו המקומות</value></data>
-  <data name="WorldChat.Tool.Library" xml:space="preserve"><value>חיפוש בספרייה: „{0}”</value></data>
+  <data name="WorldChat.Tool.Library" xml:space="preserve"><value>חיפוש בספרייה: ״{0}״</value></data>
   <data name="WorldChat.Tool.Fields" xml:space="preserve"><value>נבדקו השדות של {0}</value></data>
   <data name="WorldChat.Tool.Propose" xml:space="preserve"><value>הוצעו {0} רשומות</value></data>
   <data name="WorldChat.Proposal.Title" xml:space="preserve"><value>הצעה</value></data>
   <data name="WorldChat.Ledger" xml:space="preserve"><value>ההצעה והקבוצה</value></data>
   <data name="WorldChat.Ledger.Show" xml:space="preserve"><value>להציג את ההצעה והקבוצה</value></data>
-  <data name="WorldChat.Ledger.Hide" xml:space="preserve"><value>להסתיר את החלונית</value></data>
+  <data name="WorldChat.Ledger.Hide" xml:space="preserve"><value>הסתרת החלונית</value></data>
   <data name="WorldChat.Ledger.Pin" xml:space="preserve"><value>להשאיר את החלונית פתוחה</value></data>
   <data name="WorldChat.Ledger.Unpin" xml:space="preserve"><value>להסתיר את החלונית כשאין מה לבדוק</value></data>
   <data name="WorldChat.Proposal.Hint" xml:space="preserve"><value>פתחו רשומה כדי לקרוא אותה. בטלו את הסימון ממה שלא תרצו; הכול נשמר מוסתר מהשחקנים.</value></data>
   <data name="WorldChat.Proposal.Warnings" xml:space="preserve"><value>{0, plural, one{דבר אחד ששווה לבדוק} two{# דברים ששווה לבדוק} other{# דברים ששווה לבדוק}}</value></data>
-  <data name="WorldChat.Proposal.Cast" xml:space="preserve"><value>להוסיף גם לדמויות</value></data>
-  <data name="WorldChat.Proposal.CastAs" xml:space="preserve"><value>להוסיף גם לדמויות, עם הנתונים של {0}</value></data>
+  <data name="WorldChat.Proposal.Cast" xml:space="preserve"><value>הוספה גם לדמויות</value></data>
+  <data name="WorldChat.Proposal.CastAs" xml:space="preserve"><value>הוספה גם לדמויות, עם הנתונים של {0}</value></data>
   <data name="WorldChat.Proposal.Gear" xml:space="preserve"><value>ציוד: {0}</value></data>
   <data name="WorldChat.Proposal.GearEquipped" xml:space="preserve"><value>{0} (בשימוש)</value></data>
   <data name="WorldChat.Proposal.ExistingPlace" xml:space="preserve"><value>מקום קיים</value></data>
   <data name="WorldChat.Proposal.Apply" xml:space="preserve"><value>החלה ({0})</value></data>
   <data name="WorldChat.Proposal.Applying" xml:space="preserve"><value>שומרים ובוחרים ציוד לדמויות…</value></data>
-  <data name="WorldChat.Proposal.Discard" xml:space="preserve"><value>מחיקה</value></data>
+  <data name="WorldChat.Proposal.Discard" xml:space="preserve"><value>ביטול ההצעה</value></data>
   <data name="WorldChat.Proposal.Failed" xml:space="preserve"><value>לא הכול נשמר: {0}. החילו שוב כדי לשמור את השאר.</value></data>
-  <data name="WorldChat.Result.Hint" xml:space="preserve"><value>מוסתר מהשחקנים עד שתשתפו או תחשפו.</value></data>
+  <data name="WorldChat.Result.Hint" xml:space="preserve"><value>מוסתר מהשחקנים עד שתחשפו.</value></data>
   <data name="WorldChat.Result.Secrets" xml:space="preserve"><value>{0, plural, one{סוד אחד בידע} two{# סודות בידע} other{# סודות בידע}}</value></data>
   <data name="WorldChat.Kind.place" xml:space="preserve"><value>מקומות</value></data>
   <data name="WorldChat.Kind.npc" xml:space="preserve"><value>דמויות</value></data>
   <data name="WorldChat.Kind.wiki" xml:space="preserve"><value>דפים</value></data>
   <data name="WorldChat.Kind.fact" xml:space="preserve"><value>סודות</value></data>
   <data name="WorldChat.Kind.homebrew" xml:space="preserve"><value>תוכן ביתי</value></data>
-  <data name="WorldChat.TooManySteps" xml:space="preserve"><value>(הבינה המלאכותית חיפשה הרבה בבת אחת ועצרה לפני שענתה. בקשו ממנה להמשיך.)</value></data>
+  <data name="WorldChat.TooManySteps" xml:space="preserve"><value>(הבינה המלאכותית חיפשה הרבה בבת אחת ונעצרה לפני שענתה. בקשו ממנה להמשיך.)</value></data>
   <data name="WorldChat.Unfinished" xml:space="preserve"><value>(התשובה הגיעה למגבלת האורך ונעצרת כאן. בקשו מהבינה המלאכותית להמשיך.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>נוספו {0} רשומות להצעה</value></data>
   <data name="WorldChat.Review.Step" xml:space="preserve"><value>{0} מתוך {1}</value></data>
-  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>להשאיר</value></data>
+  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>השארה</value></data>
   <data name="WorldChat.Review.Skip" xml:space="preserve"><value>דילוג</value></data>
   <data name="WorldChat.Review.Back" xml:space="preserve"><value>חזרה</value></data>
   <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>אושר</value></data>
-  <data name="WorldChat.Review.Skipped" xml:space="preserve"><value>דולג</value></data>
-  <data name="WorldChat.Review.Pending" xml:space="preserve"><value>טרם נסקר</value></data>
-  <data name="WorldChat.Review.SkippedAlso" xml:space="preserve"><value>דילוג על הערך מדלג גם על מה שבתוכו או שעוסק רק בו ({0}).</value></data>
-  <data name="WorldChat.Review.Rail" xml:space="preserve"><value>ערכים</value></data>
+  <data name="WorldChat.Review.Skipped" xml:space="preserve"><value>נדחה</value></data>
+  <data name="WorldChat.Review.Pending" xml:space="preserve"><value>עדיין לא נבדק</value></data>
+  <data name="WorldChat.Review.SkippedAlso" xml:space="preserve"><value>דילוג על הרשומה מדלג גם על מה שבתוכה או שעוסק רק בה ({0}).</value></data>
+  <data name="WorldChat.Review.Rail" xml:space="preserve"><value>רשומות</value></data>
   <data name="WorldChat.Missing.Title" xml:space="preserve"><value>הוזכר, ועדיין לא נכתב</value></data>
-  <data name="WorldChat.Missing.Write" xml:space="preserve"><value>כתיבת “{0}”</value></data>
+  <data name="WorldChat.Missing.Write" xml:space="preserve"><value>כתיבת ״{0}״</value></data>
   <data name="WorldChat.Missing.All" xml:space="preserve"><value>כתיבת כולם ({0})</value></data>
   <data name="WorldChat.Missing.Mentions" xml:space="preserve"><value>מוזכר ב־{0}</value></data>
-  <data name="WorldChat.Fill.Message" xml:space="preserve"><value>הוסף להצעה את “{0}”: הוא מוזכר ב־{1}, אבל עוד לא נכתב. התאם לטון ולעובדות של מה שכבר בהצעה.</value></data>
-  <data name="WorldChat.Fill.All" xml:space="preserve"><value>הוסף להצעה את כל אלה בבת אחת: {0}. ערכים שכבר בהצעה מזכירים כל אחד מהם, אבל אף אחד עוד לא נכתב. התאם לטון ולעובדות שכבר שם.</value></data>
+  <data name="WorldChat.Fill.Message" xml:space="preserve"><value>הוסף להצעה את ״{0}״: יש לו אזכור ב־{1}, אבל הוא עוד לא נכתב. התאם את הטון ואת העובדות למה שכבר בהצעה.</value></data>
+  <data name="WorldChat.Fill.All" xml:space="preserve"><value>הוסף להצעה את כל אלה בבת אחת: {0}. רשומות שכבר בהצעה מזכירות כל אחד מהם, אבל אף אחד מהם עוד לא נכתב. התאם את הטון ואת העובדות למה שכבר שם.</value></data>
   <data name="WorldChat.Welcome" xml:space="preserve"><value>מה נבנה?</value></data>
   <data name="WorldChat.Chats" xml:space="preserve"><value>שיחות</value></data>
   <data name="WorldChat.NewChat" xml:space="preserve"><value>שיחה חדשה</value></data>
@@ -116,14 +116,14 @@
   <data name="WorldChat.RenameLabel" xml:space="preserve"><value>שם השיחה</value></data>
   <data name="WorldChat.Delete" xml:space="preserve"><value>מחיקת השיחה</value></data>
   <data name="WorldChat.DeleteConfirm.Title" xml:space="preserve"><value>למחוק את השיחה?</value></data>
-  <data name="WorldChat.DeleteConfirm.Body" xml:space="preserve"><value>„{0}” וההצעה שממתינה בה יימחקו. מה שכבר הוחל נשאר במערכה.</value></data>
+  <data name="WorldChat.DeleteConfirm.Body" xml:space="preserve"><value>״{0}״ וההצעה שממתינה בה יימחקו. מה שכבר הוחל נשאר בקמפיין.</value></data>
   <data name="WorldChat.Waiting" xml:space="preserve"><value>{0, plural, one{רשומה אחת ממתינה} two{# רשומות ממתינות} other{# רשומות ממתינות}}</value></data>
   <data name="WorldChat.Reasoning" xml:space="preserve"><value>שיקולים</value></data>
   <data name="WorldChat.Thinking" xml:space="preserve"><value>חושב…</value></data>
   <data name="WorldChat.Seconds" xml:space="preserve"><value>{0} שנ׳</value></data>
   <data name="WorldChat.Minutes" xml:space="preserve"><value>{0} דק׳ {1} שנ׳</value></data>
   <data name="WorldChat.Usage.Calls" xml:space="preserve"><value>{0, plural, one{פנייה אחת למודל} two{# פניות למודל} other{# פניות למודל}}</value></data>
-  <data name="WorldChat.Usage.Tokens" xml:space="preserve"><value>אסימונים: {0} נכנסו / {1} יצאו</value></data>
+  <data name="WorldChat.Usage.Tokens" xml:space="preserve"><value>טוקנים: {0} נכנסו / {1} יצאו</value></data>
   <data name="WorldChat.Step.Arguments" xml:space="preserve"><value>ארגומנטים</value></data>
   <data name="WorldChat.Step.Result" xml:space="preserve"><value>תוצאה</value></data>
   <data name="WorldChat.Step.Error" xml:space="preserve"><value>שגיאה</value></data>
@@ -136,57 +136,57 @@
   <data name="WorldChat.Step.Ready" xml:space="preserve"><value>התקבל</value></data>
   <data name="WorldChat.Step.Rejected" xml:space="preserve"><value>{0, plural, one{תיקון אחד} two{# תיקונים} other{# תיקונים}}</value></data>
   <data name="WorldChat.Step.Lines" xml:space="preserve"><value>{0, plural, one{שורה אחת} two{# שורות} other{# שורות}}</value></data>
-  <data name="WorldChat.Tool.Entry" xml:space="preserve"><value>נקראה הרשומה „{0}”</value></data>
+  <data name="WorldChat.Tool.Entry" xml:space="preserve"><value>נקראה הרשומה ״{0}״</value></data>
   <data name="WorldChat.Tool.Tags" xml:space="preserve"><value>נבדקו התגיות</value></data>
   <data name="WorldChat.Kind.tags" xml:space="preserve"><value>תגיות</value></data>
-  <data name="WorldChat.Kind.bestiary" xml:space="preserve"><value>ספר המפלצות</value></data>
-  <data name="WorldChat.Edit.Homebrew" xml:space="preserve"><value>משנה את התוכן הביתי</value></data>
+  <data name="WorldChat.Kind.bestiary" xml:space="preserve"><value>ספר היצורים</value></data>
+  <data name="WorldChat.Edit.Homebrew" xml:space="preserve"><value>משנה את הרשומה הביתית</value></data>
   <data name="WorldChat.Proposal.Ready" xml:space="preserve"><value>{0, plural, one{רשומה אחת מוכנה לבדיקה} two{# רשומות מוכנות לבדיקה} other{# רשומות מוכנות לבדיקה}}</value></data>
   <data name="WorldChat.Proposal.Show" xml:space="preserve"><value>לבדיקה</value></data>
   <data name="WorldChat.Proposal.Empty.Title" xml:space="preserve"><value>אין עדיין מה לבדוק</value></data>
   <data name="WorldChat.Proposal.Empty.Body" xml:space="preserve"><value>כשהבינה המלאכותית תציע משהו, זה יחכה לכם כאן: קראו כל רשומה, השאירו את מה שאהבתם והחילו. הכול נשמר מוסתר מהשחקנים.</value></data>
-  <data name="WorldChat.Can.World" xml:space="preserve"><value>מקומות, דמויות, פלגים, משימות וסודות, מקושרים למה שכבר יש במערכה.</value></data>
+  <data name="WorldChat.Can.World" xml:space="preserve"><value>מקומות, דמויות, פלגים, משימות וסודות, מקושרים למה שכבר יש בקמפיין.</value></data>
   <data name="WorldChat.Can.Homebrew" xml:space="preserve"><value>לחשים, חפצי קסם, ציוד ויצורים: חדשים, או גרסאות של מה שיש בספרייה.</value></data>
-  <data name="WorldChat.Can.Revise" xml:space="preserve"><value>שינויים בדפי ויקי, במקומות, ברקע של דמויות ובתוכן הביתי, מסומנים מילה במילה.</value></data>
+  <data name="WorldChat.Can.Revise" xml:space="preserve"><value>שינויים בדפי ויקי, במקומות, ברקע של הדמויות ובתוכן הביתי, מסומנים מילה במילה.</value></data>
   <data name="WorldChat.Can.Tags" xml:space="preserve"><value>תגיות לדפים ולתוכן ביתי, כדי לייצא ולשתף אוסף של תוכן ביתי.</value></data>
   <data name="WorldChat.Reader.Back" xml:space="preserve"><value>כל הרשומות</value></data>
-  <data name="WorldChat.Reader.Include" xml:space="preserve"><value>לכלול את „{0}”</value></data>
+  <data name="WorldChat.Reader.Include" xml:space="preserve"><value>לכלול את ״{0}״</value></data>
   <data name="WorldChat.Reader.Keep" xml:space="preserve"><value>לכלול בהצעה</value></data>
-  <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>גרסה של „{0}”</value></data>
+  <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>גרסה של ״{0}״</value></data>
   <data name="WorldChat.Proposal.Fields" xml:space="preserve"><value>שדות</value></data>
   <data name="WorldChat.Proposal.TagsLabel" xml:space="preserve"><value>תגיות</value></data>
   <data name="WorldChat.Proposal.NoTags" xml:space="preserve"><value>ללא תגיות</value></data>
-  <data name="WorldChat.Proposal.Renamed" xml:space="preserve"><value>שם חדש: „{0}”</value></data>
-  <data name="WorldChat.Proposal.Deletes" xml:space="preserve"><value>מוחק את „{0}”. אי אפשר להחזיר אותו מכאן.</value></data>
-  <data name="WorldChat.Proposal.Retires" xml:space="preserve"><value>מוציא את „{0}” מהמשחק: מחוץ לשולחן, אבל הדף וההזכרות שלו נשארים.</value></data>
-  <data name="WorldChat.Proposal.DeletesPlace" xml:space="preserve"><value>מוחק את המקום „{0}”. המקומות שבתוכו עולים לרמה של האב שלו.</value></data>
+  <data name="WorldChat.Proposal.Renamed" xml:space="preserve"><value>שם חדש: ״{0}״</value></data>
+  <data name="WorldChat.Proposal.Deletes" xml:space="preserve"><value>מוחק את ״{0}״. אי אפשר להחזיר אותו מכאן.</value></data>
+  <data name="WorldChat.Proposal.Retires" xml:space="preserve"><value>מוציא את ״{0}״ מהמשחק ומהשולחן, אבל הדף וההזכרות נשארים.</value></data>
+  <data name="WorldChat.Proposal.DeletesPlace" xml:space="preserve"><value>מוחק את המקום ״{0}״. המקומות שבתוכו עוברים אל המקום שמכיל אותו.</value></data>
   <data name="WorldChat.Proposal.MovesTo" xml:space="preserve"><value>עובר אל תוך {0}</value></data>
-  <data name="WorldChat.Proposal.MovesToTop" xml:space="preserve"><value>יוצא אל ראש האזור שלו</value></data>
-  <data name="WorldChat.Proposal.BecomesKind" xml:space="preserve"><value>הופך ל: {0}</value></data>
+  <data name="WorldChat.Proposal.MovesToTop" xml:space="preserve"><value>עובר לרמה העליונה של האזור שלו</value></data>
+  <data name="WorldChat.Proposal.BecomesKind" xml:space="preserve"><value>הסוג החדש: {0}</value></data>
   <data name="WorldChat.Proposal.Hazard" xml:space="preserve"><value>סכנה כאן: {0}. רק אתם רואים אותה; היא מתחילה מוסתרת.</value></data>
   <data name="WorldChat.Proposal.Concerns" xml:space="preserve"><value>מספרים שכדאי לבדוק</value></data>
   <data name="WorldChat.Proposal.Condition.Plain" xml:space="preserve"><value>בלי מספרים: המצב הזה הוא טקסט בלבד, והסיפור עוקב אחריו.</value></data>
-  <data name="WorldChat.Proposal.Condition.Ends" xml:space="preserve"><value>איך זה מסתיים:</value></data>
-  <data name="WorldChat.Proposal.Targets" xml:space="preserve"><value>{0, plural, one{תגיות לדף או רשומה אחת} two{תגיות ל-# דפים ורשומות} other{תגיות ל-# דפים ורשומות}}</value></data>
-  <data name="WorldChat.Proposal.OnBestiary" xml:space="preserve"><value>היצור הזה כבר בספר המפלצות.</value></data>
-  <data name="WorldChat.Proposal.ToBestiary" xml:space="preserve"><value>מוסיף את „{0}” לספר המפלצות של המערכה.</value></data>
-  <data name="WorldChat.Result.Bestiary" xml:space="preserve"><value>בספר המפלצות</value></data>
-  <data name="WorldChat.Result.Retagged" xml:space="preserve"><value>{0, plural, one{התגיות שונו בדף או רשומה אחת} two{התגיות שונו ב-# דפים ורשומות} other{התגיות שונו ב-# דפים ורשומות}}</value></data>
+  <data name="WorldChat.Proposal.Condition.Ends" xml:space="preserve"><value>איך הוא מסתיים:</value></data>
+  <data name="WorldChat.Proposal.Targets" xml:space="preserve"><value>{0, plural, one{תגיות לדף אחד או לרשומה אחת} two{תגיות לשני דפים ורשומות} other{תגיות ל־# דפים ורשומות}}</value></data>
+  <data name="WorldChat.Proposal.OnBestiary" xml:space="preserve"><value>היצור הזה כבר בספר היצורים.</value></data>
+  <data name="WorldChat.Proposal.ToBestiary" xml:space="preserve"><value>מוסיף את ״{0}״ לספר היצורים של הקמפיין.</value></data>
+  <data name="WorldChat.Result.Bestiary" xml:space="preserve"><value>בספר היצורים</value></data>
+  <data name="WorldChat.Result.Retagged" xml:space="preserve"><value>{0, plural, one{התגיות שונו בדף אחד או ברשומה אחת} two{התגיות שונו בשני דפים ורשומות} other{התגיות שונו ב־# דפים ורשומות}}</value></data>
   <data name="WorldChat.Diff.Changes" xml:space="preserve"><value>שינויים</value></data>
   <data name="WorldChat.Diff.New" xml:space="preserve"><value>הטקסט החדש</value></data>
   <data name="WorldChat.Diff.View" xml:space="preserve"><value>הצגה</value></data>
   <data name="WorldChat.Diff.None" xml:space="preserve"><value>הטקסט נשאר כמו שהוא.</value></data>
   <data name="WorldChat.Starter.variant.Label" xml:space="preserve"><value>גרסה של לחש או חפץ</value></data>
-  <data name="WorldChat.Starter.variant.Text" xml:space="preserve"><value>צור גרסה ביתית של לחש או חפץ קסם מהספרייה שמתאימה למערכה. בדוק קודם מה יש בספרייה, ואז ספר לי במה בחרת ולמה.</value></data>
+  <data name="WorldChat.Starter.variant.Text" xml:space="preserve"><value>צור גרסה ביתית של לחש או חפץ קסם מהספרייה שמתאימה לקמפיין. בדוק קודם מה יש בספרייה, ואז ספר לי במה בחרת ולמה.</value></data>
   <data name="WorldChat.Starter.revise.Label" xml:space="preserve"><value>שיפור דף</value></data>
-  <data name="WorldChat.Starter.revise.Text" xml:space="preserve"><value>קרא את דף הוויקי שאציין ושפר אותו: שמור על העובדות, השלם את החסר וקשר אותו למה שיש במערכה. הדף: </value></data>
+  <data name="WorldChat.Starter.revise.Text" xml:space="preserve"><value>קרא את דף הוויקי שאציין ושפר אותו: שמור על העובדות, השלם את החסר וקשר אותו למה שיש בקמפיין. הדף: </value></data>
   <data name="WorldChat.Starter.tags.Label" xml:space="preserve"><value>תיוג תוכן ביתי לשיתוף</value></data>
-  <data name="WorldChat.Starter.tags.Text" xml:space="preserve"><value>עבור על התוכן הביתי ודפי הוויקי של המערכה והצע תגיות שיקבצו אותם (לפי אזור, פלג או נושא), כדי שאוכל לייצא אוסף ולשתף אותו. השתמש בתגיות שכבר קיימות.</value></data>
+  <data name="WorldChat.Starter.tags.Text" xml:space="preserve"><value>עבור על התוכן הביתי ודפי הוויקי של הקמפיין והצע תגיות שיקבצו אותם (לפי אזור, פלג או נושא), כדי שאוכל לייצא אוסף ולשתף אותו. השתמש בתגיות שכבר קיימות.</value></data>
   <data name="WorldChat.Step.Request" xml:space="preserve"><value>בקשה</value></data>
   <data name="WorldChat.Steps.Trouble" xml:space="preserve"><value>{0, plural, one{אחד דרש ניסיון נוסף} two{# דרשו ניסיון נוסף} other{# דרשו ניסיון נוסף}}</value></data>
   <data name="WorldChat.Usage.Cost" xml:space="preserve"><value>עלות {0}</value></data>
-  <data name="WorldChat.Usage.Total" xml:space="preserve"><value>כל השיחה: {0} אסימונים נכנסו / {1} יצאו</value></data>
-  <data name="WorldChat.Usage.CostPartial" xml:space="preserve"><value>עלות {0} (רק ל-{1} מתוך {2} תורות יש מחיר)</value></data>
+  <data name="WorldChat.Usage.Total" xml:space="preserve"><value>כל השיחה: {0} טוקנים נכנסו / {1} יצאו</value></data>
+  <data name="WorldChat.Usage.CostPartial" xml:space="preserve"><value>עלות {0} (רק ל־{1} מתוך {2} תורות יש מחיר)</value></data>
   <data name="WorldChat.Edit.Sheet" xml:space="preserve"><value>משנה את דף הדמות</value></data>
   <data name="WorldChat.Proposal.SheetChanges" xml:space="preserve"><value>שינויים בדף הדמות</value></data>
   <data name="WorldChat.Proposal.SheetNow" xml:space="preserve"><value>עכשיו</value></data>
@@ -194,7 +194,7 @@
   <data name="WorldChat.Proposal.SheetCleared" xml:space="preserve"><value>נמחק</value></data>
   <data name="WorldChat.Kind.encounter" xml:space="preserve"><value>מפגשי קרב</value></data>
   <data name="WorldChat.Edit.Encounter" xml:space="preserve"><value>משנה את מפגש הקרב</value></data>
-  <data name="WorldChat.Proposal.DeletesEncounter" xml:space="preserve"><value>מוחק את מפגש הקרב „{0}”. אי אפשר לבטל את זה.</value></data>
+  <data name="WorldChat.Proposal.DeletesEncounter" xml:space="preserve"><value>מוחק את מפגש הקרב ״{0}״. אי אפשר לבטל את זה.</value></data>
   <data name="WorldChat.Proposal.Encounter.Place" xml:space="preserve"><value>מתרחש: {0}</value></data>
   <data name="WorldChat.Proposal.Encounter.NoPlace" xml:space="preserve"><value>ללא מקום</value></data>
   <data name="WorldChat.Proposal.Encounter.Lineup" xml:space="preserve"><value>מי משתתף</value></data>
@@ -206,30 +206,30 @@
   <data name="WorldChat.Proposal.Encounter.LeftOut" xml:space="preserve"><value>לא מצטרפות לסדר: {0}</value></data>
   <data name="WorldChat.Proposal.Encounter.LeftOutNone" xml:space="preserve"><value>לא מצטרפות לסדר: אף אחת (כל הסכנות במקום מצטרפות)</value></data>
   <data name="WorldChat.Proposal.Encounter.Hazards" xml:space="preserve"><value>סכנות במקום: {0}</value></data>
-  <data name="WorldChat.Proposal.Encounter.PlaceChange" xml:space="preserve"><value>מקום: היה „{0}”, יהיה „{1}”</value></data>
-  <data name="WorldChat.Proposal.Encounter.StatusChange" xml:space="preserve"><value>מצב: היה „{0}”, יהיה „{1}”</value></data>
+  <data name="WorldChat.Proposal.Encounter.PlaceChange" xml:space="preserve"><value>מקום: היה ״{0}״, יהיה ״{1}״</value></data>
+  <data name="WorldChat.Proposal.Encounter.StatusChange" xml:space="preserve"><value>מצב: היה ״{0}״, יהיה ״{1}״</value></data>
   <data name="WorldChat.Proposal.Encounter.LineupBefore" xml:space="preserve"><value>עכשיו: {0}</value></data>
   <data name="WorldChat.Tool.Encounters" xml:space="preserve"><value>נבדקו מפגשי הקרב המוכנים</value></data>
-  <data name="WorldChat.Tool.Encounter" xml:space="preserve"><value>נקרא מפגש הקרב „{0}”</value></data>
-  <data name="WorldChat.Tool.Hazards" xml:space="preserve"><value>נבדקו הסכנות ב„{0}”</value></data>
+  <data name="WorldChat.Tool.Encounter" xml:space="preserve"><value>נקרא מפגש הקרב ״{0}״</value></data>
+  <data name="WorldChat.Tool.Hazards" xml:space="preserve"><value>נבדקו הסכנות ב״{0}״</value></data>
   <data name="WorldChat.Tool.Rate" xml:space="preserve"><value>נבדק הרכב (שורות: {0})</value></data>
   <data name="WorldChat.Starter.encounter.Label" xml:space="preserve"><value>מפגש קרב</value></data>
   <data name="WorldChat.Starter.encounter.Text" xml:space="preserve"><value>הכן מפגש קרב לקראת המפגש הבא: איפה הוא מתרחש, מי משתתף בו, ואיך הוא יכול להסתיים בדרך אחרת מהריגת כולם. </value></data>
-  <data name="WorldChat.Starter.encounter.TextAt" xml:space="preserve"><value>הכן מפגש קרב ב„{0}”: בנה על מה שכבר נמצא שם, וכתוב בהערות מה היצורים רוצים. </value></data>
+  <data name="WorldChat.Starter.encounter.TextAt" xml:space="preserve"><value>הכן מפגש קרב ב״{0}״: בנה על מה שכבר נמצא שם, וכתוב בהערות מה היצורים רוצים. </value></data>
   <data name="WorldChat.Can.Encounters" xml:space="preserve"><value>מפגשי קרב מוכנים: מקום, הרכב והערות, שאפשר להתחיל ליד השולחן.</value></data>
-  <data name="WorldChat.Proposal.Conditions" xml:space="preserve"><value>מצבים ברשימה (למנהל המשחק בלבד): {0}</value></data>
+  <data name="WorldChat.Proposal.Conditions" xml:space="preserve"><value>מצבים ברשימה (לשליט המבוך בלבד): {0}</value></data>
   <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>מנקה את רשימת המצבים.</value></data>
   <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>הרשימה כרגע: {0}</value></data>
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>הרשימה ריקה כרגע.</value></data>
-  <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>הרשומה {0} נמחקה, אך עדיין מופיעה ברשימות: {1}. יש להסיר אותה משם ידנית.</value></data>
+  <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>הרשומה {0} נמחקה, אבל עדיין מופיעה ברשימות: {1}. הסירו אותה משם ידנית.</value></data>
   <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>יוסר מהרשימות של: {0}</value></data>
   <data name="WorldChat.Starter.party.Label" xml:space="preserve"><value>סביב דמויות השחקנים</value></data>
-  <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>קרא את ההיסטוריות של הקבוצה והצע תוספות לעולם שמתחשבות בדמויות: אנשים, מקומות, פלגים וסודות שצומחים ממה שההיסטוריות משאירות פתוח. תן לכל דמות משהו משלה, וחפש חוט שקושר בין שתיים מהן.</value></data>
-  <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>קרא את ההיסטוריה של {0} והצע תוספות לעולם שצומחות ממנה: אנשים, מקומות, פלגים או סוד שההיסטוריה משאירה פתוחים. קשר אותן למה שכבר יש במערכה.</value></data>
+  <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>קרא את ההיסטוריות של הקבוצה והצע תוספות לעולם שמתחשבות בדמויות: אנשים, מקומות, פלגים וסודות שצומחים ממה שההיסטוריות משאירות פתוח. תן לכל דמות משהו משלה, וחפש חוט שיקשור בין שתיים מהן.</value></data>
+  <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>קרא את ההיסטוריה של {0} והצע תוספות לעולם שצומחות ממנה: אנשים, מקומות, פלגים או סוד שההיסטוריה משאירה פתוחים. קשר אותן למה שכבר יש בקמפיין.</value></data>
   <data name="WorldChat.Tool.Party" xml:space="preserve"><value>נקראו דמויות הקבוצה</value></data>
   <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>משנה את הגדרות הקמפיין</value></data>
   <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>השחקנים קוראים את זה</value></data>
-  <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>רק מנחים רואים את זה</value></data>
+  <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>רק שליטי מבוך רואים את זה</value></data>
   <data name="WorldChat.AppliedShared" xml:space="preserve"><value>הוחל: {0}. השחקנים יכולים לקרוא חלק ממה שהשתנה.</value></data>
   <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>אוטומטי</value></data>
 </root>

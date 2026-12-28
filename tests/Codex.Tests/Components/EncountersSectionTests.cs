@@ -810,7 +810,7 @@ public class EncountersSectionTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("ru", "Вступает в порядок инициативы", "Обезврежена: не вступит в порядок инициативы")]
+    [InlineData("ru", "Участвует в порядке инициативы", "Обезврежена: не будет участвовать в порядке инициативы")]
     [InlineData("he", "מצטרפת לסדר היוזמה", "מנוטרלת: לא תצטרף")]
     public async Task TheTick_SpeaksTheReadersLanguage(string culture, string joins, string disabled)
     {
@@ -837,8 +837,8 @@ public class EncountersSectionTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("ru", "Собрать с помощью ИИ")]
-    [InlineData("he", "בנייה באמצעות AI")]
+    [InlineData("ru", "Создать с ИИ")]
+    [InlineData("he", "יצירה עם בינה מלאכותית")]
     public void BuildWithAi_SpeaksTheReadersLanguage(string culture, string label)
     {
         var cut = Draw(culture: culture);
