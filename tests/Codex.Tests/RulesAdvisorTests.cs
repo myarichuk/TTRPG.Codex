@@ -115,6 +115,12 @@ public class RulesAdvisorTests
             Assert.Contains("rule/one-spell-with-a-spell-slot-per-turn:", await advisor.SearchAsync(campaign, As(CampaignRole.DM), words, "en"));
         }
 
+        foreach (var words in new[] { "casting time", "bonus action", "cast two spells" })
+        {
+            var found = await advisor.SearchAsync(campaign, As(CampaignRole.DM), words, "en");
+            Assert.True(found.Contains("rule/casting-time:") || found.Contains("rule/one-spell-with-a-spell-slot-per-turn:"), words + "\n" + found);
+        }
+
         var model = new ScriptedModel(ScriptedModel.Call("get_entry", "entry", "class/rogue"), ScriptedModel.Call("get_entry", "entry", "class/rogue"), ScriptedModel.Say("Half."));
         await advisor.AskAsync(campaign, As(CampaignRole.DM), model, "What does evasion do?", "en", default);
         Assert.Contains("Evasion", model.Results[0]);

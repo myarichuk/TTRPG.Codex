@@ -77,6 +77,13 @@ public class SrdPackSmokeTests : IAsyncLifetime
     public void AVerb_FindsTheRuleNamedAfterIt() =>
         Assert.Contains(_registry.Search("srd5e", "grapple", null, null, 8), e => e.Id == "grappling");
 
+    [Theory]
+    [InlineData("will-o-wisp")]
+    [InlineData("will-o'-wisp")]
+    [InlineData("Will-o’-Wisp")]
+    public void AnApostrophe_LeftOutOrTypedOtherwise_StillFindsTheEntry(string typed) =>
+        Assert.StartsWith("will-o", _registry.Search("srd5e", typed, null, null, 1).Single().Id);
+
     /// <summary>The rules people look up in the middle of a game. Searching for one brings it up first, by its name.</summary>
     [Theory]
     [InlineData("cover", "+2 bonus to AC", "מחסה", "Укрытие")]
@@ -104,7 +111,7 @@ public class SrdPackSmokeTests : IAsyncLifetime
         static int Lines(ContentEntry e) => e.Description!.Trim().Split('\n').Count(l => l.Trim().Length > 0);
         var rules = _registry.GetEntries("srd5e", "rule", new HashSet<string> { "srd-5.2.1" })
             .Where(r => (string)r.Properties["category"] is "Rules Glossary" or "Playing the Game" or "Action" or "Area of Effect" or "Attitude" or "Hazard" or "Spells").ToList();
-        Assert.Equal(138, rules.Count);
+        Assert.Equal(139, rules.Count);
         Assert.All(rules, rule =>
         {
             Assert.DoesNotContain("See also", rule.Description);

@@ -55,6 +55,7 @@ OWN = [
 # The same for "Spells".
 SPELLS = [
     ("casting-in-armor", "> ### Casting in Armor", []),
+    ("casting-time", "### Casting Time", ["#### One Spell with a Spell Slot per Turn", "#### Reaction and Bonus Action Triggers", "#### Longer Casting Times"]),
     ("combining-spell-effects", "#### Combining Spell Effects", []),
     ("components", "### Components", ["#### Verbal (V)", "#### Somatic (S)", "#### Material (M)"]),
     ("one-spell-with-a-spell-slot-per-turn", "#### One Spell with a Spell Slot per Turn", []),

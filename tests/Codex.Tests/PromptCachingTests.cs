@@ -234,6 +234,8 @@ public class PromptCachingTests
         var sent = server.Requests.Select(r => System.Text.Json.JsonDocument.Parse(r).RootElement).ToList();
         Assert.Contains("SIGNED", server.Requests[2]);
         Assert.Equal(sent[0].GetProperty("tools").GetRawText(), sent[2].GetProperty("tools").GetRawText());
+        Assert.Contains("the tools are closed now", server.Requests[2]);
+        Assert.DoesNotContain("the tools are closed now", server.Requests[1]);
         Assert.Equal("none", sent[2].GetProperty("tool_choice").GetProperty("type").GetString());
         // The tools and the system prompt are read from the cache; the messages would only be written to it.
         Assert.Equal(2, Count(server.Requests[2], "\"cache_control\""));

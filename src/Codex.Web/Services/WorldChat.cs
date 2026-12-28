@@ -281,7 +281,7 @@ public sealed partial class WorldChat
     private void Raise() => _changed.Raise(handler => handler());
 
     /// <summary>Drops the model's reasoning from the history once the turn is over. Anthropic wants the thinking blocks of a tool
-    /// loop sent back while the turn runs (the nudge retry resends them), signed against the conversation before them; the next
+    /// loop sent back while the loop runs, signed against the conversation before them; the nudge comes after the loop, and the next
     /// message rebuilds the system prompt and cuts old tool results, so blocks kept past the turn are refused ("bound to a different
     /// conversation"). Messages left with nothing in them go too, as blank ones are not part of a conversation.</summary>
     private void StripReasoning()
@@ -367,6 +367,8 @@ public sealed partial class WorldChat
             if (said.Length > 0) earlier = said;
             // A proposal is an answer of a kind: nudging a model that just made one invites it to make another over the first.
             if (attempt == 1 || proposed()) return (earlier, false, false);
+            // The thinking of a last round is signed against a note that only that request had (ToolLoop), and would be refused here.
+            StripReasoning();
             history.Add(new ChatMessage(ChatRole.User, response.FinishReason == ChatFinishReason.Length ? CutOffNudge
                 : said.Length > 0 ? PreambleNudge : EmptyNudge));
         }
