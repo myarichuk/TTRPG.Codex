@@ -43,6 +43,7 @@
   <data name="Page.Join.TooManyText" xml:space="preserve"><value>Вы открыли несколько недействительных ссылок-приглашений. Подождите несколько минут и воспользуйтесь ссылкой, которую прислал мастер.</value></data>
   <data name="Page.Join.InTitle" xml:space="preserve"><value>Вы в кампании!</value></data>
   <data name="Page.Join.InText" xml:space="preserve"><value>Теперь вы игрок в этой кампании.</value></data>
+  <data name="Page.Join.InTextNamed" xml:space="preserve"><value>Теперь вы игрок в кампании «{0}».</value></data>
   <data name="Page.Join.Go" xml:space="preserve"><value>Перейти к кампании</value></data>
   <data name="Page.Library.Title" xml:space="preserve"><value>Библиотека</value></data>
   <data name="Page.Library.Subtitle" xml:space="preserve"><value>Справочные материалы всех загруженных систем. Внутри кампании в Библиотеке есть и собственный контент этого стола.</value></data>
@@ -63,6 +64,8 @@
   <data name="Page.Login.Continue" xml:space="preserve"><value>Продолжить через {0}</value></data>
   <data name="Page.Login.NoMethod" xml:space="preserve"><value>Способ входа не настроен. Обратитесь к тому, кто управляет этим сервером.</value></data>
   <data name="Page.Login.NewHere" xml:space="preserve"><value>Впервые здесь? </value></data>
+  <data name="Page.Login.Invited" xml:space="preserve"><value>Вас пригласили в кампанию. Создайте учётную запись, чтобы присоединиться, или войдите, если она у вас уже есть.</value></data>
+  <data name="Page.Login.InvitedSignIn" xml:space="preserve"><value>Вас пригласили в кампанию. Войдите, чтобы присоединиться.</value></data>
   <data name="Page.Login.CreateAccount" xml:space="preserve"><value>Создать учётную запись</value></data>
   <data name="Page.Login.Stale" xml:space="preserve"><value>Форму входа нужно отправлять с только что загруженной страницы. Перезагрузите страницу и попробуйте снова.</value></data>
   <data name="Page.Login.Invalid" xml:space="preserve"><value>Неверное имя пользователя или пароль.</value></data>
@@ -141,6 +144,7 @@
   <data name="Page.Campaign.Group.Reference" xml:space="preserve"><value>Справочник</value></data>
   <data name="Page.Campaign.Section.Overview" xml:space="preserve"><value>Обзор</value></data>
   <data name="Page.Campaign.Section.Table" xml:space="preserve"><value>Стол</value></data>
+  <data name="Page.Campaign.MySheet" xml:space="preserve"><value>Мой лист</value></data>
   <data name="Page.Campaign.Section.Sessions" xml:space="preserve"><value>Сессии</value></data>
   <data name="Page.Campaign.Section.Items" xml:space="preserve"><value>Предметы</value></data>
   <data name="Page.Campaign.Section.Requests" xml:space="preserve"><value>Просьбы</value></data>

@@ -386,6 +386,7 @@ else
                                             <span class="pill pill-accent ms-2">@L["Encounters.Homebrew"]</span>
                                         }
                                     </div>
+                                    <div class="row-sub">@EntryCards.Summary(item.Entry, Ctx.System?.FindType(item.Entry.Type))</div>
                                 </div>
                                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddCreatureAsync(item)" aria-label="@L["Encounters.Add.Creature", item.Entry.Name]" data-testid="encounter-add-creature"><LucideIcon IconName="plus" Size="14" /> @L["Encounters.Add.Button"]</CodexButton>
                             </li>
@@ -1110,16 +1111,25 @@ else
             Logger.LogWarning(ex, "Counting the hazards of prepared encounter {Plan} failed", draft.Id);
         }
 
-        if (!await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, draft.Name, PreparedEncounterService.CombatantsOf(draft), joining, Codex.Runtime.TableInitiative.Used(Ctx.System)), L["Combat.Prepared.Start"])) return;
+        // A fight is on: a second one cannot start, so this one joins it, as "Add an encounter" at the table does.
+        var adding = RuntimeManager.TryGet(Ctx.Campaign.Id)?.Snapshot.Encounter != null;
+        var rolls = Codex.Runtime.TableInitiative.Used(Ctx.System);
+        var count = PreparedEncounterService.CombatantsOf(draft);
+        var asked = adding
+            ? await confirm.ShowAsync(L["Combat.Prepared.AddConfirmTitle"], PreparedConfirm.AddText(L, draft.Name, count, joining, Encounters.AlreadyFighting(Ctx.Access, draft), rolls), L["Combat.Prepared.Add"])
+            : await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, draft.Name, count, joining, rolls), L["Combat.Prepared.Start"]);
+        if (!asked) return;
 
         startingPlan = true;
         startProblem = null;
         await InvokeAsync(StateHasChanged);
         try
         {
-            var result = await Encounters.StartAsync(Ctx.Campaign, Ctx.Access, draft.Id);
+            var result = adding ? await Encounters.AddToFightAsync(Ctx.Campaign, Ctx.Access, draft.Id) : await Encounters.StartAsync(Ctx.Campaign, Ctx.Access, draft.Id);
             if (result.Started)
             {
+                // The creatures that joined are new to this page: without their names the table would show their ids.
+                await Ctx.ReloadAsync();
                 Nav.NavigateTo($"{Ctx.BasePath}/table");
                 return;
             }
@@ -1134,6 +1144,8 @@ else
         }
         finally
         {
+            // The note under the form can be below the fold, and the button is always in view: say it at the top as well.
+            if (startProblem != null) Ctx.Notify(Flash.Error(startProblem));
             startingPlan = false;
             Focus("encounter-start", onlyIfLost: true);
         }

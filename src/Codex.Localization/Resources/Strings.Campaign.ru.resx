@@ -99,6 +99,7 @@
   <data name="Campaign.Cast.RetireOwnOnly" xml:space="preserve"><value>Вы можете отправить в отставку только своего персонажа.</value></data>
   <data name="Campaign.Journal.Title" xml:space="preserve"><value>Мой журнал</value></data>
   <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>Ваш личный блокнот. Его можете читать только вы, даже мастер не видит.</value></data>
+  <data name="Campaign.Journal.Subtitle.Gm" xml:space="preserve"><value>Ваш личный блокнот. Его можете читать только вы, даже со-мастер не видит.</value></data>
   <data name="Campaign.Journal.NewEntry" xml:space="preserve"><value>Новая запись</value></data>
   <data name="Campaign.Journal.Empty.Title" xml:space="preserve"><value>Пока ничего не записано</value></data>
   <data name="Campaign.Journal.Empty.Body" xml:space="preserve"><value>Имена, догадки, кто вам должен денег. Откройте сессию и пишите там или начните свободную запись.</value></data>
@@ -114,6 +115,7 @@
   <data name="Campaign.Journal.Save" xml:space="preserve"><value>Сохранить</value></data>
   <data name="Campaign.Journal.Cancel" xml:space="preserve"><value>Отмена</value></data>
   <data name="Campaign.Journal.PrivacyNote" xml:space="preserve"><value>Записи журнала хранятся отдельно для каждого игрока и никогда не показываются мастеру, не попадают в экспорт и в черновики ИИ.</value></data>
+  <data name="Campaign.Journal.PrivacyNote.Gm" xml:space="preserve"><value>Записи журнала принадлежат только вам: игроки их не видят, они не попадают в экспорт и в черновики ИИ.</value></data>
   <data name="Campaign.Journal.SaveFailed" xml:space="preserve"><value>Не удалось сохранить запись.</value></data>
   <data name="Campaign.Journal.Delete.Title" xml:space="preserve"><value>Удалить эту запись?</value></data>
   <data name="Campaign.Journal.Delete.Body" xml:space="preserve"><value>Запись будет удалена из вашего журнала, и вернуть её будет нельзя.</value></data>
@@ -239,6 +241,7 @@
   <data name="Campaign.Overview.InviteLinkNetwork" xml:space="preserve"><value>Ссылка-приглашение для игроков в вашей сети</value></data>
   <data name="Campaign.Overview.InviteLinkTailscale" xml:space="preserve"><value>Ссылка-приглашение для игроков в Tailscale</value></data>
   <data name="Campaign.Overview.InviteHint" xml:space="preserve"><value>Любой, у кого есть эта ссылка, присоединится как игрок.</value></data>
+  <data name="Campaign.Overview.InviteOnlyHere" xml:space="preserve"><value>Эта ссылка открывается только на этом компьютере, игроки не смогут ею воспользоваться. Включите в программе запуска «{0}» и скопируйте ссылку заново.</value></data>
   <data name="Campaign.Overview.InviteCopied" xml:space="preserve"><value>Ссылка-приглашение скопирована.</value></data>
   <data name="Campaign.Overview.CopyFailed" xml:space="preserve"><value>Не удалось скопировать. Выделите ссылку и скопируйте её вручную.</value></data>
   <data name="Campaign.Sessions.Title" xml:space="preserve"><value>Сессии</value></data>
@@ -470,6 +473,7 @@
   <data name="Campaign.World.Add" xml:space="preserve"><value>Добавить</value></data>
   <data name="Campaign.World.PackPlaces" xml:space="preserve"><value>Места из наборов</value></data>
   <data name="Campaign.World.PackPlacesHint" xml:space="preserve"><value>Эти места входят в наборы сеттингов для этой системы. Добавьте место в регион, чтобы использовать его.</value></data>
+  <data name="Campaign.World.PackNeedsRegion" xml:space="preserve"><value>Сначала добавьте регион: каждое из этих мест входит в регион.</value></data>
   <data name="Campaign.World.AddInto" xml:space="preserve"><value>Добавить в</value></data>
   <data name="Campaign.World.AddToRegionLabel" xml:space="preserve"><value>Добавить в выбранный регион: {0}</value></data>
   <data name="Campaign.World.PlaceFallback" xml:space="preserve"><value>Место</value></data>
@@ -1557,7 +1561,13 @@
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>Книга мира</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>Справочник</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>Структура книги</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>В книге мира у каждого региона своя глава (а если регион один, то у каждого крупного места): задания, люди и сведения стоят рядом со своими местами. Приключение по главам следует главам, которые вы пишете в вики: в каждой её места, столкновения и задания; пока глав нет, это книга мира. Расследование начинается с тайн, то есть заданий, к которым вы записали улики: что произошло, таблица улик и подозреваемые; дальше идёт книга мира. В справочнике у каждого вида статей своя глава. Ваншот — короткая книга на один вечер: что происходит, таблица сцен, затем каждая сцена с людьми, столкновениями и блоками параметров. Для каждого издания структуру можно выбрать отдельно в самой книге.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>Для каждого издания структуру можно выбрать отдельно в самой книге.</value></data>
+  <data name="Campaign.Book.Template.world.Hint" xml:space="preserve"><value>В книге мира у каждого региона своя глава (а если регион один, то у каждого крупного места): задания, люди и сведения стоят рядом со своими местами.</value></data>
+  <data name="Campaign.Book.Template.adventure.Hint" xml:space="preserve"><value>Приключение по главам следует главам, которые вы пишете в вики: в каждой её места, столкновения и задания; пока глав нет, это книга мира.</value></data>
+  <data name="Campaign.Book.Template.investigation.Hint" xml:space="preserve"><value>Расследование начинается с тайн, то есть заданий, к которым вы записали улики: что произошло, таблица улик и подозреваемые; дальше идёт книга мира.</value></data>
+  <data name="Campaign.Book.Template.intrigue.Hint" xml:space="preserve"><value>Интриги начинаются с фракций: люди каждой из них, чего она хочет, что скрывает и что знает о других; дальше идёт книга мира.</value></data>
+  <data name="Campaign.Book.Template.one-shot.Hint" xml:space="preserve"><value>Ваншот — короткая книга на один вечер: что происходит, таблица сцен, затем каждая сцена с людьми, столкновениями и блоками параметров.</value></data>
+  <data name="Campaign.Book.Template.classic.Hint" xml:space="preserve"><value>В справочнике у каждого вида статей своя глава.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Структура книги сохранена.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>Книга перестроена.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>Книга перестроена. То, чему в этой структуре нет места, сохранено: {0, plural, one{# отдельная глава} few{# отдельные главы} many{# отдельных глав} other{# отдельной главы}}.</value></data>

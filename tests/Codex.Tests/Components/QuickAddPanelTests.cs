@@ -69,6 +69,29 @@ public class QuickAddPanelTests : ComponentTestBase
     }
 
     [Fact]
+    public void TheNameAsTyped_ComesFirst_WithWhatTellsItApart()
+    {
+        var registry = new ContentRegistry();
+        foreach (var (id, name) in new[] { ("half", "Half Ogre"), ("zombie", "Ogre Zombie"), ("ogre", "Ogre") })
+        {
+            registry.RegisterActor(new ActorDefinition { Id = id, SystemId = "t", Name = name, Properties = new() { ["cr"] = 2L, ["size"] = "Large" } }, 0);
+        }
+
+        Services.AddSingleton<IContentRegistry>(registry);
+        Services.AddSingleton(Localizer.For("en"));
+        var cut = Render<QuickAddPanel>(p => p.Add(x => x.SystemId, "t").Add(x => x.OnAdd, _ => Task.FromResult(true)).Add(x => x.CreatureDefinition, new ContentTypeDefinition
+        {
+            Type = "monster", SummaryFields = ["cr", "size"], Fields = [new() { Key = "cr", Label = "Challenge" }, new() { Key = "size", Label = "Size" }]
+        }));
+
+        cut.Find("#monster-search").Input("ogre");
+
+        var rows = cut.FindAll("ul[aria-labelledby=quick-add-creatures-heading] li > span").Select(r => r.TextContent.Trim()).ToList();
+        Assert.Equal(["Ogre", "Ogre Zombie", "Half Ogre"], rows.Select(r => r.Split("Challenge")[0].Trim()));
+        Assert.EndsWith("Challenge 2 · Large", rows[0]);
+    }
+
+    [Fact]
     public void AddingACreature_StillPassesThatCreature_AndClearsTheBox()
     {
         IActorDefinition? added = null;

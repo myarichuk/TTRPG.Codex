@@ -13,7 +13,7 @@
             var spender = Spenders[i];
             var n = i;
             var name = Shown.Source(spender.Feature.Name);
-            var pool = PoolName(spender.Cost);
+            var pool = Shown.Source(PoolName(spender.Cost));
             var left = spender.Cost.Left(Value) ?? 0;
             var amount = spender.Ask ? Math.Clamp(asked.GetValueOrDefault(n, 1), 1, Math.Max(left, 1)) : spender.Cost.Amount;
             var cost = spender.Cost with { Amount = amount };

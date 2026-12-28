@@ -22,7 +22,7 @@ description: איך מצטרפים כשחקנים למשחק ב-TTRPG.Codex: פ�
 - ״[[ui:Campaign.Cast.CreateSheet]]״ פותח דף ריק, וזה מהיר יותר כשמעתיקים דמות מהנייר.
 - ״[[ui:Campaign.Vault.Bring]]״, לידם, משתמש בדמות שכבר שמורה אצלכם [באפליקציה](#vault).
 
-אפשר לשנות את הדף גם אחר כך. בסיום לוחצים על ״[[ui:Actor.Sheet.SaveChanges]]״.
+אפשר לשנות את הדף גם אחר כך. בסיום לוחצים על ״[[ui:Actor.Sheet.SaveChanges]]״. מכאן והלאה ״[[ui:Page.Campaign.MySheet]]״ בתפריט, או בתחתית המסך בטלפון, פותח אותו מכל מקום בקמפיין.
 
 ## משחקים {#join-table}
 

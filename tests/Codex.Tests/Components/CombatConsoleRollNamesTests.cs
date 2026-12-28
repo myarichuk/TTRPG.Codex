@@ -127,6 +127,22 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
         .Add(x => x.Definition, t.System));
 
     [Fact]
+    public async Task ACreatureAddedMidFight_IsInTheOrderAtOnce()
+    {
+        var t = await OpenAsync();
+        ((ContentRegistry)Services.GetRequiredService<IContentRegistry>()).RegisterActor(new ActorDefinition { Id = "ogre", SystemId = "srd5e", Name = "Ogre" }, 0);
+        var runtime = await Services.GetRequiredService<CampaignRuntimeManager>().GetOrStartAsync(t.Campaign, t.Dm);
+        await runtime.EnqueueAsync(new RollInitiativeCommand(t.Pc.Id, "1d20", "player-1"));
+        var cut = Draw(t, new[] { t.Pc }, new[] { t.Pc, t.Stone });
+        cut.WaitForElement("#monster-search", Patience).Input("ogre");
+
+        cut.WaitForElement("ul[aria-labelledby=quick-add-creatures-heading] button", Patience).Click();
+
+        cut.WaitForAssertion(() => Assert.Contains(runtime.Snapshot.RollLog, r => r.ActorId != t.Pc.Id && r.ActorId != t.Stone.Id && r.ActorId != null), Patience);
+        cut.WaitForAssertion(() => Assert.Contains(runtime.Snapshot.Encounter!.Participants, p => p.ActorId != t.Pc.Id && p.ActorId != t.Stone.Id), Patience);
+    }
+
+    [Fact]
     public async Task ARollInTheDiceBox_IsNamedByTheCharacterItsPlayerPlays()
     {
         var t = await OpenAsync();

@@ -258,6 +258,7 @@
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>סדר היוזמה מתנקה ומצבים עם מספר סבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>רק שליט המבוך יכול להוסיף יצורים.</value></data>
   <data name="Combat.CreatureAdded" xml:space="preserve"><value>נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו ליוזמה כשתהיו מוכנים.</value></data>
+  <data name="Combat.CreatureAdded.InOrder" xml:space="preserve"><value>נוסף יצור: {0}, והיוזמה שלו כבר הוטלה. השחקנים רואים אותו כזר בשם {1}.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>הערות</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>הערות מפגש (מקש גישה N)</value></data>
   <data name="Combat.AccessKeyTitle" xml:space="preserve"><value>{0} (מקש גישה {1})</value></data>

@@ -44,6 +44,13 @@
         </div>
     }
 
+    @if (Invited && string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="status" role="note" data-testid="login-invited">
+            <LucideIcon IconName="user-plus" Size="18" /><span>@L[EnableLocalLogin && CanSignUp ? "Page.Login.Invited" : "Page.Login.InvitedSignIn"]</span>
+        </div>
+    }
+
     @if (!string.IsNullOrEmpty(ErrorMessage))
     {
         <div class="status status-error" role="alert">
@@ -90,7 +97,12 @@
         </div>
     }
 
-    @if (EnableLocalLogin && CanSignUp)
+    @if (EnableLocalLogin && CanSignUp && Invited)
+    {
+        @* Whoever follows an invite most often has no account here yet, so that way in is a button of its own. *@
+        <a href="@RegisterHref" class="cx-btn cx-etched w-100 mt-4" data-testid="login-create-invited">@L["Page.Login.CreateAccount"]</a>
+    }
+    else if (EnableLocalLogin && CanSignUp)
     {
         <p class="text-center small-muted mt-4 mb-0">@L["Page.Login.NewHere"]<a href="@RegisterHref">@L["Page.Login.CreateAccount"]</a></p>
     }
@@ -128,6 +140,9 @@
 
     /// <summary>Most likely whoever runs the server, who has no admin to ask. Only a hint: nothing is allowed because of it.</summary>
     private bool OnThisComputer => !ExposurePolicy.IsExposed(Configuration) && HttpContext?.Connection.RemoteIpAddress is { } ip && System.Net.IPAddress.IsLoopback(ip);
+
+    /// <summary>Signing in leads on to an invite link.</summary>
+    private bool Invited => ExposurePolicy.InviteCodeFrom(ReturnUrl) != null;
 
     // Carry the return address across, so a new player lands back on their invite after signing up.
     private string RegisterHref => string.IsNullOrEmpty(ReturnUrl) ? "/register" : "/register?returnUrl=" + Uri.EscapeDataString(ReturnUrl);

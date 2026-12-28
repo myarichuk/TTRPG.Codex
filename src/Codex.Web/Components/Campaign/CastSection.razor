@@ -324,6 +324,16 @@
         _ => L["Campaign.Cast.Kind.Monster"]
     };
 
+    // "Create a character" on the overview means the form, not the page that has a button for it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !new Uri(Nav.Uri).Query.Contains("new=1", StringComparison.Ordinal)) return;
+        // The address loses the request first, so a reload or Back does not open the form again.
+        Nav.NavigateTo($"{Ctx.BasePath}/cast", replace: true);
+        await OpenCreateAsync();
+        StateHasChanged();
+    }
+
     private async Task OpenCreateAsync()
     {
         createError = null;
@@ -399,6 +409,7 @@
         }
 
         await CloseCreateAsync();
+        await Ctx.ReloadAsync(); // the page knows the new character: a player gets "My sheet" at once
         Nav.NavigateTo($"{Ctx.BasePath}/actors/{actor.Id}{(guided ? "#" + Codex.Web.Components.Pages.ActorSheet.CreationFragment : "")}");
     }
 
@@ -429,6 +440,7 @@
             }
 
             await CloseAiCreateAsync();
+            await Ctx.ReloadAsync(); // the page knows the new character: a player gets "My sheet" at once
             aiConcept = string.Empty;
             Ctx.Notify(Flash.Success(L["Campaign.Cast.AiReady", actor.Name]));
             Nav.NavigateTo($"{Ctx.BasePath}/actors/{actor.Id}");

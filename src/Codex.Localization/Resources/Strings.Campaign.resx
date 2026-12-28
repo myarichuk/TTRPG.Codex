@@ -99,6 +99,7 @@
   <data name="Campaign.Cast.RetireOwnOnly" xml:space="preserve"><value>You can only retire a character you own.</value></data>
   <data name="Campaign.Journal.Title" xml:space="preserve"><value>My journal</value></data>
   <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>Your private notebook. Only you can read it, not even the GM.</value></data>
+  <data name="Campaign.Journal.Subtitle.Gm" xml:space="preserve"><value>Your private notebook. Only you can read it, not even a co-GM.</value></data>
   <data name="Campaign.Journal.NewEntry" xml:space="preserve"><value>New entry</value></data>
   <data name="Campaign.Journal.Empty.Title" xml:space="preserve"><value>Nothing written yet</value></data>
   <data name="Campaign.Journal.Empty.Body" xml:space="preserve"><value>Names, theories, who owes you money. Open a session and write there, or start a free entry.</value></data>
@@ -114,6 +115,7 @@
   <data name="Campaign.Journal.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Campaign.Journal.Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Campaign.Journal.PrivacyNote" xml:space="preserve"><value>Journal entries are stored per player and never appear in the GM's view, exports or AI drafts.</value></data>
+  <data name="Campaign.Journal.PrivacyNote.Gm" xml:space="preserve"><value>Journal entries are your own: players never see them, and they stay out of exports and AI drafts.</value></data>
   <data name="Campaign.Journal.SaveFailed" xml:space="preserve"><value>Could not save that entry.</value></data>
   <data name="Campaign.Journal.Delete.Title" xml:space="preserve"><value>Delete this entry?</value></data>
   <data name="Campaign.Journal.Delete.Body" xml:space="preserve"><value>The entry is removed from your journal and cannot be brought back.</value></data>
@@ -239,6 +241,7 @@
   <data name="Campaign.Overview.InviteLinkNetwork" xml:space="preserve"><value>Invite link for players on your network</value></data>
   <data name="Campaign.Overview.InviteLinkTailscale" xml:space="preserve"><value>Invite link for players on Tailscale</value></data>
   <data name="Campaign.Overview.InviteHint" xml:space="preserve"><value>Anyone with this link joins as a player.</value></data>
+  <data name="Campaign.Overview.InviteOnlyHere" xml:space="preserve"><value>This link opens only on this computer: your players can't use it. In the launcher, turn on “{0}”, then copy the link again.</value></data>
   <data name="Campaign.Overview.InviteCopied" xml:space="preserve"><value>Invite link copied.</value></data>
   <data name="Campaign.Overview.CopyFailed" xml:space="preserve"><value>Could not copy. Select the link and copy it manually.</value></data>
   <data name="Campaign.Sessions.Title" xml:space="preserve"><value>Sessions</value></data>
@@ -470,6 +473,7 @@
   <data name="Campaign.World.Add" xml:space="preserve"><value>Add</value></data>
   <data name="Campaign.World.PackPlaces" xml:space="preserve"><value>Places from packs</value></data>
   <data name="Campaign.World.PackPlacesHint" xml:space="preserve"><value>Setting packs for this system ship these. Add one to a region to use it.</value></data>
+  <data name="Campaign.World.PackNeedsRegion" xml:space="preserve"><value>Add a region first: each of these places goes into one.</value></data>
   <data name="Campaign.World.AddInto" xml:space="preserve"><value>Add into</value></data>
   <data name="Campaign.World.AddToRegionLabel" xml:space="preserve"><value>Add {0} to the selected region</value></data>
   <data name="Campaign.World.PlaceFallback" xml:space="preserve"><value>Place</value></data>
@@ -1557,7 +1561,13 @@
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>World book</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>Reference book</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>Book layout</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>The World book has a chapter for each region (or for each large place, when there is only one region), with its quests, people and lore beside the places they belong to. The Adventure path follows the chapters you write in the wiki, each with its places, encounters and quests; without chapters it is the World book. The Investigation opens with your mysteries, the quests you gave clues to: what happened, a table of the clues and the suspects; then comes the World book. The Reference book has a chapter for each kind of entry. The One-shot is a short book for a single evening: what is going on, a table of the scenes, then each scene with its people, fights and stat blocks. Each edition can choose its own in the book.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>Each edition can choose its own in the book.</value></data>
+  <data name="Campaign.Book.Template.world.Hint" xml:space="preserve"><value>The World book has a chapter for each region (or for each large place, when there is only one region), with its quests, people and lore beside the places they belong to.</value></data>
+  <data name="Campaign.Book.Template.adventure.Hint" xml:space="preserve"><value>The Adventure path follows the chapters you write in the wiki, each with its places, encounters and quests; without chapters it is the World book.</value></data>
+  <data name="Campaign.Book.Template.investigation.Hint" xml:space="preserve"><value>The Investigation opens with your mysteries, the quests you gave clues to: what happened, a table of the clues and the suspects; then comes the World book.</value></data>
+  <data name="Campaign.Book.Template.intrigue.Hint" xml:space="preserve"><value>The Intrigue opens with the factions: each with its people, what they want, what they hide and what they hold over the others; then comes the World book.</value></data>
+  <data name="Campaign.Book.Template.one-shot.Hint" xml:space="preserve"><value>The One-shot is a short book for a single evening: what is going on, a table of the scenes, then each scene with its people, fights and stat blocks.</value></data>
+  <data name="Campaign.Book.Template.classic.Hint" xml:space="preserve"><value>The Reference book has a chapter for each kind of entry.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Book layout saved.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>The book is laid out anew.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>The book is laid out anew. {0, plural, one{One chapter holds} other{# chapters hold}} what you wrote that has no place in this layout.</value></data>

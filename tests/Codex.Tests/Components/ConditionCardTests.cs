@@ -60,6 +60,20 @@ public class ConditionCardTests : ComponentTestBase
         .Add(x => x.Actor, doc ?? new ActorDocument { Id = "ash", Name = name, Kind = ActorKind.NonPlayerCharacter, Sheet = new Dictionary<string, object> { ["armorClass"] = 15L, ["speed"] = 30L } })
         .Add(x => x.State, state).Add(x => x.Definition, system).Add(x => x.IsDm, dm));
 
+    /// <summary>A character with nothing equipped, no counters and no actions still has saves to roll, and the row of ability names says what it is.</summary>
+    [Fact]
+    public void ACardWithSavesAlone_Opens_AndNamesThem()
+    {
+        var actor = new ActorDocument { Id = "ash", Name = "Ash", Kind = ActorKind.PlayerCharacter, Sheet = new Dictionary<string, object> { ["str"] = 16L } };
+        var cut = Render<TableCard>(p => p.Add(x => x.Campaign, new CampaignDocument { Id = "camp-1", SystemId = "srd5e" }).Add(x => x.Actor, actor)
+            .Add(x => x.State, State()).Add(x => x.Definition, System()).Add(x => x.CanAct, true).Add(x => x.Full, true).Add(x => x.Expanded, true)
+            .Add(x => x.Evaluation, new SheetRuleEngine(System(), NullEntryResolver.Instance).Evaluate(actor.Sheet)));
+
+        var saves = cut.Find(Id("card-saves"));
+        Assert.Equal("Saving throws", cut.Find("#" + saves.GetAttribute("aria-labelledby")).TextContent);
+        Assert.Matches(@"[+−-]\d", cut.Find(Id("card-save-str")).GetAttribute("aria-label")!);
+    }
+
     // ---- The disclosure ----
 
     [Fact]

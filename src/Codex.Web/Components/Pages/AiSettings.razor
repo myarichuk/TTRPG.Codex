@@ -150,7 +150,7 @@ else
                     {
                         <div class="mb-3">
                             <div class="field-label">@L["Page.AiSettings.Price"]</div>
-                            <div class="d-flex gap-2 flex-wrap">
+                            <div class="field-grid is-narrow">
                                 <div>
                                     <label for="ai-price-in" class="field-hint">@L["Page.AiSettings.PriceIn"]</label>
                                     <input id="ai-price-in" type="number" min="0" step="any" class="field-input" @bind="editing.InputPricePerMTok" @bind:after="PriceEdited" data-testid="ai-price-in" aria-invalid="@Invalid("price")" />
@@ -180,7 +180,7 @@ else
                     {
                         <div class="mb-3">
                             <div class="field-label">@L["Page.AiSettings.Price"]</div>
-                            <div class="d-flex gap-2 flex-wrap">
+                            <div class="field-grid is-narrow">
                                 <div>
                                     <label for="ai-price-image" class="field-hint">@L["Page.AiSettings.PricePerImage"]</label>
                                     <input id="ai-price-image" type="number" min="0" step="any" class="field-input" @bind="editing.PricePerImage" @bind:after="PriceEdited" data-testid="ai-price-image" aria-invalid="@Invalid("price")" aria-describedby="ai-price-image-hint" />

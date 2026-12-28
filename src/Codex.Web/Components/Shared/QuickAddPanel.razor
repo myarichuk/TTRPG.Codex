@@ -18,13 +18,13 @@
     @{
         var onPlace = OnPlace();
         var hazards = Hazards();
-        var creatures = search.Length > 0 ? Creatures().Take(12).ToList() : new List<IActorDefinition>();
+        var creatures = search.Length > 0 ? Creatures().OrderBy(Closeness).Take(12).ToList() : new List<IActorDefinition>();
     }
 
     @if (onPlace.Count > 0)
     {
         <h4 id="quick-add-place-heading" class="h6 mb-1" data-testid="quick-add-place-hazards">@L["Combat.QuickAddPlaceHazards", PlaceName]</h4>
-        <ul class="list-unstyled mb-2" aria-labelledby="quick-add-place-heading">
+        <ul class="list-unstyled mb-2 picker-results" aria-labelledby="quick-add-place-heading">
             @foreach (var offer in onPlace)
             {
                 <li class="list-row">
@@ -44,12 +44,12 @@
         }
         else
         {
-            <ul class="list-unstyled mb-2" aria-labelledby="quick-add-creatures-heading">
+            <ul class="list-unstyled mb-2 picker-results" aria-labelledby="quick-add-creatures-heading">
                 @foreach (var definition in creatures)
                 {
                     <li class="list-row">
-                        <span>@Shown(definition, homebrew.Contains(definition)) @if (homebrew.Contains(definition)) { <span class="small-muted">@L["Library.Homebrew"]</span> }</span>
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddAsync(definition)" aria-label="@(L["Combat.AddToEncounterFor", Shown(definition)])">@L["Combat.AddToEncounter"]</CodexButton>
+                        <span>@Shown(definition, homebrew.Contains(definition)) @if (homebrew.Contains(definition)) { <span class="small-muted">@L["Library.Homebrew"]</span> } <span class="small-muted d-block">@Summary(definition)</span></span>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddAsync(definition)" aria-label="@(L["Combat.AddToEncounterFor", Shown(definition)])" title="@L["Combat.AddToEncounter"]">@L["Encounters.Add.Button"]</CodexButton>
                     </li>
                 }
             </ul>
@@ -58,7 +58,7 @@
         @if (hazards.Count > 0)
         {
             <h4 id="quick-add-hazards-heading" class="h6 mb-1" data-testid="quick-add-hazards">@L["Combat.QuickAddHazards"]</h4>
-            <ul class="list-unstyled mb-0" aria-labelledby="quick-add-hazards-heading">
+            <ul class="list-unstyled mb-0 picker-results" aria-labelledby="quick-add-hazards-heading">
                 @foreach (var offer in hazards.Take(12))
                 {
                     <li class="list-row">
@@ -139,6 +139,23 @@
     private bool Matches(IActorDefinition a, bool homebrew = false) =>
         a.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Shown(a, homebrew).Contains(search, StringComparison.OrdinalIgnoreCase) ||
         a.Tags.Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The name itself first, then names that begin with what was typed, then the rest: "ogre" is the Ogre before it is the Ogre Zombie.</summary>
+    private int Closeness(IActorDefinition a)
+    {
+        var typed = search.Trim();
+        string[] names = [a.Name, Shown(a, homebrew.Contains(a))];
+        return names.Any(n => n.Equals(typed, StringComparison.OrdinalIgnoreCase)) ? 0
+            : names.Any(n => n.StartsWith(typed, StringComparison.OrdinalIgnoreCase)) ? 1
+            : names.Any(n => n.Contains(typed, StringComparison.OrdinalIgnoreCase)) ? 2 : 3;
+    }
+
+    /// <summary>What tells two of a kind apart, as the Library's own lists show it: the challenge rating, the type and the size in 5E.</summary>
+    private string Summary(IActorDefinition a) =>
+        EntryCards.Summary(new ContentEntry { Id = a.Id, SystemId = a.SystemId, Type = CreatureType, Name = a.Name, Properties = a.Properties }, CreatureDefinition);
+
+    /// <summary>The system's creature type in the reader's language, whose summary fields each row shows.</summary>
+    [Parameter] public ContentTypeDefinition? CreatureDefinition { get; set; }
 
     private static bool IsHazard(IActorDefinition a) => a.Tags.Contains("hazard", StringComparer.OrdinalIgnoreCase);
 

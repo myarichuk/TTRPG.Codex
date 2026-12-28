@@ -78,7 +78,8 @@
             </section>
         }
 
-        <section class="panel" aria-labelledby="about-heading">
+        @* With a tagline and no description there is nothing here a phone does not show already, at the top of the page. *@
+        <section class="panel @(string.IsNullOrWhiteSpace(Ctx.Campaign.Description) && !string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) ? "d-none d-lg-block" : null)" aria-labelledby="about-heading">
             <div class="panel-title">
                 <h2 id="about-heading">@L["Campaign.Overview.About"]</h2>
                 @if (Ctx.IsDm)
@@ -118,7 +119,7 @@
             @if (mine.Count == 0)
             {
                 <p class="mb-2">@(Ctx.IsDm ? L["Campaign.Overview.Cast.EmptyDm"] : L["Campaign.Overview.Cast.EmptyPlayer"])</p>
-                <a href="@Ctx.BasePath/cast" class="cx-btn cx-plaque cx-sm" data-testid="overview-create-character">@(Ctx.IsDm ? L["Campaign.Overview.Cast.AddDm"] : L["Campaign.Overview.Cast.AddPlayer"])</a>
+                <a href="@Ctx.BasePath/cast?new=1" class="cx-btn cx-plaque cx-sm" data-testid="overview-create-character">@(Ctx.IsDm ? L["Campaign.Overview.Cast.AddDm"] : L["Campaign.Overview.Cast.AddPlayer"])</a>
             }
             else
             {
@@ -230,6 +231,10 @@
                         <input id="invite-link-remote" class="field-input" readonly value="@remoteLink" data-testid="invite-link-remote" />
                         <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => CopyInviteAsync(remoteLink)" aria-label="@L["Campaign.Overview.CopyInvite"]"><LucideIcon IconName="copy" Size="14" /></CodexButton>
                     </div>
+                }
+                @if (RemoteInviteLink is null && Codex.Web.Services.InviteLinks.OnlyHere(InviteLink))
+                {
+                    <p class="wb-callout wb-callout-warning mt-2 mb-2" role="note" data-testid="invite-only-here">@L["Campaign.Overview.InviteOnlyHere", L["Launcher.Lan.Toggle"]]</p>
                 }
                 <div class="field-hint">@L["Campaign.Overview.InviteHint"]</div>
             }

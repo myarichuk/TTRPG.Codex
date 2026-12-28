@@ -262,6 +262,10 @@
                         <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => CopyInviteAsync(remoteLink)" aria-label="@L["Campaign.Settings.CopyInvite"]"><LucideIcon IconName="copy" Size="14" /></CodexButton>
                     </div>
                 }
+                @if (RemoteInviteLink is null && Codex.Web.Services.InviteLinks.OnlyHere(InviteLink))
+                {
+                    <p class="wb-callout wb-callout-warning mt-2 mb-2" role="note" data-testid="invite-only-here">@L["Campaign.Overview.InviteOnlyHere", L["Launcher.Lan.Toggle"]]</p>
+                }
                 @if (InviteState is { } state)
                 {
                     <div class="field-hint" data-testid="invite-state">@state</div>
@@ -319,7 +323,13 @@
                             <option value="@id">@L["Campaign.Book.Template." + id]</option>
                         }
                     </select>
-                    <div id="cs-book-template-hint" class="field-hint">@L["Campaign.Book.Template.SettingHint"]</div>
+                    <div id="cs-book-template-hint" class="field-hint" data-testid="settings-book-template-hint">
+                        @foreach (var id in BookTemplates.Known(Ctx.Campaign.BookTemplate) is { } set ? [set] : new[] { BookTemplates.World, BookTemplates.Adventure })
+                        {
+                            <p class="mb-1">@L[$"Campaign.Book.Template.{id}.Hint"]</p>
+                        }
+                        <p class="mb-0">@L["Campaign.Book.Template.SettingHint"]</p>
+                    </div>
                     @if (FittingLayout is { } fitting)
                     {
                         <p class="small mt-2 mb-0" data-testid="settings-book-template-fits">@L["Campaign.Book.Template.Fits", L["Campaign.Book.Template." + fitting]]</p>

@@ -94,7 +94,7 @@ else
                     }
                     else
                     {
-                        <div class="field-grid mb-2">
+                        <div class="field-grid is-narrow mb-2">
                             <div>
                                 <label for="give-to" class="field-label">@L["Campaign.Items.GiveTo"]</label>
                                 <select id="give-to" class="field-select field-sm" @bind="giveTo" data-testid="give-to">
@@ -106,19 +106,21 @@ else
                             </div>
                             <div>
                                 <label for="give-qty" class="field-label">@L["Campaign.Items.Quantity"]</label>
-                                <input id="give-qty" type="number" min="1" class="field-input field-sm" style="width:6rem" @bind="giveQuantity" data-testid="give-qty" />
+                                <input id="give-qty" type="number" min="1" class="field-input field-sm" @bind="giveQuantity" data-testid="give-qty" />
                             </div>
+                            @if (Rules.Types.Count > 1)
+                            {
+                                <div>
+                                    <label for="give-type" class="field-label">@L["Actor.Inv.Browse"]</label>
+                                    <select id="give-type" class="field-select field-sm" @bind="browseType" data-testid="give-type">
+                                        @foreach (var type in Rules.Types)
+                                        {
+                                            <option value="@type">@(Ctx.System?.FindType(type)?.PluralLabel ?? type)</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
                         </div>
-                        @if (Rules.Types.Count > 1)
-                        {
-                            <label for="give-type" class="field-label">@L["Actor.Inv.Browse"]</label>
-                            <select id="give-type" class="field-select field-sm mb-2" style="max-width:14rem" @bind="browseType" data-testid="give-type">
-                                @foreach (var type in Rules.Types)
-                                {
-                                    <option value="@type">@(Ctx.System?.FindType(type)?.PluralLabel ?? type)</option>
-                                }
-                            </select>
-                        }
                         <EntryBrowser @key="browseType" Options="@Options(browseType)" Type="@(browseType == null ? null : Ctx.System?.FindType(browseType))"
                                       Label="@(browseType == null ? L["Actor.Inv.Items"] : Ctx.System?.FindType(browseType)?.PluralLabel ?? L["Actor.Inv.Items"])"
                                       TestId="give" EmptyText="@L["Actor.Inv.NoneInLibrary"]" AddLabel="@L["Campaign.Items.GiveButton"]" Disabled="busy" OnAdd="GiveAsync" />

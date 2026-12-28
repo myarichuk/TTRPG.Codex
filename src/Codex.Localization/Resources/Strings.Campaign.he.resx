@@ -99,6 +99,7 @@
   <data name="Campaign.Cast.RetireOwnOnly" xml:space="preserve"><value>אפשר לפרוש רק דמות שבבעלותכם.</value></data>
   <data name="Campaign.Journal.Title" xml:space="preserve"><value>היומן שלי</value></data>
   <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>המחברת הפרטית שלכם. רק אתם יכולים לקרוא אותה, גם שליט המבוך לא.</value></data>
+  <data name="Campaign.Journal.Subtitle.Gm" xml:space="preserve"><value>המחברת הפרטית שלכם. רק אתם יכולים לקרוא אותה, גם שליט מבוך שותף לא.</value></data>
   <data name="Campaign.Journal.NewEntry" xml:space="preserve"><value>רשומה חדשה</value></data>
   <data name="Campaign.Journal.Empty.Title" xml:space="preserve"><value>עדיין לא נכתב דבר</value></data>
   <data name="Campaign.Journal.Empty.Body" xml:space="preserve"><value>שמות, תיאוריות, מי חייב לכם כסף. פתחו מפגש וכתבו שם, או התחילו רשומה חופשית.</value></data>
@@ -114,6 +115,7 @@
   <data name="Campaign.Journal.Save" xml:space="preserve"><value>שמירה</value></data>
   <data name="Campaign.Journal.Cancel" xml:space="preserve"><value>ביטול</value></data>
   <data name="Campaign.Journal.PrivacyNote" xml:space="preserve"><value>רשומות היומן נשמרות לכל שחקן בנפרד ולעולם אינן מופיעות בתצוגת שליט המבוך, בייצואים או בטיוטות ה-AI.</value></data>
+  <data name="Campaign.Journal.PrivacyNote.Gm" xml:space="preserve"><value>רשומות היומן שייכות רק לכם: השחקנים לא רואים אותן, והן אינן נכללות בייצואים או בטיוטות ה-AI.</value></data>
   <data name="Campaign.Journal.SaveFailed" xml:space="preserve"><value>לא ניתן לשמור את הרשומה.</value></data>
   <data name="Campaign.Journal.Delete.Title" xml:space="preserve"><value>למחוק את הרשומה הזו?</value></data>
   <data name="Campaign.Journal.Delete.Body" xml:space="preserve"><value>הרשומה תוסר מהיומן שלכם ולא ניתן יהיה לשחזר אותה.</value></data>
@@ -239,6 +241,7 @@
   <data name="Campaign.Overview.InviteLinkNetwork" xml:space="preserve"><value>קישור הזמנה לשחקנים ברשת שלכם</value></data>
   <data name="Campaign.Overview.InviteLinkTailscale" xml:space="preserve"><value>קישור הזמנה לשחקנים ב-Tailscale</value></data>
   <data name="Campaign.Overview.InviteHint" xml:space="preserve"><value>כל מי שיש לו את הקישור הזה מצטרף כשחקן.</value></data>
+  <data name="Campaign.Overview.InviteOnlyHere" xml:space="preserve"><value>הקישור הזה נפתח רק במחשב הזה, והשחקנים לא יכולים להשתמש בו. הפעילו בתוכנת ההפעלה את „{0}”, ואז העתיקו את הקישור מחדש.</value></data>
   <data name="Campaign.Overview.InviteCopied" xml:space="preserve"><value>קישור ההזמנה הועתק.</value></data>
   <data name="Campaign.Overview.CopyFailed" xml:space="preserve"><value>ההעתקה נכשלה. סמנו את הקישור והעתיקו אותו ידנית.</value></data>
   <data name="Campaign.Sessions.Title" xml:space="preserve"><value>מפגשים</value></data>
@@ -470,6 +473,7 @@
   <data name="Campaign.World.Add" xml:space="preserve"><value>הוספה</value></data>
   <data name="Campaign.World.PackPlaces" xml:space="preserve"><value>מקומות מחבילות</value></data>
   <data name="Campaign.World.PackPlacesHint" xml:space="preserve"><value>חבילות עולם של המערכת הזו כוללות את המקומות האלה. הוסיפו מקום לאזור כדי להשתמש בו.</value></data>
+  <data name="Campaign.World.PackNeedsRegion" xml:space="preserve"><value>הוסיפו קודם אזור: כל אחד מהמקומות האלה נכנס לאזור.</value></data>
   <data name="Campaign.World.AddInto" xml:space="preserve"><value>הוספה אל</value></data>
   <data name="Campaign.World.AddToRegionLabel" xml:space="preserve"><value>הוספת {0} לאזור הנבחר</value></data>
   <data name="Campaign.World.PlaceFallback" xml:space="preserve"><value>מקום</value></data>
@@ -1557,7 +1561,13 @@
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>ספר עולם</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>ספר עיון</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>מבנה הספר</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>בספר עולם יש פרק לכל אזור (או לכל מקום גדול, כשיש אזור אחד בלבד), והמשימות, הדמויות והידע מופיעים ליד המקומות שלהם. הרפתקה בפרקים הולכת לפי הפרקים שכתבת בוויקי, וכל פרק מביא את המקומות, מפגשי הקרב והמשימות שלו; כל עוד אין פרקים זהו ספר עולם. חקירה נפתחת בתעלומות, כלומר במשימות שרשמת להן רמזים: מה קרה, טבלת רמזים וחשודים; אחריהן בא ספר העולם. בספר עיון יש פרק לכל סוג של ערך. הרפתקה לערב אחד היא ספר קצר: מה קורה, טבלת סצנות, ואחריה כל סצנה עם הדמויות, ההיתקלויות ולוחות הנתונים שלה. אפשר לבחור מבנה נפרד לכל מהדורה בתוך הספר.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>אפשר לבחור מבנה נפרד לכל מהדורה בתוך הספר.</value></data>
+  <data name="Campaign.Book.Template.world.Hint" xml:space="preserve"><value>בספר עולם יש פרק לכל אזור (או לכל מקום גדול, כשיש אזור אחד בלבד), והמשימות, הדמויות והידע מופיעים ליד המקומות שלהם.</value></data>
+  <data name="Campaign.Book.Template.adventure.Hint" xml:space="preserve"><value>הרפתקה בפרקים הולכת לפי הפרקים שכתבת בוויקי, וכל פרק מביא את המקומות, מפגשי הקרב והמשימות שלו; כל עוד אין פרקים זהו ספר עולם.</value></data>
+  <data name="Campaign.Book.Template.investigation.Hint" xml:space="preserve"><value>חקירה נפתחת בתעלומות, כלומר במשימות שרשמת להן רמזים: מה קרה, טבלת רמזים וחשודים; אחריהן בא ספר העולם.</value></data>
+  <data name="Campaign.Book.Template.intrigue.Hint" xml:space="preserve"><value>תככים נפתח בפלגים: האנשים של כל פלג, מה הוא רוצה, מה הוא מסתיר ומה הוא מחזיק נגד האחרים; אחריהם בא ספר העולם.</value></data>
+  <data name="Campaign.Book.Template.one-shot.Hint" xml:space="preserve"><value>הרפתקה לערב אחד היא ספר קצר: מה קורה, טבלת סצנות, ואחריה כל סצנה עם הדמויות, ההיתקלויות ולוחות הנתונים שלה.</value></data>
+  <data name="Campaign.Book.Template.classic.Hint" xml:space="preserve"><value>בספר עיון יש פרק לכל סוג של ערך.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>מבנה הספר נשמר.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>הספר סודר מחדש.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>הספר סודר מחדש. מה שכתבת ואין לו מקום במבנה הזה נשמר {0, plural, one{בפרק נפרד} two{בשני פרקים נפרדים} other{ב-# פרקים נפרדים}}.</value></data>

@@ -69,10 +69,16 @@ else
             {
                 <div class="ws-nav-group" role="group" aria-label="@GroupLabel(group.Label)">
                     <div class="ws-nav-label" aria-hidden="true">@GroupLabel(group.Label)</div>
+                    @if (group.Label == "Play" && MySheet is { } mine)
+                    {
+                        <a href="@($"{BasePath}/actors/{mine.Id}")" aria-current="@(OnMySheet ? "page" : null)" data-testid="section-my-sheet">
+                            <LucideIcon IconName="user" Size="18" /><span>@L["Page.Campaign.MySheet"]</span>
+                        </a>
+                    }
                     @foreach (var section in group.Sections.Where(s => !IsDmOnly(s.Key) || access.IsDm))
                     {
                         var href = section.Key == "overview" ? BasePath : BasePath + "/" + section.Key;
-                        var current = NavSection == section.Key ? "page" : null;
+                        var current = NavSection == section.Key && !OnMySheet ? "page" : null;
                         var testId = "section-" + section.Key;
                         var label = section.Key == "bestiary" && !access.IsDm ? L["Page.Campaign.Section.Creatures"] : SectionLabel(section.Key);
                         <a href="@href" aria-current="@current" data-testid="@testId">
@@ -96,8 +102,16 @@ else
         <nav class="ws-tabbar" aria-label="@L["Page.Campaign.Sections"]">
             @foreach (var key in TabBar)
             {
+                if (key == "cast" && MySheet is { } mine)
+                {
+                    <a href="@($"{BasePath}/actors/{mine.Id}")" aria-current="@(OnMySheet ? "page" : null)" data-testid="tabbar-my-sheet">
+                        <LucideIcon IconName="user" Size="20" /><span>@L["Page.Campaign.MySheet"]</span>
+                    </a>
+                    continue;
+                }
+
                 var section = Sections.First(s => s.Key == key);
-                <a href="@(BasePath + "/" + key)" aria-current="@(CurrentSection == key ? "page" : null)" data-testid="@("tabbar-" + key)">
+                <a href="@(BasePath + "/" + key)" aria-current="@(CurrentSection == key && !OnMySheet ? "page" : null)" data-testid="@("tabbar-" + key)">
                     <LucideIcon IconName="@(section.Icon)" Size="20" /><span>@SectionLabel(key)</span>
                     @if (key == "table" && tableLive)
                     {
@@ -297,12 +311,18 @@ else
     /// rail or the menu, and reaching one by its address shows an empty page.</summary>
     public static bool IsDmOnly(string section) => section is "requests" or "build" or "book" or "issues" or "encounters";
 
-    // The phone tab bar (U7): what each role reaches for at the table; everything else is under More. A player reads their
-    // journal and the places the party knows; the DM runs the table with the cast and the wiki at hand.
-    private static readonly string[] PlayerTabBar = { "table", "sessions", "journal", "world" };
+    // The phone tab bar (U7): what each role reaches for at the table; everything else is under More. A player's character
+    // sheet is one press away (their one character's own sheet, or the cast when they have none yet or several); the DM runs the table with the cast and the wiki at hand.
+    private static readonly string[] PlayerTabBar = { "table", "cast", "sessions", "journal" };
     private static readonly string[] DmTabBar = { "table", "sessions", "cast", "wiki" };
 
     private string[] TabBar => access?.IsDm == true ? DmTabBar : PlayerTabBar;
+
+    /// <summary>The player's own character, when they play exactly one: its sheet then has a place of its own in the rail and the tab bar.</summary>
+    private ActorDocument? MySheet =>
+        access is { IsDm: false } && actors.Where(a => a.Kind == ActorKind.PlayerCharacter && !a.Retired && a.OwnerUserId == currentUserId).Take(2).ToList() is [var only] ? only : null;
+
+    private bool OnMySheet => WindowKind == "actor" && MySheet?.Id == Arg1;
 
     private bool loading = true;
     private CampaignDocument? campaign;

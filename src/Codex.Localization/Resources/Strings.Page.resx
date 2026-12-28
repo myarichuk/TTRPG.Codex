@@ -43,6 +43,7 @@
   <data name="Page.Join.TooManyText" xml:space="preserve"><value>You have followed several invite links that did not work. Wait a few minutes, then use the link your GM sent.</value></data>
   <data name="Page.Join.InTitle" xml:space="preserve"><value>You're in!</value></data>
   <data name="Page.Join.InText" xml:space="preserve"><value>You are now a player in this campaign.</value></data>
+  <data name="Page.Join.InTextNamed" xml:space="preserve"><value>You are now a player in “{0}”.</value></data>
   <data name="Page.Join.Go" xml:space="preserve"><value>Go to campaign</value></data>
   <data name="Page.Library.Title" xml:space="preserve"><value>Library</value></data>
   <data name="Page.Library.Subtitle" xml:space="preserve"><value>Browse every loaded system's reference content. Inside a campaign, the Library also includes that table's homebrew.</value></data>
@@ -63,6 +64,8 @@
   <data name="Page.Login.Continue" xml:space="preserve"><value>Continue with {0}</value></data>
   <data name="Page.Login.NoMethod" xml:space="preserve"><value>No sign-in method is configured. Ask whoever runs this server.</value></data>
   <data name="Page.Login.NewHere" xml:space="preserve"><value>New here? </value></data>
+  <data name="Page.Login.Invited" xml:space="preserve"><value>You're invited to a campaign. Create an account to join it, or sign in if you have one.</value></data>
+  <data name="Page.Login.InvitedSignIn" xml:space="preserve"><value>You're invited to a campaign. Sign in to join it.</value></data>
   <data name="Page.Login.CreateAccount" xml:space="preserve"><value>Create an account</value></data>
   <data name="Page.Login.Stale" xml:space="preserve"><value>The sign-in form must be submitted from a freshly loaded page. Reload and try again.</value></data>
   <data name="Page.Login.Invalid" xml:space="preserve"><value>Invalid username or password.</value></data>
@@ -141,6 +144,7 @@
   <data name="Page.Campaign.Group.Reference" xml:space="preserve"><value>Reference</value></data>
   <data name="Page.Campaign.Section.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Page.Campaign.Section.Table" xml:space="preserve"><value>Table</value></data>
+  <data name="Page.Campaign.MySheet" xml:space="preserve"><value>My sheet</value></data>
   <data name="Page.Campaign.Section.Sessions" xml:space="preserve"><value>Sessions</value></data>
   <data name="Page.Campaign.Section.Items" xml:space="preserve"><value>Items</value></data>
   <data name="Page.Campaign.Section.Requests" xml:space="preserve"><value>Requests</value></data>
