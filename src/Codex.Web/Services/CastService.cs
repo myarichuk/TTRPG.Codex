@@ -1,10 +1,12 @@
 using Codex.Core;
 using Codex.Core.AI;
+using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Systems;
 using Codex.Runtime;
+using Codex.Web.Components.Shared;
 
 namespace Codex.Web.Services;
 
@@ -27,6 +29,11 @@ public sealed class CastService(CampaignRuntimeManager runtimes, IContentRegistr
         return type is { ActorBlueprint: true } ? YamlContentPackLoader.ToActorBlueprint(item.Entry, type, system?.PrimaryResource) : null;
     }
 
+    /// <summary>The name a copy of <paramref name="item"/> is stored under: the pack's translation in the language of the GM who adds it, else the blueprint's own name.
+    /// It is table data from then on, like any name the GM types: everyone reads the same one, whatever language they use the app in.</summary>
+    public string CopyName(LibraryItem item, IActorDefinition blueprint) =>
+        QuickAddNames.Shown(registry, new Localizer(), blueprint, item.Entry.Type, item.IsHomebrew);
+
     /// <summary>Adds <paramref name="count"/> copies, numbered when more than one, as <paramref name="visibility"/> says: Hidden (the default: the Bestiary and the Library
     /// add creatures players do not see until revealed), or Unknown, seen by what it is (a prepared encounter's start, as Quick Add). An Unknown copy's public name
     /// is its own name, as Quick Add sets it, so players do not read "a stranger". With <paramref name="numberFrom"/> every copy is numbered, from that number on
@@ -40,10 +47,11 @@ public sealed class CastService(CampaignRuntimeManager runtimes, IContentRegistr
             return Array.Empty<ActorDocument>();
         }
 
+        var baseName = CopyName(item, blueprint);
         var created = new List<ActorDocument>();
         for (var i = 1; i <= Math.Clamp(count, 1, 20); i++)
         {
-            var name = numberFrom is { } from ? $"{blueprint.Name} {from + i - 1}" : count > 1 ? $"{blueprint.Name} {i}" : blueprint.Name;
+            var name = numberFrom is { } from ? $"{baseName} {from + i - 1}" : count > 1 ? $"{baseName} {i}" : baseName;
             var actor = new ActorDocument
             {
                 Id = Guid.NewGuid().ToString(),
