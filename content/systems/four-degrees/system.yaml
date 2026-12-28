@@ -569,11 +569,11 @@ vitals:
 # Heroic recovery button of the sheet stays for a creature that is already dying. A session begins with 1 hero point (starting-hero-points);
 # the points left at the end of a session are lost, and setting the track to 1 does the same.
 events:
-  turnStart: { script: rules.js#onTurnStart }
-  damaged: { script: rules.js#onDamaged }
-  healed: { script: rules.js#onHealed }
-  heroicRecovery: { script: rules.js#onHeroicRecovery }
-  avoidDeath: { script: rules.js#onAvoidDeath }
+  turnStart: { script: rules.js#onTurnStart, about: "A dying creature makes its recovery check, which moves its dying value, up to death or down to nothing and wounded 1 more." }
+  damaged: { script: rules.js#onDamaged, about: "At 0 hit points a creature starts dying (2 on a critical hit, plus its wounded value), a dying one gets worse, and one blow of twice the maximum kills." }
+  healed: { script: rules.js#onHealed, about: "A dying creature that is healed stops dying, and is wounded 1 more." }
+  heroicRecovery: { script: rules.js#onHeroicRecovery, about: "The button spends all the hero points of a dying character, who stops dying, stays at 0 hit points and is not wounded for it." }
+  avoidDeath: { script: rules.js#onAvoidDeath, about: "When the dying value would rise, the player may spend all their hero points instead and stop dying." }
   sessionStart:
     - { intents: [{ set: { track: heroPoints, to: 1 } }] }
   # The daily preparations replenish all the focus points (focus-spells).
@@ -1634,6 +1634,8 @@ sheetRules:
   # What each pool is for, told to whoever writes homebrew (the World Builder's AI reads it with the pool's numbers). A slot pool goes by
   # its own key. Most abilities here cost actions, not a pool: write those as text and give a counter only to what has a limit.
   poolNotes:
+    heroPoints: "Every character starts a session with 1 and never holds more than 3; one buys a second roll, and all of them keep a dying character alive. An ability that spends one should be a rare moment, and leave the player the choice."
+    focusPoints: "One for each focus spell known, at most 3. Refocusing for 10 minutes gives 1 back, so an ability that spends one is used about once a fight. A character without a focus spell has none."
     luckyBreak: "One a session, to turn a failure into a success. An ability that spends it should be as rare and as welcome."
     innerReserve: "A single point that a short breather restores: a model for an ability used about once a fight."
     divineFont: "The Cleric's extra castings of heal or harm, back at the daily preparations. An ability that spends one gives up a strong healing spell, so it should matter."

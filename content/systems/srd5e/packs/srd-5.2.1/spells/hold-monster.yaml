@@ -46,3 +46,7 @@ properties:
   higherLevel: You can target one additional creature for each spell slot level above 5.
   use:
     save: wis
+    conditions:
+    - name: Paralyzed
+      rounds: 10
+      repeatSave: true

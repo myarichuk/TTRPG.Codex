@@ -55,7 +55,7 @@ public sealed class GrantCoverage
 /// </summary>
 public sealed class GrantTable
 {
-    private static readonly string[] GrantKeys = { "uses", "spends", "modifiers", "adds", "spells", "freeSpells", "resist", "options", "choose", "gate" };
+    private static readonly string[] GrantKeys = { "uses", "spends", "imposes", "takes", "modifiers", "adds", "spells", "freeSpells", "resist", "options", "choose", "gate" };
     private static readonly string[] StatusKeys = { "text", "already", "covered" };
 
     private readonly Dictionary<string, object> _root;
@@ -315,6 +315,9 @@ public sealed class GrantTable
                 {
                     case "uses":
                         into["uses"] = ExpandUses(entry, value, where, scope);
+                        break;
+                    case "imposes" or "takes":
+                        into[key] = value;
                         break;
                     case "spends":
                         into["spends"] = value;

@@ -174,6 +174,7 @@ public sealed partial class WorldBuilderService
                 .Select(u => $"{label}: {u.Feature} spends from \"{u.Key}\", which nothing has, so it gets no button on the sheet; list_parts lists the pools there are, or give a feature \"uses\" with that key."));
             warnings.AddRange(SystemParts.UnknownTargets(canonical, entry)
                 .Select(u => $"{label}: {u.Feature} changes \"{u.Target}\", which no rule here reads, so it does nothing; homebrew_fields lists the targets."));
+            warnings.AddRange(SystemParts.UnknownConditions(canonical, entry).Select(c => $"{label}: puts on the condition \"{c}\", which this system does not have, so nobody gets it."));
         }
 
         return warnings;

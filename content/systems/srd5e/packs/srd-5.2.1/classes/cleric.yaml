@@ -120,6 +120,7 @@ properties:
       - on: Short Rest
         amount: 1
       - on: Long Rest
+    takes: Action
   - name: Cleric Subclass
     level: 3
     description: You gain a Cleric subclass of your choice. A subclass is a specialization that grants you features at certain Cleric levels. For the rest of your career, you gain each of your subclass's features that are of your Cleric level or lower.
@@ -154,6 +155,7 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Action
   - name: Ability Score Improvement
     level: 12
     description: You gain the Ability Score Improvement feat (see "Feats") or another feat of your choice for which you qualify. You gain this feature again at Cleric levels 8, 12, and 16.

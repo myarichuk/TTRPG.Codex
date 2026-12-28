@@ -27,3 +27,12 @@ properties:
   concentration: true
   use:
     save: wis
+    conditions:
+    - name: Unconscious
+      rounds: 10
+      on:
+        failure: 0
+    - name: Frightened
+      rounds: 10
+      on:
+        failure: 0

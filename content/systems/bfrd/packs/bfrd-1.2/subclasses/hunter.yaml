@@ -60,6 +60,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Relentless Pursuit
     level: 3
     description: Your tenacity wears down even potent foes. When you hit a creature with a weapon attack, you deal extra damage if the target is below its hit point maximum. The extra damage is equal to the amount your Mystic Mark feature deals at your level and is of the same damage type as the weapon. You can deal this extra damage only once per turn.
@@ -88,3 +89,4 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Reaction

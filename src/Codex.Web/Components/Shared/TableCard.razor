@@ -204,6 +204,10 @@
                             <li class="slot-row table-counter" data-testid="table-counter-@counter.Key">
                                 <span class="slot-level">@counterName</span>
                                 <span class="small">@L["Actor.Slots.Count", current, max]</span>
+                                @if (FeatureSpenders.UseNote(L, Definition, counter.Feature.Takes, counter.Imposes) is { Length: > 0 } note)
+                                {
+                                    <span class="small-muted" data-testid="table-counter-note-@counter.Key">@note</span>
+                                }
                                 @if (CanAct)
                                 {
                                     <span class="ms-auto d-flex gap-1">
@@ -233,7 +237,7 @@
                     </ul>
                 }
 
-                <FeatureSpenders Evaluation="Evaluation" Definition="Definition" Names="BonusNames" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Spend="SpendAsync" TestPrefix="table-card" />
+                <FeatureSpenders Evaluation="Evaluation" Definition="Definition" Names="BonusNames" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Spend="SpendAsync" OnOffer="RollAsync" TestPrefix="table-card" />
 
                 @if (ShowsRollMode)
                 {
@@ -404,7 +408,9 @@
         usingCounter = true;
         try
         {
-            if (!await SpendAsync((counter.Key, -1, counter.Label)) || counter.Heals is not { } heals) return;
+            if (!await SpendAsync((counter.Key, -1, counter.Label))) return;
+            if (ActionRoll.Offering(BonusNames.Source(counter.Feature.Name), EventTerm.Source(counter.Feature.Name), counter.Imposes) is { } offer) await RollAsync(offer);
+            if (counter.Heals is not { } heals) return;
             var amount = 0;
             if (SheetAction.HasDice(heals))
             {
@@ -817,6 +823,14 @@
     {
         lastRoll = null;
         initiativeRoll = null;
+        if (roll.Offer is { } harm)
+        {
+            var offer = new OfferConditionsCommand(Actor.Id, CurrentUserId, roll.Label, harm) { About = roll.About };
+            await Send(offer);
+            if (offer.EntryId is { } offered && roll.Action != null) lastRoll = new CardRoll(offered, false);
+            return;
+        }
+
         var bonus = roll.CheckBonus ?? 0;
         var expression = roll.Expression ?? CheckDie + (bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString());
         var built = tray.Build(Engine, LiveSheet(), RollBonusTray.SiteOf(Engine, roll.Kind, roll.Key, roll.Action), expression, roll.Label,

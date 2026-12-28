@@ -189,6 +189,13 @@ properties:
     spends:
       key: technique-points
       amount: 1
+    imposes:
+      save: con
+      dc: 8 + proficiencyBonus + mod(wis)
+      conditions:
+      - name: Stunned
+        rounds: 1
+        repeatSave: true
   - name: Empowered Strikes
     level: 6
     description: Your unarmed strikes count as magical for the purpose of overcoming resistance and immunity to nonmagical attacks and damage.
@@ -230,6 +237,7 @@ properties:
     spends:
       key: technique-points
       amount: 2
+    takes: Action
   - name: Diamond Soul
     level: 14
     description: Your mastery of energy grants you proficiency in all saves. In addition, when you make a save and fail, you can spend 1 technique point to reroll it. You must take the second result.
@@ -262,6 +270,7 @@ properties:
     spends:
       key: technique-points
       amount: 4
+    takes: Action
   - name: Epic Boon
     level: 20
     description: >-

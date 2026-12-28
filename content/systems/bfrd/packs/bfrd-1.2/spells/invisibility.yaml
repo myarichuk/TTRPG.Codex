@@ -22,3 +22,6 @@ properties:
   material: an eyelash encased in tree sap
   duration: Concentration, up to 1 hour
   concentration: true
+  use:
+    conditions:
+    - name: Invisible

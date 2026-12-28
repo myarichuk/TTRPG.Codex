@@ -42,3 +42,6 @@ properties:
   - Wizard
   use:
     save: con
+    conditions:
+    - name: Poisoned
+      rounds: 1

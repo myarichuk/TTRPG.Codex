@@ -21,3 +21,7 @@ properties:
     damage: 4d10
     damageType: Psychic
     onSave: none
+    conditions:
+    - name: Frightened
+      rounds: 10
+      repeatSave: true

@@ -247,7 +247,7 @@
     traditions: ["arcane", "primal"]
     area: "120-foot line"
     defense: "Fortitude"
-    use: { damage: 12d8, damageType: cold, onSave: half, perSlot: 1d8 }
+    use: { damage: 12d8, damageType: cold, onSave: half, perSlot: 1d8, conditions: [{ name: Slowed, rounds: { failure: 1 } }, { name: Immobilized, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "artistic-flourish"
   name: "Artistic Flourish"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -497,6 +497,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "Fortitude"
+    use: { conditions: [{ name: Blinded, on: { success: 1 }, rounds: { success: 1, failure: 10 } }] }
 - id: "blood-vendetta"
   name: "Blood Vendetta"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -646,7 +647,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
-    use: { damage: 10d6, damageType: mental, onSave: half }
+    use: { damage: 10d6, damageType: mental, onSave: half, conditions: [{ name: Frightened, on: { success: 1, failure: 3, criticalFailure: 4 } }] }
 - id: "captivating-adoration"
   name: "Captivating Adoration"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -666,6 +667,7 @@
     area: "15-foot emanation"
     defense: "Will"
     duration: "1 minute"
+    use: { conditions: [{ name: Fascinated, rounds: 10 }] }
 - id: "cataclysm"
   name: "Cataclysm"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -761,6 +763,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "until the start of your next turn"
+    use: { conditions: [{ name: Stunned, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "charming-touch"
   name: "Charming Touch"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1020,6 +1023,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "1 minute"
+    use: { conditions: [{ name: Confused, rounds: 10, repeatSave: failure }, { name: Stunned, on: { success: 1, failure: 0, criticalFailure: 0 } }] }
 - id: "consecrate"
   name: "Consecrate"
   source: "pc > Chapter 7: Spells > Spell Lists > Rituals > Rituals"
@@ -1250,7 +1254,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "Will"
-    use: { damage: 6d6, damageType: mental, onSave: half, perSlot: 2d6, alternatives: { Divine spellcaster: 6d8 }, alternativesPerSlot: { Divine spellcaster: 2d8 } }
+    use: { damage: 6d6, damageType: mental, onSave: half, perSlot: 2d6, alternatives: { Divine spellcaster: 6d8 }, alternativesPerSlot: { Divine spellcaster: 2d8 }, conditions: [{ name: Stupefied, rounds: 1, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "cry-of-destruction"
   name: "Cry of Destruction"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1308,6 +1312,7 @@
     targets: "1 creature"
     defense: "Fortitude"
     duration: "varies"
+    use: { conditions: [{ name: Sickened, on: { success: 1, failure: 0, criticalFailure: 0 } }] }
 - id: "darkened-sight"
   name: "Darkened Sight"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1366,7 +1371,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "1 round"
-    use: { damage: 1d6, damageType: mental, onSave: half, perSlot: 1d6, slotStep: 2 }
+    use: { damage: 1d6, damageType: mental, onSave: half, perSlot: 1d6, slotStep: 2, conditions: [{ name: Stunned, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "dazzling-flash"
   name: "Dazzling Flash"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1385,6 +1390,7 @@
     focusGroup: "Sun"
     area: "15-foot cone"
     defense: "Fortitude"
+    use: { conditions: [{ name: Blinded, rounds: 1 }, { name: Dazzled, on: { success: 1 }, rounds: { success: 1, failure: 10 } }] }
 - id: "deafness"
   name: "Deafness"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1403,6 +1409,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "Fortitude"
+    use: { conditions: [{ name: Deafened, on: { success: 1 }, rounds: { success: 1, failure: 100 } }] }
 - id: "death-s-call"
   name: "Death's Call"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1690,7 +1697,7 @@
     area: "40-foot emanation"
     defense: "Fortitude"
     duration: "varies"
-    use: { damage: 7d10, damageType: spirit, onSave: half, perSlot: 1d10 }
+    use: { damage: 7d10, damageType: spirit, onSave: half, perSlot: 1d10, conditions: [{ name: Enfeebled, value: 2, rounds: 10 }] }
 - id: "divine-immolation"
   name: "Divine Immolation"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1758,7 +1765,7 @@
     range: "120 feet"
     area: "20-foot burst"
     defense: "Fortitude"
-    use: { damage: 4d10, damageType: spirit, perSlot: 1d10 }
+    use: { damage: 4d10, damageType: spirit, perSlot: 1d10, conditions: [{ name: Sickened, on: { failure: 1, criticalFailure: 2 } }, { name: Slowed, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "dizzying-colors"
   name: "Dizzying Colors"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1777,6 +1784,7 @@
     area: "15-foot cone"
     defense: "Will"
     duration: "1 or more rounds (see below)"
+    use: { conditions: [{ name: Dazzled, on: { success: 1, failure: 1, criticalFailure: 0 }, rounds: { success: 1, failure: 10 } }, { name: Blinded, rounds: { failure: 1, criticalFailure: 10 } }, { name: Stunned, on: { failure: 1, criticalFailure: 3 } }] }
 - id: "dominate"
   name: "Dominate"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1797,6 +1805,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "until your next daily preparations"
+    use: { conditions: [{ name: Controlled, repeatSave: failure }, { name: Stunned, on: { success: 1, failure: 0, criticalFailure: 0 } }] }
 - id: "downpour"
   name: "Downpour"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1870,6 +1879,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "until the end of the target's next turn"
+    use: { conditions: [{ name: Fascinated, on: { success: 1 }, rounds: 1 }] }
 - id: "dreaming-potential"
   name: "Dreaming Potential"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1978,7 +1988,7 @@
     range: "500 feet"
     area: "60-foot burst"
     defense: "Reflex"
-    use: { damage: 8d10, damageType: cold, onSave: half, perSlot: 1d10, alternatives: { Living target: "8d10[cold]+8d4[void]" }, alternativesPerSlot: { Living target: "1d10[cold]+1d4[void]" } }
+    use: { damage: 8d10, damageType: cold, onSave: half, perSlot: 1d10, alternatives: { Living target: "8d10[cold]+8d4[void]" }, alternativesPerSlot: { Living target: "1d10[cold]+1d4[void]" }, conditions: [{ name: Blinded, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "electric-arc"
   name: "Electric Arc"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2114,6 +2124,7 @@
     targets: "1 creature"
     defense: "Fortitude"
     duration: "varies"
+    use: { conditions: [{ name: Enfeebled, on: { success: 1, failure: 2, criticalFailure: 3 }, rounds: { success: 1, failure: 10, criticalFailure: 10 } }] }
 - id: "enlarge"
   name: "Enlarge"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2178,6 +2189,7 @@
     targets: "all creatures in range"
     defense: "Will"
     duration: "sustained"
+    use: { conditions: [{ name: Fascinated, repeatSave: failure }] }
 - id: "environmental-endurance"
   name: "Environmental Endurance"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2247,6 +2259,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "sustained up to 1 minute"
+    use: { conditions: [{ name: Sickened, on: { failure: 1, criticalFailure: 2 } }] }
 - id: "execute"
   name: "Execute"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2373,6 +2386,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Frightened, on: { success: 1, failure: 2, criticalFailure: 3 } }, { name: Fleeing, on: { failure: 0, criticalFailure: 1 }, rounds: 1 }] }
 - id: "feet-to-fins"
   name: "Feet to Fins"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2877,7 +2891,7 @@
     area: "60-foot line"
     defense: "Fortitude"
     duration: "until the start of your next turn"
-    use: { damageType: bludgeoning, alternatives: { Critical failure: 2d6 } }
+    use: { damageType: bludgeoning, alternatives: { Critical failure: 2d6 }, conditions: [{ name: Prone }] }
 - id: "hallucination"
   name: "Hallucination"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3231,6 +3245,7 @@
     area: "10-foot burst"
     defense: "Will"
     duration: "sustained up to 1 minute"
+    use: { conditions: [{ name: Fascinated, rounds: 10 }] }
 - id: "ignite-ambition"
   name: "Ignite Ambition"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -3394,7 +3409,7 @@
     targets: "1 creature"
     defense: "Reflex"
     duration: "1 minute"
-    use: { damage: 8d6, damageType: piercing, perSlot: 2d6 }
+    use: { damage: 8d6, damageType: piercing, perSlot: 2d6, conditions: [{ name: Immobilized, rounds: 10 }, { name: Off-guard, on: { failure: 0, criticalFailure: 1 }, rounds: 10 }] }
 - id: "implosion"
   name: "Implosion"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3535,7 +3550,7 @@
     area: "10-foot burst"
     defense: "Will"
     duration: "sustained up to 1 minute"
-    use: { damage: "2d4[mental]+2d4[void]", onSave: half, perSlot: "1d4[mental]+1d4[void]", slotStep: 2 }
+    use: { damage: "2d4[mental]+2d4[void]", onSave: half, perSlot: "1d4[mental]+1d4[void]", slotStep: 2, conditions: [{ name: Frightened, on: { failure: 0, criticalFailure: 2 } }, { name: Fleeing, on: { failure: 0, criticalFailure: 1 }, rounds: 1 }] }
 - id: "item-facade"
   name: "Item Facade"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3622,6 +3637,7 @@
     targets: "1 living creature"
     defense: "Will"
     duration: "sustained"
+    use: { conditions: [{ name: Slowed }, { name: Prone, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "levitate"
   name: "Levitate"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3724,7 +3740,7 @@
     focusGroup: "Earth"
     area: "15-foot emanation or 15-foot cone"
     defense: "basic Reflex"
-    use: { damage: 4d6, damageType: bludgeoning, onSave: half, perSlot: 2d6 }
+    use: { damage: 4d6, damageType: bludgeoning, onSave: half, perSlot: 2d6, conditions: [{ name: Prone }] }
 - id: "locate"
   name: "Locate"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3911,6 +3927,7 @@
     range: "touch"
     targets: "1 creature"
     defense: "Will"
+    use: { conditions: [{ name: Sickened, on: { success: 1, failure: 1, criticalFailure: 2 } }] }
 - id: "marvelous-mount"
   name: "Marvelous Mount"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4187,7 +4204,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "AC"
-    use: { damage: 2d6, damageType: fire, perSlot: 1d6 }
+    use: { damage: 2d6, damageType: fire, perSlot: 1d6, conditions: [{ name: Dazzled, rounds: { hit: 1, criticalHit: 10 } }] }
 - id: "mountain-resilience"
   name: "Mountain Resilience"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4319,6 +4336,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Stupefied, on: { success: 2, failure: 4, criticalFailure: 0 }, rounds: { success: 1 } }] }
 - id: "nightmare"
   name: "Nightmare"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4338,6 +4356,7 @@
     targets: "1 creature you know by name"
     defense: "Will"
     duration: "1 day"
+    use: { conditions: [{ name: Fatigued }, { name: Drained, on: { failure: 0, criticalFailure: 2 } }] }
 - id: "noise-blast"
   name: "Noise Blast"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4357,7 +4376,7 @@
     range: "30 feet"
     area: "10-foot burst"
     defense: "Fortitude"
-    use: { damage: 2d10, damageType: sonic, onSave: half, perSlot: 1d10 }
+    use: { damage: 2d10, damageType: sonic, onSave: half, perSlot: 1d10, conditions: [{ name: Deafened, rounds: { failure: 1, criticalFailure: 10 } }, { name: Stunned, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "nudge-fate"
   name: "Nudge Fate"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -4462,6 +4481,7 @@
     range: "30 feet"
     targets: "1 living creature"
     defense: "Fortitude"
+    use: { conditions: [{ name: Sickened, on: { success: 1, failure: 1, criticalFailure: 2 } }] }
 - id: "overwhelming-presence"
   name: "Overwhelming Presence"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4501,6 +4521,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Paralyzed, rounds: { failure: 1, criticalFailure: 4 } }, { name: Stunned, on: { success: 1, failure: 0, criticalFailure: 0 } }] }
 - id: "paranoia"
   name: "Paranoia"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4658,6 +4679,7 @@
     targets: "1 creature made of organic material"
     defense: "Fortitude"
     duration: "varies"
+    use: { conditions: [{ name: Slowed, on: { success: 1, failure: 1, criticalFailure: 2 }, rounds: { success: 1 } }] }
 - id: "phantasmagoria"
   name: "Phantasmagoria"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4676,7 +4698,7 @@
     range: "120 feet"
     targets: "any number of creatures"
     defense: "Will"
-    use: { damage: 16d6, damageType: mental, onSave: half }
+    use: { damage: 16d6, damageType: mental, onSave: half, conditions: [{ name: Confused, rounds: { failure: 1, criticalFailure: 10 } }] }
 - id: "phantasmal-calamity"
   name: "Phantasmal Calamity"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4726,7 +4748,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "1 minute"
-    use: { damage: 2d4, damageType: mental, perSlot: 2d4, lasting: { damage: 1d4, type: mental, perSlot: 1d4, on: { criticalFailure: 1 } } }
+    use: { damage: 2d4, damageType: mental, perSlot: 2d4, lasting: { damage: 1d4, type: mental, perSlot: 1d4, on: { criticalFailure: 1 } }, conditions: [{ name: Sickened, on: { failure: 1, criticalFailure: 2 } }] }
 - id: "phase-familiar"
   name: "Phase Familiar"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -4760,6 +4782,7 @@
     area: "5-foot emanation"
     defense: "Will"
     duration: "1 minute"
+    use: { conditions: [{ name: Fascinated, on: { success: 1, failure: 1, criticalFailure: 0 }, rounds: 10 }, { name: Controlled, on: { failure: 0, criticalFailure: 1 }, rounds: 10 }] }
 - id: "pinpoint"
   name: "Pinpoint"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5127,6 +5150,7 @@
     range: "500 feet"
     targets: "1 creature"
     defense: "Fortitude"
+    use: { conditions: [{ name: Prone, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "quandary"
   name: "Quandary"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5394,6 +5418,7 @@
     area: "10-foot burst"
     defense: "Reflex"
     duration: "varies"
+    use: { conditions: [{ name: Dazzled, on: { success: 1 }, rounds: { success: 2, failure: 10, criticalFailure: 100 } }] }
 - id: "revival"
   name: "Revival"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5624,6 +5649,7 @@
     range: "30 feet"
     targets: "1 living creature"
     defense: "Fortitude"
+    use: { conditions: [{ name: Sickened, on: { failure: 1, criticalFailure: 2 } }, { name: Slowed, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "scrying-spell"
   name: "Scrying"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5761,6 +5787,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Confused, on: { failure: 0, criticalFailure: 1 }, rounds: 10 }] }
 - id: "shatter"
   name: "Shatter"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5890,6 +5917,7 @@
     range: "30 feet"
     area: "5-foot burst"
     defense: "Will"
+    use: { conditions: [{ name: Unconscious, rounds: { failure: 10 } }] }
 - id: "slither"
   name: "Slither"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5909,7 +5937,7 @@
     area: "20-foot burst"
     defense: "Reflex"
     duration: "1 minute"
-    use: { damage: 3d6, damageType: piercing, lasting: { damage: 1d6, type: poison, perSlot: 1d6, slotStep: 2 } }
+    use: { damage: 3d6, damageType: piercing, lasting: { damage: 1d6, type: poison, perSlot: 1d6, slotStep: 2 }, conditions: [{ name: Grabbed, on: { failure: 1, criticalFailure: 0 } }, { name: Restrained, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "slow"
   name: "Slow"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5930,6 +5958,7 @@
     targets: "1 creature"
     defense: "Fortitude"
     duration: "varies"
+    use: { conditions: [{ name: Slowed, on: { success: 1, failure: 1, criticalFailure: 2 }, rounds: { success: 1, failure: 10, criticalFailure: 10 } }] }
 - id: "song-of-marching"
   name: "Song of Marching"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -6290,6 +6319,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Stupefied, on: { success: 1, failure: 2, criticalFailure: 3 }, rounds: { success: 1, failure: 10, criticalFailure: 10 } }] }
 - id: "subconscious-suggestion"
   name: "Subconscious Suggestion"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6543,7 +6573,7 @@
     range: "500 feet"
     area: "60-foot burst"
     defense: "Reflex"
-    use: { damage: 8d10, damageType: fire, perSlot: 1d10, alternatives: { Undead target: "8d10[fire]+8d10[vitality]" }, alternativesPerSlot: { Undead target: "1d10[fire]+1d10[vitality]" } }
+    use: { damage: 8d10, damageType: fire, perSlot: 1d10, alternatives: { Undead target: "8d10[fire]+8d10[vitality]" }, alternativesPerSlot: { Undead target: "1d10[fire]+1d10[vitality]" }, conditions: [{ name: Blinded, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "sure-footing"
   name: "Sure Footing"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6624,6 +6654,7 @@
     area: "30-foot emanation"
     defense: "Will"
     duration: "1 round"
+    use: { conditions: [{ name: Stunned, on: { success: 1, failure: 2, criticalFailure: 3 } }] }
 - id: "tailwind"
   name: "Tailwind"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6692,6 +6723,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "AC"
+    use: { conditions: [{ name: Immobilized, on: { hit: 0, criticalHit: 1 }, rounds: 1 }] }
 - id: "tangling-creepers"
   name: "Tangling Creepers"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6810,7 +6842,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "basic Reflex"
-    use: { damage: 1d12, damageType: electricity, onSave: half, perSlot: 1d12 }
+    use: { damage: 1d12, damageType: electricity, onSave: half, perSlot: 1d12, conditions: [{ name: Clumsy, value: 2, rounds: 1 }] }
 - id: "tempt-fate"
   name: "Tempt Fate"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -6853,7 +6885,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "basic Reflex"
-    use: { damage: "1d12[electricity]+1d4[sonic]", onSave: half, perSlot: "1d12[electricity]+1d4[sonic]" }
+    use: { damage: "1d12[electricity]+1d4[sonic]", onSave: half, perSlot: "1d12[electricity]+1d4[sonic]", conditions: [{ name: Clumsy, on: { failure: 0, criticalFailure: 0 }, rounds: 1 }] }
 - id: "tidal-surge"
   name: "Tidal Surge"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -6885,6 +6917,7 @@
     targets: "1 living creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Stupefied, on: { success: 1, failure: 2, criticalFailure: 2 }, rounds: { success: 1, failure: 1, criticalFailure: 10 } }, { name: Prone, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "touch-of-the-moon"
   name: "Touch of the Moon"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -7100,6 +7133,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Off-guard, on: { success: 1 }, rounds: { success: 3, failure: 10, criticalFailure: 10 } }] }
 - id: "unfathomable-song"
   name: "Unfathomable Song"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7377,6 +7411,7 @@
     area: "10-foot burst"
     defense: "Will"
     duration: "sustained up to 1 minute"
+    use: { conditions: [{ name: Blinded, rounds: { criticalFailure: 10 }, repeatSave: failure }] }
 - id: "vibrant-thorns"
   name: "Vibrant Thorns"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -7410,7 +7445,7 @@
     range: "120 feet"
     targets: "1 living creature"
     defense: "Will"
-    use: { damage: 8d6, damageType: mental, onSave: half, perSlot: 2d6 }
+    use: { damage: 8d6, damageType: mental, onSave: half, perSlot: 2d6, conditions: [{ name: Frightened, on: { success: 1, failure: 2, criticalFailure: 4 } }, { name: Fleeing, on: { failure: 0, criticalFailure: 1 } }] }
 - id: "vital-beacon"
   name: "Vital Beacon"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7454,7 +7489,7 @@
     range: "30 feet"
     targets: "1 creature that is undead or otherwise has void healing"
     defense: "basic Fortitude"
-    use: { damage: 2d6, damageType: vitality, onSave: half, perSlot: 1d6 }
+    use: { damage: 2d6, damageType: vitality, onSave: half, perSlot: 1d6, conditions: [{ name: Enfeebled, on: { failure: 0, criticalFailure: 1 }, rounds: 1 }] }
 - id: "void-warp"
   name: "Void Warp"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7470,7 +7505,7 @@
     range: "30 feet"
     targets: "1 living creature"
     defense: "basic Fortitude"
-    use: { damage: 2d4, damageType: void, onSave: half, perSlot: 1d4 }
+    use: { damage: 2d4, damageType: void, onSave: half, perSlot: 1d4, conditions: [{ name: Enfeebled, on: { failure: 0, criticalFailure: 1 }, rounds: 1 }] }
 - id: "volcanic-eruption"
   name: "Volcanic Eruption"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7490,7 +7525,7 @@
     range: "120 feet"
     area: "5-foot radius, 80-foot-tall cylinder"
     defense: "Reflex"
-    use: { damage: 14d6, damageType: fire, onSave: half, perSlot: 2d6, alternatives: { "Intense heat, no save": 3d6 }, alternativesPerSlot: { "Intense heat, no save": 1d6 } }
+    use: { damage: 14d6, damageType: fire, onSave: half, perSlot: 2d6, alternatives: { "Intense heat, no save": 3d6 }, alternativesPerSlot: { "Intense heat, no save": 1d6 }, conditions: [{ name: Clumsy }] }
 - id: "wails-of-the-damned"
   name: "Wails of the Damned"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7508,7 +7543,7 @@
     traditions: ["divine", "occult"]
     area: "40-foot emanation"
     defense: "Fortitude"
-    use: { damage: 8d10, damageType: void }
+    use: { damage: 8d10, damageType: void, conditions: [{ name: Drained, on: { failure: 0, criticalFailure: 4 } }] }
 - id: "waking-nightmare"
   name: "Waking Nightmare"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -7529,6 +7564,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
+    use: { conditions: [{ name: Frightened, on: { success: 1, failure: 2, criticalFailure: 3 } }, { name: Paralyzed, on: { failure: 0, criticalFailure: 0 }, rounds: 1 }] }
 - id: "wall-of-fire"
   name: "Wall of Fire"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7642,6 +7678,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "Will"
+    use: { conditions: [{ name: Confused, rounds: { failure: 10 } }] }
 - id: "water-breathing"
   name: "Water Breathing"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7692,6 +7729,7 @@
     area: "30-foot cone"
     defense: "Will"
     duration: "1 or more rounds"
+    use: { conditions: [{ name: Slowed, on: { failure: 0, criticalFailure: 1 }, rounds: 10 }] }
 - id: "weapon-storm"
   name: "Weapon Storm"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"

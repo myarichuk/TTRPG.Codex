@@ -44,3 +44,6 @@ properties:
     damageType: Psychic
     addAbility: true
     perSlot: 1d12
+    conditions:
+    - name: Frightened
+      rounds: 1

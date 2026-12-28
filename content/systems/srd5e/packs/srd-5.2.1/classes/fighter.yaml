@@ -62,6 +62,7 @@ properties:
       heals:
         sides: 10
         plus: classLevel
+    takes: Bonus Action
   - name: Weapon Mastery
     level: 1
     description: >-

@@ -13,6 +13,8 @@
     <EmbeddedResource Include="Data\srd521-grants.yaml" LogicalName="srd521-grants.yaml" />
     <EmbeddedResource Include="Data\srd521-invocations.yaml" LogicalName="srd521-invocations.yaml" />
     <EmbeddedResource Include="Data\srd521-traps.yaml" LogicalName="srd521-traps.yaml" />
+    <EmbeddedResource Include="Data\spell-conditions.yaml" LogicalName="spell-conditions.yaml" />
+    <EmbeddedResource Include="Data\degrees-spell-conditions.yaml" LogicalName="degrees-spell-conditions.yaml" />
     <EmbeddedResource Include="Data\bfrd-overlay.yaml" LogicalName="bfrd-overlay.yaml" />
     <EmbeddedResource Include="Data\degrees-books.yaml" LogicalName="degrees-books.yaml" />
     <EmbeddedResource Include="Data\degrees-fonts.yaml" LogicalName="degrees-fonts.yaml" />

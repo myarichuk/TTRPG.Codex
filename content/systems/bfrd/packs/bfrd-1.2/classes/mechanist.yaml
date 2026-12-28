@@ -200,6 +200,7 @@ properties:
       max: max(0, mod(int))
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Greater Creation
     level: 9
     description: >-
@@ -230,6 +231,7 @@ properties:
         max: 1
         recoversOn:
         - Long Rest
+      takes: Action
     - name: Mend the Broken
       description: As an action, you touch a creature or item and cause it to magically regain a number of hit points equal to 5 × your mechanist level. This effect also repairs any catastrophic damage suffered by the target, such as lost limbs, missing parts, or other harm that would ordinarily be irreparable. If the item doesn’t have a hit point total, your touch restores it to working order as best it can with the pieces available. This feature can’t restore expended charges on magic items or restore magical properties to nonmagical items that were once magical. Once you use this feature, you must finish a long rest before you can use it again.
       uses:
@@ -237,6 +239,7 @@ properties:
         max: 1
         recoversOn:
         - Long Rest
+      takes: Action
   - name: Engineer’s Insight
     level: 13
     description: >-

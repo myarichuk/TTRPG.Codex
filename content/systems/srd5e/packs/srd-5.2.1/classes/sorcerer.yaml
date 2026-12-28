@@ -45,6 +45,7 @@ properties:
       max: 2
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Spellcasting
     level: 1
     description: >-
@@ -99,6 +100,7 @@ properties:
       max: classLevel
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Metamagic
     level: 2
     description: >-
@@ -136,6 +138,7 @@ properties:
     spends:
       key: sorcery-points
       amount: 2
+    takes: Bonus Action
   - name: Ability Score Improvement
     level: 8
     description: You gain the Ability Score Improvement feat (see "Feats") or another feat of your choice for which you qualify. You gain this feature again at Sorcerer levels 8, 12, and 16.

@@ -946,7 +946,7 @@ public class SystemDefinition
     /// that built-in path. <c>rolled</c> is raised after an actor's attack, save, check or death save was graded, never for a secret roll: <c>kind</c> (<c>attack</c>, <c>save</c>,
     /// <c>check</c>, <c>deathSave</c>, or the key of a named roll), <c>name</c>, <c>total</c>, <c>natural</c>, <c>dc</c>, <c>outcome</c>, <c>passed</c>, <c>again</c> (the roll was made
     /// again), <c>changedThisTurn</c> (an earlier roll of the same turn already changed this sheet this way) and <c>inputs</c> (a named roll's inputs by key, defaults included). Spending on the roll takes back what the event gave, and
-    /// raises it for the new result. Read as YAML gives it, and parsed by
+    /// raises it for the new result. A script handler's <c>about</c> says in a sentence or two what the script does, for the World Builder's AI: give it whenever the script changes a sheet. Read as YAML gives it, and parsed by
     /// Codex.Rules.SheetEvents, since a handler is written in either shape.</summary>
     public Dictionary<string, object> Events { get; set; } = new();
 

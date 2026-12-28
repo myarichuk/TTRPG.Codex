@@ -75,6 +75,8 @@ public sealed class FeatureGrantVocabulary
         }
 
         Lists = lists;
+        Pools = system.Resources.Select(r => new GrantName(r.Key, r.Label)).Concat(SystemParts.SpendableTracks(system).Select(t => new GrantName(t.Key, t.Label ?? t.Key)))
+            .Concat(rules.SlotPools.Where(p => p.Sources.Count == 0).SelectMany(p => Enumerable.Range(1, 9).Select(level => new GrantName(p.KeyFor(level), $"{p.Label} {level}")))).ToList();
         Rests = (system.Vitals?.Rests.Select(r => r.Name) ?? Enumerable.Empty<string>())
             .Concat(rules.SlotPools.SelectMany(p => p.RecoversOn))
             .Where(rest => SystemMoments.IsRest(system, rest))
@@ -97,6 +99,9 @@ public sealed class FeatureGrantVocabulary
     /// <summary>What an amount's formula may read, besides <c>mod(attribute)</c> and the sheet's other numbers.</summary>
     public IReadOnlyList<string> FormulaNames { get; }
 
+    /// <summary>What the number of a save against a feature may read: the same, and the scores the ranked lists publish (a class DC), which are worked out before it.</summary>
+    public IReadOnlyList<string> DcNames => _rules.Ranked.Where(l => l.Publish).SelectMany(l => l.Keys()).Select(k => k.Key).Concat(FormulaNames).Distinct().ToList();
+
     /// <summary>The lists a feature may add to: the lists nothing limits the count of, and the damage resistance, immunity and
     /// vulnerability fields.</summary>
     public IReadOnlyList<GrantList> Lists { get; }
@@ -106,6 +111,15 @@ public sealed class FeatureGrantVocabulary
 
     /// <summary>The system's damage types; empty when it has none.</summary>
     public IReadOnlyList<string> DamageTypes { get; } = Array.Empty<string>();
+
+    /// <summary>The pools a feature may spend from that no feature has to give: the resources, the tracks something of the system's is paid with, and the spell slots by level.</summary>
+    public IReadOnlyList<GrantName> Pools { get; }
+
+    /// <summary>The system the names are from: its conditions are what a use may put on a target, and its attributes what the target saves with.</summary>
+    public SystemDefinition System => _system;
+
+    /// <summary>What a use may cost of a turn (<see cref="SheetRules.ActionCosts"/>); empty for a system that names none.</summary>
+    public IReadOnlyList<string> ActionCosts => _rules.ActionCosts;
 
     /// <summary>The rests that may refill a counter.</summary>
     public IReadOnlyList<string> Rests { get; }

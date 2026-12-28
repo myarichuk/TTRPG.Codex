@@ -348,6 +348,7 @@ sheetRules:
       label: Cast
       lists: [cantrips, spells, grantedSpells]
       levelProperty: level
+      timeProperty: castingTime
       spends: [slots]
       attackBonus: castAttack
       saveDc: castSave
@@ -357,6 +358,7 @@ sheetRules:
       label: Cast as a ritual
       lists: [rituals]
       levelProperty: level
+      timeProperty: castingTime
       attackBonus: castAttack
       saveDc: castSave
       abilityBonus: castMod
@@ -382,7 +384,11 @@ sheetRules:
 
   # What each shared pool is for, told to whoever writes homebrew (the World Builder's AI reads it with the pool's numbers). A slot
   # pool goes by its own key. Counters only their own ability spends need no note.
+  # What a use may cost of a turn: a feature's `takes`, and how a spell's casting time is read. Shown beside the button.
+  actionCosts: [Action, Bonus Action, Reaction]
+
   poolNotes:
+    luck: "Every character has it, 0 to 5 points: 1 comes from a failed attack or save, or from the GM. It is not of the class, so an ability of any kind may ask for it; 1 point adds 1 to a roll and 3 roll the d20 again, so ask 1 to 3 for something of that worth."
     rage: "The Barbarian's fuel for a whole fight, back on a long rest. An ability that works only while raging needs no cost of its own."
     bardic-inspiration: "Dice handed to allies, as many as the Charisma modifier. An ability that spends one should help or hinder a single roll, or be worth about as much."
     hex: "The Witch's hex dice, laid on a foe instead of a friend. An ability that spends one should weaken or endanger a single creature."
@@ -511,9 +517,9 @@ moments:
   - { key: gainLuck, label: Gain Luck, scope: actor, note: "For a failed attack or save rolled without a number, or a reward from the GM" }
 
 events:
-  rolled: { script: rules.js#onRolled }
-  turnStart: { script: rules.js#onTurnStart }
-  gainLuck: { script: rules.js#onGainLuck }
+  rolled: { script: rules.js#onRolled, about: "A failed attack or save gives the character 1 Luck, once a turn; a character who holds 5 rolls a d4 and has that much instead." }
+  turnStart: { script: rules.js#onTurnStart, about: "A character with Mental Fortitude or Physical Fortitude gains 1 Luck when their turn starts under a condition the talent names." }
+  gainLuck: { script: rules.js#onGainLuck, about: "The Gain Luck button gives 1 Luck, with the same limit of 5." }
 
 vitals:
   temporaryResource: TempHP

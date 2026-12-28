@@ -49,3 +49,5 @@ properties:
     save: dex
     damage: 2d4
     damageType: Fire
+    conditions:
+    - name: Restrained

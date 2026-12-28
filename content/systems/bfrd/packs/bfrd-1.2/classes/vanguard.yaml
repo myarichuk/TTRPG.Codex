@@ -171,6 +171,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Action
   - name: Stratagems
     level: 2
     description: >-

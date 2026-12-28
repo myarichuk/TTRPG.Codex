@@ -36,3 +36,7 @@ properties:
   - Bard
   use:
     save: wis
+    conditions:
+    - name: Charmed
+      rounds: 10
+      repeatSave: true

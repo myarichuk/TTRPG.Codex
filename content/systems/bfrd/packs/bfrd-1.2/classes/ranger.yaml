@@ -255,6 +255,7 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Heroic Boon
     level: 10
     description: 'Your commitment to the ranger’s path grants you a powerful new ability. Choose one of the following heroic boons:'

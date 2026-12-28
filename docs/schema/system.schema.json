@@ -230,7 +230,7 @@
     "events": {
       "type": "object",
       "additionalProperties": {},
-      "description": "Event handlers by event name (`damage`, `turnStart`, `rolled`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. `rolled` is raised after an actor's attack, save, check or death save was graded, never for a secret roll: `kind` (`attack`, `save`, `check`, `deathSave`, or the key of a named roll), `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` (the roll was made again), `changedThisTurn` (an earlier roll of the same turn already changed this sheet this way) and `inputs` (a named roll's inputs by key, defaults included). Spending on the roll takes back what the event gave, and raises it for the new result. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape."
+      "description": "Event handlers by event name (`damage`, `turnStart`, `rolled`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. `rolled` is raised after an actor's attack, save, check or death save was graded, never for a secret roll: `kind` (`attack`, `save`, `check`, `deathSave`, or the key of a named roll), `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` (the roll was made again), `changedThisTurn` (an earlier roll of the same turn already changed this sheet this way) and `inputs` (a named roll's inputs by key, defaults included). Spending on the roll takes back what the event gave, and raises it for the new result. A script handler's `about` says in a sentence or two what the script does, for the World Builder's AI: give it whenever the script changes a sheet. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape."
     }
   },
   "additionalProperties": false,
@@ -1818,6 +1818,17 @@
             ]
           },
           "description": "A note for whoever writes homebrew, on each pool worth building on: its key (a feature's `uses.key`, or a slot pool's `key`) and a sentence or two on what it is for, what one point of it usually buys and what a new ability should mind. The world builder's AI reads them beside the pool's numbers. In your own words, not a book's."
+        },
+        "actionCosts": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "What a use may cost of a turn, in the system's words (`[Action, Bonus Action, Reaction]`): a feature names one in its `takes`, and an action's own time (TimeProperty) is read by them. Shown beside the button; nothing counts them."
         },
         "hitPoints": {
           "$ref": "#/$defs/HitPointRules",
@@ -5274,6 +5285,14 @@
             "boolean"
           ],
           "description": "The entry property with its level; an entry of level 1 or more spends a slot of Spends."
+        },
+        "timeProperty": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The entry property that says how long using it takes (`castingTime`), shown beside it: one of ActionCosts when it starts with one, else its text up to the first comma."
         },
         "spends": {
           "type": "array",

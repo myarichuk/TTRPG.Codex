@@ -374,6 +374,10 @@ entityTypes:
       category: { label: קטגוריה, description: 'היסטוריה, דת, פלג, אגדה...' }
 
 values:
+  # What a use costs of a turn (sheetRules.actionCosts).
+  "Action": "פעולה"
+  "Bonus Action": "פעולה נוספת"
+  "Reaction": "תגובה"
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Lineage": "שושלת"
   "Ability scores": "תכונות"

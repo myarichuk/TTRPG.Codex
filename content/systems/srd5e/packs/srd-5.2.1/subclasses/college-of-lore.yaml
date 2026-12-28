@@ -25,6 +25,7 @@ properties:
     spends:
       key: bardic-inspiration
       amount: 1
+    takes: Reaction
   - name: Magical Discoveries
     level: 6
     description: >-

@@ -126,7 +126,7 @@
                                              aria-describedby="@(payable ? null : reasonId)"
                                              aria-label="@($"{verb}: {name}")" OnClick="() => UseAsync(action, cost)">@verb</CodexButton>
                             }
-                            else if (action.Attack != null)
+                            else if (action.Attack != null || action.OnlyConditions)
                             {
                                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"action-use-{entryKey}")"
                                              aria-label="@($"{verb}: {name}")" OnClick="() => UseAsync(action, null)">@verb</CodexButton>
@@ -433,6 +433,7 @@
                 : from.Group is { } group ? L["Actor.Actions.RankFromGroup", from.RankLabel, Definition?.DisplayValue(group) ?? group] : L["Actor.Actions.RankFromEntry", from.RankLabel]);
         }
 
+        if (action.Takes is { } takes) parts.Add(TimeOf(action, takes));
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", SaveName(action.SaveAttribute), dc] : SaveName(action.SaveAttribute));
         // Dice of several types say them themselves.
         if (damage != null && damage.Contains('[')) parts.Add(DiceWords.Say(Definition, damage));
@@ -442,10 +443,17 @@
             parts.Add($"{Definition!.DisplayCondition(condition)}: {lasting.Dice} {(lasting.Type is { } ofType ? Definition.DisplayValue(ofType) : null)}".TrimEnd());
         }
 
+        if (action.Conditions.Count > 0) parts.Add(ImposedWords.Say(L, Definition, action.Conditions));
+
         // What a hit adds that the numbers do not hold, as the row prints it (a type's attack row): shown as it is.
         if (action.Note != null) parts.Add(action.Note);
         return string.Join(" · ", parts);
     }
+
+    // One of the system's action costs is a word of the system's; any other time ("10 minutes") is the entry's own text, read from its translation.
+    private string TimeOf(SheetAction action, string takes) =>
+        Definition?.SheetRules?.ActionCosts.Contains(takes) == true ? Definition.DisplayValue(takes)
+        : Localized?.Invoke(action.Entry).Properties.GetValueOrDefault(action.Source.TimeProperty!)?.ToString()?.Split(',')[0].Trim() is { Length: > 0 } own ? own : takes;
 
     private string DamageLabel(SheetAction action, string name)
     {
@@ -500,6 +508,12 @@
         else if ((cost?.Damage ?? action.Damage) is { } dice && SheetAction.HasDice(dice))
         {
             await AskAsync(new ActionRoll(DamageLabel(action, name), null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action)) { Lasting = cost?.Lasting ?? action.Lasting });
+        }
+        else if (action.OnlyConditions && ActionRoll.Offering(name, Said(action), new ImposedOnUse(action.SaveAttribute, action.SaveDc, action.Conditions)) is { } offer)
+        {
+            // Nothing to roll: the GM gets the save and the condition to confirm.
+            offer.Offer!.Concentration = action.Concentrates;
+            await AskAsync(offer with { Action = action });
         }
     }
 

@@ -1,5 +1,6 @@
 using Bunit;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Codex.Rules.Systems;
 using Codex.Runtime;
 using Codex.Web.Components.Shared;
@@ -187,5 +188,52 @@ public class DealDamagePanelTests : ComponentTestBase
         blow.Find(Id("deal-block")).Change(true);
         blow.Find(Id("deal-apply")).Click();
         Assert.Equal(new[] { true, false }, _sent.Cast<ApplyDamageCommand>().Select(c => c.Block));
+    }
+
+    /// <summary>A spell with no dice: the GM confirms who gets its conditions, an effect lasts its rounds with the caster's concentration and a save to end it, and a value is raised to.</summary>
+    [Fact]
+    public void AUseWithoutDice_GivesOnlyTheConditionsTheGmLeavesOn()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm
+        {
+            NoDamage = true, Save = "wis", SaveDc = 20, Concentration = true,
+            Conditions =
+            {
+                new ImposedCondition("Paralyzed", Rounds: 10, RepeatSave: true),
+                new ImposedCondition("Prone", On: new() { ["failure"] = 0 }), // offered, not ticked
+                new ImposedCondition("Slowed", Value: 2, Rounds: 1)
+            }
+        });
+        cut.Find(Id("deal-open")).Click();
+        Assert.Empty(cut.FindAll(Id("deal-part")));
+        cut.FindAll(Id("deal-target"))[1].Click();
+        cut.FindAll(Id("deal-target"))[2].Click();
+        Assert.Contains("take it off by hand", cut.FindAll(Id("deal-by-hand"))[0].TextContent);
+        cut.FindAll(Id("deal-condition"))[3].Change(false); // Snak is not paralyzed
+        cut.FindAll(Id("deal-condition"))[4].Change(true); // but falls
+        cut.FindAll(Id("deal-condition"))[5].Change("0");
+        cut.Find(Id("deal-apply")).Click();
+
+        var held = Assert.IsType<AddStatusEffectCommand>(_sent[0]);
+        Assert.Equal(("snik", "Paralyzed", "ezren", 10, "ezren"), (held.ActorId, held.EffectId, held.SourceId, held.Rounds, held.HeldBy));
+        Assert.Equal(("wis", 20), (held.Escape!.Check, held.Escape.Dc));
+        Assert.True(Assert.IsType<AdjustConditionCommand>(_sent[1]) is { ActorId: "snik", Condition: "Slowed", Delta: 2, AtLeast: true });
+        Assert.True(Assert.IsType<AddStatusEffectCommand>(_sent[2]) is { ActorId: "snak", EffectId: "Prone", Escape: null });
+        Assert.Equal(3, _sent.Count);
+        Assert.Contains("Paralyzed", cut.Find(Id("deal-done")).TextContent);
+    }
+
+    /// <summary>A save made after all takes the conditions off with half the damage.</summary>
+    [Fact]
+    public void ATargetThatSaved_GetsNoCondition()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm { DamageType = "fire", Save = "dex", SaveDc = 20, OnSave = "half", Conditions = { new ImposedCondition("Prone") } });
+        cut.Find(Id("deal-open")).Click();
+        cut.FindAll(Id("deal-target"))[1].Click();
+        cut.FindAll(Id("deal-part"))[0].Change("0.5");
+        cut.Find(Id("deal-apply")).Click();
+        Assert.IsType<ApplyDamageCommand>(Assert.Single(_sent));
     }
 }

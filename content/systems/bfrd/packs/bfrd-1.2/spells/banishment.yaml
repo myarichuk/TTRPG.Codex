@@ -31,3 +31,6 @@ properties:
   concentration: true
   use:
     save: cha
+    conditions:
+    - name: Incapacitated
+      rounds: 10

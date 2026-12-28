@@ -42,3 +42,6 @@ properties:
     damage: 4d6
     damageType: Radiant
     perSlot: 1d6
+    conditions:
+    - name: Guided
+      rounds: 1

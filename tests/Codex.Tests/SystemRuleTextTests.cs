@@ -43,25 +43,26 @@ public class SystemRuleTextTests : IAsyncLifetime
 
         Assert.Contains("later attacks of a turn add to the roll: 0, -5, -10; with \"agile\" in traits: 0, -4, -8", rules);
         Assert.Contains("criticalSuccess", rules);
-        Assert.Contains("\"heroPoints\" (Hero Points, at most 3) is no pool", rules);
+        Assert.Contains("\"heroPoints\" (Hero Points, at most 3) may be spent by an ability too", rules);
         Assert.Contains("\"dailyPrep\" (Daily preparations)", rules);
-        Assert.Contains("script also acts on: turnStart, damaged, healed", rules);
+        Assert.Contains("script acts: A dying creature makes its recovery check", rules);
         Assert.Contains("Frightened (", rules);
         Assert.Contains("Persistent Damage (deals its damage each turn until a flat check of 15)", rules);
         Assert.DoesNotContain("Death saves", rules);
     }
 
     [Fact]
-    public void LuckIsNoPool_AndTheSheetAgrees()
+    public void LuckIsSpentLikeAPool_ByAFeatureToo()
     {
-        Assert.Contains("\"luck\" (Luck, at most 5) is no pool", Rules("bfrd"));
+        Assert.Contains("On rolled the game's own script acts: A failed attack or save gives the character 1 Luck", Rules("bfrd"));
+        Assert.Contains("\"luck\" (Luck, at most 5) may be spent by an ability too", Rules("bfrd"));
 
         var spender = new ContentEntry
         {
             Id = "x", Type = "talent", Name = "Lucky", SystemId = "bfrd",
             Properties = new() { ["spends"] = new Dictionary<string, object> { ["key"] = "luck", ["amount"] = 1L } }
         };
-        Assert.Equal("luck", Assert.Single(SystemParts.UnknownPools(_loader.GetDefinition("bfrd")!, spender, Array.Empty<ContentEntry>())).Key);
+        Assert.Empty(SystemParts.UnknownPools(_loader.GetDefinition("bfrd")!, spender, Array.Empty<ContentEntry>()));
     }
 
     // Read into the model's context, and sent again with each call after it.

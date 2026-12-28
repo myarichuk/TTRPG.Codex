@@ -21,3 +21,7 @@ properties:
   material: a sprinkling of holy water
   duration: Concentration, up to 1 minute
   concentration: true
+  use:
+    conditions:
+    - name: Bless
+      rounds: 10

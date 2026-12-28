@@ -46,5 +46,6 @@ properties:
       max: proficiencyBonus
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   darkvision: 120
   hitPointsPerLevel: 1

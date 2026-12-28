@@ -44,3 +44,10 @@ properties:
   - Wizard
   use:
     save: wis
+    conditions:
+    - name: Restrained
+      on:
+        failure: 0
+    - name: Unconscious
+      on:
+        failure: 0

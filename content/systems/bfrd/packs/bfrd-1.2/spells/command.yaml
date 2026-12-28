@@ -39,3 +39,7 @@ properties:
   concentration: false
   use:
     save: wis
+    conditions:
+    - name: Prone
+      on:
+        failure: 0

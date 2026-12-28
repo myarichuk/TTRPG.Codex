@@ -1057,7 +1057,7 @@ else
                         <FeaturesPanel Evaluation="evaluation" Sheet="editSheet" Rules="Rules" Definition="system" Names="BonusNames" ReadOnly="@(!CanEdit)"
                                        EntryName="@((type, id) => resolver?.Resolve(type, id)?.Name ?? id)"
                                        IsDm="@(access?.IsDm == true)" Spend="SpendOnSheet"
-                                       OnAdjust="AdjustSlot" OnHeal="HealFromAsync" OnRest="RestFeatures" />
+                                       OnAdjust="AdjustSlot" OnHeal="HealFromAsync" OnRest="RestFeatures" OnOffer="RollActionAsync" />
                     }
 
                 break;

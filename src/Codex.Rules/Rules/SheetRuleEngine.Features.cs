@@ -70,7 +70,13 @@ public sealed record ActiveFeature(string Name, string? Description, ContentEntr
     IReadOnlyList<FeatureModifier> Modifiers, IReadOnlyList<FeatureAdd> Adds, FeatureUses? Uses, FeatureSpend? Spends = null, int Copy = 1,
     string? Scope = null, string? ChosenBy = null, bool OnKind = false, string? Link = null)
 {
-    public bool Grants => Modifiers.Count > 0 || Adds.Count > 0 || Uses != null || Spends != null;
+    public bool Grants => Modifiers.Count > 0 || Adds.Count > 0 || Uses != null || Spends != null || Imposes != null;
+
+    /// <summary>What a use puts on its targets (<c>imposes</c>); null for nothing. A feature with neither uses nor a cost is then used at will.</summary>
+    public FeatureImposes? Imposes { get; init; }
+
+    /// <summary>What a use costs of a turn (<c>takes</c>, one of <see cref="SheetRules.ActionCosts"/>); null when the feature does not say.</summary>
+    public string? Takes { get; init; }
 
     /// <summary>The id a choice of this feature's own has on the sheet, under the row choices it came through: a feature picked as the row
     /// <c>lineage</c> that has a choice <c>skill</c> stores it as <c>lineage__skill</c>, so ids of different rows never clash.</summary>
@@ -113,6 +119,9 @@ public sealed record FeatureCounter(ActiveFeature Feature, string Key, string Ma
     /// <summary>What one use heals, worked out (<c>1d10+3</c>, or a plain number); null for a feature that heals nothing by itself.</summary>
     public string? Heals { get; init; }
 
+    /// <summary>What a use puts on its targets; null for nothing.</summary>
+    public ImposedOnUse? Imposes { get; init; }
+
     /// <summary>What a use gives are temporary hit points (<see cref="FeatureHealing.Temporary"/>).</summary>
     public bool HealsTemporary => Feature.Uses?.Heals?.Temporary == true;
 
@@ -136,7 +145,11 @@ public sealed record FreeCasting(ActiveFeature Feature, string SpellId, FeatureC
 
 /// <summary>A feature that spends from a pool: the <see cref="Cost"/> of one press, and whether the player chooses
 /// the amount (<see cref="Ask"/>: <c>Cost.Amount</c> is then the least, 1).</summary>
-public sealed record FeatureSpender(ActiveFeature Feature, ActionCost Cost, bool Ask);
+public sealed record FeatureSpender(ActiveFeature Feature, ActionCost Cost, bool Ask)
+{
+    /// <summary>What a use puts on its targets; null for nothing. With a cost of nothing, the feature is used at will for this.</summary>
+    public ImposedOnUse? Imposes { get; init; }
+}
 
 /// <summary>A refill rule on the sheet, with its amount worked out: <see cref="Amount"/> is <c>all</c>, a number or dice
 /// (<c>1d6+1</c>); <see cref="WhenEmpty"/>: only when nothing is left.</summary>
@@ -621,7 +634,12 @@ public sealed partial class SheetRuleEngine
         var spends = data.GetValueOrDefault("spends") is IDictionary<string, object> spend && Text(spend, "key") is { } spendKey
             ? new FeatureSpend(spendKey, Text(spend, "amount") ?? "1")
             : null;
-        return new ActiveFeature(name, description, entry, level, view, levelKey, modifiers, adds, uses, spends, copy, scope, chosenBy, onKind, link);
+        return new ActiveFeature(name, description, entry, level, view, levelKey, modifiers, adds, uses, spends, copy, scope, chosenBy, onKind, link)
+        {
+            Imposes = data.GetValueOrDefault("imposes") is IDictionary<string, object> imposes && Cell(imposes, "conditions") is { } conditions
+                ? new FeatureImposes(Text(imposes, "save"), Text(imposes, "dc"), conditions) : null,
+            Takes = data.GetValueOrDefault("takes")?.ToString()?.Trim() is { Length: > 0 } takes ? takes : null
+        };
     }
 
     /// <summary>The choice an <c>adds</c> item leaves to the player (<c>choice</c> and/or <c>choose</c> in it), or null for a fixed item.
@@ -981,6 +999,12 @@ public sealed partial class SheetRuleEngine
                 cost = ActionCost.FromPool(spend.Key, amount.Value, SystemDefinition.PoolMaxKey(system, spend.Key), system.Resources.FirstOrDefault(r => r.Key == spend.Key)?.Label ?? spend.Key, null);
             }
 
+            // A track the system spends from (Luck, hero points) reads 0 until it is marked; one that starts full reads its maximum.
+            else if (SystemParts.SpendableTracks(system, sheet).FirstOrDefault(t => t.Key == spend.Key) is { } track)
+            {
+                cost = ActionCost.FromPool(track.Key, amount.Value, track.Start == "max" ? track.Key + SheetModel.MaxSuffix : null, track.Label ?? track.Key, null);
+            }
+
             if (cost == null)
             {
                 result.Warnings.Add(new RuleViolation("features", $"{feature.Name}: spends from \"{spend.Key}\", and this sheet has no such pool, so it has no button.", "Actor.Rule.SpendNoPool", new object?[] { feature.Name, spend.Key }));
@@ -989,6 +1013,28 @@ public sealed partial class SheetRuleEngine
 
             result.Spenders.Add(new FeatureSpender(feature, cost, spend.Ask));
         }
+
+        foreach (var feature in features.Where(f => f is { Imposes: { } imposes, Uses: null, Spends: null } && ImposedCondition.Read(system, imposes.Conditions).Count > 0))
+        {
+            result.Spenders.Add(new FeatureSpender(feature, ActionCost.Nothing(ActionCost.AtWillLabel, null), false));
+        }
+    }
+
+    /// <summary>What the uses of the sheet's features put on their targets, with the number of the save worked out. After the ranked lists: a save may be against a score they publish (a class DC).
+    /// Without a formula that works the save has no number, and the GM decides.</summary>
+    private void EvaluateImposed(SheetEvaluation result)
+    {
+        var derived = result.Derived.Where(d => IsIdentifier(d.Key) && ToDouble(d.Value) != null).ToDictionary(d => d.Key, d => ToDouble(d.Value)!.Value);
+        ImposedOnUse? Imposed(ActiveFeature feature)
+        {
+            if (feature.Imposes is not { } imposes || ImposedCondition.Read(system, imposes.Conditions) is not { Count: > 0 } conditions) return null;
+            var save = AttributesNamedIn(imposes.Save).FirstOrDefault();
+            return new ImposedOnUse(save, save == null || string.IsNullOrWhiteSpace(imposes.Dc) ? null
+                : Amount(feature, imposes.Dc, null, derived, name => result.Warnings.Add(FormulaError(feature.Source.Id, name))), conditions);
+        }
+
+        for (var i = 0; i < result.Counters.Count; i++) result.Counters[i] = result.Counters[i] with { Imposes = Imposed(result.Counters[i].Feature) };
+        for (var i = 0; i < result.Spenders.Count; i++) result.Spenders[i] = result.Spenders[i] with { Imposes = Imposed(result.Spenders[i].Feature) };
     }
 
     /// <summary>The dice one use of the feature heals, with its formulas worked out; null when it heals nothing or a formula fails.</summary>

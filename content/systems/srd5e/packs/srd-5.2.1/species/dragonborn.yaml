@@ -28,6 +28,7 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   darkvision: 60
   lineages:
   - name: 'Draconic Ancestor: Black'

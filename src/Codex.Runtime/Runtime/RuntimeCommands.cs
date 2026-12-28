@@ -346,6 +346,9 @@ public sealed record AdjustConditionCommand(string ActorId, string Condition, in
     private (string Name, int Level, bool Died)? _outcome;
     private bool _exhaustion;
 
+    /// <summary><see cref="Delta"/> is the value to reach: a condition already that high or higher stays as it is (an effect that gives frightened 2 does not add to frightened 3). Exhaustion adds up all the same.</summary>
+    public bool AtLeast { get; init; }
+
     public void Apply(CampaignRuntime runtime)
     {
         _exhaustion = Codex.Rules.VitalsHandlers.IsExhaustion(runtime.System, Condition);
@@ -353,7 +356,7 @@ public sealed record AdjustConditionCommand(string ActorId, string Condition, in
         {
             var key = TableRules.ValuedKeyOf(runtime.System, Condition);
             var was = key != null && e.Has<ResourcePoolComponent>() ? e.Get<ResourcePoolComponent>().Get(key) : 0;
-            _outcome = TableRules.AdjustCondition(runtime, ActorId, e, Condition, Delta);
+            _outcome = TableRules.AdjustCondition(runtime, ActorId, e, Condition, AtLeast && !_exhaustion ? Math.Max(Delta - was, 0) : Delta);
             if (_outcome is { } o && key != null) _startedWithReason = TableRules.NoteReason(runtime, ActorId, o.Name, was, o.Level, Reason, restate: Delta == 0);
         }
     }
@@ -1216,6 +1219,32 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
                 : EventMessage.Of("Roll.Plain", roller, dice, _result?.Total);
         return SessionEvent.From("DiceRoll", _heard.Prepend(message), ActorId != null ? new[] { ActorId } : null);
     }
+}
+
+/// <summary>
+/// Something was used that rolls nothing and only puts a condition on (a spell against a save, a grapple): it goes into the roll log as an entry with no dice, from which the GM rolls the
+/// saves and confirms who gets it, as they deal a damage roll. Nothing changes on anyone here.
+/// </summary>
+public sealed record OfferConditionsCommand(string ActorId, string RollerUserId, string Label, RollHarm Harm) : IRuntimeCommand
+{
+    /// <summary><see cref="Label"/> for readers in other languages (<see cref="RollLogEntry.About"/>).</summary>
+    public EventMessage? About { get; init; }
+
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
+
+    /// <summary>The entry's id in the roll log; null until it is made.</summary>
+    public string? EntryId { get; private set; }
+
+    public void Apply(CampaignRuntime runtime)
+    {
+        Harm.NoDamage = true;
+        var entry = new RollLogEntry { ActorId = ActorId, RollerUserId = RollerUserId, Label = Label, About = About, Harm = Harm };
+        EntryId = entry.Id;
+        runtime.RecordRoll(entry);
+    }
+
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("DiceRoll",
+        new[] { About != null ? EventMessage.Of("Roll.Offered", runtime.ActorTerm(ActorId)).With(new[] { About }) : EventMessage.Of("Roll.Offered", runtime.ActorTerm(ActorId), Label) }, new[] { ActorId });
 }
 
 /// <summary>

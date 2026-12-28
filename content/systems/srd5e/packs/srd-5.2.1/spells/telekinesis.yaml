@@ -44,3 +44,6 @@ properties:
   - Wizard
   use:
     save: str
+    conditions:
+    - name: Restrained
+      rounds: 1

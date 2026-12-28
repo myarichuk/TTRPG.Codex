@@ -131,6 +131,7 @@ properties:
       max: 'classLevel >= 20 ? 0 : classLevel >= 17 ? 6 : classLevel >= 12 ? 5 : classLevel >= 6 ? 4 : classLevel >= 3 ? 3 : 2'
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Unarmored Defense
     level: 1
     description: While you aren't wearing any armor, your AC equals 13 + your CON modifier. (DEX doesn't factor into your AC for this class feature.) You can use a shield and still gain this benefit.

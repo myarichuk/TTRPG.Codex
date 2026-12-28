@@ -29,3 +29,6 @@ properties:
   concentration: true
   use:
     save: con
+    conditions:
+    - name: Restrained
+      rounds: 10

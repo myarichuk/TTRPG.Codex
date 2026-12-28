@@ -37,6 +37,7 @@ properties:
       heals:
         plus: proficiencyBonus
         temporary: true
+    takes: Bonus Action
   - name: Darkvision (120 ft.)
     description: You have Darkvision with a range of 120 feet.
   - name: Relentless Endurance

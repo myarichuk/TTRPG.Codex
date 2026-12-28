@@ -52,3 +52,5 @@ properties:
     damage: 12d6
     damageType: Bludgeoning
     onSave: half
+    conditions:
+    - name: Prone

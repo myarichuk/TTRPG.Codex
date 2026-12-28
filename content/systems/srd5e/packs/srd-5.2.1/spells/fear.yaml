@@ -44,3 +44,7 @@ properties:
   - Wizard
   use:
     save: wis
+    conditions:
+    - name: Frightened
+      rounds: 10
+      repeatSave: true

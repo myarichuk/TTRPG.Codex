@@ -418,6 +418,9 @@ entityTypes:
         description: היסטוריה, דת, פלג, אגדה...
 
 values:
+  # What a use costs of a turn (sheetRules.actionCosts).
+  "Bonus Action": "פעולה נוספת"
+  "Reaction": "תגובה"
   "Ending the Grappled condition": "השתחררות ממצב אחוז"
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Class": "מקצוע"

@@ -32,3 +32,5 @@ properties:
     save: wis
     damage: 5d10
     damageType: Psychic
+    conditions:
+    - name: Charmed

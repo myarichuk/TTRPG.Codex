@@ -112,6 +112,7 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Bonus Action
   - name: Dragon Companion
     level: 18
     description: >-

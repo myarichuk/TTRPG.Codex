@@ -30,3 +30,7 @@ properties:
     damage: 12d6
     damageType: Radiant
     onSave: half
+    conditions:
+    - name: Blinded
+      rounds: 10
+      repeatSave: true

@@ -471,7 +471,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
     [Fact]
     public void EveryDieASpellRolls_StandsInItsText_AndTheCountsAreThePinnedOnes()
     {
-        var spells = Entries("spell", PackId).Where(s => s.Properties.ContainsKey("use")).ToList();
+        var spells = Entries("spell", PackId).Where(s => Codex.Rules.YamlValues.Normalize(s.Properties.GetValueOrDefault("use")) is IDictionary<string, object> use && use.Keys.Any(k => k != "conditions")).ToList();
         Assert.Equal(new[] { ("cantrip", 11), ("focus", 24), ("spell", 67) }, spells.GroupBy(s => (string)s.Properties["kind"]).Select(g => (g.Key, g.Count())).OrderBy(g => g.Key));
 
         // The rows written by hand, each of a spell the pack has, are held against its text by the importer itself.

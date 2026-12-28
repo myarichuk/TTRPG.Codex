@@ -16,3 +16,7 @@ properties:
   - S
   duration: Concentration, up to 1 minute
   concentration: true
+  use:
+    conditions:
+    - name: Invisible
+      rounds: 10

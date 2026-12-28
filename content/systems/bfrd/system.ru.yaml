@@ -434,6 +434,10 @@ entityTypes:
       category: { label: Категория, description: 'История, религия, фракция, легенда...' }
 
 values:
+  # What a use costs of a turn (sheetRules.actionCosts).
+  "Action": "Действие"
+  "Bonus Action": "Бонусное действие"
+  "Reaction": "Реакция"
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Lineage": "Родословная"
   "Ability scores": "Характеристики"

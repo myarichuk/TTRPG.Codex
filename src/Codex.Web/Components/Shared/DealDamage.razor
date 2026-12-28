@@ -6,15 +6,16 @@
 @inject IJSRuntime JS
 
 @* Under a damage roll, for the GM: pick who it hits, roll their saves when there is one to make, and deal each their part. A save made with real dice is
-   set by hand in the same list. Each creature's damage is its own change, with its own undo. *@
+   set by hand in the same list. Each creature's damage is its own change, with its own undo. The conditions the roll puts on are in the list too, set by the
+   save and for the GM to change; a use that rolled nothing (RollHarm.NoDamage) has only those. *@
 <div class="deal-damage" aria-live="off" data-testid="deal-damage">
     @if (!open)
     {
-        <CodexButton Id="@($"{id}-open")" Variant="CodexButtonVariant.Link" Small="true" Icon="swords" data-testid="deal-open" OnClick="Open">@(dealt == null ? L["Combat.Deal"] : L["Combat.Deal.Again"])</CodexButton>
+        <CodexButton Id="@($"{id}-open")" Variant="CodexButtonVariant.Link" Small="true" Icon="swords" data-testid="deal-open" OnClick="Open">@(dealt != null && !Harm.NoDamage ? L["Combat.Deal.Again"] : Title)</CodexButton>
     }
     else
     {
-        <section class="challenge-panel" aria-label="@L["Combat.Deal"]" @onkeydown="OnKeyDown">
+        <section class="challenge-panel" aria-label="@Title" @onkeydown="OnKeyDown">
             <fieldset class="field-group mt-0">
                 <legend id="@(id)-who" tabindex="-1">@L["Combat.Challenge.Targets"]</legend>
                 <div class="chips">
@@ -43,14 +44,14 @@
                     {
                         <span class="field-hint" data-testid="deal-players-roll">@L["Combat.Deal.PlayersRoll"]</span>
                     }
-                    @if (Harm.OnSave == null)
+                    @if (Harm.OnSave == null && !Harm.NoDamage)
                     {
                         <span class="field-hint" data-testid="deal-by-text">@L["Combat.Deal.ByText"]</span>
                     }
                 </div>
             }
 
-            @if (Definition.Vitals?.Damage?.Types is { Count: > 0 } known)
+            @if (!Harm.NoDamage && Definition.Vitals?.Damage?.Types is { Count: > 0 } known)
             {
                 @* A versatile weapon, or a spell whose caster picks its energy: only the players know which type it was this time. *@
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
@@ -72,13 +73,48 @@
                     {
                         var part = parts[target.Id];
                         <li data-testid="deal-row" @key="target.Id">
-                            <label for="@($"{id}-{target.Id}")"><bdi>@target.Name</bdi>@if (part.Outcome is { } outcome) {<span class="small-muted" data-testid="deal-outcome"> · @Said(outcome, part.Total)</span>}</label>
-                            <select id="@($"{id}-{target.Id}")" class="field-select field-sm" data-testid="deal-part" value="@Text(part.Factor)" @onchange="e => SetPart(part, Number(e.Value))">
-                                @foreach (var factor in Factors(part.Factor))
+                            @if (Harm.NoDamage)
+                            {
+                                <span><bdi>@target.Name</bdi>@if (part.Outcome is { } outcome) {<span class="small-muted" data-testid="deal-outcome"> · @Said(outcome, part.Total)</span>}</span>
+                            }
+                            else
+                            {
+                                <label for="@($"{id}-{target.Id}")"><bdi>@target.Name</bdi>@if (part.Outcome is { } outcome) {<span class="small-muted" data-testid="deal-outcome"> · @Said(outcome, part.Total)</span>}</label>
+                                <select id="@($"{id}-{target.Id}")" class="field-select field-sm" data-testid="deal-part" value="@Text(part.Factor)" @onchange="e => SetPart(part, Number(e.Value))">
+                                    @foreach (var factor in Factors(part.Factor))
+                                    {
+                                        <option value="@Text(factor)">@Words(factor)</option>
+                                    }
+                                </select>
+                            }
+                            @for (var c = 0; c < Harm.Conditions.Count; c++)
+                            {
+                                var at = c;
+                                var condition = Harm.Conditions[at];
+                                var box = $"{id}-c{at}-{target.Id}";
+                                @if (ImposedWords.HasValue(Definition, condition))
                                 {
-                                    <option value="@Text(factor)">@Words(factor)</option>
+                                    <select class="field-select field-sm" data-testid="deal-condition" aria-label="@L["Combat.Deal.LastingFor", ConditionWords.Isolate(target.Name), Definition.DisplayCondition(condition.Name)]" value="@part.Conditions[at]"
+                                            @onchange="e => part.Conditions[at] = int.TryParse(e.Value?.ToString(), out var much) ? much : 0">
+                                        <option value="0">@L["Combat.Deal.NoLasting", Definition.DisplayCondition(condition.Name)]</option>
+                                        @for (var much = 1; much <= Math.Max(4, part.Conditions[at]); much++)
+                                        {
+                                            <option value="@much">@Definition.DisplayCondition(condition.Name) @much</option>
+                                        }
+                                    </select>
+                                    @if (part.Conditions[at] > 0 && RoundsOf(condition, part) is > 0 and var lasts)
+                                    {
+                                        <span class="small-muted" data-testid="deal-by-hand">@L["Combat.Impose.ByHand", L["Count.Rounds", lasts]]</span>
+                                    }
                                 }
-                            </select>
+                                else
+                                {
+                                    <span class="field-check mb-0">
+                                        <input id="@box" class="field-box" type="checkbox" checked="@(part.Conditions[at] > 0)" data-testid="deal-condition" @onchange="e => part.Conditions[at] = e.Value is true ? 1 : 0" />
+                                        <label class="small" for="@box">@ConditionLabel(condition, part)</label>
+                                    </span>
+                                }
+                            }
                             @if (Lasting is { } left)
                             {
                                 <select class="field-select field-sm" data-testid="deal-lasting" aria-label="@L["Combat.Deal.LastingFor", ConditionWords.Isolate(target.Name), LastingName]" value="@Text(part.Lasting)" @onchange="e => part.Lasting = Number(e.Value)">
@@ -96,14 +132,17 @@
                                     <label class="small" for="@($"{id}-b-{target.Id}")">@ShieldWords.Block(L, Definition, shield)</label>
                                 </span>
                             }
-                            <DamageTraitTicks @ref="part.Traits" Id="@($"{id}-t-{target.Id}")" Definition="Definition" Sheet="target.Sheet" Types="Types" />
+                            @if (!Harm.NoDamage)
+                            {
+                                <DamageTraitTicks @ref="part.Traits" Id="@($"{id}-t-{target.Id}")" Definition="Definition" Sheet="target.Sheet" Types="Types" />
+                            }
                         </li>
                     }
                 </ul>
             }
 
             <div class="d-flex flex-wrap gap-2 mt-3">
-                <CodexButton Variant="CodexButtonVariant.Blood" Small="true" Disabled="@(parts.Count == 0)" data-once data-testid="deal-apply" OnClick="DealAsync">@L["Combat.Deal.Apply"]</CodexButton>
+                <CodexButton Variant="CodexButtonVariant.Blood" Small="true" Disabled="@(parts.Count == 0)" data-once data-testid="deal-apply" OnClick="DealAsync">@(Harm.NoDamage ? L["Combat.Impose.Apply"] : L["Combat.Deal.Apply"])</CodexButton>
                 <CodexButton Variant="CodexButtonVariant.Link" Small="true" data-testid="deal-close" OnClick="Close">@L["Common.Cancel"]</CodexButton>
             </div>
         </section>
@@ -133,6 +172,9 @@
 
         /// <summary>How many times the damage the hit leaves it takes (<see cref="LastingDamage"/>).</summary>
         public double Lasting { get; set; }
+
+        /// <summary>How much of each of <see cref="RollHarm.Conditions"/> it gets, in their order; 0 is none.</summary>
+        public int[] Conditions { get; set; } = Array.Empty<int>();
         public bool Rolled { get; set; }
         public bool Block { get; set; }
         public string? Outcome { get; set; }
@@ -175,9 +217,22 @@
         if (e.Key == "Escape") Close();
     }
 
+    private string Title => Harm.NoDamage ? L["Combat.Impose", string.Join(", ", Harm.Conditions.Select(c => Definition.DisplayCondition(c.Name)))] : L["Combat.Deal"];
+
+    // The attack itself says whether it was critical, when it carries the condition; a damage roll has it from the attack before it.
+    private bool Critical => Harm.Critical || Entry.Mark == CheckGrading.CriticalMark;
+
+    /// <summary>How much of each condition a target gets: what the save's outcome gives, or the hit's.</summary>
+    private int[] ConditionsOf(string outcome, bool passed) => Harm.Conditions.Select(c => Harm.Save == null ? c.OfHit(Critical) : c.OfSave(outcome, passed)).ToArray();
+
+    private int RoundsOf(ImposedCondition condition, Part part) => condition.RoundsOf(part.Outcome ?? (Harm.Save == null ? null : ActorChecks.Failure));
+
+    private string ConditionLabel(ImposedCondition condition, Part part) =>
+        RoundsOf(condition, part) is > 0 and var rounds ? $"{Definition.DisplayCondition(condition.Name)} ({L["Count.Rounds", rounds]})" : Definition.DisplayCondition(condition.Name);
+
     private void Toggle(string actorId)
     {
-        if (!parts.Remove(actorId)) parts[actorId] = new Part { Lasting = Lasting == null ? 0 : Harm.Save == null ? Lasting.PartOfHit(Definition, Harm.Critical) : Lasting.PartOfSave(Definition, ActorChecks.Failure, false) };
+        if (!parts.Remove(actorId)) parts[actorId] = new Part { Conditions = ConditionsOf(ActorChecks.Failure, false), Lasting = Lasting == null ? 0 : Harm.Save == null ? Lasting.PartOfHit(Definition, Harm.Critical) : Lasting.PartOfSave(Definition, ActorChecks.Failure, false) };
     }
 
     private LastingDamage? Lasting => Harm.Lasting;
@@ -186,10 +241,12 @@
     private string? TypeName(string? type) => type == null ? null : Definition.DisplayValue(type);
 
     // A target that takes less than all of it by hand made its save: what stays on it goes too, until the GM says otherwise.
-    private static void SetPart(Part part, double factor)
+    private void SetPart(Part part, double factor)
     {
         part.Factor = factor;
-        if (factor < 1) part.Lasting = 0;
+        if (factor >= 1) return;
+        part.Lasting = 0;
+        if (Harm.Save != null) part.Conditions = ConditionsOf(ActorChecks.Success, true);
     }
 
     // A shield stops an attack, not what a save is made against.
@@ -236,6 +293,7 @@
             (part.Rolled, part.Outcome, part.Total) = (true, outcome.Key, result.Total);
             part.Factor = SaveDamage.Factor(Definition, Harm.OnSave, outcome.Key, outcome.Passed);
             part.Lasting = Lasting?.PartOfSave(Definition, outcome.Key, outcome.Passed) ?? 0;
+            part.Conditions = ConditionsOf(outcome.Key, outcome.Passed);
         }
     }
 
@@ -245,7 +303,7 @@
         foreach (var target in Chosen)
         {
             var part = parts[target.Id];
-            var amount = SaveDamage.Of(Entry.Total, part.Factor);
+            var amount = Harm.NoDamage ? 0 : SaveDamage.Of(Entry.Total, part.Factor);
             var died = false;
             if (amount > 0)
             {
@@ -259,18 +317,38 @@
 
             // Dealt: a refusal further down the list never deals it to this one twice.
             parts.Remove(target.Id);
-            var line = $"{ConditionWords.Isolate(target.Name)} {amount}";
+            var line = Harm.NoDamage ? ConditionWords.Isolate(target.Name) : $"{ConditionWords.Isolate(target.Name)} {amount}";
             if (!died && Lasting?.Times(part.Lasting) is { } dice
                 && await Send(new AddStatusEffectCommand(target.Id, LastingCondition, Entry.ActorId ?? string.Empty, ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, target.Id, Damage: new EffectDamage(dice, Lasting.Type))))
             {
                 line += $" + {dice} ({LastingName})";
             }
 
-            said.Add(line);
+            var given = new List<string>();
+            foreach (var (condition, much) in Harm.Conditions.Zip(part.Conditions))
+            {
+                if (died || much <= 0) continue;
+                if (!await Send(Giving(target, part, condition, much))) break;
+                given.Add(Definition.DisplayCondition(condition.Name) + (ImposedWords.HasValue(Definition, condition) ? $" {much}" : null));
+            }
+
+            if (given.Count > 0) line += (Harm.NoDamage ? ": " : " + ") + string.Join(", ", given);
+            if (!Harm.NoDamage || given.Count > 0) said.Add(line);
         }
 
-        if (said.Count > 0) dealt = L["Combat.Deal.Done", string.Join(", ", said)];
+        if (said.Count > 0) dealt = Harm.NoDamage ? string.Join("; ", said) : L["Combat.Deal.Done", string.Join(", ", said)];
         if (parts.Count == 0) Close();
+    }
+
+    // A condition with a value is raised to it; any other is an effect of the roller's, which counts its rounds, ends with their concentration or by a save of the target's.
+    private IRuntimeCommand Giving(ActorDocument target, Part part, ImposedCondition condition, int much)
+    {
+        if (ImposedWords.HasValue(Definition, condition)) return new AdjustConditionCommand(target.Id, condition.Name, much) { AtLeast = true };
+        var source = Entry.ActorId ?? string.Empty;
+        var rounds = RoundsOf(condition, part);
+        return new AddStatusEffectCommand(target.Id, condition.Name, source, rounds > 0 ? rounds : ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, target.Id,
+            HeldBy: Harm.Concentration && source.Length > 0 ? source : null,
+            Escape: condition.RepeatsAfter(part.Outcome) && Harm is { Save: { } save, SaveDc: { } dc } ? new EffectEscape(CheckKind.Save.ToString(), save, dc) : null);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

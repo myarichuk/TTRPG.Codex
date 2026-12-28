@@ -635,7 +635,7 @@
     {
         if (Vitals?.Nonlethal == null) return;
         var acting = Snapshot.Encounter?.Current;
-        var latest = Snapshot.RollLog.LastOrDefault();
+        var latest = Snapshot.RollLog.LastOrDefault(r => !r.NothingRolled);
         if (latest == null || latest.Id == nonlethalSeen) return;
         nonlethalSeen = latest.Id;
         var theirs = latest.ActorId != null && (acting == null || latest.ActorId == acting.ActorId);

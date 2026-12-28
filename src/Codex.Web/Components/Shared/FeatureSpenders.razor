@@ -1,9 +1,11 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Runtime
 
 @* Features that spend from a pool (spends: { key, amount }): a "Use (N)" button each, paid through the generic cost, disabled with a
    reason a screen reader reads when the pool has too little left. A feature whose amount is "ask" (Lay on Hands) gets a small
-   number box, one to what is left. The owner says where a spend goes, as ActionsPanel's owners do. *@
+   number box, one to what is left. The owner says where a spend goes, as ActionsPanel's owners do. A feature that puts a condition on its targets
+   (imposes) offers it to the GM when used; one with no cost is used at will for that. *@
 
 @if (Spenders.Count > 0)
 {
@@ -14,6 +16,7 @@
             var n = i;
             var name = Shown.Source(spender.Feature.Name);
             var pool = PoolName(spender.Cost);
+            var atWill = spender.Cost.Free;
             var left = spender.Cost.Left(Value) ?? 0;
             var amount = spender.Ask ? Math.Clamp(asked.GetValueOrDefault(n, 1), 1, Math.Max(left, 1)) : spender.Cost.Amount;
             var cost = spender.Cost with { Amount = amount };
@@ -22,7 +25,14 @@
             var amountId = $"{id}-{n}-amount";
             <li class="slot-row" data-testid="@(TestPrefix)-spender-@n">
                 <span class="slot-level">@name</span>
-                <span class="small-muted" data-testid="@(TestPrefix)-spender-left-@n">@L["Actor.Features.SpendLeft", pool, left]</span>
+                @if (!atWill)
+                {
+                    <span class="small-muted" data-testid="@(TestPrefix)-spender-left-@n">@L["Actor.Features.SpendLeft", pool, left]</span>
+                }
+                @if (UseNote(L, Definition, spender.Feature.Takes, spender.Imposes) is { Length: > 0 } note)
+                {
+                    <span class="small-muted" data-testid="@(TestPrefix)-spender-note-@n">@note</span>
+                }
                 @if (!ReadOnly)
                 {
                     <span class="ms-auto d-flex align-items-center gap-1">
@@ -39,7 +49,7 @@
                         }
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(!payable)" data-testid="@($"{TestPrefix}-spender-use-{n}")"
                                      aria-describedby="@(payable ? null : reasonId)"
-                                     aria-label="@L["Actor.Features.SpendUseOf", name, amount, pool]" OnClick="() => UseAsync(spender, cost)">@L["Actor.Features.SpendUse", amount]</CodexButton>
+                                     aria-label="@(atWill ? L["Actor.Features.UseOther", name] : L["Actor.Features.SpendUseOf", name, amount, pool])" OnClick="() => UseAsync(spender, cost)">@(atWill ? L["Actor.Slots.Use"] : L["Actor.Features.SpendUse", amount])</CodexButton>
                     </span>
                 }
             </li>
@@ -76,8 +86,22 @@
 
     private string PoolName(ActionCost cost) => cost.Label is { } label ? Shown.Source(Definition?.DisplayValue(label) ?? label) : cost.Key ?? string.Empty;
 
-    private Task UseAsync(FeatureSpender spender, ActionCost cost) =>
-        cost.Key is { } key
-            ? Spend((key, -cost.Amount, L["Actor.Features.Spent", Shown.Source(spender.Feature.Name), cost.Amount, PoolName(cost)]))
-            : Task.CompletedTask;
+    private async Task UseAsync(FeatureSpender spender, ActionCost cost)
+    {
+        if (cost.Key is { } key && !await Spend((key, -cost.Amount, L["Actor.Features.Spent", Shown.Source(spender.Feature.Name), cost.Amount, PoolName(cost)]))) return;
+        if (ActionRoll.Offering(Shown.Source(spender.Feature.Name), EventTerm.Source(spender.Feature.Name), spender.Imposes) is { } offer) await OnOffer.InvokeAsync(offer);
+    }
+
+    /// <summary>What a use puts on its targets, for the GM to confirm.</summary>
+    [Parameter] public EventCallback<ActionRoll> OnOffer { get; set; }
+
+    /// <summary>What a use takes of the turn and what it does to its targets: "Bonus Action · CON save DC 14 · Stunned (1 round)".</summary>
+    public static string UseNote(Localizer L, SystemDefinition? system, string? takes, ImposedOnUse? imposes)
+    {
+        var parts = new List<string>();
+        if (takes != null) parts.Add(system?.DisplayValue(takes) ?? takes);
+        if (imposes is { Save: { } save, SaveDc: { } dc }) parts.Add(L["Actor.Actions.Save", system?.Attributes.FirstOrDefault(a => a.Key == save)?.SaveShortLabel ?? save, dc]);
+        if (imposes != null) parts.Add(ImposedWords.Say(L, system, imposes.Conditions));
+        return string.Join(" · ", parts);
+    }
 }

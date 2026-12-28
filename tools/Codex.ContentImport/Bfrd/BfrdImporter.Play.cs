@@ -84,7 +84,7 @@ public sealed partial class BfrdImporter
         if (components.Groups[2].Success) properties["material"] = components.Groups[2].Value;
         properties["duration"] = duration;
         properties["concentration"] = duration.StartsWith("Concentration", StringComparison.Ordinal);
-        if (UseData.ForSpell(AsSrd(text)) is { } use) properties["use"] = use;
+        if (SpellConditions.With("bfrd", Slug(name), text, UseData.ForSpell(AsSrd(text))) is { } use) properties["use"] = use;
         return Entry("spell", name, text, properties);
     }
 

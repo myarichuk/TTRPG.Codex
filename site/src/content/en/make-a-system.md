@@ -298,6 +298,15 @@ A pool belongs to the feature whose `uses` has its `key`. Any other feature can 
 The feature then gets its own button on the sheet, and the button takes the point. Write `amount: ask` to let the player say how many. A subclass, a feat or someone's homebrew can spend from the pool too, as long as the character has the feature that owns it.
 
 If your system has `slotPools`, spell slots work the same way. The key is the pool's key and the level: `slots_1` is a level 1 slot, `slots_2` a level 2 one.
+If a sheet kind counts something of the character's own as a track, such as `luck`, a feature can spend that as well, by the track's key:
+
+```yaml
+    spends:
+      key: luck
+      amount: 1
+```
+
+This works for a track your system already lets a player spend, with `rollSpends` or an action.
 
 In a system with hit points in its `sheetRules`, a use can also heal whoever uses it:
 
@@ -308,6 +317,48 @@ In a system with hit points in its `sheetRules`, a use can also heal whoever use
       recoversOn: [Long Rest]
       heals: { count: 1, sides: 10, plus: classLevel }
 ```
+
+### Offer a condition to a target: `imposes` {#imposes}
+
+A feature can put a condition on someone else. Say what the target saves with, the number to reach and the conditions:
+
+```yaml
+  - name: Stunning Strike
+    level: 5
+    spends: { key: focus-points, amount: 1 }
+    imposes:
+      save: con
+      dc: 8 + proficiencyBonus + mod(wis)
+      conditions:
+        - { name: Stunned, rounds: 1 }
+```
+
+Nothing happens by itself. Using the feature adds a line to the roll log, where the GM picks the targets, rolls their saves and confirms who gets the condition. The formula can use attribute modifiers and the sheet's `derived` values. Leave out `save` and `dc` when there is nothing to save against. A feature with `imposes` but no `uses` or `spends` can be used at will.
+
+- `rounds` is how many of the target's turns the condition lasts. Without it, the condition stays until someone removes it.
+- `repeatSave: true` lets the target repeat the save to end it.
+- `value` is for a condition with a number, such as Frightened 2. The app does not count its rounds, so someone has to take it off.
+- `on: { success: 1, failure: 2, criticalFailure: 3 }` gives a different amount for each result, in a system with more than two. A 0 beside `failure` still offers the condition, but leaves it unticked.
+
+A spell or a weapon does the same in its `use`. The save and its number come from there:
+
+```yaml
+    use:
+      save: wis
+      conditions:
+        - { name: Paralyzed, rounds: 10, repeatSave: true }
+```
+
+### Say what a use costs of a turn: `takes` {#takes}
+
+List the words your game uses, and give a feature one of them, such as `takes: Bonus Action`. The sheet shows it beside the button:
+
+```yaml
+sheetRules:
+  actionCosts: [Action, Bonus Action, Reaction]
+```
+
+For spells, add `timeProperty: castingTime` to the entry under `actions`, and the sheet reads the cost from the spell's own field. The app only shows the cost; it doesn't count what a character did this turn. Translate the words under `values` in the translation files.
 
 ### Say what a pool is for: `poolNotes` {#pool-notes}
 
@@ -432,6 +483,13 @@ export function onRolled(ev, sheet, ctx) {
   if (ev.kind !== "save" || ev.passed !== false || ev.changedThisTurn) return [];
   return [{ set: { track: "luck", to: sheet.tracks.luck + 1 } }];
 }
+```
+
+The `about` line says in plain words what the script does. The world builder's AI can't run your code, so this line is all it learns about the script. Write one for every script that changes a sheet:
+
+```yaml
+events:
+  rolled: { script: rules.js#onRolled, about: "A failed save gives 1 Luck, once a turn." }
 ```
 
 For a roll of your own from `rolls`, `ev.kind` is its key and `ev.inputs` holds what was chosen for it, so a line in `system.yaml` is often enough. This one marks a point of experience for every desperate action:

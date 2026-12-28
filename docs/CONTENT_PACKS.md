@@ -117,6 +117,14 @@ A spell of a system whose actions have a `defense` (Four Degrees) says what it i
 `use`; the form's "What it rolls" step and the AI's guide (`ActionUseGuide`) follow that. `use.onSave: half` halves the damage on a passed save;
 without it a passed save takes all of it.
 
+`use.conditions` lists what a hit or a failed save puts on the target, dice or none: `{ name, value, rounds, repeatSave, on }`, or the name
+alone. The table offers them to the GM under the roll (`DealDamage`), who rolls the saves and confirms; nothing puts one on by itself. A use with
+no dice is logged as an offer (`OfferConditionsCommand`). `rounds` counts the target's own turns. `on: { success: 1, failure: 2 }` is the amount
+by outcome, and `on: { failure: 0 }` offers it unticked (the caster's choice, or a condition with more to it); `rounds` may be by outcome too, and
+`repeatSave` may name the one outcome that allows it. A condition with a value is raised to it, never lowered, and its rounds are shown but not counted.
+The published spells' rows are written by hand in `tools/Codex.ContentImport/Data/spell-conditions.yaml` and `degrees-spell-conditions.yaml`; the
+importers refuse a condition the spell's text does not name. A stat block's own text ("must succeed or be poisoned") is not read.
+
 A `Collection` whose rows are not a name and a description lists its `columns`, each written like a field. When one column is
 `level` and the rest are `Number` or `Text`, the homebrew form and the Library draw a table (`LevelTable`), and a new level starts
 as a copy of the last. Every table the rules read by level (a class's `spellcasting`) needs its columns, or it can't be typed in.
@@ -134,9 +142,14 @@ Three small declarations, each optional:
   `temporary: true` makes it temporary hit points (`druid.yaml`), which do not add up. `atZero: true` is for the moment the
   character is at 0 hit points and only then (`orc.yaml`); without it the button waits until they are above 0.
 - A feature that `spends: { key: focus-points, amount: 1 }` draws on the feature whose `uses` has that `key`, or on a slot
-  (`slots_1`, from `slotPools`). `sheetRules.poolNotes: { focus-points: "..." }` says in a sentence or two what the pool stands
+  (`slots_1`, from `slotPools`), or on a track of the character's sheet kind that a player may spend (`luck`, `heroPoints`: one that a
+  `rollSpends` row or an action's `spendsPool` names; `SystemParts.SpendableTracks`). `sheetRules.poolNotes: { focus-points: "..." }` says in a sentence or two what the pool stands
   for, how fast it comes back and what a point buys. The world builder's AI reads the notes (its `list_parts` tool); nobody else
   sees them, so they are not translated.
+- A feature's `imposes: { save: con, dc: 8 + proficiencyBonus + mod(wis), conditions: [...] }` offers conditions as a spell's `use` does, when the
+  feature is used. `dc` may name any derived or ranked value of the sheet (`classDc`). With no `uses` and no `spends` it is used at will.
+- A feature's `takes: Bonus Action` is what a use costs of a turn, one of `sheetRules.actionCosts`; an action source reads the same from the entry's
+  field named by `timeProperty` ("1 bonus action", "Reaction, which you take when..."). It is shown, not counted. Four Degrees shows its own action icons.
 - `inventory.kits: [{ field: class, property: startingEquipment }]` offers the lettered packages of a chosen entry's text
   ("(A) ...; or (B) ...") in the guided creation. Lines it cannot match to the Library, coins and "of your choice" stay text.
 - `sheetRules.grantedSpells.warnIfAlsoIn: [cantrips, spells]` warns when a granted entry was also picked in one of those lists.

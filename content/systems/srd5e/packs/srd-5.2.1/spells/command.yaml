@@ -41,3 +41,7 @@ properties:
   higherLevel: You can affect one additional creature for each spell slot level above 1.
   use:
     save: wis
+    conditions:
+    - name: Prone
+      on:
+        failure: 0

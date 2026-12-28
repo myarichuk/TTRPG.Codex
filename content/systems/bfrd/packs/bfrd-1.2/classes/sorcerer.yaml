@@ -147,6 +147,7 @@ properties:
       max: classLevel + 1
       recoversOn:
       - Long Rest
+    takes: Bonus Action
     spends:
       key: sorcery-points
       amount: ask
@@ -300,6 +301,7 @@ properties:
       max: 1
       recoversOn:
       - Long Rest
+    takes: Reaction
   - name: Sorcerous Renewal (4 Dice)
     level: 17
     description: See Sorcerous Renewal (1 Die).
@@ -320,6 +322,7 @@ properties:
       recoversOn:
       - Short Rest
       - Long Rest
+    takes: Reaction
   spellcasting:
   - level: 1
     cantrips: 3

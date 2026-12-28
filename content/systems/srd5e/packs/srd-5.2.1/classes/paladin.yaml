@@ -53,6 +53,7 @@ properties:
     spends:
       key: lay-on-hands
       amount: ask
+    takes: Bonus Action
   - name: Spellcasting
     level: 1
     description: >-
@@ -111,6 +112,7 @@ properties:
       - on: Short Rest
         amount: 1
       - on: Long Rest
+    takes: Bonus Action
   - name: Paladin Subclass
     level: 3
     description: You gain a Paladin subclass of your choice. A subclass is a specialization that grants you features at certain Paladin levels. For the rest of your career, you gain each of your subclass's features that are of your Paladin level or lower.
@@ -158,6 +160,13 @@ properties:
     spends:
       key: paladin-channel-divinity
       amount: 1
+    imposes:
+      save: wis
+      dc: 8 + proficiencyBonus + mod(cha)
+      conditions:
+      - name: Frightened
+        rounds: 10
+    takes: Action
   - name: Aura of Courage
     level: 10
     description: You and your allies have Immunity to the Frightened condition while in your Aura of Protection. If a Frightened ally enters the aura, that condition has no effect on that ally while there.

@@ -1036,4 +1036,27 @@
   <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{# level} other{# levels}}: {2}</value></data>
   <data name="Actor.Inv.ShieldHp" xml:space="preserve"><value>HP of {0}</value></data>
   <data name="Actor.Actions.Times" xml:space="preserve"><value>{0} attacks, each with its own roll and damage</value></data>
+  <data name="Actor.Sheet.OfferSent" xml:space="preserve"><value>{0}: used. The GM can now apply it from the roll log.</value></data>
+  <data name="Actor.Sheet.OfferNoTable" xml:space="preserve"><value>{0}: used. At a live table the GM would now be asked who gets the condition.</value></data>
+  <data name="Actor.Grants.Imposes" xml:space="preserve"><value>Puts a condition on its target</value></data>
+  <data name="Actor.Grants.AddImposes" xml:space="preserve"><value>Add a condition for the target</value></data>
+  <data name="Actor.Grants.RemoveImposes" xml:space="preserve"><value>Remove the conditions</value></data>
+  <data name="Actor.Grants.ImposesSave" xml:space="preserve"><value>The target saves with</value></data>
+  <data name="Actor.Grants.ImposesNoSave" xml:space="preserve"><value>No save</value></data>
+  <data name="Actor.Grants.ImposesDc" xml:space="preserve"><value>Number to reach</value></data>
+  <data name="Actor.Grants.ImposesDcHint" xml:space="preserve"><value>A number or a formula. It may use mod(attribute) and: {0}.</value></data>
+  <data name="Actor.Grants.SumImposes" xml:space="preserve"><value>puts a condition on a target</value></data>
+  <data name="Actor.Grants.Takes" xml:space="preserve"><value>Takes</value></data>
+  <data name="Actor.Grants.TakesNothing" xml:space="preserve"><value>Not said</value></data>
+  <data name="Actor.Grants.TakesHint" xml:space="preserve"><value>Shown beside its button. Nothing counts it for you.</value></data>
+  <data name="Actor.Imposed.Title" xml:space="preserve"><value>Conditions it puts on the target</value></data>
+  <data name="Actor.Imposed.Hint" xml:space="preserve"><value>After it is used, the GM picks the targets and confirms. Nothing is put on by itself.</value></data>
+  <data name="Actor.Imposed.Row" xml:space="preserve"><value>Condition {0}</value></data>
+  <data name="Actor.Imposed.Condition" xml:space="preserve"><value>Condition</value></data>
+  <data name="Actor.Imposed.Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Actor.Imposed.RepeatSave" xml:space="preserve"><value>The target may repeat the save to end it</value></data>
+  <data name="Actor.Imposed.Remove" xml:space="preserve"><value>Remove condition {0}</value></data>
+  <data name="Actor.Imposed.Add" xml:space="preserve"><value>Add a condition</value></data>
+  <data name="Actor.Imposed.RoundsHint" xml:space="preserve"><value>Rounds are the target’s own turns; blank lasts until it is removed.</value></data>
+  <data name="Actor.Imposed.OutcomesHint" xml:space="preserve"><value>How much of it each result of the save gives; 0 is none.</value></data>
 </root>

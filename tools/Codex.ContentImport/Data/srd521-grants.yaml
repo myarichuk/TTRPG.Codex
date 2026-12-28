@@ -25,7 +25,7 @@ pools:
 
 class:
   barbarian:
-    - { row: Rage, uses: { key: rage, max: { column: rage_count }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
+    - { row: Rage, uses: { key: rage, max: { column: rage_count }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] }, takes: Bonus Action }
     - { row: Unarmored Defense, already: the class's unarmoredDefense }
     - { row: Weapon Mastery, already: the masteries list }
     - { row: Danger Sense, text: advantage }
@@ -46,7 +46,7 @@ class:
     - { row: Epic Boon, already: feat slots }
     - { row: Primal Champion, text: attribute }
   bard:
-    - { row: Bardic Inspiration, uses: { key: bardic-inspiration, max: "max(1, mod(cha))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] } }
+    - { row: Bardic Inspiration, uses: { key: bardic-inspiration, max: "max(1, mod(cha))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] }, takes: Bonus Action }
     - { row: Spellcasting, already: slot pools and lists }
     - { row: Expertise, level: 2, adds: [{ to: skills, choice: expertise-2, choose: 2, minRank: proficient, rank: expert }] }
     - { row: Expertise, level: 9, adds: [{ to: skills, choice: expertise-9, choose: 2, minRank: proficient, rank: expert }] }
@@ -67,13 +67,13 @@ class:
         Protector: { adds: [{ to: training, entries: [Martial Weapons, Heavy Armor] }] }
         Thaumaturge: { adds: [{ to: grantedSpells, choice: extra-cantrip, choose: 1, where: [{ property: classes, contains: Cleric }, { property: level, equals: 0 }] }], modifiers: [{ target: check.skill.arcana, amount: "max(1, mod(wis))" }, { target: check.skill.religion, amount: "max(1, mod(wis))" }] }
     - { row: Spellcasting, already: slot pools and lists }
-    - { row: Channel Divinity, uses: { key: cleric-channel-divinity, max: { column: channel_divinity_charges }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
+    - { row: Channel Divinity, uses: { key: cleric-channel-divinity, max: { column: channel_divinity_charges }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] }, takes: Action }
     - { row: Cleric Subclass, already: the subclass field }
     - { row: Ability Score Improvement, already: feat slots }
     - { row: Sear Undead, text: rider }
     - { row: Subclass Feature, already: the subclass field }
     - { row: Blessed Strikes, text: rider }
-    - { row: Divine Intervention, uses: { key: divine-intervention, max: 1, recoversOn: [Long Rest] } }
+    - { row: Divine Intervention, uses: { key: divine-intervention, max: 1, recoversOn: [Long Rest] }, takes: Action }
     - { row: Improved Blessed Strikes, text: rider }
     - { row: Epic Boon, already: feat slots }
     - { row: Greater Divine Intervention, text: other }
@@ -85,8 +85,8 @@ class:
         Magician: { adds: [{ to: grantedSpells, choice: extra-cantrip, choose: 1, where: [{ property: classes, contains: Druid }, { property: level, equals: 0 }] }], modifiers: [{ target: check.skill.arcana, amount: "max(1, mod(wis))" }, { target: check.skill.nature, amount: "max(1, mod(wis))" }] }
         Warden: { adds: [{ to: training, entries: [Martial Weapons, Medium Armor] }] }
     - { row: Spellcasting, already: slot pools and lists }
-    - { row: Wild Shape, uses: { key: wild-shape, max: { column: wild_shape_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }], heals: { plus: classLevel, temporary: true } } }
-    - { row: Wild Companion, spends: { key: wild-shape, amount: 1 } }
+    - { row: Wild Shape, uses: { key: wild-shape, max: { column: wild_shape_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }], heals: { plus: classLevel, temporary: true } }, takes: Bonus Action }
+    - { row: Wild Companion, spends: { key: wild-shape, amount: 1 }, takes: Action }
     - { row: Druid Subclass, already: the subclass field }
     - { row: Ability Score Improvement, already: feat slots }
     - { row: Wild Resurgence, uses: { key: wild-resurgence, max: 1, recoversOn: [Long Rest] } }
@@ -98,7 +98,7 @@ class:
     - { row: Archdruid, text: moment-test }
   fighter:
     - { row: Fighting Style, already: the fightingStyles list }
-    - { row: Second Wind, uses: { key: second-wind, max: { column: second_wind_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }], heals: { sides: 10, plus: classLevel } } }
+    - { row: Second Wind, uses: { key: second-wind, max: { column: second_wind_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }], heals: { sides: 10, plus: classLevel } }, takes: Bonus Action }
     - { row: Weapon Mastery, already: the masteries list }
     - { row: Action Surge, level: 2, uses: { key: action-surge, max: "classLevel >= 17 ? 2 : 1", recoversOn: [Short Rest, Long Rest] } }
     - { row: Action Surge, level: 17, covered: the level 2 row }
@@ -118,15 +118,15 @@ class:
   monk:
     - { row: Martial Arts, text: die }
     - { row: Unarmored Defense, already: the class's unarmoredDefense }
-    - { row: "Monk's Focus", uses: { key: focus-points, label: Focus Points, max: classLevel, recoversOn: [Short Rest, Long Rest] } }
+    - { row: "Monk's Focus", uses: { key: focus-points, label: Focus Points, max: classLevel, recoversOn: [Short Rest, Long Rest] }, takes: Bonus Action }
     - { row: Unarmored Movement, text: gear }
     - { row: Uncanny Metabolism, uses: { key: uncanny-metabolism, max: 1, recoversOn: [Long Rest] } }
     - { row: Monk Subclass, already: the subclass field }
-    - { row: Deflect Attacks, spends: { key: focus-points, amount: 1 } }
+    - { row: Deflect Attacks, spends: { key: focus-points, amount: 1 }, takes: Reaction }
     - { row: Ability Score Improvement, already: feat slots }
     - { row: Slow Fall, text: reactive }
     - { row: Extra Attack, modifiers: [{ target: attacks, amount: 2, type: highest }] }
-    - { row: Stunning Strike, spends: { key: focus-points, amount: 1 } }
+    - { row: Stunning Strike, spends: { key: focus-points, amount: 1 }, imposes: { save: con, dc: 8 + proficiencyBonus + mod(wis), conditions: [{ name: Stunned, rounds: 1 }] } }
     - { row: Subclass Feature, already: the subclass field }
     - { row: Empowered Strikes, text: other }
     - { row: Evasion, text: reactive }
@@ -140,19 +140,19 @@ class:
     - { row: Epic Boon, already: feat slots }
     - { row: Body and Mind, text: attribute }
   paladin:
-    - { row: Lay On Hands, uses: { key: lay-on-hands, max: "5 * classLevel", recoversOn: [Long Rest] }, spends: { key: lay-on-hands, amount: ask } }
+    - { row: Lay On Hands, uses: { key: lay-on-hands, max: "5 * classLevel", recoversOn: [Long Rest] }, spends: { key: lay-on-hands, amount: ask }, takes: Bonus Action }
     - { row: Spellcasting, already: slot pools and lists }
     - { row: Weapon Mastery, already: the masteries list }
     - { row: Fighting Style, already: the fightingStyles list }
     - { row: "Paladin's Smite", freeSpells: [divine-smite] }
-    - { row: Channel Divinity, uses: { key: paladin-channel-divinity, max: { column: channel_divinity_charges }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
+    - { row: Channel Divinity, uses: { key: paladin-channel-divinity, max: { column: channel_divinity_charges }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] }, takes: Bonus Action }
     - { row: Paladin Subclass, already: the subclass field }
     - { row: Ability Score Improvement, already: feat slots }
     - { row: Extra Attack, modifiers: [{ target: attacks, amount: 2, type: highest }] }
     - { row: Faithful Steed, freeSpells: [find-steed] }
     - { row: Aura of Protection, text: aura }
     - { row: Subclass Feature, already: the subclass field }
-    - { row: Abjure Foes, spends: { key: paladin-channel-divinity, amount: 1 } }
+    - { row: Abjure Foes, spends: { key: paladin-channel-divinity, amount: 1 }, imposes: { save: wis, dc: 8 + proficiencyBonus + mod(cha), conditions: [{ name: Frightened, rounds: 10 }] }, takes: Action }
     - { row: Aura of Courage, text: aura }
     - { row: Radiant Strikes, text: rider }
     - { row: Restoring Touch, spends: { key: lay-on-hands, amount: 5 } }
@@ -170,9 +170,9 @@ class:
     - { row: Roving, text: gear }
     - { row: Subclass Feature, already: the subclass field }
     - { row: Expertise, adds: [{ to: skills, choice: expertise-9, choose: 2, minRank: proficient, rank: expert }] }
-    - { row: Tireless, uses: { key: tireless, max: "max(1, mod(wis))", recoversOn: [Long Rest] } }
+    - { row: Tireless, uses: { key: tireless, max: "max(1, mod(wis))", recoversOn: [Long Rest] }, takes: Action }
     - { row: Relentless Hunter, text: other }
-    - { row: "Nature's Veil", uses: { key: natures-veil, max: "max(1, mod(wis))", recoversOn: [Long Rest] } }
+    - { row: "Nature's Veil", uses: { key: natures-veil, max: "max(1, mod(wis))", recoversOn: [Long Rest] }, takes: Bonus Action }
     - { row: Precise Hunter, text: advantage }
     - { row: Feral Senses, text: sense }
     - { row: Epic Boon, already: feat slots }
@@ -199,15 +199,15 @@ class:
     - { row: Epic Boon, already: feat slots }
     - { row: Stroke of Luck, uses: { key: stroke-of-luck, max: 1, recoversOn: [Short Rest, Long Rest] } }
   sorcerer:
-    - { row: Innate Sorcery, uses: { key: innate-sorcery, max: 2, recoversOn: [Long Rest] } }
+    - { row: Innate Sorcery, uses: { key: innate-sorcery, max: 2, recoversOn: [Long Rest] }, takes: Bonus Action }
     - { row: Spellcasting, already: slot pools and lists }
-    - { row: Font of Magic, uses: { key: sorcery-points, label: Sorcery Points, max: classLevel, recoversOn: [Long Rest] } }
+    - { row: Font of Magic, uses: { key: sorcery-points, label: Sorcery Points, max: classLevel, recoversOn: [Long Rest] }, takes: Bonus Action }
     - { row: Metamagic, text: not-in-source }
     - { row: Sorcerer Subclass, already: the subclass field }
     - { row: Ability Score Improvement, already: feat slots }
     - { row: Sorcerous Restoration, uses: { key: sorcerous-restoration, max: 1, recoversOn: [Long Rest] } }
     - { row: Subclass Feature, already: the subclass field }
-    - { row: Sorcery Incarnate, spends: { key: sorcery-points, amount: 2 } }
+    - { row: Sorcery Incarnate, spends: { key: sorcery-points, amount: 2 }, takes: Bonus Action }
     - { row: Epic Boon, already: feat slots }
     - { row: Arcane Apotheosis, text: other }
   warlock:
@@ -252,13 +252,13 @@ subclass:
         Polar: { spells: { 3: [fog-cloud, hold-person, ray-of-frost], 5: [sleet-storm], 7: [ice-storm], 9: [cone-of-cold] }, adds: [{ to: resistances, entries: [cold], level: 10 }] }
         Temperate: { spells: { 3: [misty-step, shocking-grasp, sleep], 5: [lightning-bolt], 7: [freedom-of-movement], 9: [tree-stride] }, adds: [{ to: resistances, entries: [lightning], level: 10 }] }
         Tropical: { spells: { 3: [acid-splash, ray-of-sickness, web], 5: [stinking-cloud], 7: [polymorph], 9: [insect-plague] }, adds: [{ to: resistances, entries: [poison], level: 10 }] }
-    - { row: "Land's Aid", spends: { key: wild-shape, amount: 1 } }
+    - { row: "Land's Aid", spends: { key: wild-shape, amount: 1 }, takes: Action }
     - { row: Natural Recovery, uses: { key: natural-recovery, max: 1, recoversOn: [Long Rest] } }
     - { row: "Nature's Ward", covered: the resistance on the land options }
-    - { row: "Nature's Sanctuary", spends: { key: wild-shape, amount: 1 } }
+    - { row: "Nature's Sanctuary", spends: { key: wild-shape, amount: 1 }, takes: Action }
   college-of-lore:
     - { row: Bonus Proficiencies, adds: [{ to: skills, choice: bonus-proficiencies-3, choose: 3 }] }
-    - { row: Cutting Words, spends: { key: bardic-inspiration, amount: 1 } }
+    - { row: Cutting Words, spends: { key: bardic-inspiration, amount: 1 }, takes: Reaction }
     - { row: Magical Discoveries, text: chosen-spell }
     - { row: Peerless Skill, spends: { key: bardic-inspiration, amount: 1 } }
   draconic-sorcery:
@@ -272,7 +272,7 @@ subclass:
         Lightning: { resist: [lightning] }
         Poison: { resist: [poison] }
       choose: { id: elemental-affinity }
-    - { row: Dragon Wings, uses: { key: dragon-wings, max: 1, recoversOn: [Long Rest] } }
+    - { row: Dragon Wings, uses: { key: dragon-wings, max: 1, recoversOn: [Long Rest] }, takes: Bonus Action }
     - { row: Dragon Companion, freeSpells: [summon-dragon] }
   evoker:
     - { row: Evocation Savant, text: other }
@@ -309,7 +309,7 @@ subclass:
   life-domain:
     - { row: Disciple of Life, text: rider }
     - { row: Life Domain Spells, spells: { 3: [aid, bless, cure-wounds, lesser-restoration], 5: [mass-healing-word, revivify], 7: [aura-of-life, death-ward], 9: [greater-restoration, mass-cure-wounds] } }
-    - { row: Preserve Life, spends: { key: cleric-channel-divinity, amount: 1 } }
+    - { row: Preserve Life, spends: { key: cleric-channel-divinity, amount: 1 }, takes: Action }
     - { row: Blessed Healer, text: rider }
     - { row: Supreme Healing, text: rider }
   oath-of-devotion:
@@ -317,12 +317,12 @@ subclass:
     - { row: Sacred Weapon, spends: { key: paladin-channel-divinity, amount: 1 }, modifiers: [{ target: attack.weapon, amount: "max(1, mod(cha))", optIn: { label: Sacred Weapon } }] }
     - { row: Aura of Devotion, text: aura }
     - { row: Smite of Protection, text: aura }
-    - { row: Holy Nimbus, uses: { key: holy-nimbus, max: 1, recoversOn: [Long Rest] } }
+    - { row: Holy Nimbus, uses: { key: holy-nimbus, max: 1, recoversOn: [Long Rest] }, takes: Bonus Action }
   path-of-the-berserker:
     - { row: Frenzy, text: rider }
     - { row: Mindless Rage, text: state }
     - { row: Retaliation, text: reactive }
-    - { row: Intimidating Presence, uses: { key: intimidating-presence, max: 1, recoversOn: [Long Rest] } }
+    - { row: Intimidating Presence, uses: { key: intimidating-presence, max: 1, recoversOn: [Long Rest] }, imposes: { save: wis, dc: 8 + proficiencyBonus + mod(str), conditions: [{ name: Frightened, rounds: 10, repeatSave: true }] }, takes: Bonus Action }
   thief:
     - { row: Fast Hands, text: per-use }
     - { row: Second-Story Work, text: sense }
@@ -331,7 +331,7 @@ subclass:
     - { row: "Thief's Reflexes", text: other }
   warrior-of-the-open-hand:
     - { row: Open Hand Technique, text: per-use }
-    - { row: Wholeness of Body, uses: { key: wholeness-of-body, max: "max(1, mod(wis))", recoversOn: [Long Rest], heals: { sides: "classLevel >= 17 ? 12 : classLevel >= 11 ? 10 : classLevel >= 5 ? 8 : 6", plus: mod(wis) } } }
+    - { row: Wholeness of Body, uses: { key: wholeness-of-body, max: "max(1, mod(wis))", recoversOn: [Long Rest], heals: { sides: "classLevel >= 17 ? 12 : classLevel >= 11 ? 10 : classLevel >= 5 ? 8 : 6", plus: mod(wis) } }, takes: Bonus Action }
     - { row: Fleet Step, text: other }
     - { row: Quivering Palm, spends: { key: focus-points, amount: 4 } }
 
@@ -339,7 +339,7 @@ species:
   dragonborn:
     traits:
       - { row: Darkvision (60 ft.), already: the darkvision field }
-      - { row: Draconic Flight, gate: 5, uses: { key: draconic-flight, max: 1, recoversOn: [Long Rest] } }
+      - { row: Draconic Flight, gate: 5, uses: { key: draconic-flight, max: 1, recoversOn: [Long Rest] }, takes: Bonus Action }
     lineages:
       - { row: "Draconic Ancestor: Black", resist: [acid], uses: { $ref: breath-weapon } }
       - { row: "Draconic Ancestor: Blue", resist: [lightning], uses: { $ref: breath-weapon } }
@@ -356,7 +356,7 @@ species:
       - { row: Darkvision (120 ft.), already: the darkvision field }
       - { row: Dwarven Resilience, resist: [poison] }
       - { row: Dwarven Toughness, already: hitPointsPerLevel }
-      - { row: Stonecunning, uses: { key: stonecunning, max: proficiencyBonus, recoversOn: [Long Rest] } }
+      - { row: Stonecunning, uses: { key: stonecunning, max: proficiencyBonus, recoversOn: [Long Rest] }, takes: Bonus Action }
   elf:
     traits:
       - { row: Darkvision (60 ft.), already: the darkvision field }
@@ -379,15 +379,15 @@ species:
   goliath:
     traits:
       - { row: Giant Ancestry, text: other }
-      - { row: Large Form, gate: 5, uses: { key: large-form, max: 1, recoversOn: [Long Rest] } }
+      - { row: Large Form, gate: 5, uses: { key: large-form, max: 1, recoversOn: [Long Rest] }, takes: Bonus Action }
       - { row: Powerful Build, modifiers: [{ target: carryMultiplier, amount: 1 }, { target: check.skill.athletics, amount: advantage, optIn: { label: Ending the Grappled condition } }, { target: check.skill.acrobatics, amount: advantage, optIn: { label: Ending the Grappled condition } }] }
     lineages:
-      - { row: "Giant Ancestry: Cloud's Jaunt", uses: { $ref: giant-ancestry } }
+      - { row: "Giant Ancestry: Cloud's Jaunt", uses: { $ref: giant-ancestry }, takes: Bonus Action }
       - { row: "Giant Ancestry: Fire's Burn", uses: { $ref: giant-ancestry } }
       - { row: "Giant Ancestry: Frost's Chill", uses: { $ref: giant-ancestry } }
       - { row: "Giant Ancestry: Hill's Tumble", uses: { $ref: giant-ancestry } }
-      - { row: "Giant Ancestry: Stone's Endurance", uses: { $ref: giant-ancestry } }
-      - { row: "Giant Ancestry: Storm's Thunder", uses: { $ref: giant-ancestry } }
+      - { row: "Giant Ancestry: Stone's Endurance", uses: { $ref: giant-ancestry }, takes: Reaction }
+      - { row: "Giant Ancestry: Storm's Thunder", uses: { $ref: giant-ancestry }, takes: Reaction }
   halfling:
     traits:
       - { row: Brave, text: advantage }
@@ -401,7 +401,7 @@ species:
       - { row: Versatile, already: extraOriginFeats }
   orc:
     traits:
-      - { row: Adrenaline Rush, uses: { key: adrenaline-rush, max: proficiencyBonus, recoversOn: [Short Rest, Long Rest], heals: { plus: proficiencyBonus, temporary: true } } }
+      - { row: Adrenaline Rush, uses: { key: adrenaline-rush, max: proficiencyBonus, recoversOn: [Short Rest, Long Rest], heals: { plus: proficiencyBonus, temporary: true } }, takes: Bonus Action }
       - { row: Darkvision (120 ft.), already: the darkvision field }
       - { row: Relentless Endurance, uses: { key: relentless-endurance, max: 1, recoversOn: [Long Rest], heals: { plus: 1, atZero: true } } }
   tiefling:
