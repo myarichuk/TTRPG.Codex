@@ -472,11 +472,14 @@
                                 <input id="@(id)-imposes-dc" type="text" class="field-input field-sm" dir="ltr" disabled="@ReadOnly" value="@imposes.Dc" data-testid="grant-imposes-dc"
                                        aria-invalid="@(dcError != null ? "true" : null)" aria-describedby="@(id)-imposes-dc-hint @(dcError != null ? id + "-imposes-dc-error" : null)"
                                        @onchange="@(e => EditImposesAsync(i => i.Dc = e.Value?.ToString()?.Trim() ?? string.Empty))" />
-                                <span id="@(id)-imposes-dc-hint" class="field-hint mt-0">@L["Actor.Grants.ImposesDcHint", string.Join(", ", Vocabulary.DcNames)]</span>
-                                <FieldError Id="@(id + "-imposes-dc-error")" Message="@FormulaMessage(dcError)" TestId="grant-imposes-dc-error" />
                             </div>
                         }
                     </div>
+                    @if (imposes.Save.Length > 0)
+                    {
+                        <span id="@(id)-imposes-dc-hint" class="field-hint mt-0">@L["Actor.Grants.ImposesDcHint", string.Join(", ", Vocabulary.DcNames)]</span>
+                        <FieldError Id="@(id + "-imposes-dc-error")" Message="@FormulaMessage(dcError)" TestId="grant-imposes-dc-error" />
+                    }
                     <ImposedConditionRows System="Vocabulary.System" Conditions="imposes.Conditions" Saved="@(imposes.Save.Length > 0)" ReadOnly="ReadOnly"
                                           Changed="@(rows => EditImposesAsync(i => i.Conditions = rows ?? new()))" />
                     @if (!ReadOnly)
