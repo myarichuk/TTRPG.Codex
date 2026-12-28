@@ -72,6 +72,56 @@ public class SrdPackSmokeTests : IAsyncLifetime
         Assert.DoesNotContain(_registry.GetEntries("srd5e", "rule", new HashSet<string> { "srd-5.2.1" }), r => r.Id.StartsWith("language-", StringComparison.Ordinal));
     }
 
+    /// <summary>The rules people look up in the middle of a game. Searching for one brings it up first, by its name.</summary>
+    [Theory]
+    [InlineData("cover", "+2 bonus to AC", "מחסה", "Укрытие")]
+    [InlineData("concentration", "Constitution saving throw", "ריכוז", "Концентрация")]
+    [InlineData("opportunity-attacks", "leaves your reach", "התקפות מזדמנות", "Провоцированные атаки")]
+    [InlineData("death-saving-throw", "On your third failure, you die", "זריקת הצלה ממוות", "Спасбросок от смерти")]
+    [InlineData("short-rest", "Hit Point Dice", "מנוחה קצרה", "Короткий отдых")]
+    [InlineData("long-rest", "at least 8 hours", "מנוחה ארוכה", "Долгий отдых")]
+    [InlineData("falling", "1d6 Bludgeoning damage", "נפילה", "Падение")]
+    public void SrdPack_HasTheRulesAskedForAtTheTable_InEveryLanguage(string id, string says, string hebrew, string russian)
+    {
+        var rule = _registry.GetEntry("srd5e", "rule", id);
+        Assert.NotNull(rule);
+        Assert.Contains(says, rule!.Description);
+        Assert.Equal(id, _registry.Search("srd5e", rule.Name).First().Id);
+        Assert.Equal(hebrew, _registry.Localize(rule, "he").Name);
+        Assert.Equal(russian, _registry.Localize(rule, "ru").Name);
+        Assert.Equal(id, _registry.Search("srd5e", hebrew, culture: "he").First().Id);
+        Assert.Equal(id, _registry.Search("srd5e", russian, culture: "ru").First().Id);
+    }
+
+    [Fact]
+    public void EveryRule_IsTranslated_WithTheSameParagraphs_AndPointsToNoMissingChapter()
+    {
+        static int Lines(ContentEntry e) => e.Description!.Trim().Split('\n').Count(l => l.Trim().Length > 0);
+        var rules = _registry.GetEntries("srd5e", "rule", new HashSet<string> { "srd-5.2.1" })
+            .Where(r => (string)r.Properties["category"] is "Rules Glossary" or "Playing the Game" or "Action" or "Area of Effect" or "Attitude" or "Hazard").ToList();
+        Assert.Equal(133, rules.Count);
+        Assert.All(rules, rule =>
+        {
+            Assert.DoesNotContain("See also", rule.Description);
+            Assert.DoesNotContain("“Playing the Game", rule.Description);
+            foreach (var (culture, letters) in new[] { ("he", "[א-ת]"), ("ru", "[А-Яа-я]") })
+            {
+                var shown = _registry.Localize(rule, culture);
+                Assert.Matches(letters, shown.Name);
+                Assert.Equal(Lines(rule), Lines(shown));
+            }
+        });
+    }
+
+    /// <summary>The transcription this pack was read from printed three paragraphs of Petrified twice.</summary>
+    [Fact]
+    public void NoCondition_SaysTheSameThingTwice() =>
+        Assert.All(_registry.GetEntries("srd5e", "condition", new HashSet<string> { "srd-5.2.1" }), c =>
+        {
+            var paragraphs = c.Description!.Split('\n').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+            Assert.Equal(paragraphs.Distinct(), paragraphs);
+        });
+
     [Fact]
     public void SrdPack_CarriesTheVerbatimAttribution()
     {

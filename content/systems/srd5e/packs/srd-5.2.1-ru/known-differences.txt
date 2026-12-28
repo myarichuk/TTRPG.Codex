@@ -22,6 +22,10 @@ prismatic-spray
 reincarnate
 summon-dragon
 tiefling
+rule:dead  # "1 fewer level" is a word in the Russian
+rule:high-jump  # so is "1½ times"
+rule:size  # 2½ is written 2,5
+rule:proficiency  # the second "D20 Test" is just "the check"
 
 # Defects in our English text, not in the translation (the Russian is right):
 bottle-glass  # "11/2 pints" should be 1½ pints

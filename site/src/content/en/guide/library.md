@@ -4,7 +4,7 @@ lead: Look up the rules, and add creatures, spells and items of your own.
 description: The TTRPG.Codex Library: the rules reference, homebrew of your own, content packs, player requests and campaign conditions.
 ---
 
-[[ui:Page.Campaign.Section.Library]] is your rules reference: classes, subclasses, species, backgrounds, feats, spells, creatures, conditions, languages, equipment, magic items and a rules glossary. Search by name, tag or text, and filter by type.
+[[ui:Page.Campaign.Section.Library]] is your rules reference: classes, subclasses, species, backgrounds, feats, spells, creatures, conditions, languages, equipment, magic items and a rules glossary, where you find things like cover, concentration, death saves and rests. Search by name, tag or text, and filter by type.
 
 ![The Library showing creatures, with a creature's entry open on the right.](shot:library)
 
