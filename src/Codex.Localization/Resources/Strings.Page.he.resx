@@ -437,4 +437,8 @@
   <data name="Page.Systems.PlanChanges" xml:space="preserve"><value>מספר ההבדלים: {0}</value></data>
   <data name="Page.Systems.PlanOurs" xml:space="preserve"><value>זה העותק שיצא עם גרסת האפליקציה שלכם ({0}).</value></data>
   <data name="Page.Systems.PlanNotOurs" xml:space="preserve"><value>זה לא העותק שיצא עם גרסת האפליקציה שלכם ({0}). אם בחרתם בו בכוונה, זה בסדר: דף הקמפיינים לא יציע לכם לעדכן אותו.</value></data>
+  <data name="Page.Updates.FromStore" xml:space="preserve"><value>היא הותקנה מ-Microsoft Store, שמעדכנת אותה.</value></data>
+  <data name="Page.About.Privacy" xml:space="preserve"><value>מדיניות פרטיות</value></data>
+  <data name="Page.About.ReportAi" xml:space="preserve"><value>דיווח על תקלה או על תוכן פוגעני מהבינה המלאכותית</value></data>
+  <data name="Page.About.ReportHint" xml:space="preserve"><value>הדיווחים מגיעים למפתח ב-GitHub, וכולם יכולים לקרוא אותם. אל תכללו שמות או חלקים פרטיים מהקמפיין.</value></data>
 </root>

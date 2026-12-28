@@ -437,4 +437,8 @@
   <data name="Page.Systems.PlanChanges" xml:space="preserve"><value>Отличий: {0}</value></data>
   <data name="Page.Systems.PlanOurs" xml:space="preserve"><value>Это копия, выпущенная вместе с вашей версией приложения ({0}).</value></data>
   <data name="Page.Systems.PlanNotOurs" xml:space="preserve"><value>Это не та копия, что выпущена вместе с вашей версией приложения ({0}). Если вы выбрали её намеренно, всё в порядке: на странице кампаний вам не будут предлагать её обновить.</value></data>
+  <data name="Page.Updates.FromStore" xml:space="preserve"><value>Приложение установлено из Microsoft Store, который его и обновляет.</value></data>
+  <data name="Page.About.Privacy" xml:space="preserve"><value>Политика конфиденциальности</value></data>
+  <data name="Page.About.ReportAi" xml:space="preserve"><value>Сообщить о проблеме или вредном ответе ИИ</value></data>
+  <data name="Page.About.ReportHint" xml:space="preserve"><value>Сообщения получает разработчик на GitHub, и прочитать их может любой. Не указывайте имена и личные подробности кампании.</value></data>
 </root>

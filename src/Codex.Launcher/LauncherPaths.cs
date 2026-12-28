@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Codex.Launcher;
 
 /// <summary>Where the launcher finds the server it starts and where it keeps its own files. The data
@@ -37,7 +39,7 @@ internal static class LauncherPaths
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (OperatingSystem.IsWindows())
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TTRPG.Codex");
+            return WindowsDataHome(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), home, FromStore);
         }
 
         if (OperatingSystem.IsMacOS())
@@ -48,6 +50,36 @@ internal static class LauncherPaths
         var xdg = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
         return Path.Combine(string.IsNullOrWhiteSpace(xdg) ? Path.Combine(home, ".local", "share") : xdg, "ttrpg-codex");
     }
+
+    /// <summary>
+    /// The usual folder is <c>%LOCALAPPDATA%\TTRPG.Codex</c>. A copy from the Microsoft Store may use that one when it is there, but must not make
+    /// it: Windows would put the new folder inside the package and delete it, campaigns and backups included, when the app is uninstalled. It
+    /// makes <c>%USERPROFILE%\TTRPG.Codex Data</c> instead. Either kind of copy opens the folder the other one left, so changing between them
+    /// keeps the campaigns; when both folders are there, each keeps to its own.
+    /// </summary>
+    internal static string WindowsDataHome(string localAppData, string userProfile, bool fromStore)
+    {
+        var usual = Path.Combine(localAppData, "TTRPG.Codex");
+        var store = Path.Combine(userProfile, "TTRPG.Codex Data");
+        return fromStore
+            ? Directory.Exists(store) || !Directory.Exists(usual) ? store : usual
+            : Directory.Exists(usual) || !Directory.Exists(store) ? usual : store;
+    }
+
+    /// <summary>Whether this copy was installed as a package from the Microsoft Store, which then also updates it.</summary>
+    public static bool FromStore { get; } = OperatingSystem.IsWindows() && PackageFolder() is { } package &&
+        AppContext.BaseDirectory.StartsWith(package, StringComparison.OrdinalIgnoreCase);
+
+    // Null outside a package. The folder is compared, since a program started from another packaged app can inherit that app's identity.
+    private static string? PackageFolder()
+    {
+        uint length = 1024;
+        var path = new char[length];
+        return GetCurrentPackagePath(ref length, path) == 0 ? new string(path, 0, (int)length - 1) : null;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int GetCurrentPackagePath(ref uint length, [Out] char[] path);
 
     /// <summary>The DM's own systems and packs: survives upgrades, unlike the content folder inside the app.</summary>
     public static string MyContent(string dataHome) => Path.Combine(dataHome, "content");

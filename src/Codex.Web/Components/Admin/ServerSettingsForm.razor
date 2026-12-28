@@ -75,7 +75,7 @@
     </fieldset>
 }
 
-@if (Part is SettingsPart.All)
+@if (Part is SettingsPart.All && !StoreCopy)
 {
     <fieldset class="mb-4" data-testid="settings-updates">
         <legend class="@LegendClass">@L["Admin.Settings.Updates"]</legend>
@@ -99,6 +99,10 @@
     /// <summary>Whether the server checks for a new version while the admin has not chosen (<c>Codex:Updates:Check</c>, or a released build).</summary>
     [Parameter]
     public bool UpdatesConfigured { get; set; }
+
+    /// <summary>The Microsoft Store updates this copy, so there is nothing to choose.</summary>
+    [Parameter]
+    public bool StoreCopy { get; set; }
 
     private bool ScriptsOn => Value.SystemScripts ?? ScriptsConfigured;
 

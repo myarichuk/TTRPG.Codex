@@ -10,11 +10,14 @@ set "DOTNET_ROOT=%APP_DIR%runtime"
 set "DOTNET_CLI_TELEMETRY_OPTOUT=1"
 if not defined ASPNETCORE_ENVIRONMENT set "ASPNETCORE_ENVIRONMENT=Production"
 if not defined ASPNETCORE_URLS set "ASPNETCORE_URLS=%CODEX_URL%"
-if not defined Codex__DataDirectory set "Codex__DataDirectory=%LOCALAPPDATA%\TTRPG.Codex\RavenData"
+set "DATA_HOME=%LOCALAPPDATA%\TTRPG.Codex"
+rem A copy from the Microsoft Store keeps its campaigns here; open them if this is where they are.
+if not exist "%DATA_HOME%" if exist "%USERPROFILE%\TTRPG.Codex Data" set "DATA_HOME=%USERPROFILE%\TTRPG.Codex Data"
+if not defined Codex__DataDirectory set "Codex__DataDirectory=%DATA_HOME%\RavenData"
 if not exist "%Codex__DataDirectory%" mkdir "%Codex__DataDirectory%"
 rem Your own systems and packs live here, so an upgrade never touches them.
-if not exist "%LOCALAPPDATA%\TTRPG.Codex\content" mkdir "%LOCALAPPDATA%\TTRPG.Codex\content"
-if not defined Codex__ContentDirectories__0 set "Codex__ContentDirectories__0=%LOCALAPPDATA%\TTRPG.Codex\content"
+if not exist "%DATA_HOME%\content" mkdir "%DATA_HOME%\content"
+if not defined Codex__ContentDirectories__0 set "Codex__ContentDirectories__0=%DATA_HOME%\content"
 
 cd /d "%APP_DIR%"
 title TTRPG.Codex

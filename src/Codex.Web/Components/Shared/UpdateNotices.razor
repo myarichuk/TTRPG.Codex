@@ -43,11 +43,18 @@
 {
     <p class="small-muted" data-testid="update-check">
         @L["Page.Updates.Current", Updates.AppVersion]
-        @if (askedAt is { } asked)
+        @if (Updates.StoreCopy)
         {
-            <span class="ms-1">@L["Page.Updates.LastCheck"] <LocalTime Value="asked" Format="d MMM yyyy, HH:mm" /></span>
+            <span class="ms-1" data-testid="update-from-store">@L["Page.Updates.FromStore"]</span>
         }
-        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="ms-2" Busy="busy" OnClick="CheckAsync" data-testid="update-check-now">@L["Page.Updates.CheckNow"]</CodexButton>
+        else
+        {
+            @if (askedAt is { } asked)
+            {
+                <span class="ms-1">@L["Page.Updates.LastCheck"] <LocalTime Value="asked" Format="d MMM yyyy, HH:mm" /></span>
+            }
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="ms-2" Busy="busy" OnClick="CheckAsync" data-testid="update-check-now">@L["Page.Updates.CheckNow"]</CodexButton>
+        }
     </p>
 }
 <div role="status" aria-live="polite" class="@(said == null ? "visually-hidden" : "small-muted mb-3")" data-testid="update-said">@said</div>

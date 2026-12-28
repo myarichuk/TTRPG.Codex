@@ -144,6 +144,7 @@ internal sealed class ServerController : IDisposable
             info.Environment["ASPNETCORE_URLS"] = settings.BindUrl;
             info.Environment["Codex__DataDirectory"] = LauncherPaths.RavenData(dataHome);
             info.Environment["Codex__StopOnStdinClose"] = "true";
+            if (LauncherPaths.FromStore) info.Environment["Codex__StoreCopy"] = "true"; // the Store updates it (UpdateService)
             info.Environment["Codex__DefaultCulture"] = Effective(settings.Language);
             Directory.CreateDirectory(LauncherPaths.MyContent(dataHome));
             info.Environment["Codex__ContentDirectories__0"] = LauncherPaths.MyContent(dataHome);
