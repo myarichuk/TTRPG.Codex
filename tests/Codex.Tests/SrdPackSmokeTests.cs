@@ -72,6 +72,11 @@ public class SrdPackSmokeTests : IAsyncLifetime
         Assert.DoesNotContain(_registry.GetEntries("srd5e", "rule", new HashSet<string> { "srd-5.2.1" }), r => r.Id.StartsWith("language-", StringComparison.Ordinal));
     }
 
+    /// <summary>The quick lookup shows eight results. Dozens of stat blocks say "grapple" too.</summary>
+    [Fact]
+    public void AVerb_FindsTheRuleNamedAfterIt() =>
+        Assert.Contains(_registry.Search("srd5e", "grapple", null, null, 8), e => e.Id == "grappling");
+
     /// <summary>The rules people look up in the middle of a game. Searching for one brings it up first, by its name.</summary>
     [Theory]
     [InlineData("cover", "+2 bonus to AC", "מחסה", "Укрытие")]
@@ -98,8 +103,8 @@ public class SrdPackSmokeTests : IAsyncLifetime
     {
         static int Lines(ContentEntry e) => e.Description!.Trim().Split('\n').Count(l => l.Trim().Length > 0);
         var rules = _registry.GetEntries("srd5e", "rule", new HashSet<string> { "srd-5.2.1" })
-            .Where(r => (string)r.Properties["category"] is "Rules Glossary" or "Playing the Game" or "Action" or "Area of Effect" or "Attitude" or "Hazard").ToList();
-        Assert.Equal(133, rules.Count);
+            .Where(r => (string)r.Properties["category"] is "Rules Glossary" or "Playing the Game" or "Action" or "Area of Effect" or "Attitude" or "Hazard" or "Spells").ToList();
+        Assert.Equal(138, rules.Count);
         Assert.All(rules, rule =>
         {
             Assert.DoesNotContain("See also", rule.Description);

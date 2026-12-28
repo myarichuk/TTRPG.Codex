@@ -71,15 +71,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
     /// <paramref name="highlights"/> what on the sheet and in the Library fits the character.</summary>
     public async Task<CharacterAssistResult> RunAsync(CharacterAssistSession session, IChatClient model, string instruction, bool highlights, string? language, CancellationToken ct)
     {
-        // Not disposed: disposing the pipeline disposes the model client under it, which the provider service keeps for every call.
-        var client = new ChatClientBuilder(model)
-            .UseFunctionInvocation(configure: f =>
-            {
-                f.MaximumIterationsPerRequest = MaxToolRounds;
-                // An error in a tool goes back to the model as text it can act on, not as an exception here.
-                f.IncludeDetailedErrors = true;
-            })
-            .Build();
+        var client = ToolLoop.Over(model, MaxToolRounds);
 
         var prompt = AiPrompts.CharacterAssist(new CharacterAssistRequest(
             catalog.GetDisplayName(session.Campaign.SystemId),
@@ -249,14 +241,17 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         return EntryText(item.Entry, SaidOn(s, item.Entry), maxDescription: 3000);
     }
 
+    // Hebrew and Russian as they are written: escaped, every letter would be six characters, and the text cut six times sooner.
+    private static readonly System.Text.Json.JsonSerializerOptions Readable = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     /// <summary>One entry as a model reads it: its name and key, what is <paramref name="said"/> about it, its fields and its rules text.</summary>
-    internal static string EntryText(ContentEntry entry, string said, int maxDescription)
+    internal static string EntryText(ContentEntry entry, string said, int maxDescription, int maxField = 400)
     {
         var sb = new StringBuilder($"# {entry.Name} ({entry.Type}/{entry.Id}){said}\n");
         foreach (var (name, value) in entry.Properties.Take(40))
         {
-            var shown = value is string text ? text : System.Text.Json.JsonSerializer.Serialize(value);
-            sb.AppendLine($"{name}: {TextFormatting.Summary(shown, 400)}");
+            var shown = value is string text ? text : System.Text.Json.JsonSerializer.Serialize(value, Readable);
+            sb.AppendLine($"{name}: {TextFormatting.Summary(shown, maxField)}");
         }
 
         if (!string.IsNullOrWhiteSpace(entry.Description)) sb.AppendLine().AppendLine(TextFormatting.Summary(entry.Description, maxDescription));

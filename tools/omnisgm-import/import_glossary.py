@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Converts the SRD 5.2.1 rules glossary, and the parts of "Playing the Game" it only points to, into rule entries: the English ones into the
+"""Converts the SRD 5.2.1 rules glossary, and the parts of "Playing the Game" and "Spells" it only points to or leaves out, into rule entries: the English ones into the
 srd-5.2.1 pack and the Russian ones into its translation pack. Source: OmnisGM's transcription and translation (CC BY 4.0, (c) 2026 Petr
 Radilov / OmnisGM, https://github.com/OmnisGM-App/OmnisGM-Rules, src/dnd/srd-5.2/{en,ru}).
 
@@ -50,6 +50,15 @@ OWN = [
     ("underwater-combat", "### Underwater Combat", ["#### Impeded Weapons", "#### Fire Resistance"]),
     ("dropping-to-0-hit-points", "### Dropping to 0 Hit Points", ["#### Instant Death", "#### Falling Unconscious"]),
     ("travel-pace", "#### Travel Pace", []),
+]
+
+# The same for "Spells".
+SPELLS = [
+    ("casting-in-armor", "> ### Casting in Armor", []),
+    ("combining-spell-effects", "#### Combining Spell Effects", []),
+    ("components", "### Components", ["#### Verbal (V)", "#### Somatic (S)", "#### Material (M)"]),
+    ("one-spell-with-a-spell-slot-per-turn", "#### One Spell with a Spell Slot per Turn", []),
+    ("spell-slots", "#### Spell Slots", ["#### Casting without Slots", "#### Using a Higher-Level Spell Slot"]),
 ]
 
 CATEGORIES = {"Action": "Action", "Area of Effect": "Area of Effect", "Attitude": "Attitude", "Hazard": "Hazard"}
@@ -119,6 +128,11 @@ def find(en, heading, after=0):
     return next(i for i in range(after, len(en)) if en[i].strip() == heading)
 
 
+def before_the_lists(ls):
+    """The spells themselves stand in each language's own alphabetical order."""
+    return ls[:next(i for i, l in enumerate(ls) if l.startswith("## Cantrips") or l.startswith("## Заговоры"))]
+
+
 def title(line):
     return re.sub(r"\s*\[.*", "", re.sub(r"^(> ?)?#+ ", "", line)).strip()
 
@@ -127,7 +141,8 @@ def main():
     omnis, pack, russian = sys.argv[1:4]
     glossary = {lang: lines(os.path.join(omnis, lang, "08_RulesGlossary.md")) for lang in ("en", "ru")}
     playing = {lang: lines(os.path.join(omnis, lang, "01_PlayingTheGame.md")) for lang in ("en", "ru")}
-    for book in (glossary, playing):
+    spells = {lang: before_the_lists(lines(os.path.join(omnis, lang, "07_Spells.md"))) for lang in ("en", "ru")}
+    for book in (glossary, playing, spells):
         assert [l.startswith("#") for l in book["en"]] == [l.startswith("#") for l in book["ru"]], "the two languages are no longer line for line the same"
 
     entries = []                                                        # (id, category, {lang: (name, text)})
@@ -148,16 +163,17 @@ def main():
             texts[lang] = (title(glossary[lang][i]), "\n\n".join(parts))
         entries.append((sid, CATEGORIES[tag.group(1)] if tag else "Rules Glossary", texts))
 
-    for sid, heading, under in OWN:
-        texts = {}
-        for lang in ("en", "ru"):
-            at = find(playing["en"], heading)
-            parts = [text_of(playing[lang], body_range(playing["en"], at))]
-            for sub in under:
-                j = find(playing["en"], sub, at)
-                parts.append(f"**{title(playing[lang][j])}.** " + text_of(playing[lang], body_range(playing["en"], j)))
-            texts[lang] = (title(playing[lang][at]), "\n\n".join(parts))
-        entries.append((sid, "Playing the Game", texts))
+    for chapter, book, own in (("Playing the Game", playing, OWN), ("Spells", spells, SPELLS)):
+        for sid, heading, under in own:
+            texts = {}
+            for lang in ("en", "ru"):
+                at = find(book["en"], heading)
+                parts = [text_of(book[lang], body_range(book["en"], at))]
+                for sub in under:
+                    j = find(book["en"], sub, at)
+                    parts.append(f"**{title(book[lang][j])}.** " + text_of(book[lang], body_range(book["en"], j)))
+                texts[lang] = (title(book[lang][at]), "\n\n".join(parts))
+            entries.append((sid, chapter, texts))
 
     ids = [e[0] for e in entries]
     taken = {f[:-5] for f in os.listdir(os.path.join(pack, "rules"))}

@@ -168,19 +168,10 @@ public sealed partial class WorldChat
         }
         ct = stop.Token;
 
-        // Not disposed: disposing the pipeline disposes the model client under it, which the provider service keeps for every call.
-        var client = new ChatClientBuilder(raw)
-            .UseFunctionInvocation(configure: f =>
-            {
-                f.MaximumIterationsPerRequest = MaxToolRounds;
-                // An error in a tool goes back to the model as text it can act on, not as an exception here.
-                f.IncludeDetailedErrors = true;
-                // A call that is not JSON arrives with no arguments at all, and the function would only say that a parameter is missing.
-                f.FunctionInvoker = (call, stopped) => call.CallContent.Exception is { } broken
-                    ? throw new InvalidOperationException(UnreadableCall(broken), broken)
-                    : call.Function.InvokeAsync(call.Arguments, stopped);
-            })
-            .Build();
+        // A call that is not JSON arrives with no arguments at all, and the function would only say that a parameter is missing.
+        var client = ToolLoop.Over(raw, MaxToolRounds, f => f.FunctionInvoker = (call, stopped) => call.CallContent.Exception is { } broken
+            ? throw new InvalidOperationException(UnreadableCall(broken), broken)
+            : call.Function.InvokeAsync(call.Arguments, stopped));
 
         history.Add(new ChatMessage(ChatRole.User, message));
         var turnStart = Document.Lines.Count;

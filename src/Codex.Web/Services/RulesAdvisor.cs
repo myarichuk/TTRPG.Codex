@@ -21,19 +21,19 @@ public sealed class RulesAdvisor(CampaignLibrary library, ISystemCatalog catalog
     public const int MaxToolRounds = 8;
 
     private const int MaxFound = 15;
+    private const int MaxRulesAdded = 5;
+
+    /// <summary>The type the systems that ship give their general rules.</summary>
+    private const string RuleType = "rule";
+
+    /// <summary>A class's features are one field of some 10,000 characters. Cut short, the model fills the rest in from memory.</summary>
+    private const int MaxText = 15_000;
 
     /// <param name="culture">The reader's language: the entries are read, and the answer written, in it.</param>
     public async Task<RulesAnswer> AskAsync(CampaignDocument campaign, CampaignAccess access, IChatClient model, string question, string culture, CancellationToken ct)
     {
         var read = new List<LibraryItem>();
-        // Not disposed: disposing the pipeline disposes the model client under it, which the provider service keeps for every call.
-        var client = new ChatClientBuilder(model)
-            .UseFunctionInvocation(configure: f =>
-            {
-                f.MaximumIterationsPerRequest = MaxToolRounds;
-                f.IncludeDetailedErrors = true;
-            })
-            .Build();
+        var client = ToolLoop.Over(model, MaxToolRounds);
         var tools = new List<AITool>
         {
             AIFunctionFactory.Create(async ([Description("One or two words to look for: the name of a rule, a spell, a condition.")] string query) =>
@@ -56,23 +56,29 @@ public sealed class RulesAdvisor(CampaignLibrary library, ISystemCatalog catalog
     {
         var words = query.Trim();
         if (words.Length == 0) return "Give a word to look for.";
-        var found = await library.SearchAsync(campaign, access, words, type: null, limit: MaxFound, culture: culture);
-        if (found.Count == 0)
+        var found = await FindAsync(words, MaxFound, MaxRulesAdded);
+        // The Library looks for the phrase as it is written. "Death saves" is nowhere, but "death" and "saves" are: the entries with the most of the words come next.
+        var each = words.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(w => w.Length > 2).Distinct().Take(6).ToList();
+        if (found.Count < MaxRulesAdded && each.Count > 0)
         {
-            // The Library looks for the phrase as it is written. "Death saves" is nowhere, but "death" and "saves" are: the entries with the most of the words first.
-            var each = new List<LibraryItem>();
-            foreach (var word in words.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(w => w.Length > 2).Distinct().Take(6))
-            {
-                each.AddRange(await library.SearchAsync(campaign, access, word, type: null, limit: 200, culture: culture));
-            }
-
-            found = each.GroupBy(i => (i.Entry.Type, i.Entry.Id, i.IsHomebrew)).OrderByDescending(g => g.Count()).Select(g => g.First()).Take(MaxFound).ToList();
+            var some = new List<LibraryItem>();
+            foreach (var word in each) some.AddRange(await FindAsync(word, 200, 200));
+            found = found.Concat(some.GroupBy(Key).OrderByDescending(g => g.Count()).ThenByDescending(g => IsRule(g.First())).Select(g => g.First())).DistinctBy(Key).Take(MaxFound).ToList();
         }
 
         return found.Count == 0
             ? "No Library entry matches. Try another word."
             : string.Join('\n', found.Select(i => $"{i.Entry.Type}/{i.Entry.Id}: {i.Entry.Name}{CharacterAssist.Summary(i.Entry)}"));
+
+        // The best matches, then the best rules: "grappled" is in a hundred stat blocks, and those come before the rule that says how to get out of a grapple.
+        async Task<List<LibraryItem>> FindAsync(string text, int most, int rules) =>
+            (await library.SearchAsync(campaign, access, text, type: null, limit: most, culture: culture))
+            .Concat(await library.SearchAsync(campaign, access, text, RuleType, limit: rules, culture: culture)).DistinctBy(Key).ToList();
     }
+
+    private static (string, string, bool) Key(LibraryItem item) => (item.Entry.Type, item.Entry.Id, item.IsHomebrew);
+
+    private static bool IsRule(LibraryItem item) => item.Entry.Type.Equals(RuleType, StringComparison.OrdinalIgnoreCase);
 
     private async Task<string> EntryAsync(CampaignDocument campaign, CampaignAccess access, string key, string? culture, List<LibraryItem> read)
     {
@@ -88,6 +94,6 @@ public sealed class RulesAdvisor(CampaignLibrary library, ISystemCatalog catalog
             if (!read.Any(r => r.Entry.Type == item.Entry.Type && r.Entry.Id == item.Entry.Id)) read.Add(item);
         }
 
-        return CharacterAssist.EntryText(item.Entry, said: string.Empty, maxDescription: 6000);
+        return CharacterAssist.EntryText(item.Entry, said: string.Empty, maxDescription: MaxText, maxField: MaxText);
     }
 }

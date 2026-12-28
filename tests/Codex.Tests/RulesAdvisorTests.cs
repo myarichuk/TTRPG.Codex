@@ -90,6 +90,41 @@ public class RulesAdvisorTests
         Assert.StartsWith("No Library entry matches", await Advisor().SearchAsync(Campaign, As(CampaignRole.DM), "zzz", null));
     }
 
+    /// <summary>With the packs that ship: what Claude Haiku 5.5 got wrong when it was tried, because it was never shown the rule.</summary>
+    [Fact]
+    public async Task TheShippedLibrary_GivesTheModelWhatItMissed()
+    {
+        var registry = new ContentRegistry();
+        var loader = new PluginLoader(Microsoft.Extensions.Logging.Abstractions.NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(registry));
+        await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
+        var catalog = Substitute.For<ISystemCatalog>();
+        catalog.GetDefinition("srd5e").Returns(loader.GetDefinition("srd5e"));
+        catalog.GetDisplayName("srd5e").Returns("5E");
+        var homebrew = Substitute.For<IHomebrewRepository>();
+        homebrew.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns([]);
+        var advisor = new RulesAdvisor(new CampaignLibrary(registry, homebrew, catalog), catalog);
+        var campaign = new CampaignDocument { Id = "camp-1", SystemId = "srd5e" };
+
+        foreach (var words in new[] { "grapple", "grappled", "escape grapple" })
+        {
+            Assert.Contains("rule/grappling:", await advisor.SearchAsync(campaign, As(CampaignRole.DM), words, "en"));
+        }
+
+        foreach (var words in new[] { "spell slot", "one spell per turn", "bonus action spell" })
+        {
+            Assert.Contains("rule/one-spell-with-a-spell-slot-per-turn:", await advisor.SearchAsync(campaign, As(CampaignRole.DM), words, "en"));
+        }
+
+        var model = new ScriptedModel(ScriptedModel.Call("get_entry", "entry", "class/rogue"), ScriptedModel.Call("get_entry", "entry", "class/rogue"), ScriptedModel.Say("Half."));
+        await advisor.AskAsync(campaign, As(CampaignRole.DM), model, "What does evasion do?", "en", default);
+        Assert.Contains("Evasion", model.Results[0]);
+        Assert.Contains("Stroke of Luck", model.Results[0]);
+
+        var hebrew = new ScriptedModel(ScriptedModel.Call("get_entry", "entry", "class/rogue"), ScriptedModel.Say("x"));
+        await advisor.AskAsync(campaign, As(CampaignRole.DM), hebrew, "?", "he", default);
+        Assert.DoesNotContain("\\u05", hebrew.Results[0]);
+    }
+
     /// <summary>A model that says what it is told to, turn by turn, and keeps what its tools gave back.</summary>
     private sealed class ScriptedModel(params ChatMessage[] turns) : IChatClient
     {

@@ -74,7 +74,9 @@ public sealed class PromptCachingChatClient(IChatClient inner) : DelegatingChatC
         }
 
         chosen.Tools = MarkLastTool(options.Tools);
-        return (MarkMessages(history), chosen);
+        // Told not to use its tools (ToolLoop's last round): that alone makes the messages miss the cache, and nothing comes after to read
+        // what they would write. The tools and the system prompt are still read from it.
+        return (MarkMessages(history, leadOnly: options.ToolMode is NoneChatToolMode), chosen);
     }
 
     // Not every asked-for request should get breakpoints.
@@ -120,7 +122,7 @@ public sealed class PromptCachingChatClient(IChatClient inner) : DelegatingChatC
         return marked;
     }
 
-    private static IList<ChatMessage> MarkMessages(IList<ChatMessage> messages)
+    private static IList<ChatMessage> MarkMessages(IList<ChatMessage> messages, bool leadOnly)
     {
         // The system prompt is the leading run of system messages; the breakpoint goes on the last of them.
         var lead = 0;
@@ -129,8 +131,8 @@ public sealed class PromptCachingChatClient(IChatClient inner) : DelegatingChatC
         var marks = new SortedSet<int>();
         if (lead > 0) marks.Add(lead - 1);
         var tail = messages.Count - 1;
-        if (tail >= lead) marks.Add(tail);
-        for (var i = tail - 1; i >= lead; i--)
+        if (tail >= lead && !leadOnly) marks.Add(tail);
+        for (var i = tail - 1; i >= lead && !leadOnly; i--)
         {
             if (IsPlainUser(messages[i]))
             {

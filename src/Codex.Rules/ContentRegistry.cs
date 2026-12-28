@@ -330,6 +330,8 @@ public class ContentRegistry : IContentRegistry
         var name = Fold(entry.Name);
         if (name.Equals(query, comparison)) return 100;
         if (name.StartsWith(query, comparison)) return 80;
+        // The rules are named "Grappling" and "Hiding"; people type "grapple" and "hide".
+        if (query.Length > 3 && query.EndsWith('e') && name.StartsWith(query[..^1] + "ing", comparison)) return 70;
         if (name.Contains(query, comparison)) return 60;
         if (entry.Tags.Any(t => Fold(t).Contains(query, comparison))) return 40;
         if (entry.Properties.Values.Any(v => v is string s && Fold(s).Contains(query, comparison))) return 30;

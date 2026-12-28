@@ -245,6 +245,13 @@
     | Gargantuan    | Str. × 120 lb. | Str. × 240 lb. |
   properties:
     category: Rules Glossary
+- id: casting-in-armor
+  type: rule
+  name: "Casting in Armor"
+  description: |-
+    You must have training with any armor you are wearing to cast spells while wearing it. You are otherwise too hampered by the armor for spellcasting.
+  properties:
+    category: Spells
 - id: challenge-rating
   type: rule
   name: "Challenge Rating"
@@ -281,6 +288,28 @@
     3. **Take Turns.** Each participant in the battle takes a turn in Initiative order. When everyone involved in the combat has had a turn, the round ends. Repeat this step until the fighting stops.
   properties:
     category: Playing the Game
+- id: combining-spell-effects
+  type: rule
+  name: "Combining Spell Effects"
+  description: |-
+    The effects of different spells add together while their durations overlap. In contrast, the effects of the same spell cast multiple times don't combine. Instead, the most potent effect—such as the highest bonus—from those castings applies while their durations overlap. The most recent effect applies if the castings are equally potent and their durations overlap. For example, if two Clerics cast *Bless* on the same target, that target gains the spell's benefit only once; the target doesn't receive two bonus dice. But if the durations of the spells overlap, the effect continues until the duration of the second *Bless* ends.
+  properties:
+    category: Spells
+- id: components
+  type: rule
+  name: "Components"
+  description: |-
+    A spell's components are physical requirements the spellcaster must meet to cast the spell. Each spell's description indicates whether it requires Verbal (V), Somatic (S), or Material (M) components. If the spellcaster can't provide one or more of a spell's components, the spellcaster can't cast the spell.
+
+    **Verbal (V).** A Verbal component is the chanting of esoteric words that sound like nonsense to the uninitiated. The words must be uttered in a normal speaking voice. The words themselves aren't the source of the spell's power; rather, the particular combination of sounds, with specific pitch and resonance, sets the threads of magic in motion. Thus, a creature who is gagged or in an area of magical silence can't cast a spell with a Verbal component.
+
+    **Somatic (S).** A Somatic component is a forceful gesticulation or an intricate set of gestures. A spellcaster must use at least one of their hands to perform these movements.
+
+    **Material (M).** A Material component is a particular material used in a spell's casting, as specified in parentheses in the Components entry. These materials aren't consumed by the spell unless the spell's description states otherwise. The spellcaster must have a hand free to access them, but it can be the same hand used to perform Somatic components, if any.
+
+    If a spell doesn't consume its materials and doesn't specify a cost for them, a spellcaster can use a Component Pouch instead of providing the materials specified in the spell, or the spellcaster can substitute a Spellcasting Focus if the caster has a feature that allows that substitution. To use a Component Pouch, you must have a hand free to reach into it, and to use a Spellcasting Focus, you must hold it unless its description says otherwise.
+  properties:
+    category: Spells
 - id: concentration
   type: rule
   name: "Concentration"
@@ -950,6 +979,13 @@
     A space is occupied if a creature is in it or if it is completely filled by objects.
   properties:
     category: Rules Glossary
+- id: one-spell-with-a-spell-slot-per-turn
+  type: rule
+  name: "One Spell with a Spell Slot per Turn"
+  description: |-
+    On a turn, you can expend only one spell slot to cast a spell. This rule means you can't, for example, cast a spell with a spell slot using the Magic action and another one using a Bonus Action on the same turn.
+  properties:
+    category: Spells
 - id: opportunity-attacks
   type: rule
   name: "Opportunity Attacks"
@@ -1184,6 +1220,31 @@
     A spell attack is an attack roll made as part of a spell or another magical effect.
   properties:
     category: Rules Glossary
+- id: spell-slots
+  type: rule
+  name: "Spell Slots"
+  description: |-
+    Spellcasting is taxing, so a spellcaster can cast only a limited number of level 1+ spells before resting. Spell slots are the main way a spellcaster's magical potential is represented. Each spellcasting class gives its members a limited number of spell slots of certain spell levels. For example, a level 3 Wizard has four level 1 spell slots and two level 2 slots.
+
+    When you cast a spell, you expend a slot of that spell's level or higher, effectively "filling" a slot with the spell. Imagine a spell slot is a groove of a certain size—small for a level 1 slot and larger for a higher-level spell. A level 1 spell fits into a slot of any size, but a level 2 spell fits only into a slot that's at least level 2. So when a level 3 Wizard casts *Magic Missile*, a level 1 spell, that Wizard spends one of four level 1 slots and has three remaining.
+
+    Finishing a Long Rest restores any expended spell slots.
+
+    **Casting without Slots.** There are several ways to cast a spell without expending a spell slot:
+
+    **Cantrips.** A cantrip is cast without a spell slot.
+
+    **Rituals**. Certain spells have the Ritual tag in the Casting Time entry. Such a spell can be cast following the normal rules for spellcasting, or it can be cast as a Ritual. The Ritual version of a spell takes 10 minutes longer to cast than normal, but it doesn't expend a spell slot. To cast a spell as a Ritual, a spellcaster must have it prepared.
+
+    **Special Abilities.** Some characters and monsters have special abilities that allow them to cast specific spells without a spell slot. This casting is usually limited in another way, such as being able to cast the spell a limited number of times per day.
+
+    **Magic Items.** *Spell Scrolls* and some other magic items contain spells that can be cast without a spell slot. The description of such an item specifies how many times a spell can be cast from it.
+
+    **Using a Higher-Level Spell Slot.** When a spellcaster casts a spell using a slot that is of a higher level than the spell, the spell takes on the higher level for that casting. For instance, if a Wizard casts *Magic Missile* using a level 2 slot, that *Magic Missile* is level 2. Effectively, the spell expands to fill the slot it is put into.
+
+    Some spells, such as *Magic Missile* and *Cure Wounds*, have more powerful effects when cast at a higher level, as detailed in a spell's description.
+  properties:
+    category: Spells
 - id: spellcasting-focus
   type: rule
   name: "Spellcasting Focus"
