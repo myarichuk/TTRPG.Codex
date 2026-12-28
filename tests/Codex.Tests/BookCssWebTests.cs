@@ -390,10 +390,7 @@ public class BookCssWebTests
             }
         }
 
-        public void Dispose()
-        {
-            listener.Stop();
-            listener.Close();
-        }
+        /// <summary>Close alone: after Stop it takes the port once more to give it back, and fails when another test has it by then.</summary>
+        public void Dispose() => listener.Close();
     }
 }
