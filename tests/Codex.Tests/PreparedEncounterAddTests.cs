@@ -1,5 +1,7 @@
 using Codex.Persistence;
+using Codex.Plugin.Abstractions;
 using Codex.Rules;
+using Codex.Rules.Models;
 using Codex.Runtime;
 using Codex.Web.Services;
 using NSubstitute;
@@ -214,6 +216,39 @@ public partial class PreparedEncounterStartTests
     [InlineData("Wolf 2", "Bandit", 0)]
     public void NumberOf_ReadsABareNameAsOne_AndANumberedCopyAsItsNumber_AndNothingElse(string actor, string baseName, int expected) =>
         Assert.Equal(expected, PreparedEncounterService.NumberOf(actor, baseName));
+
+    // ---- Names in the GM's language ----
+
+    [Fact]
+    public async Task PackCreatures_JoinUnderTheirNameInTheGmsLanguage_AndAreNumberedAfterEnglishOnes_Async()
+    {
+        var t = await OpenAsync(live: true);
+        t.Registry.RegisterEntry(new ContentEntry { Id = "ogre", Type = "monster", Name = "Ogre", SystemId = "srd5e", PackId = "p" }, 0);
+        t.Registry.RegisterActor(new ActorDefinition { Id = "ogre", SystemId = "srd5e", PackId = "p", Name = "Ogre", Tags = new List<string> { "monster" } }, 0);
+        t.Registry.RegisterTranslation("srd5e", "monster", "ogre", "he", "p-he", new Dictionary<string, object> { ["name"] = "אוגר" });
+        PreparedLine Ogres(int count) => new() { Kind = PreparedLineKind.Creature, EntryType = "monster", EntryId = "ogre", Name = "Ogre", Count = count };
+        var first = await PlanAsync(t, "First", lines: Ogres(2));
+        var second = await PlanAsync(t, "Second", lines: Ogres(1));
+        var third = await PlanAsync(t, "Third", lines: Ogres(1));
+
+        var was = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en");
+            Assert.True((await t.Service.StartAsync(t.Campaign, t.Dm, first.Id)).Started);
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("he");
+            Assert.True((await t.Service.AddToFightAsync(t.Campaign, t.Dm, second.Id)).Started);
+            Assert.True((await t.Service.AddToFightAsync(t.Campaign, t.Dm, third.Id)).Started);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = was;
+        }
+
+        var ogres = (await CastOf(t)).Where(a => a.BlueprintId == "srd5e:ogre").ToList();
+        Assert.Equal(new[] { "Ogre 1", "Ogre 2", "אוגר 3", "אוגר 4" }, ogres.Select(a => a.Name).Order(StringComparer.Ordinal));
+        Assert.All(ogres, a => Assert.Equal(a.Name, a.PublicName));
+    }
 
     // ---- The service's AddToFightAsync ----
 

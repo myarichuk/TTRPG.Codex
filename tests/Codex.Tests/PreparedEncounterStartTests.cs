@@ -281,7 +281,7 @@ public partial class PreparedEncounterStartTests : IClassFixture<RavenDbFixture>
     }
 
     private sealed record Table(PreparedEncounterService Service, CastService Cast, CampaignLibrary Library, CampaignRuntimeManager Manager, MemoryPlans Plans, ActorRepository Actors,
-        CampaignDocument Campaign, CampaignAccess Dm, ActorDocument Npc, ActorDocument Pc, RegionDocument Region);
+        CampaignDocument Campaign, CampaignAccess Dm, ActorDocument Npc, ActorDocument Pc, RegionDocument Region, ContentRegistry Registry);
 
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
 
@@ -351,7 +351,7 @@ public partial class PreparedEncounterStartTests : IClassFixture<RavenDbFixture>
         var cast = new CastService(manager, registry, components, loader, _actors, wiki);
         var plans = new MemoryPlans();
         var service = new PreparedEncounterService(plans, regions, _actors, library, registry, cast, manager, null, components);
-        return new Table(service, cast, library, manager, plans, _actors, campaign, dm, npc, pc, region);
+        return new Table(service, cast, library, manager, plans, _actors, campaign, dm, npc, pc, region, registry);
     }
 
     private static PreparedLine Creature(string id, string name, int count, bool hidden = false) => new()

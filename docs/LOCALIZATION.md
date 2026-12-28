@@ -69,6 +69,10 @@ original) and `Search(..., culture)` matches both the translated and the origina
 be sibling folders of the pack they translate, because the SRD importer regenerates (and deletes)
 `packs/srd-5.2.1`. `content/systems/srd5e/packs/codex-flavor-ru` is an example.
 
+A creature added from a pack (Library, Bestiary, quick add, a prepared encounter) is stored under its translated name in the language of the
+GM who adds it (`CastService.CopyName`). From then on the name is table data, like one the GM types: every player reads the same name, and
+changing the app's language later does not rename it. A complex hazard's actor, which only the GM sees, keeps the original name.
+
 What is translated today (all machine-drafted; the English text stays authoritative):
 
 | | Russian | Hebrew |

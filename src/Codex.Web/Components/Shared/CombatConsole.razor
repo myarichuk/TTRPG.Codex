@@ -1028,16 +1028,20 @@ else
 
     private async Task<bool> QuickAddMonsterAsync(IActorDefinition definition)
     {
+        // The actor is stored under the name the list shows, in the GM's language (as CastService.CopyName does for every other way in).
+        var homebrew = homebrewCreatures.Contains(definition);
+        var creatureType = Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster";
+        var shown = QuickAddNames.Shown(ContentRegistry, L, definition, creatureType, homebrew);
         // A second goblin at the table is "Goblin 2", so the order and the log say which one is meant.
         var taken = Actors.Where(a => snapshot.Actor(a.Id) != null).Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var name = definition.Name;
-        for (var n = 2; taken.Contains(name); n++) name = $"{definition.Name} {n}";
+        var name = shown;
+        for (var n = 2; taken.Contains(name); n++) name = $"{shown} {n}";
         var actor = new ActorDocument
         {
             Id = Guid.NewGuid().ToString(),
             CampaignId = CampaignId,
             Kind = ActorKind.Monster,
-            BlueprintId = homebrewCreatures.Contains(definition) ? null : $"{definition.SystemId}:{definition.Id}",
+            BlueprintId = homebrew ? null : $"{definition.SystemId}:{definition.Id}",
             Name = name,
             // The players see a goblin join the fight, by what it is (R1); the DM hides or names it from its row.
             Visibility = ActorVisibility.Unknown,
@@ -1052,8 +1056,7 @@ else
             return false;
         }
 
-        var creatureType = Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster";
-        await OnMessage.InvokeAsync(Flash.Success(L[UsesInitiative ? "Combat.CreatureAdded" : "Combat.CreatureAdded.NoInitiative", QuickAddNames.Shown(ContentRegistry, L, definition, creatureType), actor.PublicName]));
+        await OnMessage.InvokeAsync(Flash.Success(L[UsesInitiative ? "Combat.CreatureAdded" : "Combat.CreatureAdded.NoInitiative", shown, actor.PublicName]));
 
         if (OnActorAdded.HasDelegate)
         {
