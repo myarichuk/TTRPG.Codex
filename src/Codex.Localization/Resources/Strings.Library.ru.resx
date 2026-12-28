@@ -77,4 +77,10 @@
   <data name="Library.Lookup.All" xml:space="preserve"><value>Все результаты в Библиотеке</value></data>
   <data name="Library.Lookup.Back" xml:space="preserve"><value>Назад к результатам</value></data>
   <data name="Library.Lookup.OpenInLibrary" xml:space="preserve"><value>Открыть в Библиотеке</value></data>
+  <data name="Library.Lookup.Ask" xml:space="preserve"><value>Спросить ИИ: {0}</value></data>
+  <data name="Library.Lookup.Asking" xml:space="preserve"><value>Ищем в Библиотеке…</value></data>
+  <data name="Library.Lookup.Read" xml:space="preserve"><value>Прочитано для ответа</value></data>
+  <data name="Library.Lookup.ReadHint" xml:space="preserve"><value>ИИ может ошибаться. Точное правило — в записи.</value></data>
+  <data name="Library.Lookup.NotRead" xml:space="preserve"><value>Для этого ответа ИИ не открывал записей Библиотеки. Проверьте его, прежде чем на него полагаться.</value></data>
+  <data name="Library.Lookup.BackToAnswer" xml:space="preserve"><value>Назад к ответу</value></data>
 </root>

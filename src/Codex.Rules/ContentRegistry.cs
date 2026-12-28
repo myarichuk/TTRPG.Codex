@@ -330,6 +330,8 @@ public class ContentRegistry : IContentRegistry
         var name = Fold(entry.Name);
         if (name.Equals(query, comparison)) return 100;
         if (name.StartsWith(query, comparison)) return 80;
+        // The rules are named "Grappling" and "Hiding"; people type "grapple" and "hide".
+        if (query.Length > 3 && query.EndsWith('e') && name.StartsWith(query[..^1] + "ing", comparison)) return 70;
         if (name.Contains(query, comparison)) return 60;
         if (entry.Tags.Any(t => Fold(t).Contains(query, comparison))) return 40;
         if (entry.Properties.Values.Any(v => v is string s && Fold(s).Contains(query, comparison))) return 30;
@@ -338,20 +340,21 @@ public class ContentRegistry : IContentRegistry
     }
 
     /// <summary>Makes searching forgiving in Russian and Hebrew: ё matches е, Hebrew vowel points and cantillation marks
-    /// are ignored, and final letter forms match their ordinary forms. Text without such characters is returned as is.</summary>
+    /// are ignored, and final letter forms match their ordinary forms. Apostrophes are ignored in every language, so "will-o-wisp" finds
+    /// "Will-o’-Wisp". Text without such characters is returned as is.</summary>
     internal static string Fold(string text)
     {
         var needs = false;
         foreach (var c in text)
         {
-            if (c == 'ё' || c == 'Ё' || (c >= '\u0591' && c <= '\u05C7') || c is 'ך' or 'ם' or 'ן' or 'ף' or 'ץ') { needs = true; break; }
+            if (c is '\'' or '’' or '׳' || c == 'ё' || c == 'Ё' || (c >= '\u0591' && c <= '\u05C7') || c is 'ך' or 'ם' or 'ן' or 'ף' or 'ץ') { needs = true; break; }
         }
         if (!needs) return text;
 
         var sb = new System.Text.StringBuilder(text.Length);
         foreach (var c in text)
         {
-            if (c >= '\u0591' && c <= '\u05C7') continue;
+            if (c is '\'' or '’' or '׳' || (c >= '\u0591' && c <= '\u05C7')) continue;
             sb.Append(c switch { 'ё' => 'е', 'Ё' => 'Е', 'ך' => 'כ', 'ם' => 'מ', 'ן' => 'נ', 'ף' => 'פ', 'ץ' => 'צ', _ => c });
         }
         return sb.ToString();

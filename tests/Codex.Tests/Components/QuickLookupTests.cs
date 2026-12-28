@@ -1,11 +1,15 @@
 using Bunit;
+using Codex.Core.AI;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Runtime;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
 namespace Codex.Tests.Components;
@@ -30,7 +34,7 @@ public class QuickLookupTests : ComponentTestBase
     private static ContentEntry Entry(string type, string id, string name) =>
         new() { Id = id, Type = type, SystemId = "demo", PackId = "base", Name = name, Description = "About " + name };
 
-    private IRenderedComponent<QuickLookup> Open(CampaignRole role)
+    private IRenderedComponent<QuickLookup> Open(CampaignRole role, bool withAi = false)
     {
         var registry = new ContentRegistry();
         registry.RegisterEntry(Entry("rule", "cover", "Cover"), 0);
@@ -43,7 +47,17 @@ public class QuickLookupTests : ComponentTestBase
         homebrew.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns([]);
         Services.AddSingleton<IContentRegistry>(registry);
         Services.AddSingleton(catalog);
-        Services.AddSingleton(new CampaignLibrary(registry, homebrew, catalog));
+        var library = new CampaignLibrary(registry, homebrew, catalog);
+        Services.AddSingleton(library);
+        Services.AddSingleton(new RulesAdvisor(library, catalog));
+        var users = Substitute.For<IUserRepository>();
+        users.GetUserByIdAsync("user-1").Returns(new UserDocument { Id = "user-1", Roles = { UserRoles.Player } });
+        var config = new ConfigurationBuilder().Build();
+        // The server's own local model, or none. Nothing listens there: these tests never ask it.
+        var ai = new AiProviderService(new EphemeralDataProtectionProvider(), users, withAi ? new AIConfiguration { Provider = "ollama", ModelId = "local" } : new AIConfiguration(),
+            new AIImageConfiguration(), Substitute.For<IHttpClientFactory>(), NullLogger<AiProviderService>.Instance, config, new ServerAiUsage(config, NullLogger<ServerAiUsage>.Instance));
+        Services.AddSingleton(ai);
+        Services.AddSingleton(new AiFeatures(ai, registry, catalog));
         return Render<QuickLookup>(p => p
             .Add(x => x.Campaign, new CampaignDocument { Id = "camp-1", SystemId = "demo" })
             .Add(x => x.Access, new CampaignAccess("camp-1", "user-1", role)));
@@ -98,5 +112,23 @@ public class QuickLookupTests : ComponentTestBase
         await cut.Find(Id("lookup-input")).InputAsync(" ");
         Assert.Empty(cut.FindAll(Id("lookup-none")));
         Assert.False(cut.Find("#quick-lookup-hint").HasAttribute("hidden"));
+    }
+
+    [Fact]
+    public async Task WithoutAModel_NobodyIsOfferedTheAi()
+    {
+        var without = Open(CampaignRole.DM);
+        await without.Find(Id("lookup-input")).InputAsync("cover");
+        Assert.Empty(without.FindAll(Id("lookup-ask")));
+    }
+
+    [Fact]
+    public async Task WithAModel_TheQuestionInTheBoxCanBeAsked()
+    {
+        var cut = Open(CampaignRole.Player, withAi: true);
+        Assert.Empty(cut.FindAll(Id("lookup-ask")));
+        await cut.Find(Id("lookup-input")).InputAsync("does a tree give cover?");
+        Assert.NotNull(cut.Find(Id("lookup-none")));
+        Assert.Equal("Ask the AI: does a tree give cover?", cut.Find(Id("lookup-ask")).TextContent.Trim());
     }
 }

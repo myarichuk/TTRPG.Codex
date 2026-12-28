@@ -3522,6 +3522,8 @@ dialog.lookup { width: min(680px, calc(100vw - 2rem)); margin-top: 10vh; overflo
 .lookup-row .row-title { display: block; font-weight: 600; }
 .lookup-row .row-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lookup-all { display: inline-block; padding: var(--space-4) var(--space-5); }
+.lookup-ask { display: flex; align-items: center; gap: var(--space-4); color: var(--accent); overflow-wrap: anywhere; }
+.lookup-answer { white-space: pre-line; margin: var(--space-4) 0 var(--space-6); }
 .lookup-note { margin: 0; padding: var(--space-4) var(--space-5); color: var(--text-2); }
 @media (max-width: 991px) {
     /* The sections are a strip that scrolls sideways, or a tab bar: the way in is on the header. */

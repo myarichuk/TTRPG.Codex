@@ -217,6 +217,40 @@ public class PromptCachingTests
     private const string ToolUseReply = """{"id":"msg_1","type":"message","role":"assistant","model":"claude-sonnet-5-5","content":[{"type":"tool_use","id":"toolu_1","name":"lookup","input":{}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":10,"output_tokens":5,"cache_creation_input_tokens":2000,"cache_read_input_tokens":0}}""";
     private const string AnswerReply = """{"id":"msg_2","type":"message","role":"assistant","model":"claude-sonnet-5-5","content":[{"type":"text","text":"done"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":20,"output_tokens":7,"cache_creation_input_tokens":100,"cache_read_input_tokens":2000}}""";
 
+    private const string ThoughtfulToolUseReply = """{"id":"msg_1","type":"message","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"thinking","thinking":"","signature":"SIGNED"},{"type":"tool_use","id":"toolu_1","name":"lookup","input":{}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":10,"output_tokens":5}}""";
+
+    /// <summary>Seen with Claude Haiku 5.5: "The `tools` list differs from the one this block was created with", HTTP 400, on the round the loop adds when its limit is reached.</summary>
+    [Fact]
+    public async Task WhenTheRoundsRunOut_ClaudeIsSentTheSameTools_AndToldNotToUseThem()
+    {
+        var server = new Server(ThoughtfulToolUseReply, ThoughtfulToolUseReply.Replace("toolu_1", "toolu_2"), AnswerReply);
+
+        var response = await ToolLoop.Over(Anthropic(server), maxRounds: 2).GetResponseAsync(
+            [new ChatMessage(ChatRole.System, "SYSTEM"), new ChatMessage(ChatRole.User, "look it up")],
+            PromptCachingChatClient.WithPromptCaching(new ChatOptions { Tools = [Tool("lookup")] }));
+
+        Assert.Equal("done", response.Text);
+        Assert.Equal(3, server.Requests.Count);
+        var sent = server.Requests.Select(r => System.Text.Json.JsonDocument.Parse(r).RootElement).ToList();
+        Assert.Contains("SIGNED", server.Requests[2]);
+        Assert.Equal(sent[0].GetProperty("tools").GetRawText(), sent[2].GetProperty("tools").GetRawText());
+        Assert.Contains("the tools are closed now", server.Requests[2]);
+        Assert.DoesNotContain("the tools are closed now", server.Requests[1]);
+        Assert.Equal("none", sent[2].GetProperty("tool_choice").GetProperty("type").GetString());
+        // The tools and the system prompt are read from the cache; the messages would only be written to it.
+        Assert.Equal(2, Count(server.Requests[2], "\"cache_control\""));
+    }
+
+    [Fact]
+    public async Task WhenTheRoundsRunOut_AModelThatSignsNothing_IsLeftWithoutTools()
+    {
+        var server = new Server(ToolUseReply, AnswerReply);
+
+        await ToolLoop.Over(Anthropic(server), maxRounds: 1).GetResponseAsync([new ChatMessage(ChatRole.User, "look it up")], new ChatOptions { Tools = [Tool("lookup")] });
+
+        Assert.DoesNotContain("\"tools\"", server.Requests[1]);
+    }
+
     private static int Count(string text, string part) => text.Split(part).Length - 1;
 
     [Fact]

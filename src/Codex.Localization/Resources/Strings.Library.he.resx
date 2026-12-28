@@ -77,4 +77,10 @@
   <data name="Library.Lookup.All" xml:space="preserve"><value>כל התוצאות בספרייה</value></data>
   <data name="Library.Lookup.Back" xml:space="preserve"><value>חזרה לתוצאות</value></data>
   <data name="Library.Lookup.OpenInLibrary" xml:space="preserve"><value>פתיחה בספרייה</value></data>
+  <data name="Library.Lookup.Ask" xml:space="preserve"><value>שאלה לבינה המלאכותית: {0}</value></data>
+  <data name="Library.Lookup.Asking" xml:space="preserve"><value>מחפשים בספרייה…</value></data>
+  <data name="Library.Lookup.Read" xml:space="preserve"><value>נקרא לצורך התשובה</value></data>
+  <data name="Library.Lookup.ReadHint" xml:space="preserve"><value>הבינה המלאכותית עלולה לטעות. הכלל המדויק נמצא ברשומה.</value></data>
+  <data name="Library.Lookup.NotRead" xml:space="preserve"><value>הבינה המלאכותית לא פתחה אף רשומה בספרייה לצורך התשובה הזאת. בדקו אותה לפני שמסתמכים עליה.</value></data>
+  <data name="Library.Lookup.BackToAnswer" xml:space="preserve"><value>חזרה לתשובה</value></data>
 </root>

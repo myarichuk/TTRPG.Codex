@@ -81,14 +81,7 @@ public sealed partial class CreationAdvisor(CharacterAssist assist, ISystemCatal
         IReadOnlyList<GuideTurn> earlier, string? language, CancellationToken ct)
     {
         IReadOnlyList<GuideMark> marks = Array.Empty<GuideMark>();
-        // Not disposed: disposing the pipeline disposes the model client under it, which the provider service keeps for every call.
-        var client = new ChatClientBuilder(model)
-            .UseFunctionInvocation(configure: f =>
-            {
-                f.MaximumIterationsPerRequest = CharacterAssist.MaxToolRounds;
-                f.IncludeDetailedErrors = true;
-            })
-            .Build();
+        var client = ToolLoop.Over(model, CharacterAssist.MaxToolRounds);
 
         var tools = assist.ReadingTools(session);
         tools.Add(AIFunctionFactory.Create((GuideMarksInput highlights) =>
