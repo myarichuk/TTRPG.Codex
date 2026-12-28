@@ -1076,6 +1076,49 @@ public class WorldBuilderTests
     }
 
     [Fact]
+    public async Task Apply_KeepsTheLinksTheModelListed_AndCountsEntriesNotRecords()
+    {
+        var saving = Service();
+        const string proposal = """
+            {"proposal": {"region": "The Coast", "entries": [
+              {"ref": "p1", "kind": "place", "placeKind": "settlement", "name": "Saltmere", "text": "A village."},
+              {"ref": "p2", "kind": "place", "name": "The Chapel", "parent": "p1", "text": "Half drowned."},
+              {"ref": "w1", "kind": "wiki", "pageKind": "faction", "name": "The Tally Guild", "text": "Led by [[n1]].", "links": ["p1", "n1"]},
+              {"ref": "n1", "kind": "npc", "name": "Orla Venn", "text": "The harbourmaster.", "cast": true, "links": ["p1", "w1"]}]}}
+            """;
+        var model = new ScriptedModel(_ => Calls("c1", "propose_changes", proposal), _ => new ChatMessage(ChatRole.Assistant, "Ready."));
+        var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
+        await chat.SendAsync("A harbour, please.", _ => { }, CancellationToken.None);
+
+        await chat.ApplyAsync();
+
+        string Body(string title) => saving.Pages.Single(p => p.Title == title).Body;
+        // Linked in the text already: only what the text does not name is added, and in a GM block, so sharing the page reveals nothing.
+        Assert.Equal("Led by [[Orla Venn]].\n\n:::dm\nSee also: [[Saltmere]]\n:::", Body("The Tally Guild"));
+        Assert.Equal("The harbourmaster.\n\n:::dm\nSee also: [[Saltmere]], [[The Tally Guild]]\n:::", Body("Orla Venn"));
+        Assert.Contains("See also: [[Saltmere]]", Body("The Chapel")); // the place it is in
+        Assert.Equal("A village.", Body("Saltmere"));
+        // Four entries, though they became four pages, two places and a cast member; and each is named once.
+        var applied = chat.Lines[^1];
+        Assert.StartsWith("4 entries applied", applied.Text);
+        Assert.Equal(new[] { "Orla Venn", "Saltmere", "The Chapel", "The Tally Guild" }, applied.Links!.Select(l => l.Name).Order());
+    }
+
+    [Fact]
+    public async Task Apply_LeavesOutALinkToAnEntryThatIsNotSaved()
+    {
+        var saving = Service();
+        var bundle = new WorldBundle();
+        bundle.Drafts.Add(new WorldDraft { Ref = "a", Kind = DraftKinds.Wiki, Name = "Kept", OutlineName = "Kept", Body = "Text.", AlsoLinks = { "b", "c" } });
+        bundle.Drafts.Add(new WorldDraft { Ref = "b", Kind = DraftKinds.Wiki, Name = "Left out", OutlineName = "Left out", Body = "Text.", Selected = false });
+        bundle.Drafts.Add(new WorldDraft { Ref = "c", Kind = DraftKinds.Homebrew, Type = "spell", Name = "Ember Step", OutlineName = "Ember Step", Body = "Text." });
+
+        await saving.Service.SaveAsync(Campaign, Dm, bundle);
+
+        Assert.Equal("Text.", Assert.Single(saving.Pages).Body);
+    }
+
+    [Fact]
     public async Task Chat_HandsTheReplyAndTheReasoningOn_AsTheyArrive()
     {
         var model = new ScriptedModel(_ => new ChatMessage(ChatRole.Assistant, new List<AIContent>

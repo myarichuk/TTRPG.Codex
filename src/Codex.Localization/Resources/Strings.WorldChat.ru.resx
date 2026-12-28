@@ -56,7 +56,7 @@
   <data name="WorldChat.Hint" xml:space="preserve"><value>Enter — отправить · Shift+Enter — новая строка</value></data>
   <data name="WorldChat.Error.Empty" xml:space="preserve"><value>ИИ дважды ничего не ответил. Отправьте сообщение ещё раз или выберите в настройках ИИ модель посильнее.</value></data>
   <data name="WorldChat.ProposalReady" xml:space="preserve"><value>Предложение готово к проверке.</value></data>
-  <data name="WorldChat.Applied" xml:space="preserve"><value>Применено: добавлено {0}, скрыто от игроков.</value></data>
+  <data name="WorldChat.Applied" xml:space="preserve"><value>Применено записей: {0}, скрыто от игроков.</value></data>
   <data name="WorldChat.Discarded" xml:space="preserve"><value>Предложение отброшено.</value></data>
   <data name="WorldChat.DiscardedRest" xml:space="preserve"><value>Остальная часть предложения отброшена. То, что уже сохранено при прошлом применении, остаётся:</value></data>
   <data name="WorldChat.Tool.Search" xml:space="preserve"><value>Поиск по кампании: «{0}»</value></data>
@@ -93,10 +93,10 @@
   <data name="WorldChat.Unfinished" xml:space="preserve"><value>(Ответ достиг предела длины и обрывается здесь. Попросите ИИ продолжить.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>Добавлено записей в предложение: {0}</value></data>
   <data name="WorldChat.Review.Step" xml:space="preserve"><value>{0} из {1}</value></data>
-  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>Оставить</value></data>
+  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>Годится</value></data>
   <data name="WorldChat.Review.Skip" xml:space="preserve"><value>Пропустить</value></data>
   <data name="WorldChat.Review.Back" xml:space="preserve"><value>Назад</value></data>
-  <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>Принято</value></data>
+  <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>Просмотрено</value></data>
   <data name="WorldChat.Review.Skipped" xml:space="preserve"><value>Пропущено</value></data>
   <data name="WorldChat.Review.Pending" xml:space="preserve"><value>Ещё не просмотрено</value></data>
   <data name="WorldChat.Review.SkippedAlso" xml:space="preserve"><value>Вместе с этой записью пропускается и то, что внутри неё или относится только к ней ({0}).</value></data>
@@ -230,6 +230,9 @@
   <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>изменяет настройки кампании</value></data>
   <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>Это читают игроки</value></data>
   <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>Это видят только мастера</value></data>
-  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>Применено: {0}. Часть изменений видна игрокам.</value></data>
+  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>Применено записей: {0}. Часть изменений видна игрокам.</value></data>
   <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>автоматически</value></data>
+  <data name="WorldChat.SeeAlso" xml:space="preserve"><value>См. также: {0}</value></data>
+  <data name="WorldChat.Tool.Issues" xml:space="preserve"><value>Просмотрены открытые проблемы</value></data>
+  <data name="WorldChat.Review.PendingCount" xml:space="preserve"><value>Ещё не просмотрено: {0}. Применение сохранит все отмеченные записи.</value></data>
 </root>

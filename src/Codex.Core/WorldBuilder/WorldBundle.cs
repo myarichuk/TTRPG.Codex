@@ -177,6 +177,10 @@ public sealed class WorldDraft
     /// <summary>Other entries' <see cref="Ref"/>s and <c>existing:&lt;slug&gt;</c> pointers at pages the campaign already has.</summary>
     public List<string> Links { get; set; } = new();
 
+    /// <summary>For a page: what it links to that its text never names, from the entry's <c>links</c> and a place's parent: another entry's <see cref="Ref"/>
+    /// or the title of a page the campaign has. The page is saved with them in a hidden "See also" (<see cref="WorldBundleParser.SeeAlso"/>).</summary>
+    public List<string> AlsoLinks { get; set; } = new();
+
     /// <summary>Ticked on the review card; only selected entries are saved.</summary>
     public bool Selected { get; set; } = true;
 
@@ -850,6 +854,8 @@ public static class WorldBundleParser
             foreach (var (draft, links) in rawLinks)
             {
                 var label = $"{draft.Ref} ({draft.Kind} '{draft.Name}')";
+                var inText = WikiLink.Matches(draft.Body ?? string.Empty).Select(m => m.Groups[1].Value.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var named = new HashSet<string>();
                 foreach (var link in links.Distinct(StringComparer.OrdinalIgnoreCase))
                 {
                     string? resolved = null;
@@ -869,6 +875,14 @@ public static class WorldBundleParser
                     }
 
                     if (resolved != null && !draft.Links.Contains(resolved)) draft.Links.Add(resolved);
+                    if (resolved != null && inText.Contains(link)) named.Add(resolved);
+                }
+
+                if (DraftKinds.IsPage(draft.Kind))
+                {
+                    var parent = draft.Parent is { } inside && bundle.Find(inside) is { } outer && outer != draft ? outer.Ref : null;
+                    draft.AlsoLinks = draft.Links.Concat(parent == null ? Array.Empty<string>() : new[] { parent }).Distinct().Where(l => !named.Contains(l))
+                        .Select(l => l.StartsWith(WorldBundle.ExistingPrefix, StringComparison.OrdinalIgnoreCase) ? pages[l[WorldBundle.ExistingPrefix.Length..]] : l).ToList();
                 }
 
                 if (draft is { Kind: DraftKinds.Edit, Remove: true, Target: { } deleted })
@@ -1891,6 +1905,12 @@ public static class WorldBundleParser
             return linked ? (shown == null ? $"[[{title}]]" : $"[[{title}|{shown}]]") : shown ?? name;
         });
     }
+
+    /// <summary>The pages <paramref name="draft"/> links to beside its text (<see cref="WorldDraft.AlsoLinks"/>), as links by title; an entry that is
+    /// not saved as a page is left out.</summary>
+    public static IReadOnlyList<string> SeeAlso(WorldDraft draft, WorldBundle bundle) =>
+        draft.AlsoLinks.Where(l => bundle.Find(l) is not { } other || (other.Selected && !string.IsNullOrWhiteSpace(other.Name) && DraftKinds.IsPage(other.Kind)))
+            .Select(l => ResolveLinks($"[[{l}]]", bundle)).ToList();
 
     /// <summary>The names the proposal's wiki text links to that nothing is called: not an entry of the proposal (ticked or not, as
     /// proposed or as renamed) and not in <paramref name="known"/> (the titles of the campaign's pages, places and cast). Links

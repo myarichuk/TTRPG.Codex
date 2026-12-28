@@ -95,9 +95,11 @@ public sealed partial class WorldBuilderService
 
     internal static string? IssueSummaryOf(IReadOnlyList<Issue>? open)
     {
+        // A link to something nobody wrote yet is often left on purpose, and the proposal that made it already listed it: it is on the Issues page, not in every message.
+        open = open?.Where(i => i.Check != CheckNames.BrokenLink).ToList();
         if (open is not { Count: > 0 }) return null;
         int Count(IssueSeverity s) => open.Count(i => i.Severity == s);
         return $"(A note from the app, not from the game master: {open.Count} open issues ({Count(IssueSeverity.Error)} errors, {Count(IssueSeverity.Warning)} warnings, " +
-               $"{Count(IssueSeverity.Info)} info); call list_issues for details.)";
+               $"{Count(IssueSeverity.Info)} info); call list_issues for details, and only when the message is about them.)";
     }
 }

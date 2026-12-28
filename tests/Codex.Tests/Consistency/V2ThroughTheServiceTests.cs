@@ -109,7 +109,7 @@ public class V2ThroughTheServiceTests
         return pages;
     }
 
-    private static List<WikiPageDocument> Small() => new() { Page("wikipages/1-A", "Road", "Leads to [[Nowhere At All]].") };
+    private static List<WikiPageDocument> Small() => new() { Page("wikipages/1-A", "Road", "Leads to [[actor:gone|Nobody]].") };
 
     [Fact]
     public async Task ThePathologicalCampaign_StaysWithinTheBudget_ThenIsSkippedAtOnce_UntilTheBackoffEnds_WhileListIssuesStillRunsInFull()
@@ -139,7 +139,7 @@ public class V2ThroughTheServiceTests
         Assert.Null(await saving.Service.IssueSummaryAsync(WorldBuilderTests.Campaign, WorldBuilderTests.Dm));
 
         // list_issues and the open issues (the Issues panel, the apply's re-check) are never skipped.
-        Assert.Contains("broken-link:page:wikipages/1-A:body:nowhere-at-all", await ListAsync(saving));
+        Assert.Contains("dangling-mention:page:wikipages/1-A:body", await ListAsync(saving));
         Assert.Single((await saving.Service.OpenIssuesAsync(WorldBuilderTests.Campaign, WorldBuilderTests.Dm))!);
 
         // The backoff is over: the note is tried again, and is there.

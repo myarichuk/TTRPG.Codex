@@ -104,7 +104,7 @@ else
                 }
                 <p class="mb-0 small">@WikiRender.Summary(wp.Body, Pages, Mentions, 150, IsDm)</p>
                 <div class="card-foot">
-                    <span class="small-muted"><LucideIcon IconName="link" Size="14" /> @L["Campaign.Wiki.LinkCount", wp.Links.Count] · <LocalTime Value="wp.UpdatedAt" Format="d MMM" /></span>
+                    <span class="small-muted"><LucideIcon IconName="link" Size="14" /> @L["Campaign.Wiki.LinkCount", linked.GetValueOrDefault(wp.Id)] · <LocalTime Value="wp.UpdatedAt" Format="d MMM" /></span>
                     <div class="chips">
                         @foreach (var tag in WikiPageText.ShownTags(L, wp).Take(3))
                         {
@@ -131,6 +131,19 @@ else
 
     /// <summary>The picture a card shows, if the page has one.</summary>
     [Parameter, EditorRequired] public Func<WikiPageDocument, string?> IllustrationOf { get; set; } = null!;
+
+    // How many pages each page is joined to by a link, whichever of the two holds it: what its two link panels list between them.
+    private Dictionary<string, int> linked = new();
+
+    protected override void OnParametersSet()
+    {
+        var bySlug = Pages.GroupBy(p => p.Slug).ToDictionary(g => g.Key, g => g.First());
+        var byTitle = Pages.GroupBy(p => Codex.Core.WikiText.Slugify(p.Title)).ToDictionary(g => g.Key, g => g.First());
+        linked = Pages.SelectMany(p => p.Links.Select(link => (From: p.Id, To: (bySlug.GetValueOrDefault(link) ?? byTitle.GetValueOrDefault(link))?.Id)))
+            .Where(l => l.To != null && l.To != l.From)
+            .SelectMany(l => new[] { (Page: l.From, Other: l.To!), (Page: l.To!, Other: l.From) })
+            .Distinct().GroupBy(l => l.Page).ToDictionary(g => g.Key, g => g.Count());
+    }
 
     private string search = string.Empty;
     private string? activeTag;

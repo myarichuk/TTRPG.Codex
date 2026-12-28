@@ -239,6 +239,10 @@
                             <p class="small-muted" data-testid="world-conditions-was">@(was.Length == 0 ? L["WorldChat.Proposal.ConditionsWasNone"] : L["WorldChat.Proposal.ConditionsWas", was])</p>
                         }
                     }
+                    @if (WorldBundleParser.SeeAlso(current, proposal) is { Count: > 0 } also)
+                    {
+                        <p class="small-muted" data-testid="world-review-also"><LucideIcon IconName="link" Size="14" /> @Resolved(proposal, L["WorldChat.SeeAlso", string.Join(", ", also)])</p>
+                    }
                     @if (Missing.Where(m => m.ByRefs.Contains(current.Ref)).ToList() is { Count: > 0 } here)
                     {
                         <div class="world-missing mt-3">
@@ -274,6 +278,10 @@
                     <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => SkipAsync(proposal, current)" Disabled="@Locked" data-testid="world-review-skip"><LucideIcon IconName="x" Size="16" /> @L["WorldChat.Review.Skip"]</CodexButton>
                     <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => KeepAsync(proposal, current)" Disabled="@Locked" id="world-review-accept" data-testid="world-review-accept"><LucideIcon IconName="check" Size="16" /> @L["WorldChat.Review.Accept"]</CodexButton>
                 </div>
+            }
+            @if (proposal.Drafts.Count(d => State(d) == "Pending") is > 0 and var pending)
+            {
+                <p class="wb-foot-note small-muted" role="status" data-testid="world-review-pending">@L["WorldChat.Review.PendingCount", pending]</p>
             }
             <div class="wb-foot-row">
                 <CodexButton Variant="CodexButtonVariant.Etched" OnClick="DiscardAsync" Disabled="@Locked" data-testid="world-proposal-discard">@L["WorldChat.Proposal.Discard"]</CodexButton>
@@ -472,7 +480,7 @@
     private string TypeLabel(string type) => Ctx.System?.FindType(type)?.Label is { Length: > 0 } label ? label : type;
 
     private string FieldLabel(string type, string key) =>
-        Ctx.System?.FindType(type)?.EditorFields().FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.Label is { Length: > 0 } label ? label : key;
+        Ctx.System?.FindType(type)?.EditorFields().FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.Label is { Length: > 0 } label ? label : CampaignLibrary.Humanize(key);
 
     // Whether the draft is one of the campaign's own conditions: an entry of the type the system marks for them.
     private bool IsCondition(WorldDraft d) =>
@@ -522,12 +530,22 @@
     {
         var card = !onlyChanged && IsCondition(d);
         var rows = d.Properties.Where(p => !(card && CampaignConditions.ReservedKeys.Contains(p.Key)))
-            .Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value)).ToList();
+            .Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value))
+            // The numbers by level (feat slots) are a long list with little to read: after everything else.
+            .OrderBy(p => RowsOf(p.Value) is { } table && !table.Any(r => r.ContainsKey("description")) ? 1 : 0).ToList();
         if (rows.Count == 0) return;
         <h4 class="label-caps mt-2">@L["WorldChat.Proposal.Fields"]</h4>
         <dl class="wb-fields" data-testid="world-reader-fields">
             @foreach (var (key, value) in rows)
             {
+                var before = onlyChanged ? d.BeforeProperties?.GetValueOrDefault(key) : null;
+                if (RowsOf(value) is { } now && (before == null || RowsOf(before) != null) && RowChanges(RowsOf(before) ?? [], now) is { Count: > 0 } changes)
+                {
+                    <dt class="wb-field-wide">@FieldLabel(d.Type ?? string.Empty, key)</dt>
+                    <dd class="wb-field-wide">@FieldRows(d.Type ?? string.Empty, key, value, changes, marked: onlyChanged)</dd>
+                    continue;
+                }
+
                 <dt>@FieldLabel(d.Type ?? string.Empty, key)</dt>
                 <dd>
                     @if (onlyChanged && d.BeforeProperties?.GetValueOrDefault(key) is { } old)
@@ -538,6 +556,81 @@
                 </dd>
             }
         </dl>
+    };
+
+    // A list of maps (a class's features, its slots by level), or null for any other value.
+    private static List<Dictionary<string, object>>? RowsOf(object? value) =>
+        value is IEnumerable<object> list && list.Any() && list.All(item => item is IDictionary<string, object>) ? list.Cast<IDictionary<string, object>>().Select(r => new Dictionary<string, object>(r)).ToList() : null;
+
+    // The rows an edit takes away and the ones it brings, by content; a new entry only brings. A row that stays as it was is left out.
+    private static List<(Dictionary<string, object> Row, bool Gone)> RowChanges(List<Dictionary<string, object>> before, List<Dictionary<string, object>> after)
+    {
+        var old = before.Select(r => WorldBuilderService.PropertyJson(r)).ToHashSet(StringComparer.Ordinal);
+        var kept = after.Select(r => WorldBuilderService.PropertyJson(r)).ToHashSet(StringComparer.Ordinal);
+        return before.Where(r => !kept.Contains(WorldBuilderService.PropertyJson(r))).Select(r => (r, true))
+            .Concat(after.Where(r => !old.Contains(WorldBuilderService.PropertyJson(r))).Select(r => (r, false))).ToList();
+    }
+
+    // Rows read as the Library shows them: level, name, text, then the row's other plain values. What a row does on the sheet (uses, modifiers) is
+    // structure, not text: it stays one click away as JSON, so nothing that will be saved is hidden from the review.
+    private RenderFragment FieldRows(string type, string key, object value, List<(Dictionary<string, object> Row, bool Gone)> changes, bool marked) => __builder =>
+    {
+        var columns = Ctx.System?.FindType(type)?.Fields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.Columns;
+        // Rows without a text of their own that all carry one name ("Feat slot") say nothing with it.
+        var named = changes.Any(c => c.Row.ContainsKey("description")) || changes.Select(c => c.Row.GetValueOrDefault("name")?.ToString()).Distinct().Count() > 1;
+        <ul class="feature-list @(named ? null : "wb-rows-tight")" data-testid="world-reader-rows">
+            @foreach (var (row, gone) in changes)
+            {
+                <li>
+                    @if (marked && gone)
+                    {
+                        <del>@FieldRow(row, columns, named)</del>
+                    }
+                    else if (marked)
+                    {
+                        <ins>@FieldRow(row, columns, named)</ins>
+                    }
+                    else
+                    {
+                        @FieldRow(row, columns, named)
+                    }
+                </li>
+            }
+        </ul>
+        @if (changes.Any(c => c.Row.Values.Any(v => !RefCard.IsPlain(v))))
+        {
+            <details class="wb-field-raw" data-testid="world-reader-rows-raw">
+                <summary>@L["WorldChat.Step.Raw"]</summary>
+                <pre dir="ltr">@WorldBuilderService.PropertyJson(value)</pre>
+            </details>
+        }
+    };
+
+    private RenderFragment FieldRow(Dictionary<string, object> row, List<FieldDefinition>? columns, bool named) => __builder =>
+    {
+        var others = row.Where(c => c.Key is not ("level" or "name" or "description") && RefCard.IsPlain(c.Value))
+            .Select(c => $"{columns?.FirstOrDefault(f => string.Equals(f.Key, c.Key, StringComparison.OrdinalIgnoreCase))?.Label ?? CampaignLibrary.Humanize(c.Key)}: {Show(c.Value)}").ToList();
+        @if (!named)
+        {
+            <span>@(row.TryGetValue("level", out var at) ? L["Library.Detail.Level", at] + " · " : null)@string.Join(", ", others)</span>
+            return;
+        }
+        @if (row.TryGetValue("level", out var level))
+        {
+            <span class="feature-level d-block">@L["Library.Detail.Level", level]</span>
+        }
+        @if (row.GetValueOrDefault("name") is { } name)
+        {
+            <strong>@name</strong>
+        }
+        @if (row.GetValueOrDefault("description") is string text && text.Length > 0)
+        {
+            <div class="rules-text">@((MarkupString)SecretRender.Html(text, TextFormatting.ToHtml, DmView.From(L)))</div>
+        }
+        @if (others.Count > 0)
+        {
+            <span class="small-muted d-block">@string.Join(", ", others)</span>
+        }
     };
 
     private RenderFragment Tags(IReadOnlyList<string> tags) => __builder =>

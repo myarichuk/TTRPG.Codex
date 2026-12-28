@@ -1,0 +1,133 @@
+using Bunit;
+using Codex.Core.WorldBuilder;
+using Codex.Localization;
+using Codex.Persistence;
+using Codex.Plugin.Abstractions;
+using Codex.Runtime;
+using Codex.Web.Components.Campaign;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Codex.Tests.Components;
+
+/// <summary>How the world builder's review shows a homebrew field that is a list of rows (a class's features, its slots by level): as the Library reads them, not as JSON.</summary>
+public class WorldProposalRowsTests : ComponentTestBase
+{
+    private static readonly BookTestCatalog Catalog = new();
+
+    private static Dictionary<string, object> Feature(string name, long level, string description) => new() { ["name"] = name, ["level"] = level, ["description"] = description };
+
+    private IRenderedComponent<WorldProposalPanel> Open(WorldDraft draft, string culture = "en")
+    {
+        Services.AddSingleton(Localizer.For(culture));
+        var context = new CampaignContext
+        {
+            Campaign = new CampaignDocument { Id = "c1", SystemId = "srd5e", Name = "Salt" },
+            Access = new CampaignAccess("c1", "dm", CampaignRole.DM),
+            UserId = "dm",
+            System = Catalog.GetLocalizedDefinition("srd5e", culture),
+            Actors = [],
+            AllActors = [],
+            ReloadAsync = () => Task.CompletedTask,
+            Notify = _ => { },
+            AccessChangedAsync = () => Task.CompletedTask
+        };
+        var bundle = new WorldBundle();
+        bundle.Drafts.Add(draft);
+        var cut = Render<WorldProposalPanel>(p =>
+        {
+            p.Add(x => x.Proposal, bundle);
+            p.AddCascadingValue(context);
+        });
+        cut.Find(Id("world-proposal-open")).Click();
+        cut.WaitForState(() => cut.FindAll(Id("world-reader")).Count == 1, TimeSpan.FromSeconds(10));
+        return cut;
+    }
+
+    private static WorldDraft Bellwarden()
+    {
+        var bell = Feature("Bell Hand", 1, "Your toll is a **pool** of uses.");
+        bell["uses"] = new Dictionary<string, object> { ["key"] = "toll", ["max"] = "proficiencyBonus" };
+        return new WorldDraft
+        {
+            Ref = "h", Kind = DraftKinds.Homebrew, Type = "class", Name = "Bellwarden", OutlineName = "Bellwarden",
+            Properties =
+            {
+                ["hitDie"] = "d10",
+                ["features"] = new List<object> { bell, Feature("Extra Attack", 5, "You can attack twice.") },
+                ["featSlots"] = new List<object>
+                {
+                    new Dictionary<string, object> { ["name"] = "Feat slot", ["level"] = 1L, ["slots"] = 0L, ["styles"] = 1L },
+                    new Dictionary<string, object> { ["name"] = "Feat slot", ["level"] = 4L, ["slots"] = 1L, ["styles"] = 1L }
+                }
+            }
+        };
+    }
+
+    [Fact]
+    public void ANewClass_ShowsItsFeaturesByLevel_AndKeepsTheRawDataOneClickAway()
+    {
+        var cut = Open(Bellwarden());
+
+        var lists = cut.FindAll(Id("world-reader-rows"));
+        Assert.Equal(2, lists.Count);
+        var features = lists[0].QuerySelectorAll("li");
+        Assert.Equal(2, features.Length);
+        Assert.Equal("Level 1", features[0].QuerySelector(".feature-level")!.TextContent);
+        Assert.Equal("Bell Hand", features[0].QuerySelector("strong")!.TextContent);
+        Assert.Contains("<strong>pool</strong>", features[0].QuerySelector(".rules-text")!.InnerHtml);
+
+        // Only the features do something on the sheet that the rows do not say; the slots are said in full.
+        var raw = Assert.Single(cut.FindAll(Id("world-reader-rows-raw")));
+        Assert.False(raw.HasAttribute("open"));
+        Assert.Contains("proficiencyBonus", raw.QuerySelector("pre")!.TextContent);
+    }
+
+    [Fact]
+    public void RowsWithoutText_ShowTheirValues_AndNotTheNameTheyAllShare()
+    {
+        var slots = Open(Bellwarden()).FindAll(Id("world-reader-rows"))[1];
+
+        Assert.DoesNotContain("Feat slot", slots.TextContent);
+        Assert.DoesNotContain("{", slots.TextContent);
+        Assert.Contains("Level 4 · Slots: 1, Styles: 1", slots.QuerySelectorAll("li")[1].TextContent);
+    }
+
+    [Fact]
+    public void AFieldTheSystemHasNoLabelFor_ShowsAReadableName()
+    {
+        var draft = Bellwarden();
+        draft.Properties["adds"] = new List<object> { new Dictionary<string, object> { ["to"] = "skills", ["choose"] = 2L } };
+
+        Assert.Contains("Adds", Open(draft).Find(Id("world-reader-fields")).QuerySelectorAll("dt").Select(dt => dt.TextContent));
+    }
+
+    [Fact]
+    public void AnEdit_ShowsOnlyTheRowsThatChange()
+    {
+        var cut = Open(new WorldDraft
+        {
+            Ref = "e", Kind = DraftKinds.Edit, Type = "class", Name = "Bellwarden", OutlineName = "Bellwarden", Target = "existing:homebrew:class/bellwarden",
+            BeforeProperties = new Dictionary<string, object> { ["features"] = new List<object> { Feature("Bell Hand", 1, "Old text."), Feature("Extra Attack", 5, "You can attack twice.") } },
+            Properties = { ["features"] = new List<object> { Feature("Bell Hand", 1, "New text."), Feature("Extra Attack", 5, "You can attack twice.") } }
+        });
+
+        var rows = cut.Find(Id("world-reader-rows"));
+        Assert.Contains("Old text.", Assert.Single(rows.QuerySelectorAll("del")).TextContent);
+        Assert.Contains("New text.", Assert.Single(rows.QuerySelectorAll("ins")).TextContent);
+        Assert.DoesNotContain("Extra Attack", rows.TextContent);
+    }
+
+    [Fact]
+    public void TheFooter_SaysHowManyEntriesNobodyLookedAt_AndThatApplySavesThem()
+    {
+        var cut = Open(Bellwarden());
+
+        Assert.Equal("Not reviewed yet: 1. Apply saves every ticked entry.", cut.Find(Id("world-review-pending")).TextContent);
+        cut.Find(Id("world-reader-include")).Change(false);
+        Assert.Empty(cut.FindAll(Id("world-review-pending")));
+    }
+
+    [Fact]
+    public void TheLevels_AreInTheReadersLanguage() =>
+        Assert.Equal("Уровень 1", Open(Bellwarden(), "ru").Find(".feature-level").TextContent);
+}
