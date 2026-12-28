@@ -107,6 +107,20 @@ entityTypes:
   - { type: crew-upgrade, label: Crew upgrade, pluralLabel: Crew upgrades, folder: crew-upgrades, fields: [{ key: cost, label: Upgrade boxes, type: Number }] }
 ```
 
+אם רשומה מחזיקה מספרים שגדלים לפי דרגה, כמו תאי הלחשים של מקצוע, הגדירו את השדה כ-`Collection` ופרטו את ה-`columns` שלו:
+
+```yaml
+      - key: spellcasting
+        label: Spellcasting Table
+        type: Collection
+        columns:
+          - { key: level, label: Level, type: Number, min: 1, max: 20 }
+          - { key: cantrips, label: Cantrips, type: Number }
+          - { key: slots, label: Slots }
+```
+
+כשיש עמודת `level` ולצידה רק מספרים וטקסטים קצרים, טופס התוכן הביתי והספרייה מציגים אותו כטבלה. בלי `columns` כל שורה היא שם ותיאור, ואי אפשר להקליד את המספרים.
+
 ## מוסיפים דף דמות {#sheet}
 
 **סוג דף** הוא סוג אחד של דף דמות. במערכת יכולים להיות כמה: במערכת Forged in the Dark SRD יש דף נוכל ודף צוות. אצלנו יש אחד, הצוללן. כל מה שקשור לדף נמצא תחתיו.
@@ -271,6 +285,46 @@ properties:
         amount: 1
       - on: Long Rest
 ```
+
+### כמה יכולות חולקות מאגר אחד: `spends` {#spends}
+
+מאגר שייך ליכולת שב-`uses` שלה כתוב ה-`key` שלו. כל יכולת אחרת יכולה להוציא ממנו אם היא כותבת את אותו מפתח ב-`spends`. כך הנזיר במערכת SRD 5.2.1 משלם על Stunning Strike. נקודות המיקוד עצמן הן ה-`uses` של יכולת מוקדמת יותר:
+
+```yaml
+  - name: Stunning Strike
+    level: 5
+    spends:
+      key: focus-points
+      amount: 1
+```
+
+היכולת מקבלת כפתור משלה בדף, והכפתור מוריד את הנקודה. עם `amount: ask` השחקן אומר כמה להוציא. גם תת-מקצוע, כישרון או תוכן ביתי יכולים להוציא מהמאגר, כל עוד לדמות יש היכולת שהמאגר שייך לה.
+
+אם במערכת שלכם יש `slotPools`, תאי לחשים עובדים באותה דרך. המפתח הוא מפתח המאגר והדרגה: `slots_1` הוא תא מדרגה 1, ו-`slots_2` תא מדרגה 2.
+
+במערכת שיש בה נקודות חיים ב-`sheetRules`, שימוש יכול גם לרפא את מי שמשתמש בו:
+
+```yaml
+    uses:
+      key: second-wind
+      max: 2
+      recoversOn: [Long Rest]
+      heals: { count: 1, sides: 10, plus: classLevel }
+```
+
+### מסבירים למה המאגר משמש: `poolNotes` {#pool-notes}
+
+מפתח ומספר לא אומרים לאף אחד מתי נקודה אחת היא מחיר הוגן. במערכת עם `sheetRules`, הוסיפו משפט או שניים לכל מאגר:
+
+```yaml
+sheetRules:
+  poolNotes:
+    focus-points: >-
+      The Monk's ki: one for each monk level, all back on a short rest.
+      One point buys an extra strike or a dodge.
+```
+
+המפתחות הם אלה שמופיעים ב-`uses` וב-`slotPools`. הבינה המלאכותית ב[בונה העולם](/guide/ai/#build) קוראת את ההערות האלה לפני שהיא כותבת מקצוע או יכולת, יחד עם גודל המאגר, מה ממלא אותו ומה כבר מוציא ממנו. לכן כתבו מה המאגר מייצג במשחק, כמה מהר הוא מתמלא ומה נקודה אחת קונה בדרך כלל. כתבו `description` גם לשדות שלכם, כי הבינה המלאכותית קוראת גם אותם. השחקנים לא רואים את ההערות.
 
 ### נותנים לשחקן לבחור: `adds` {#choice}
 

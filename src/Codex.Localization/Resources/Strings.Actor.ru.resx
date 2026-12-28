@@ -274,6 +274,8 @@
   <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>Добавить…</value></data>
   <data name="Actor.Form.RowDescribePlaceholder" xml:space="preserve"><value>Что это делает, например: рукопашная атака +5, досягаемость 5 фт. Попадание: 8 (1d10 + 3) колющего урона.</value></data>
   <data name="Actor.Form.AddRow" xml:space="preserve"><value>Добавить: {0}</value></data>
+  <data name="Actor.Form.AddLevel" xml:space="preserve"><value>Добавить уровень {0}</value></data>
+  <data name="Actor.Form.AddLevelHint" xml:space="preserve"><value>Новый уровень начинается как копия предыдущего.</value></data>
   <data name="Actor.Form.NotAllowed" xml:space="preserve"><value>{0} (не разрешено)</value></data>
   <data name="Actor.Form.Missing" xml:space="preserve"><value>{0} (нет в Библиотеке)</value></data>
   <data name="Actor.Sheet.TitleFallback" xml:space="preserve"><value>Персонаж</value></data>

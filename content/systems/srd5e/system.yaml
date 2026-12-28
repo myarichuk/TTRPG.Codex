@@ -242,7 +242,7 @@ sheetRules:
       category: Spellcasting
       where:
         - { property: level, equals: 0, message: "that is not a cantrip." }
-        - { property: classes, containsNameOfField: class, message: "not on your class's spell list." }
+        - { property: classes, containsNameOfField: class, or: { property: classes, containsPropertyOfField: { field: class, property: spellLists } }, message: "not on your class's spell list." }
       maxCount: { lookup: { field: class, table: spellcasting, byField: classLevel, column: cantrips } }
     - key: spells
       label: Prepared spells
@@ -251,7 +251,7 @@ sheetRules:
       category: Spellcasting
       where:
         - { property: level, gte: 1, message: "cantrips go in the cantrips list." }
-        - { property: classes, containsNameOfField: class, message: "not on your class's spell list." }
+        - { property: classes, containsNameOfField: class, or: { property: classes, containsPropertyOfField: { field: class, property: spellLists } }, message: "not on your class's spell list." }
         - { property: level, lteLookup: { field: class, table: spellcasting, byField: classLevel, column: maxSpellLevel }, message: "above the highest spell level you can cast." }
       maxCount: { lookup: { field: class, table: spellcasting, byField: classLevel, column: preparedSpells } }
     # Spells a feature hands you outside your class list: a subclass's always-prepared spells, Magic
@@ -470,6 +470,21 @@ sheetRules:
     subclassField: subclass
     subclassLevel: 3
 
+  # What each shared pool is for, told to whoever writes homebrew (the World Builder's AI reads it with the pool's numbers). A slot
+  # pool goes by its own key. Counters only their own ability spends need no note.
+  poolNotes:
+    rage: "The Barbarian's fuel for a whole fight: one use starts a rage that lasts while the barbarian keeps fighting. An ability that works only while raging needs no cost of its own; one that asks for an extra use is expensive, because there are few."
+    bardic-inspiration: "Dice handed to allies, few and refilled only on a long rest until level 5. An ability that spends one should help or hinder a single roll, or be worth about as much."
+    cleric-channel-divinity: "The Cleric's divine power between short rests: one use is one strong effect, usually around the cleric. New cleric subclasses add an option that spends one use here instead of a counter of their own."
+    paladin-channel-divinity: "The same idea for the Paladin, kept apart from the Cleric's: one use empowers the paladin or shakes the foes nearby. New oaths add an option that spends one use here."
+    wild-shape: "The Druid's changes of shape, also the coin for other gifts of nature. A druid subclass can spend one use on something other than a beast form."
+    second-wind: "The Fighter's own healing. An ability that spends a use trades that healing for something else, so it should matter in the moment."
+    focus-points: "The Monk's ki: one for each monk level, all back on a short rest, so monks spend it every fight. One point buys an extra strike, a dodge, a burst of speed or a stunning blow; 2 to 4 points suit a bigger, later ability."
+    lay-on-hands: "Not uses but hit points of healing, 5 for each paladin level. Spend an amount of points (5 is a small cure), or \"ask\" to let the player choose how many."
+    sorcery-points: "The Sorcerer's fuel for bending spells: one for each sorcerer level, back on a long rest only. Changing a spell usually costs 1 to 3 points."
+    slots: "The strongest common cost. Spend one only for an effect worth a spell of that level. The class needs a spellcasting table with a slots column to have any."
+    pact: "The Warlock's few slots, all of one level, which rises with the class (level 1, then 2 at warlock level 3, up to 5). A fixed key fits only the warlock levels whose slots are of that level."
+
   # Slots are tracked during play as resources (slots_1 / slots_1_Max ...), spent at the table and
   # refilled by rests. One spellcasting class uses its own table; several combine into the
   # multiclass spellcaster table: all levels in full casters plus half (rounded up) in half casters.
@@ -658,13 +673,18 @@ entityTypes:
       - { key: unarmoredDefenseShield, label: Unarmored Defense Allows a Shield, type: Boolean }
       - { key: multiclassPrerequisites, label: Multiclass Prerequisites, type: TagList, description: "Options like \"STR 13+\" or \"DEX 13+, WIS 13+\"; meeting any one is enough." }
       - { key: subclasses,          label: Subclasses,              type: TagList }
-      - { key: casterType,          label: Spellcasting,            type: Text }
+      - { key: casterType,          label: Spellcasting,            type: Dropdown, options: [full, half, pact, none], description: "Which spell slots the class has: full (a wizard), half (a paladin), pact (the warlock) or none." }
+      - { key: spellLists,          label: Spell Lists,             type: EntityReference, targetEntityType: class, multiple: true, description: "The classes whose spell lists this class picks its spells from. A spell that names this class itself always counts." }
       - { key: spellcastingAbility, label: Spellcasting Ability,    type: Text, description: "The ability spell save DCs and attack bonuses use." }
       - { key: features,            label: Class Features,          type: Collection, description: "One row per feature: level, name, description." }
-      - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level: cantrips, preparedSpells, maxSpellLevel, slots." }
-      - { key: featSlots,           label: Feat Slots,              type: Collection, description: "One row per level: slots (ability-score-improvement or boon feats) and styles (fighting styles) you have by then." }
-      - { key: invocationSlots,     label: Invocation Slots,        type: Collection, description: "One row per level: slots, how many Eldritch Invocations you know by then (the Warlock)." }
-      - { key: weaponMastery,       label: Weapon Mastery,          type: Collection, description: "One row per level: kinds, how many kinds of weapons you can use the mastery property of by then." }
+      - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level. Slots are written from spell level 1 up: 4/3/2 is four of level 1, three of level 2 and two of level 3.",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: cantrips, label: Cantrips, type: Number, min: 0 }, { key: preparedSpells, label: Prepared spells, type: Number, min: 0 }, { key: maxSpellLevel, label: Highest spell level, type: Number, min: 0, max: 9 }, { key: slots, label: "Slots, level 1 up" }] }
+      - { key: featSlots,           label: Feat Slots,              type: Collection, description: "One row per level: the ability score improvement or boon feats, and the fighting styles, you have by then.",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: slots, label: Feats, type: Number, min: 0 }, { key: styles, label: Fighting styles, type: Number, min: 0 }] }
+      - { key: invocationSlots,     label: Invocation Slots,        type: Collection, description: "One row per level: how many Eldritch Invocations you know by then (the Warlock).",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: slots, label: Invocations, type: Number, min: 0 }] }
+      - { key: weaponMastery,       label: Weapon Mastery,          type: Collection, description: "One row per level: how many kinds of weapons you can use the mastery property of by then.",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: kinds, label: Kinds of weapons, type: Number, min: 0 }] }
       - { key: masteryWeapons,      label: Weapons to Master,       type: Text, description: "The equipment tag those weapons must have, such as weapons or melee weapons." }
 
   - type: subclass
@@ -678,7 +698,8 @@ entityTypes:
       - { key: class,    label: Class,    type: EntityReference, targetEntityType: class }
       - { key: summary,  label: Summary,  type: Text }
       - { key: features, label: Features, type: Collection }
-      - { key: featSlots, label: Feat Slots, type: Collection, description: "Extra class-granted feats this subclass adds, by level (a Champion's second fighting style)." }
+      - { key: featSlots, label: Feat Slots, type: Collection, description: "Extra class-granted feats this subclass adds, by level (a Champion's second fighting style).",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: slots, label: Feats, type: Number, min: 0 }, { key: styles, label: Fighting styles, type: Number, min: 0 }] }
 
   - type: invocation
     label: Eldritch Invocation

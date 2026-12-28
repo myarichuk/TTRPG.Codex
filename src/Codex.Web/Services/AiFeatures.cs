@@ -626,7 +626,7 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
         var settled = required.Properties;
         var specs = type.EditorFields()
             .Where(f => f.Type is not (FieldType.ImagePicker or FieldType.EntityReference) && f.Key != "imagePrompt" && !settled.ContainsKey(f.Key))
-            .Select(f => new FieldSpec(f.Key, f.Label, f.Type.ToString(), f.Type == FieldType.Dropdown ? f.Options ?? new List<string>() : null, f.Min, f.Max, f.Description))
+            .Select(f => new FieldSpec(f.Key, f.Label, f.Type.ToString(), f.Type == FieldType.Dropdown ? f.Options ?? new List<string>() : null, f.Min, f.Max, SystemParts.HintOf(f)))
             .Concat(EntryGuide.Extras(system, type.Type).Where(e => !settled.ContainsKey(e.Key)))
             .ToList();
 

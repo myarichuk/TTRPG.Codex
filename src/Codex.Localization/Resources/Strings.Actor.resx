@@ -274,6 +274,8 @@
   <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>Add one…</value></data>
   <data name="Actor.Form.RowDescribePlaceholder" xml:space="preserve"><value>What it does, e.g. Melee Attack Roll: +5, reach 5 ft. Hit: 8 (1d10 + 3) Piercing damage.</value></data>
   <data name="Actor.Form.AddRow" xml:space="preserve"><value>Add {0}</value></data>
+  <data name="Actor.Form.AddLevel" xml:space="preserve"><value>Add level {0}</value></data>
+  <data name="Actor.Form.AddLevelHint" xml:space="preserve"><value>A new level starts as a copy of the one before it.</value></data>
   <data name="Actor.Form.NotAllowed" xml:space="preserve"><value>{0} (not allowed)</value></data>
   <data name="Actor.Form.Missing" xml:space="preserve"><value>{0} (not in the Library)</value></data>
   <data name="Actor.Sheet.TitleFallback" xml:space="preserve"><value>Character</value></data>

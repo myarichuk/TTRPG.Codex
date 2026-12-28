@@ -424,6 +424,7 @@ The rules a system applies to a character sheet, declared in `system.yaml` so a 
 | `printed` | list of [PrintedNumberDefinition](#printednumberdefinition) | The numbers a printed creature (a sheet whose `attrMethod` is `printed`) carries as the stat block prints them, and which target the conditions' modifiers reach them by, so a condition lowers a printed armor class, save or Strike. See PrintedNumberDefinition. |
 | `multiclass` | [MulticlassRules](#multiclassrules) | Levels split across more than one class. Null: one class only. |
 | `slotPools` | list of [SlotPoolRule](#slotpoolrule) | Expendable slot pools (spell slots, pact slots...) computed from class tables and tracked during play as resources. |
+| `poolNotes` | map of text (a number is text too) | A note for whoever writes homebrew, on each pool worth building on: its key (a feature's `uses.key`, or a slot pool's `key`) and a sentence or two on what it is for, what one point of it usually buys and what a new ability should mind. The world builder's AI reads them beside the pool's numbers. In your own words, not a book's. |
 | `hitPoints` | [HitPointRules](#hitpointrules) | Maximum hit points computed from class hit dice and Constitution. Null: hit points are typed in. |
 | `armorClass` | [ArmorClassRules](#armorclassrules) | Armor class computed from equipment, class features and bonuses. Null: typed in. |
 | `inventory` | [InventoryRules](#inventoryrules) | What a character carries and wears. Null: no inventory. |

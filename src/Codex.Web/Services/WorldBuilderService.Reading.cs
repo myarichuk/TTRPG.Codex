@@ -453,4 +453,20 @@ public sealed partial class WorldBuilderService
 
         return sb.ToString().TrimEnd();
     }
+
+    /// <summary>The working parts the campaign's system has for a homebrew ability to draw on (<see cref="SystemParts"/>).</summary>
+    public async Task<string> PartsAsync(CampaignDocument campaign, CampaignAccess access)
+    {
+        DmOnly(access);
+        var system = (await SystemOfAsync(campaign))?.Canonical;
+        return (system == null ? null : SystemParts.Describe(system, await FeatureEntriesAsync(campaign, access, system)))
+               ?? "This system reads no effects from homebrew entries: write what an ability does as text.";
+    }
+
+    private async Task<List<ContentEntry>> FeatureEntriesAsync(CampaignDocument campaign, CampaignAccess access, SystemDefinition system)
+    {
+        var entries = new List<ContentEntry>();
+        foreach (var type in SystemParts.CarrierTypes(system)) entries.AddRange((await library.OptionsAsync(campaign, access, type)).Select(i => i.Entry));
+        return entries;
+    }
 }

@@ -89,7 +89,7 @@ public class WorldProposalRowsTests : ComponentTestBase
 
         Assert.DoesNotContain("Feat slot", slots.TextContent);
         Assert.DoesNotContain("{", slots.TextContent);
-        Assert.Contains("Level 4 · Slots: 1, Styles: 1", slots.QuerySelectorAll("li")[1].TextContent);
+        Assert.Contains("Level 4 · Feats: 1, Fighting styles: 1", slots.QuerySelectorAll("li")[1].TextContent);
     }
 
     [Fact]

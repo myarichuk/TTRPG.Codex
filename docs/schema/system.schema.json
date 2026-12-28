@@ -1808,6 +1808,17 @@
           },
           "description": "Expendable slot pools (spell slots, pact slots...) computed from class tables and tracked during play as resources."
         },
+        "poolNotes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "A note for whoever writes homebrew, on each pool worth building on: its key (a feature's `uses.key`, or a slot pool's `key`) and a sentence or two on what it is for, what one point of it usually buys and what a new ability should mind. The world builder's AI reads them beside the pool's numbers. In your own words, not a book's."
+        },
         "hitPoints": {
           "$ref": "#/$defs/HitPointRules",
           "description": "Maximum hit points computed from class hit dice and Constitution. Null: hit points are typed in."

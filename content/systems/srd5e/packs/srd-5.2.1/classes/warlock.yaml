@@ -223,6 +223,8 @@ properties:
     description: When you use your Magical Cunning feature, you regain all your expended Pact Magic spell slots.
   spellcastingAbility: cha
   casterType: pact
+  spellLists:
+  - warlock
   spellcasting:
   - level: 1
     cantrips: 2

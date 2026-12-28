@@ -64,6 +64,7 @@
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>נבדקו המקומות</value></data>
   <data name="WorldChat.Tool.Library" xml:space="preserve"><value>חיפוש בספרייה: ״{0}״</value></data>
   <data name="WorldChat.Tool.Fields" xml:space="preserve"><value>נבדקו השדות של {0}</value></data>
+  <data name="WorldChat.Tool.Parts" xml:space="preserve"><value>נבדקו החלקים שמהם בונים יכולות</value></data>
   <data name="WorldChat.Tool.Propose" xml:space="preserve"><value>הוצעו {0} רשומות</value></data>
   <data name="WorldChat.Proposal.Title" xml:space="preserve"><value>הצעה</value></data>
   <data name="WorldChat.Ledger" xml:space="preserve"><value>ההצעה והקבוצה</value></data>

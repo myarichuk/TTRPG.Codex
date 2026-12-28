@@ -38,6 +38,28 @@ public class SchemaFormColumnsTests : ComponentTestBase
         Assert.Equal("21", Convert.ToString(spells["dc"], System.Globalization.CultureInfo.InvariantCulture));
     }
 
+    /// <summary>A class's spell slots could not be written by hand: the form asked each level for a name and a description.</summary>
+    [Fact]
+    public void ATableByLevel_IsFilledInRowByRow_ANewLevelCopyingTheLast()
+    {
+        var type = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems/srd5e/system.yaml")).EntityTypes.Single(t => t.Type == "class");
+        var values = new Dictionary<string, object>();
+        var form = Render<SchemaForm>(p => p
+            .Add(x => x.Schema, new UISchema("class", PreferredEditor.Form, type.Fields.Where(f => f.Key == "spellcasting").ToList()))
+            .Add(x => x.Values, values));
+
+        form.Find("[data-testid=levels-spellcasting] > button").Click();
+        form.Find("input[aria-label^='Cantrips']").Change("3");
+        form.Find("input[aria-label^='Slots']").Change("2");
+        form.Find("[data-testid=levels-spellcasting] > button").Click();
+        form.FindAll("input[aria-label^='Slots']")[1].Change("4/2");
+
+        var rows = ((List<object>)values["spellcasting"]).Cast<Dictionary<string, object>>().ToList();
+        Assert.Equal([1L, 2L], rows.Select(r => r["level"]));
+        Assert.Equal([3L, 3L], rows.Select(r => r["cantrips"]));
+        Assert.Equal(["2", "4/2"], rows.Select(r => r["slots"]));
+    }
+
     /// <summary>A step of 1 made the browser refuse a half pound item when the form was sent.</summary>
     [Fact]
     public void ANumber_TakesAFraction()

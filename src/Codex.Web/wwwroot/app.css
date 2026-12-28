@@ -2263,6 +2263,13 @@ dialog.wizard-dialog { width: min(1200px, 96vw); max-height: 92vh; overflow: hid
 
 /* Collection rows (traits, actions, features): a name line over a description, as on a stat block. */
 .collection-row { padding: var(--space-5); margin-bottom: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); }
+.level-table-scroll { overflow-x: auto; margin-bottom: var(--space-4); }
+.level-table table { border-collapse: collapse; }
+.level-table th { padding: var(--space-2) var(--space-3); text-align: start; vertical-align: bottom; font-size: .85em; font-weight: 600; }
+.level-table td { padding: var(--space-1) var(--space-3); }
+.level-table .field-input { width: 3.75rem; padding-inline: var(--space-3); }
+.level-table .field-input[type=text] { width: 8.75rem; }
+.level-table .field-hint { margin-inline-start: var(--space-3); }
 .collection-row-head { display: flex; gap: var(--space-4); align-items: center; margin-bottom: var(--space-3); }
 .collection-row-head .field-input:not(.collection-level) { flex: 1; font-weight: 600; }
 .collection-level { width: 4.5rem; flex: none; }

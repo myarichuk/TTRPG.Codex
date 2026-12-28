@@ -190,6 +190,8 @@ properties:
     description: You gain a feature from your Paladin subclass at this level. Its features are listed on the subclass.
   spellcastingAbility: cha
   casterType: half
+  spellLists:
+  - paladin
   spellcasting:
   - level: 1
     cantrips: 0

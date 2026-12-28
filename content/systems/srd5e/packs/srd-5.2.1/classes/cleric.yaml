@@ -182,6 +182,8 @@ properties:
       If you do so, you can't use Divine Intervention again until you finish 2d4 Long Rests.
   spellcastingAbility: wis
   casterType: full
+  spellLists:
+  - cleric
   spellcasting:
   - level: 1
     cantrips: 3

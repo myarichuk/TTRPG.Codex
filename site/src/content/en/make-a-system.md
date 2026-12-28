@@ -104,6 +104,20 @@ entityTypes:
   - { type: crew-upgrade, label: Crew upgrade, pluralLabel: Crew upgrades, folder: crew-upgrades, fields: [{ key: cost, label: Upgrade boxes, type: Number }] }
 ```
 
+If an entry holds numbers that grow by level, such as a class's spell slots, make the field a `Collection` and list its `columns`:
+
+```yaml
+      - key: spellcasting
+        label: Spellcasting Table
+        type: Collection
+        columns:
+          - { key: level, label: Level, type: Number, min: 1, max: 20 }
+          - { key: cantrips, label: Cantrips, type: Number }
+          - { key: slots, label: Slots }
+```
+
+With a `level` column and only numbers and short texts beside it, the homebrew form and the Library show it as a table. Without `columns`, each row is a name and a description, and nobody can type the numbers in.
+
 ## Add a sheet {#sheet}
 
 A **sheet kind** is one kind of character sheet. A system can have several: the Forged in the Dark SRD system has a scoundrel sheet and a crew sheet. Ours has one, the delver. Everything about the sheet goes under it.
@@ -268,6 +282,46 @@ properties:
         amount: 1
       - on: Long Rest
 ```
+
+### Let several features share one pool: `spends` {#spends}
+
+A pool belongs to the feature whose `uses` has its `key`. Any other feature can draw on it by naming the same key in `spends`. This is how the SRD 5.2.1 system's Monk pays for a Stunning Strike; the Focus Points themselves are the `uses` of an earlier feature:
+
+```yaml
+  - name: Stunning Strike
+    level: 5
+    spends:
+      key: focus-points
+      amount: 1
+```
+
+The feature then gets its own button on the sheet, and the button takes the point. Write `amount: ask` to let the player say how many. A subclass, a feat or someone's homebrew can spend from the pool too, as long as the character has the feature that owns it.
+
+If your system has `slotPools`, spell slots work the same way. The key is the pool's key and the level: `slots_1` is a level 1 slot, `slots_2` a level 2 one.
+
+In a system with hit points in its `sheetRules`, a use can also heal whoever uses it:
+
+```yaml
+    uses:
+      key: second-wind
+      max: 2
+      recoversOn: [Long Rest]
+      heals: { count: 1, sides: 10, plus: classLevel }
+```
+
+### Say what a pool is for: `poolNotes` {#pool-notes}
+
+A key and a number don't tell anyone when spending a point is a fair price. In a system with `sheetRules`, add a sentence or two for each pool:
+
+```yaml
+sheetRules:
+  poolNotes:
+    focus-points: >-
+      The Monk's ki: one for each monk level, all back on a short rest.
+      One point buys an extra strike or a dodge.
+```
+
+The keys are the ones from `uses` and `slotPools`. The [world builder](/guide/ai/#build)'s AI reads these notes before it writes a class or an ability, together with each pool's size, what refills it and what already spends from it. So say what the pool stands for in the game, how fast it comes back and what one point usually buys. Give your fields a `description` too, because the AI reads those as well. Players don't see the notes.
 
 ### Let the player choose: `adds` {#choice}
 

@@ -19,6 +19,7 @@ public static class WorldChatView
         ["search_library"] = ("book-marked", "WorldChat.Tool.Library"),
         ["get_entry"] = ("scroll-text", "WorldChat.Tool.Entry"),
         ["homebrew_fields"] = ("list", "WorldChat.Tool.Fields"),
+        ["list_parts"] = ("zap", "WorldChat.Tool.Parts"),
         ["list_tags"] = ("tags", "WorldChat.Tool.Tags"),
         ["list_issues"] = ("shield-check", "WorldChat.Tool.Issues"),
         ["list_encounters"] = ("swords", "WorldChat.Tool.Encounters"),

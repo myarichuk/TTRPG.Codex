@@ -175,6 +175,8 @@ properties:
     description: While your Innate Sorcery feature is active, you can use one Metamagic option on each of your turns without spending Sorcery Points on it.
   spellcastingAbility: cha
   casterType: full
+  spellLists:
+  - sorcerer
   spellcasting:
   - level: 1
     cantrips: 4

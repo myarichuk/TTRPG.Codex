@@ -163,6 +163,8 @@ properties:
       - power-word-kill
   spellcastingAbility: cha
   casterType: full
+  spellLists:
+  - bard
   spellcasting:
   - level: 1
     cantrips: 2

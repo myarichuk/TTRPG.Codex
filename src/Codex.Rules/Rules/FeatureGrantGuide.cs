@@ -71,8 +71,14 @@ public static class FeatureGrantGuide
                       "\"when\": \"empty\" refills only when none is left. \"recoversOn\": [X] is the same as {\"on\": X, \"amount\": \"all\"}. " +
                       $"Example: {{\"uses\": {{\"max\": 4, \"recovers\": [{{\"on\": \"{other}\", \"amount\": 1}}, {{\"on\": \"{rest}\", \"amount\": \"all\"}}, {{\"on\": \"initiative\", \"amount\": 1, \"when\": \"empty\"}}]}}}}. " +
                       "\"regain\": \"gm\" lets only the GM add a use back by hand.");
+        sb.AppendLine("  - \"heals\" in \"uses\": {\"count\": how many dice, \"sides\": their size, \"plus\": what is added}, each a number or a formula: a use rolls that and heals whoever uses it. \"temporary\": true makes it temporary hit points.");
+        if (vocabulary.Lists.Any(l => l is { IsRanked: false, EntityType: not null }))
+        {
+            sb.AppendLine("  - An \"adds\" item that puts spells or other entries on a list may carry \"free\": \"atWill\", or a counter like \"uses\" ({\"max\": 1, \"recoversOn\": [\"" + (rests.Count > 0 ? rests[^1] : vocabulary.Moments[0]) + "\"]}): they are then cast without a slot.");
+        }
+
         sb.AppendLine("- \"spends\": {\"key\": pool key, \"amount\": number or formula or \"ask\"}: the feature gets a Use button that spends from a pool another feature owns (its \"uses\".\"key\"), disabled when too little is left; " +
-                      "\"ask\" lets the player choose how much each time. The pool must exist on the same sheet. Example: {\"spends\": {\"key\": \"focus\", \"amount\": 1}}.");
+                      "\"ask\" lets the player choose how much each time. The pool must exist on the same sheet." + Slots(system) + " Example: {\"spends\": {\"key\": \"focus\", \"amount\": 1}}.");
         sb.AppendLine("- \"options\" with \"choose\": for \"choose one of the following\" inside a feature. \"options\": [{\"name\": .., \"description\": .., and any of the keys above: \"modifiers\", \"adds\", \"uses\", \"spends\"}] are the things to choose between; " +
                       "\"choose\": {\"id\": required, unique in the entry, \"count\": how many the player picks (default 1), \"onChange\": \"keep\" | \"refill\" | \"empty\", \"changesOn\": [" + (rests.Count > 0 ? $"\"{rests[0]}\"" : "rest names") + "]}. " +
                       "Only the options picked become features, named \"<feature>: <option>\"; the others give nothing. \"onChange\" says what happens to counters when the pick changes: \"keep\" (default) keeps what was spent of a counter both options name with the same \"uses\".\"key\", " +
@@ -81,6 +87,12 @@ public static class FeatureGrantGuide
                       "This \"choose\" belongs to the feature and is an object; the \"choose\" of an \"adds\" item is a number.");
         return sb.ToString().TrimEnd();
     }
+
+    /// <summary>How an ability spends a slot, on this system's own pools; empty when it has none.</summary>
+    private static string Slots(SystemDefinition system) =>
+        system.SheetRules?.SlotPools.Where(p => p.Sources.Count == 0).ToList() is { Count: > 0 } pools
+            ? $" A slot is a pool too, by its level: {string.Join(", ", pools.Select(p => $"\"{p.Key}_1\" is a level 1 slot of {p.Label}"))}."
+            : string.Empty;
 
     /// <summary>
     /// The lists that hold each key at a rank (skills, saving throws): the three ways a feature adds to one, a fixed rank, a step up, and a

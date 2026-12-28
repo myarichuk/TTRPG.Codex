@@ -113,6 +113,14 @@ Field types: `Text`, `LongText`, `Number` (honours `min`/`max`), `Boolean`, `Dro
 Any field may set `abbreviation` (its short name where space is tight, such as the sheet's plate: `AC`) and a number may
 set `unit` (written after it there: `ft`). A translation can set both for its language.
 
+A `Collection` whose rows are not a name and a description lists its `columns`, each written like a field. When one column is
+`level` and the rest are `Number` or `Text`, the homebrew form and the Library draw a table (`LevelTable`), and a new level starts
+as a copy of the last. Every table the rules read by level (a class's `spellcasting`) needs its columns, or it can't be typed in.
+The World Builder's AI is told the column keys with the field.
+
+SRD 5.2.1 spells name classes, so a class also has `spellLists`: the ids of the classes whose spells it may pick
+(`sheetRules.lists`, `containsNameOfField` with an `or`). The importer writes each published caster's own, so a homebrew copy keeps it.
+
 ### Healing features, starting kits and double picks
 
 Three small declarations, each optional:
@@ -121,6 +129,10 @@ Three small declarations, each optional:
   spends the use, rolls and heals the character. See `fighter.yaml`. A translation pack does not repeat it.
   `temporary: true` makes it temporary hit points (`druid.yaml`), which do not add up. `atZero: true` is for the moment the
   character is at 0 hit points and only then (`orc.yaml`); without it the button waits until they are above 0.
+- A feature that `spends: { key: focus-points, amount: 1 }` draws on the feature whose `uses` has that `key`, or on a slot
+  (`slots_1`, from `slotPools`). `sheetRules.poolNotes: { focus-points: "..." }` says in a sentence or two what the pool stands
+  for, how fast it comes back and what a point buys. The world builder's AI reads the notes (its `list_parts` tool); nobody else
+  sees them, so they are not translated.
 - `inventory.kits: [{ field: class, property: startingEquipment }]` offers the lettered packages of a chosen entry's text
   ("(A) ...; or (B) ...") in the guided creation. Lines it cannot match to the Library, coins and "of your choice" stay text.
 - `sheetRules.grantedSpells.warnIfAlsoIn: [cantrips, spells]` warns when a granted entry was also picked in one of those lists.

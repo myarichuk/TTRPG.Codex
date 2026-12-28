@@ -166,12 +166,12 @@ entityTypes:
       tradition: { label: מסורת }
       casting: { label: אופן ההטלה, options: { prepared: בהכנה מראש, spontaneous: ספונטנית } }
       focusPool: { label: מאגר מיקוד }
-      spellcasting: { label: לחשים ליום }
+      spellcasting: { label: לחשים ליום, columns: { level: { label: "דרגה" }, cantrips: { label: "לחשונים" }, slots: { label: "תאים, מדרגה 1 ומעלה" }, maxRank: { label: "דרגה מרבית" }, spells: { label: "לחשים" } } }
   subclass:
     label: תת־מקצוע
     pluralLabel: תתי־מקצועות
     fields:
-      spellcasting: { label: לחשים נוספים ליום, description: "שורה לכל דרגה: לחשונים, תאים ולחשים שהבחירה הזאת מוסיפה למה שהמקצוע נותן (בית הספר של האשף)." }
+      spellcasting: { label: לחשים נוספים ליום, description: "שורה לכל דרגה: לחשונים, תאים ולחשים שהבחירה הזאת מוסיפה למה שהמקצוע נותן (בית הספר של האשף).", columns: { level: { label: "דרגה" }, cantrips: { label: "לחשונים" }, slots: { label: "תאים, מדרגה 1 ומעלה" }, spells: { label: "לחשים" } } }
       class: { label: מקצוע }
       keyAttribute: { label: תכונת מפתח }
       tradition: { label: מסורת }

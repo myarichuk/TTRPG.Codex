@@ -274,6 +274,8 @@
   <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>הוספה…</value></data>
   <data name="Actor.Form.RowDescribePlaceholder" xml:space="preserve"><value>מה זה עושה, למשל: התקפת קרב מגע +5, טווח 5 רגל. פגיעה: 8 (1d10 + 3) נזק דוקר.</value></data>
   <data name="Actor.Form.AddRow" xml:space="preserve"><value>הוספת {0}</value></data>
+  <data name="Actor.Form.AddLevel" xml:space="preserve"><value>הוספת דרגה {0}</value></data>
+  <data name="Actor.Form.AddLevelHint" xml:space="preserve"><value>דרגה חדשה מתחילה כהעתק של הדרגה שלפניה.</value></data>
   <data name="Actor.Form.NotAllowed" xml:space="preserve"><value>{0} (לא מותר)</value></data>
   <data name="Actor.Form.Missing" xml:space="preserve"><value>{0} (לא בספרייה)</value></data>
   <data name="Actor.Sheet.TitleFallback" xml:space="preserve"><value>דמות</value></data>

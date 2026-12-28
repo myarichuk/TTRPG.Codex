@@ -185,6 +185,8 @@ properties:
     description: The damage die of your Hunter's Mark is a d10 rather than a d6.
   spellcastingAbility: wis
   casterType: half
+  spellLists:
+  - ranger
   spellcasting:
   - level: 1
     cantrips: 0

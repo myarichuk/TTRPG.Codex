@@ -697,6 +697,7 @@ public static class AiPrompts
             "\"npc\" (a person; \"cast\": true for anyone the party will talk to or fight, which also adds them to the cast with their page as their history), " +
             "\"wiki\" (pageKind lore, faction or quest), \"fact\" (a secret or rumour the party can uncover: its name is the fact in one sentence, its text who knows it and how it is learned), " +
             "\"homebrew\" (a Library entry of one of the homebrew types, such as a spell, a magic item, a piece of equipment or a creature; get its fields with homebrew_fields and fill \"properties\" with them; " +
+            "for homebrew that gives a character abilities read list_parts too, and give each limited use, cost and refill its working part, not only words; " +
             "for a variant of an entry the Library has, read it with get_entry and set \"basedOn\" to its type/id: it starts from that entry's fields and text, so give only the properties that differ, and the complete text if it changes), " +
             "\"tags\" (tags for things the campaign already has: \"targets\" are the keys of wiki pages, existing:<slug>, and homebrew entries, existing:homebrew:<type>/<id>; \"add\" and \"remove\" are the tags), " +
             "and \"bestiary\" (\"entry\": a Library creature, as search_library lists it, to put on the campaign's Bestiary shortlist; a new homebrew creature takes \"bestiary\": true instead). " +

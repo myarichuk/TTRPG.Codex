@@ -23,6 +23,20 @@ The GM can extend it:
 
 To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md). Systems released with the app, such as the four-degrees d20 system with its player book and its monster book, are installed from the app: see [More game systems](/install/#systems).
 
+## Give your homebrew working abilities {#homebrew-abilities}
+
+An ability you write can count its uses, refill them on a rest and spend the same resources as a published one. Open “[[ui:Actor.Grants.Title]]” under a feature in the homebrew form:
+
+- **A limit of its own.** “[[ui:Actor.Grants.AddUses]]” sets how many uses there are, as a number or a formula such as `classLevel`. Under “[[ui:Actor.Grants.Refills]]” you choose what each rest gives back.
+- **A pool for a whole class.** Give one feature a counter with a “[[ui:Actor.Grants.UsesKey]]”, such as `tide`. In the class's other features press “[[ui:Actor.Grants.AddSpend]]” and write the same name.
+- **A resource the game already has.** Write its key in “[[ui:Actor.Grants.SpendKey]]”. In SRD 5.2.1, `focus-points` is the Monk's ki, `sorcery-points` belongs to the Sorcerer, and `slots_1` is a level 1 spell slot. The character needs to have that resource, so a Monk subclass can spend ki but a Fighter's can't.
+
+The ability then has a button on the sheet and at the table, and rests refill it like any other. If the sheet has nothing by that name, it says so instead.
+
+For a new class that casts spells, fill in the spellcasting table in the form, a row for each level. Each new level starts as a copy of the one before it, so you change only what grows. Slots are written from spell level 1 up: `4/3/2` is four of level 1, three of level 2 and two of level 3. In SRD 5.2.1, also choose the class or classes whose spell lists yours picks from. If a published class already casts the way yours should, [[ui:Campaign.Library.HomebrewCopy]] on it brings its table and its spell list along.
+
+Or ask the [world builder](#build). It can look up which resources and tables your system has, build a class on them, and is warned when an ability spends or changes something that doesn't exist. Systems that don't describe abilities this way, such as Forged in the Dark, get the text only.
+
 ## Look something up without leaving the page {#lookup}
 
 In a campaign, press [[ui:Library.Lookup.Title]] at the top of the menu (on a phone, the magnifying glass beside the campaign's name) or Ctrl+K (Cmd+K on a Mac), and type a word or two. The box searches the same Library over whatever page you are on, so your notes and the table stay where you left them. Press Enter for the first result, or choose another. Escape closes the box, and the next time you open it, your last search is still there.

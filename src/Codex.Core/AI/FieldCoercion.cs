@@ -169,8 +169,9 @@ internal static class FieldCoercion
         return rows.Count == 0 ? null : rows;
     }
 
-    // How deep a row's cell may nest (a list of maps holding a list), and how many values one list or map may hold.
-    private const int NestedDepth = 3;
+    // How deep a row's cell may nest, and how many values one list or map may hold. The deepest thing a feature holds is the refill of a free casting
+    // inside an option: options, option, adds, add, free, recovers, recover. What is cut here is cut in silence, so leave room.
+    private const int NestedDepth = 8;
     private const int NestedSize = 40;
 
     /// <summary>The spec type of a property kept exactly as written (<see cref="AsWritten"/>).</summary>

@@ -186,6 +186,8 @@ properties:
         - Long Rest
   spellcastingAbility: int
   casterType: full
+  spellLists:
+  - wizard
   spellcasting:
   - level: 1
     cantrips: 3

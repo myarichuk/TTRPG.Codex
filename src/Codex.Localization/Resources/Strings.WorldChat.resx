@@ -64,6 +64,7 @@
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>Looked at the places</value></data>
   <data name="WorldChat.Tool.Library" xml:space="preserve"><value>Searched the Library for “{0}”</value></data>
   <data name="WorldChat.Tool.Fields" xml:space="preserve"><value>Looked up the fields of {0}</value></data>
+  <data name="WorldChat.Tool.Parts" xml:space="preserve"><value>Looked up the parts abilities are built from</value></data>
   <data name="WorldChat.Tool.Propose" xml:space="preserve"><value>Proposed {0} entries</value></data>
   <data name="WorldChat.Proposal.Title" xml:space="preserve"><value>Proposal</value></data>
   <data name="WorldChat.Ledger" xml:space="preserve"><value>Proposal and party</value></data>
