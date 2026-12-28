@@ -74,10 +74,10 @@
 
     private IReadOnlyList<FeatureSpender> Spenders => Evaluation?.Spenders ?? (IReadOnlyList<FeatureSpender>)Array.Empty<FeatureSpender>();
 
-    private string PoolName(ActionCost cost) => cost.Label is { } label ? Definition?.DisplayValue(label) ?? label : cost.Key ?? string.Empty;
+    private string PoolName(ActionCost cost) => cost.Label is { } label ? Shown.Source(Definition?.DisplayValue(label) ?? label) : cost.Key ?? string.Empty;
 
     private Task UseAsync(FeatureSpender spender, ActionCost cost) =>
         cost.Key is { } key
-            ? Spend((key, -cost.Amount, L["Actor.Features.Spent", spender.Feature.Name, cost.Amount, PoolName(cost)]))
+            ? Spend((key, -cost.Amount, L["Actor.Features.Spent", Shown.Source(spender.Feature.Name), cost.Amount, PoolName(cost)]))
             : Task.CompletedTask;
 }
