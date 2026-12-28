@@ -166,12 +166,12 @@ entityTypes:
       tradition: { label: Традиция }
       casting: { label: Способ колдовства, options: { prepared: подготовка, spontaneous: спонтанно } }
       focusPool: { label: Запас фокуса }
-      spellcasting: { label: Заклинания на день }
+      spellcasting: { label: Заклинания на день, columns: { level: { label: "Уровень" }, cantrips: { label: "Заговоры" }, slots: { label: "Ячейки, с 1-го ранга" }, maxRank: { label: "Высший ранг" }, spells: { label: "Заклинания" } } }
   subclass:
     label: Подкласс
     pluralLabel: Подклассы
     fields:
-      spellcasting: { label: Дополнительные заклинания на день, description: "По строке на уровень: заговоры, ячейки и заклинания, которые этот выбор добавляет к тем, что даёт класс (школа волшебника)." }
+      spellcasting: { label: Дополнительные заклинания на день, description: "По строке на уровень: заговоры, ячейки и заклинания, которые этот выбор добавляет к тем, что даёт класс (школа волшебника).", columns: { level: { label: "Уровень" }, cantrips: { label: "Заговоры" }, slots: { label: "Ячейки, с 1-го ранга" }, spells: { label: "Заклинания" } } }
       class: { label: Класс }
       keyAttribute: { label: Ключевая характеристика }
       tradition: { label: Традиция }

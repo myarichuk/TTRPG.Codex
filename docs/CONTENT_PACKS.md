@@ -113,6 +113,14 @@ Field types: `Text`, `LongText`, `Number` (honours `min`/`max`), `Boolean`, `Dro
 Any field may set `abbreviation` (its short name where space is tight, such as the sheet's plate: `AC`) and a number may
 set `unit` (written after it there: `ft`). A translation can set both for its language.
 
+A `Collection` whose rows are not a name and a description lists its `columns`, each written like a field. When one column is
+`level` and the rest are `Number` or `Text`, the homebrew form and the Library draw a table (`LevelTable`), and a new level starts
+as a copy of the last. Every table the rules read by level (a class's `spellcasting`) needs its columns, or it can't be typed in.
+The World Builder's AI is told the column keys with the field.
+
+SRD 5.2.1 spells name classes, so a class also has `spellLists`: the ids of the classes whose spells it may pick
+(`sheetRules.lists`, `containsNameOfField` with an `or`). The importer writes each published caster's own, so a homebrew copy keeps it.
+
 ### Healing features, starting kits and double picks
 
 Three small declarations, each optional:

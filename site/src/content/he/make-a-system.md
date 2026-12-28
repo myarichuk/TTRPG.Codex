@@ -107,6 +107,20 @@ entityTypes:
   - { type: crew-upgrade, label: Crew upgrade, pluralLabel: Crew upgrades, folder: crew-upgrades, fields: [{ key: cost, label: Upgrade boxes, type: Number }] }
 ```
 
+אם רשומה מחזיקה מספרים שגדלים לפי דרגה, כמו תאי הלחשים של מקצוע, הגדירו את השדה כ-`Collection` ופרטו את ה-`columns` שלו:
+
+```yaml
+      - key: spellcasting
+        label: Spellcasting Table
+        type: Collection
+        columns:
+          - { key: level, label: Level, type: Number, min: 1, max: 20 }
+          - { key: cantrips, label: Cantrips, type: Number }
+          - { key: slots, label: Slots }
+```
+
+כשיש עמודת `level` ולצידה רק מספרים וטקסטים קצרים, טופס התוכן הביתי והספרייה מציגים אותו כטבלה. בלי `columns` כל שורה היא שם ותיאור, ואי אפשר להקליד את המספרים.
+
 ## מוסיפים דף דמות {#sheet}
 
 **סוג דף** הוא סוג אחד של דף דמות. במערכת יכולים להיות כמה: במערכת Forged in the Dark SRD יש דף נוכל ודף צוות. אצלנו יש אחד, הצוללן. כל מה שקשור לדף נמצא תחתיו.

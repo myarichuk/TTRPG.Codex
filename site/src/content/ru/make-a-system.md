@@ -107,6 +107,20 @@ entityTypes:
   - { type: crew-upgrade, label: Crew upgrade, pluralLabel: Crew upgrades, folder: crew-upgrades, fields: [{ key: cost, label: Upgrade boxes, type: Number }] }
 ```
 
+Если в записи есть числа, которые растут с уровнем, например ячейки заклинаний класса, сделайте поле `Collection` и перечислите его `columns`:
+
+```yaml
+      - key: spellcasting
+        label: Spellcasting Table
+        type: Collection
+        columns:
+          - { key: level, label: Level, type: Number, min: 1, max: 20 }
+          - { key: cantrips, label: Cantrips, type: Number }
+          - { key: slots, label: Slots }
+```
+
+Когда есть столбец `level`, а рядом только числа и короткие тексты, форма своего материала и Библиотека показывают его таблицей. Без `columns` каждая строка состоит из названия и описания, и ввести числа негде.
+
 ## Добавьте лист {#sheet}
 
 **Вид листа** — это один тип листа персонажа. В системе может быть несколько: у системы Forged in the Dark SRD есть лист проходимца и лист команды. У нас один — исследователь. Всё, что относится к листу, лежит под ним.

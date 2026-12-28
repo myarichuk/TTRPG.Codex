@@ -33,7 +33,7 @@ An ability you write can count its uses, refill them on a rest and spend the sam
 
 The ability then has a button on the sheet and at the table, and rests refill it like any other. If the sheet has nothing by that name, it says so instead.
 
-For a new class that casts spells, start with [[ui:Campaign.Library.HomebrewCopy]] on a class that casts the way yours should. The copy keeps the table of spell slots, which the form can't fill in yet. In SRD 5.2.1 the book's spell lists belong to the book's classes, so for now the sheet will say that a new class's spells are not on its list.
+For a new class that casts spells, fill in the spellcasting table in the form, a row for each level. Each new level starts as a copy of the one before it, so you change only what grows. Slots are written from spell level 1 up: `4/3/2` is four of level 1, three of level 2 and two of level 3. In SRD 5.2.1, also choose the class or classes whose spell lists yours picks from. If a published class already casts the way yours should, [[ui:Campaign.Library.HomebrewCopy]] on it brings its table and its spell list along.
 
 Or ask the [world builder](#build). It can look up which resources and tables your system has, build a class on them, and is warned when an ability spends or changes something that doesn't exist. Systems that don't describe abilities this way, such as Forged in the Dark, get the text only.
 

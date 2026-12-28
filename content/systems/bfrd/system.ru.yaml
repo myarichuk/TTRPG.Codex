@@ -125,9 +125,7 @@ entityTypes:
       talentLists:
         label: Списки талантов
         description: 'Из каких списков можно взять талант за улучшение: магические, боевые, технические.'
-      casterType:
-        label: Использование заклинаний
-        description: full (полное), half (половинное) или none (нет).
+      casterType: { label: Использование заклинаний, description: "Какие ячейки заклинаний есть у класса: full (волшебник), half (паладин) или none (никаких).", options: { full: полное, half: половинное, none: нет } }
       spellcastingAbility: { label: Характеристика заклинаний }
       spellSource:
         label: Источник магии
@@ -145,13 +143,16 @@ entityTypes:
       features: { label: Умения класса, description: 'По строке на умение: уровень, название, описание.' }
       spellcasting:
         label: Таблица заклинаний
-        description: 'По строке на уровень: cantrips, rituals, maxSpellLevel, slots.'
+        description: 'По строке на уровень. Ячейки пишутся с 1-го круга: 4/3/2 — четыре 1-го круга, три 2-го и две 3-го.'
+        columns: { level: { label: "Уровень" }, cantrips: { label: "Заговоры" }, rituals: { label: "Ритуалы" }, maxSpellLevel: { label: "Высший круг" }, slots: { label: "Ячейки, с 1-го круга" } }
       optionSlots:
         label: Ячейки классовых вариантов
-        description: 'По строке на уровень: slots, сколько классовых вариантов у вас есть к этому моменту.'
+        description: 'По строке на уровень: сколько классовых вариантов есть к этому моменту.'
+        columns: { level: { label: "Уровень" }, slots: { label: "Варианты" } }
       improvementSlots:
         label: Ячейки улучшений
-        description: 'По строке на уровень: slots, сколько улучшений у вас есть к этому моменту.'
+        description: 'По строке на уровень: сколько улучшений есть к этому моменту.'
+        columns: { level: { label: "Уровень" }, slots: { label: "Улучшения" } }
   subclass:
     label: Подкласс
     pluralLabel: Подклассы

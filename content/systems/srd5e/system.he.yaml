@@ -141,7 +141,8 @@ entityTypes:
         label: דרישות לרב־מקצועיות
         description: 'אפשרויות כמו "STR 13+" או "DEX 13+, WIS 13+"; מספיק לעמוד באחת מהן.'
       subclasses: { label: תתי־מקצועות }
-      casterType: { label: הטלת לחשים, description: "אילו תאי לחשים יש למקצוע: full (אשף), half (פלאדין), pact (מכשף) או none (אין)." }
+      casterType: { label: הטלת לחשים, description: "אילו תאי לחשים יש למקצוע: full (אשף), half (פלאדין), pact (מכשף) או none (אין).", options: { full: מלאה, half: חצי, pact: ברית, none: אין } }
+      spellLists: { label: רשימות לחשים, description: "המקצועות שמרשימות הלחשים שלהם המקצוע הזה בוחר. לחש שמציין את המקצוע הזה עצמו תמיד נחשב." }
       spellcastingAbility:
         label: תכונת הטלת לחשים
         description: התכונה שקובעת את דרגת הקושי להצלה נגד לחשים ואת בונוס ההתקפה בלחשים.
@@ -150,16 +151,20 @@ entityTypes:
         description: "שורה לכל יכולת: דרגה, שם, תיאור."
       spellcasting:
         label: טבלת לחשים
-        description: 'שורה לכל דרגה: cantrips, preparedSpells, maxSpellLevel, slots.'
+        description: 'שורה לכל דרגה. תאים נכתבים מלחשים בדרגה 1 ומעלה: 4/3/2 הם ארבעה מדרגה 1, שלושה מדרגה 2 ושניים מדרגה 3.'
+        columns: { level: { label: "דרגה" }, cantrips: { label: "לחשונים" }, preparedSpells: { label: "לחשים מוכנים" }, maxSpellLevel: { label: "דרגת לחש מרבית" }, slots: { label: "תאים, מדרגה 1 ומעלה" } }
       featSlots:
         label: תאי כישרונות
-        description: 'שורה לכל דרגה: slots (כישרונות של העלאת תכונות או מתת אפית) ו־styles (סגנונות לחימה) שיש לדמות עד אותה דרגה.'
+        description: 'שורה לכל דרגה: כמה כישרונות של העלאת תכונות או מתת אפית וכמה סגנונות לחימה יש לדמות עד אז.'
+        columns: { level: { label: "דרגה" }, slots: { label: "כישרונות" }, styles: { label: "סגנונות לחימה" } }
       invocationSlots:
         label: תאי קריאות
-        description: 'שורה לכל דרגה: slots, כמה קריאות קמאיות יש לדמות עד אותה דרגה (המכשף).'
+        description: 'שורה לכל דרגה: כמה קריאות קמאיות יש לדמות עד אז (המכשף).'
+        columns: { level: { label: "דרגה" }, slots: { label: "קריאות" } }
       weaponMastery:
         label: אומנות נשק
-        description: 'שורה לכל דרגה: kinds, בכמה סוגי נשק אפשר להשתמש בתכונת האומנות עד אז.'
+        description: 'שורה לכל דרגה: בכמה סוגי נשק אפשר להשתמש בתכונת האומנות עד אז.'
+        columns: { level: { label: "דרגה" }, kinds: { label: "סוגי נשק" } }
       masteryWeapons:
         label: נשקים לאומנות
         description: 'התגית שצריכה להיות לנשקים האלה, למשל weapons או melee weapons.'
@@ -217,6 +222,7 @@ entityTypes:
       featSlots:
         label: תאי כישרונות
         description: כישרונות נוספים שהמקצוע מעניק ותת־מקצוע זה מוסיף, לפי דרגה (סגנון לחימה שני של האלוף).
+        columns: { level: { label: "דרגה" }, slots: { label: "כישרונות" }, styles: { label: "סגנונות לחימה" } }
 
   species:
     label: גזע

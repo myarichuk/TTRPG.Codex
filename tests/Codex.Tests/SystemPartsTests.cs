@@ -128,6 +128,15 @@ public class SystemPartsTests : IAsyncLifetime
         Assert.Contains($"Undertow spends from \"{key}\", which nothing has", Assert.Single(check.Warnings));
     }
 
+    // The form's column headings are for people; the keys the rows are saved under must reach the model some other way.
+    [Fact]
+    public async Task AModel_IsToldTheKeysOfATablesRows()
+    {
+        var fields = await Builder().Service.HomebrewFieldsAsync(WorldBuilderTests.Campaign, WorldBuilderTests.Dm, "class");
+
+        Assert.Contains("Keys of a row: level, cantrips, preparedSpells, maxSpellLevel, slots.", fields);
+    }
+
     [Fact]
     public async Task ATickedBonusInsideAnOption_KeepsWhatItSpends()
     {

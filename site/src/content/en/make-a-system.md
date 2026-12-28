@@ -104,6 +104,20 @@ entityTypes:
   - { type: crew-upgrade, label: Crew upgrade, pluralLabel: Crew upgrades, folder: crew-upgrades, fields: [{ key: cost, label: Upgrade boxes, type: Number }] }
 ```
 
+If an entry holds numbers that grow by level, such as a class's spell slots, make the field a `Collection` and list its `columns`:
+
+```yaml
+      - key: spellcasting
+        label: Spellcasting Table
+        type: Collection
+        columns:
+          - { key: level, label: Level, type: Number, min: 1, max: 20 }
+          - { key: cantrips, label: Cantrips, type: Number }
+          - { key: slots, label: Slots }
+```
+
+With a `level` column and only numbers and short texts beside it, the homebrew form and the Library show it as a table. Without `columns`, each row is a name and a description, and nobody can type the numbers in.
+
 ## Add a sheet {#sheet}
 
 A **sheet kind** is one kind of character sheet. A system can have several: the Forged in the Dark SRD system has a scoundrel sheet and a crew sheet. Ours has one, the delver. Everything about the sheet goes under it.

@@ -110,7 +110,7 @@ entityTypes:
       talentLists:
         label: רשימות כישרונות
         description: 'הרשימות שמהן אפשר לקחת כישרון בשיפור: קסם, לחימה, טכני.'
-      casterType: { label: הטלת לחשים, description: 'full (מלאה), half (חצי) או none (אין).' }
+      casterType: { label: הטלת לחשים, description: "אילו תאי לחשים יש למקצוע: full (אשף), half (פלאדין) או none (אין).", options: { full: מלאה, half: חצי, none: אין } }
       spellcastingAbility: { label: תכונת הטלת לחשים }
       spellSource: { label: מקור הקסם, description: 'מסתורי, אלוהי, קמאי או ווירד; לתאורג יש שניים.' }
       otherSpellSources:
@@ -126,13 +126,16 @@ entityTypes:
       features: { label: יכולות המקצוע, description: 'שורה לכל יכולת: דרגה, שם, תיאור.' }
       spellcasting:
         label: טבלת לחשים
-        description: 'שורה לכל דרגה: cantrips, rituals, maxSpellLevel, slots.'
+        description: 'שורה לכל דרגה. תאים נכתבים מהמעגל הראשון ומעלה: 4/3/2 הם ארבעה מהראשון, שלושה מהשני ושניים מהשלישי.'
+        columns: { level: { label: "דרגה" }, cantrips: { label: "לחשונים" }, rituals: { label: "טקסים" }, maxSpellLevel: { label: "מעגל מרבי" }, slots: { label: "תאים, מהמעגל הראשון ומעלה" } }
       optionSlots:
         label: תאי אפשרויות מקצוע
-        description: 'שורה לכל דרגה: slots, כמה אפשרויות מקצוע יש עד אותה דרגה.'
+        description: 'שורה לכל דרגה: כמה אפשרויות מקצוע יש לדמות עד אז.'
+        columns: { level: { label: "דרגה" }, slots: { label: "אפשרויות" } }
       improvementSlots:
         label: תאי שיפורים
-        description: 'שורה לכל דרגה: slots, כמה שיפורים יש עד אותה דרגה.'
+        description: 'שורה לכל דרגה: כמה שיפורים יש לדמות עד אז.'
+        columns: { level: { label: "דרגה" }, slots: { label: "שיפורים" } }
   subclass:
     label: תת־מקצוע
     pluralLabel: תתי־מקצועות

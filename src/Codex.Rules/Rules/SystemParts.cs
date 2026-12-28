@@ -38,6 +38,10 @@ public static class SystemParts
             .Where(t => !string.IsNullOrEmpty(t)).ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>A field's description for a model, with the keys of its rows: a person sees them as the headings of a table, a model has to be told.</summary>
+    public static string? HintOf(FieldDefinition field) =>
+        field.Columns is { Count: > 0 } columns ? $"{field.Description} Keys of a row: {string.Join(", ", columns.Select(c => c.Key))}.".Trim() : field.Description;
+
     /// <summary>What the features of <paramref name="proposed"/> spend from that nothing has: not another feature of <paramref name="entries"/>
     /// or of the proposal, not a resource and not a slot level. The sheet gives such a feature no button.</summary>
     public static IReadOnlyList<(string Feature, string Key)> UnknownPools(SystemDefinition system, ContentEntry proposed, IEnumerable<ContentEntry> entries)

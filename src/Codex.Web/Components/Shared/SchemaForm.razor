@@ -214,6 +214,8 @@ else
                                       value="@string.Join(", ", GetTags(field))"
                                       @onchange="@(e => SetValueAsync(field, SplitTags(e.Value?.ToString())))" />,
 
+        FieldType.Collection when LevelTable.Is(field) => RenderLevelTable(field, controlId),
+
         FieldType.Collection => RenderCollection(field, controlId),
 
         FieldType.ImagePicker => @<input id="@controlId" type="url" class="field-input" disabled="@ReadOnly"
@@ -310,6 +312,87 @@ else
         var chosen = ChosenIds(field);
         chosen.Remove(id);
         await SetValueAsync(field, chosen.Count == 0 ? null : Stored(field, chosen));
+    }
+
+    // ---- A table with a row for each level (a class's spell slots): a real table, since twenty boxes of fields are not readable ----
+
+    private RenderFragment RenderLevelTable(FieldDefinition field, string controlId) => @<div id="@controlId" class="collection-editor level-table" role="group" aria-label="@field.Label" data-testid="@("levels-" + field.Key)">
+        @{
+            var rows = GetRows(field);
+        }
+        @if (rows.Count == 0 && ReadOnly)
+        {
+            <p class="small-muted mb-0">@L["Actor.Form.NoRows"]</p>
+        }
+        @if (rows.Count > 0)
+        {
+            <div class="level-table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            @foreach (var column in field.Columns!)
+                            {
+                                <th scope="col">@column.Label</th>
+                            }
+                            @if (!ReadOnly)
+                            {
+                                <td></td>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < rows.Count; i++)
+                        {
+                            var index = i;
+                            <tr data-testid="@("row-" + field.Key)">
+                                @foreach (var column in field.Columns!)
+                                {
+                                    <td>
+                                        <input type="@(column.Type == FieldType.Number ? "number" : "text")" class="field-input field-sm" min="@column.Min" max="@column.Max" disabled="@ReadOnly"
+                                               aria-label="@($"{column.Label}, {L["Actor.Form.RowName", field.Label, index + 1]}")"
+                                               value="@Convert.ToString(rows[index].GetValueOrDefault(column.Key), System.Globalization.CultureInfo.InvariantCulture)"
+                                               @onchange="@(e => UpdateCellAsync(field, index, column, e.Value?.ToString()))" />
+                                    </td>
+                                }
+                                @if (!ReadOnly)
+                                {
+                                    <td><CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Actor.Form.RowRemove", field.Label, index + 1]" OnClick="() => RemoveRowAsync(field, index)" /></td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (!ReadOnly && LevelTable.Next(rows, field) is { } next)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddLevelAsync(field, next)">
+                <LucideIcon IconName="plus" Size="14" /> @L["Actor.Form.AddLevel", next]
+            </CodexButton>
+            @if (rows.Count > 0)
+            {
+                <span class="field-hint">@L["Actor.Form.AddLevelHint"]</span>
+            }
+        }
+    </div>;
+
+    // Most numbers stay the same from one level to the next, so a new row starts as a copy of the last one.
+    private async Task AddLevelAsync(FieldDefinition field, long next)
+    {
+        var rows = GetRows(field);
+        rows.Add(new Dictionary<string, object>(rows.LastOrDefault() ?? new()) { [LevelTable.LevelKey] = next });
+        await SetValueAsync(field, rows.Cast<object>().ToList());
+    }
+
+    private Task UpdateCellAsync(FieldDefinition field, int index, FieldDefinition column, string? value)
+    {
+        var rows = GetRows(field);
+        if (index < 0 || index >= rows.Count) return Task.CompletedTask;
+        var row = new Dictionary<string, object>(rows[index]);
+        if (string.IsNullOrWhiteSpace(value)) row.Remove(column.Key);
+        else if (column.Type != FieldType.Number) row[column.Key] = value.Trim();
+        else if (long.TryParse(value, out var number)) row[column.Key] = number;
+        return ReplaceRowAsync(field, index, row);
     }
 
     // ---- Collection rows: a list of {name, description, level?} maps ----

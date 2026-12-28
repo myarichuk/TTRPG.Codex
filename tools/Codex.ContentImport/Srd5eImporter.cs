@@ -333,7 +333,7 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
         }
     }
 
-    /// <summary>Adds casterType, a spellcasting row table and a featSlots row table from the SRD class tables.</summary>
+    /// <summary>Adds casterType, the spell list, a spellcasting row table and a featSlots row table from the SRD class tables.</summary>
     private void AddClassTables(ContentEntry entry, string classId)
     {
         var tables = _classTables.Value;
@@ -341,6 +341,8 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
 
         var casterType = cls.Str("casterType") ?? "none";
         entry.Properties["casterType"] = casterType;
+        // A homebrew copy has another name, and the spells name the book's: the copy keeps this and so its spells.
+        if (casterType != "none") entry.Properties["spellLists"] = new List<object> { classId };
 
         var spellcasting = new List<object>();
         var featSlots = new List<object>();

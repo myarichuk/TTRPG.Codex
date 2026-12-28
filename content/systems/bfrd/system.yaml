@@ -570,7 +570,7 @@ entityTypes:
       - { key: multiclassPrerequisites, label: Multiclass Prerequisites, type: TagList, description: "Options like \"STR 13+\" or \"DEX 13+, WIS 13+\"; meeting any one is enough." }
       - { key: multiclassProficiencies, label: Multiclass Proficiencies, type: Text, description: "What a character gains who takes this class later." }
       - { key: talentLists,         label: Talent Lists,            type: TagList, description: "The lists an Improvement's talent may come from: magic, martial, technical." }
-      - { key: casterType,          label: Spellcasting,            type: Text, description: "full, half or none." }
+      - { key: casterType,          label: Spellcasting,            type: Dropdown, options: [full, half, none], description: "Which spell slots the class has: full (a wizard), half (a paladin) or none." }
       - { key: spellcastingAbility, label: Spellcasting Ability,    type: Text }
       - { key: spellSource,         label: Source of Magic,         type: TagList, description: "Arcane, Divine, Primordial or Wyrd; a theurge has two." }
       - { key: otherSpellSources,   label: Other Sources for Spells,  type: TagList, description: "Sources from which only some of its spells may come; the features say how many." }
@@ -578,9 +578,12 @@ entityTypes:
       - { key: unarmoredDefense,    label: Unarmored Defense,       type: Text, description: "Its armor class without armor, such as 10 + mod(dex) + mod(wis)." }
       - { key: unarmoredDefenseShield, label: Unarmored Defense with a Shield, type: Boolean }
       - { key: features,            label: Class Features,          type: Collection, description: "One row per feature: level, name, description." }
-      - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level: cantrips, rituals, maxSpellLevel, slots." }
-      - { key: optionSlots,         label: Class Option Slots,      type: Collection, description: "One row per level: slots, how many class options you know by then." }
-      - { key: improvementSlots,    label: Improvement Slots,       type: Collection, description: "One row per level: slots, how many improvements you have by then." }
+      - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level. Slots are written from the 1st circle up: 4/3/2 is four of the 1st, three of the 2nd and two of the 3rd.",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: cantrips, label: Cantrips, type: Number, min: 0 }, { key: rituals, label: Rituals, type: Number, min: 0 }, { key: maxSpellLevel, label: Highest circle, type: Number, min: 0, max: 9 }, { key: slots, label: "Slots, 1st circle up" }] }
+      - { key: optionSlots,         label: Class Option Slots,      type: Collection, description: "One row per level: how many class options you know by then.",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: slots, label: Options, type: Number, min: 0 }] }
+      - { key: improvementSlots,    label: Improvement Slots,       type: Collection, description: "One row per level: how many improvements you have by then.",
+          columns: [{ key: level, label: Level, type: Number, min: 1, max: 20 }, { key: slots, label: Improvements, type: Number, min: 0 }] }
 
   - type: subclass
     label: Subclass

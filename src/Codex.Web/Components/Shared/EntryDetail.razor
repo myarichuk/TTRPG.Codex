@@ -132,6 +132,21 @@
         @foreach (var group in CollectionProperties)
         {
             <h3 class="h6 mt-3">@group.Label</h3>
+            @if (group.Levels != null)
+            {
+                <div class="level-table level-table-scroll">
+                    <table data-testid="entry-level-table">
+                        <thead><tr>@foreach (var column in group.Levels) { <th scope="col">@column.Label</th> }</tr></thead>
+                        <tbody>
+                            @foreach (var row in group.Rows)
+                            {
+                                <tr>@foreach (var column in group.Levels) { <td>@Convert.ToString(row.GetValueOrDefault(column.Key), System.Globalization.CultureInfo.InvariantCulture)</td> }</tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                continue;
+            }
             <ul class="feature-list">
                 @foreach (var row in group.Rows)
                 {
@@ -339,18 +354,18 @@
         return rows?.Select(r => new Dictionary<string, object> { ["name"] = r.Name, ["description"] = r.Text }).ToList();
     }
 
-    private List<(string Label, List<Dictionary<string, object>> Rows, List<FieldDefinition>? Columns)> CollectionProperties
+    private List<(string Label, List<Dictionary<string, object>> Rows, List<FieldDefinition>? Columns, List<FieldDefinition>? Levels)> CollectionProperties
     {
         get
         {
-            var result = new List<(string, List<Dictionary<string, object>>, List<FieldDefinition>?)>();
+            var result = new List<(string, List<Dictionary<string, object>>, List<FieldDefinition>?, List<FieldDefinition>?)>();
             foreach (var (key, value) in Item.Entry.Properties)
             {
                 if (!IsRows(value) || IsConditionKey(key)) continue;
                 var fieldDef = Type?.Fields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase));
                 if (HazardRows(key) is { } hazardRows)
                 {
-                    result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), hazardRows, null));
+                    result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), hazardRows, null, null));
                     continue;
                 }
 
@@ -362,7 +377,7 @@
                     continue;
                 }
 
-                result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), rows, fieldDef?.Columns));
+                result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), rows, fieldDef?.Columns, LevelTable.Is(fieldDef) ? fieldDef!.Columns : null));
             }
 
             return result;

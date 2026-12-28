@@ -232,6 +232,8 @@ properties:
       Longevity. The primal magic that you wield causes you to age more slowly. For every ten years that pass, your body ages only one year.
   spellcastingAbility: wis
   casterType: full
+  spellLists:
+  - druid
   spellcasting:
   - level: 1
     cantrips: 2
