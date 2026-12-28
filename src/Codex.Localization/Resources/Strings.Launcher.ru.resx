@@ -156,4 +156,19 @@
   <data name="Launcher.Update.New" xml:space="preserve"><value>Вышла версия TTRPG.Codex {0}.</value></data>
   <data name="Launcher.Update.Notes" xml:space="preserve"><value>Что нового</value></data>
   <data name="Launcher.Update.Download" xml:space="preserve"><value>Скачать</value></data>
+  <data name="Launcher.Update.Now" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Launcher.Update.Title" xml:space="preserve"><value>Обновление до версии {0}</value></data>
+  <data name="Launcher.Update.Intro" xml:space="preserve"><value>Новая версия загрузится и будет проверена, а для ваших кампаний создастся резервная копия. Затем TTRPG.Codex закроется, обновится и откроется снова. Если он не откроется, запустите его как обычно.</value></data>
+  <data name="Launcher.Update.IntroMac" xml:space="preserve"><value>Mac один раз попросит свой пароль.</value></data>
+  <data name="Launcher.Update.Password" xml:space="preserve"><value>Введите пароль этого Mac, чтобы установить TTRPG.Codex {0}.</value></data>
+  <data name="Launcher.Update.Live" xml:space="preserve"><value>Сейчас идёт игра. Обновление отключит всех, кто за столом.</value></data>
+  <data name="Launcher.Update.Anyway" xml:space="preserve"><value>Всё равно обновить</value></data>
+  <data name="Launcher.Update.NotNow" xml:space="preserve"><value>Не сейчас</value></data>
+  <data name="Launcher.Update.Again" xml:space="preserve"><value>Попробовать снова</value></data>
+  <data name="Launcher.Update.Downloading" xml:space="preserve"><value>Загрузка: {0}%</value></data>
+  <data name="Launcher.Update.BackingUp" xml:space="preserve"><value>Создаём резервную копию кампаний…</value></data>
+  <data name="Launcher.Update.Installing" xml:space="preserve"><value>Закрываемся для установки…</value></data>
+  <data name="Launcher.Update.DownloadFailed" xml:space="preserve"><value>Не удалось загрузить новую версию, или файл повредился по пути. Ничего не изменилось.</value></data>
+  <data name="Launcher.Update.BackupFailed" xml:space="preserve"><value>Не удалось создать резервную копию кампаний, поэтому обновление остановлено. Ничего не изменилось; подробности в логе.</value></data>
+  <data name="Launcher.Update.InstallFailed" xml:space="preserve"><value>Программа установки не запустилась. Ничего не изменилось; подробности в логе.</value></data>
 </root>

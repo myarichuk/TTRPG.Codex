@@ -573,7 +573,19 @@ as the list comes with the app. Nothing is updated without a click.
 redirect's address is read; the user agent names the app and its version, nothing else is sent). The admin sees a notice on the campaigns page,
 the admin page and in the launcher (the server tells it on standard output, `CODEX_UPDATE: <version>`), with links to what is new and to the
 download. After three days with no answer the server stops asking and says so once. The admin page has the switch and *Check now*;
-`Codex:Updates:Check` sets the default. The app never downloads or installs itself.
+`Codex:Updates:Check` sets the default. The server never downloads or installs anything.
+
+The launcher can (`AppUpdate`, `LauncherViewModel.UpdateAsync`), on a click, for a copy the Windows setup program or the macOS package installed. A portable
+copy, Linux and a Microsoft Store copy have no such button. In order:
+
+1. Download the installer of that release and compare it with the release's `SHA256SUMS.txt`. Both come from the same place, so this finds a
+   damaged file; it does not replace a signature.
+2. Ask the server for running tables (`live-tables`). One the window has not warned about stops here until it is confirmed.
+3. Have the server write a backup (`back-up`). No whole backup, no update.
+4. Stop the server, start the installer and quit. Windows: the setup program runs with `/SILENT /RESTARTAPP=1` and opens the app again. macOS: a
+   small script waits for the launcher to end, runs `installer` with the administrator's password, and opens whichever version is there.
+
+What the installer said is in `logs/update.log` in the data folder; the download is removed at the next start.
 
 ## manifest.yaml
 

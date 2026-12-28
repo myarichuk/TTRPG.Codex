@@ -70,6 +70,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
 
     public CampaignRuntime? TryGet(string campaignId) => _runtimes.GetValueOrDefault(campaignId);
 
+    /// <summary>How many tables have a session running.</summary>
+    public int LiveTables => _runtimes.Values.Count(r => r.ActiveSession != null);
+
     /// <summary>Fires with the campaign id and its switched-off rules (<c>CampaignDocument.RulesOff</c>) after the GM changed them, so a page that already loaded the campaign's
     /// rules (a sheet, the table console, the items page) takes the new set instead of working out the old rules until it is reloaded.</summary>
     public event Action<string, IReadOnlyCollection<string>>? RulesChanged { add => _rulesChanged.Add(value); remove => _rulesChanged.Remove(value); }

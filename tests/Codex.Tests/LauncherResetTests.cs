@@ -25,6 +25,8 @@ public class LauncherResetTests
             Assert.True(controller.State == ServerState.Running, string.Join('\n', controller.RecentLines));
 
             Assert.Empty((await controller.ListAccountsAsync())!); // nobody has an account yet
+            Assert.Equal(0, await controller.LiveTablesAsync());
+            Assert.True(await controller.BackUpAsync()); // an empty server has nothing to keep, which is no reason to stop an update
 
             using var http = new HttpClient { BaseAddress = new Uri(settings.LocalUrl) };
             var setup = await http.GetStringAsync("/setup");
@@ -44,6 +46,9 @@ public class LauncherResetTests
             Assert.Contains("value=\"gandalf\"", page);
             Assert.DoesNotContain("reset-invalid", page);
             Assert.DoesNotContain(controller.RecentLines, l => l.Contains("code=") || l.Contains(ServerController.AnswerPrefix.Trim()));
+
+            Assert.True(await controller.BackUpAsync());
+            Assert.Single(Directory.GetDirectories(Path.Combine(LauncherPaths.RavenData(home), "Backups")), d => File.Exists(Path.Combine(d, "backup.json")));
 
             // Answering leaves the clean stop working: the server is still reading its stdin.
             await controller.StopAsync();

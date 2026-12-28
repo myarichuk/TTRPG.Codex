@@ -21,8 +21,15 @@ public static class LauncherCommands
     /// <summary>With an account's id: answers with the local path of a new reset link, or nothing when there is no such account.</summary>
     public const string ResetPassword = "reset-password";
 
+    /// <summary>Answers with the number of running tables.</summary>
+    public const string LiveTables = "live-tables";
+
+    /// <summary>Writes a backup now, before an update: answers <c>done</c>, or <c>failed</c> when it is not whole (the log says why).</summary>
+    public const string BackUp = "back-up";
+
     /// <summary>The answer to a line, or null for one that is not a request.</summary>
-    public static async Task<string?> AnswerAsync(string line, IUserRepository users, IConfiguration configuration)
+    public static async Task<string?> AnswerAsync(string line, IUserRepository users, IConfiguration configuration,
+        CampaignRuntimeManager? tables = null, BackupService? backups = null)
     {
         var parts = line.Trim().Split(' ', 3);
         if (parts.Length < 2 || !int.TryParse(parts[0], out var number)) return null;
@@ -39,6 +46,10 @@ public static class LauncherCommands
             case ResetPassword when parts.Length == 3:
                 var code = localLogin ? await PasswordResets.IssueAsync(users, parts[2], DateTime.UtcNow) : null;
                 return $"{AnswerPrefix}{number} " + (code == null ? "" : InviteLinks.BuildPasswordReset("/", null, parts[2], code));
+            case LiveTables when tables != null:
+                return $"{AnswerPrefix}{number} {tables.LiveTables}";
+            case BackUp when backups != null:
+                return $"{AnswerPrefix}{number} " + (await backups.RunBeforeUpdateAsync(DateTime.UtcNow) ? "done" : "failed");
             default:
                 return null;
         }

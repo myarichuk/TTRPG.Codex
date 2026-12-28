@@ -29,11 +29,12 @@
         </StackPanel>
         <TextBlock x:Name="ProblemText" Foreground="#e8917a" TextWrapping="Wrap" IsVisible="False" />
 
-        <!-- A newer release is out: only a word and two links, nothing is installed from here. -->
+        <!-- A newer release is out: what is new, and either the update itself or the download page. -->
         <WrapPanel x:Name="UpdatePanel" Orientation="Horizontal" IsVisible="False">
           <TextBlock x:Name="UpdateText" Foreground="#ffe9ae" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,6" />
           <Button x:Name="UpdateNotesButton" Classes="etched" Padding="10,3" FontSize="12" Margin="0,0,6,6" Click="OnUpdateNotes" />
           <Button x:Name="UpdateDownloadButton" Classes="etched" Padding="10,3" FontSize="12" Margin="0,0,0,6" Click="OnUpdateDownload" />
+          <Button x:Name="UpdateNowButton" Classes="etched" Padding="10,3" FontSize="12" Margin="0,0,0,6" Click="OnUpdateNow" />
         </WrapPanel>
 
         <WrapPanel Orientation="Horizontal">

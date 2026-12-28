@@ -27,6 +27,7 @@ The person who runs the server controls it and its files, so if you join someone
 | Someone clicks an AI button | The text that the task needs (it can include parts of the campaign, or a description of a picture) goes to the AI service set up for it: OpenRouter, OpenAI, Anthropic, Google, Groq, Mistral or an address you entered. That service's own privacy policy applies. With a model on your own computer, nothing leaves it. |
 | Someone opens the AI settings | The app may read OpenRouter's public list of models. Nothing about you is sent. |
 | Once a day | The app asks GitHub for the number of its latest release, sending only its own name and version. The server admin can turn this off. A copy that the Microsoft Store updates does not ask. |
+| You press the update button in the launcher | The new version is downloaded from GitHub. Nothing about you or your campaigns is sent. |
 | The server admin looks for game systems | The list and the chosen files are downloaded from GitHub. |
 | A book uses pictures, fonts or styles from web addresses | The server downloads them from those addresses, once. |
 | Someone signs in with Google or Apple | That company confirms who they are. This works only if the server's owner set it up. |

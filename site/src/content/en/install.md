@@ -130,7 +130,11 @@ Moving to a new computer? Install TTRPG.Codex there, copy a backup's folder into
 > [!TIP]
 > Before a big change, also press [[ui:Campaign.Settings.Export]] in the campaign's Settings. It downloads the whole campaign (characters, sessions, lore, notes and homebrew) as one file you can keep anywhere.
 
-When a new version is out, the server administrator sees a notice on the [[ui:Page.Home.Title]] page and in the launcher, with what is new and a download link. To update, finish any running table, press [[ui:Launcher.Quit]] in the launcher, and install the newer package over the old one. Nothing is downloaded or installed by itself.
+When a new version is out, the server administrator sees a notice on the [[ui:Page.Home.Title]] page and in the launcher, with what is new and a download link. Nothing is downloaded or installed until you ask for it.
+
+**On Windows and on a Mac**, if you used the installer, press [[ui:Launcher.Update.Now]] in the launcher. It downloads the new version, checks that the file arrived whole, and backs up your campaigns. Then the app closes, updates and opens again. If a table is running, it warns you first. On a Mac you enter your computer's password once. If the download or the backup fails, the launcher says so and nothing changes. If your table was open to the internet, turn that on again afterwards.
+
+**On Linux, or if you unpacked the app from an archive**, finish any running table, press [[ui:Launcher.Quit]] in the launcher, and install or unpack the newer version over the old one. This works on Windows and a Mac too.
 
 The server looks for a new version once a day. It asks GitHub which one is the latest, and sends nothing about you, your players or your campaigns. You can turn this off on the [[ui:Admin.Title]] page. If the server has no internet, it stops trying after three days and tells you once: download the new version on another computer and install it as usual.
 
