@@ -93,6 +93,15 @@ public class WorldProposalRowsTests : ComponentTestBase
     }
 
     [Fact]
+    public void AFieldTheSystemHasNoLabelFor_ShowsAReadableName()
+    {
+        var draft = Bellwarden();
+        draft.Properties["adds"] = new List<object> { new Dictionary<string, object> { ["to"] = "skills", ["choose"] = 2L } };
+
+        Assert.Contains("Adds", Open(draft).Find(Id("world-reader-fields")).QuerySelectorAll("dt").Select(dt => dt.TextContent));
+    }
+
+    [Fact]
     public void AnEdit_ShowsOnlyTheRowsThatChange()
     {
         var cut = Open(new WorldDraft
