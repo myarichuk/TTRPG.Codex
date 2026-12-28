@@ -108,6 +108,7 @@ a program on that computer.
 | `Codex:ContentDirectories` | Folders of systems, packs and plugins to load (a list). `Codex:PluginsDirectory` is the older single folder. |
 | `Codex:Systems:InstallDirectory` | Where systems installed from the app live. Default: `Systems` beside the data folder. |
 | `Codex:Updates:Check` | `false` stops the daily look at GitHub for a newer release of the app; on by default in a released build, and the admin page has the same switch |
+| `Codex:StoreCopy` | *launcher* `true` in a copy from the Microsoft Store: the Store updates the app, so the server never looks for a newer release and the switch is hidden. |
 | `Codex:Systems:GmInstall` | `true` lets anyone signed in install and remove systems, not only the server admin; never while the server is open to the internet. |
 | `Codex:Systems:Watch` | `true` reloads the systems by itself when a file under a content root changes. Default: on in Development, off otherwise. |
 | `Codex:Systems:Scripts` | `false` turns system scripts off (default on): a system that names one still loads, without its scripts, and the Game Master does those rules by hand. The admin page has the same switch, and its choice wins. |
@@ -252,3 +253,6 @@ one with `packaging/smoke-test.sh dist/<rid>/app`.
 Without an explicit version, GitVersion takes the newest release and raises it once: a new minor version when a `feat:` commit
 came since, a new major one for a breaking change (`feat!:`), and a patch otherwise (`GitVersion.yml`). The release and the
 website are public as soon as the run ends, unless you tick **draft**; then both wait until you publish the draft by hand.
+
+Tick **store** to submit the same version to the Microsoft Store as well. It is off by default and needs a one-time setup:
+[docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md).

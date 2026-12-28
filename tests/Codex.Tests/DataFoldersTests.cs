@@ -47,6 +47,21 @@ public class DataFoldersTests : IDisposable
         Assert.Equal(LauncherPaths.RavenData(LauncherPaths.DataHome()), DataFolders.Resolve(null, null, At("app")).Data);
     }
 
+    [Theory] // which folders are there, and which one each kind of copy opens
+    [InlineData(false, false, "usual", "store")] // a Store copy must not make the usual one: uninstalling would delete it
+    [InlineData(true, false, "usual", "usual")]
+    [InlineData(false, true, "store", "store")]
+    [InlineData(true, true, "usual", "store")]
+    public void On_windows_a_store_copy_keeps_campaigns_outside_the_package(bool usualThere, bool storeThere, string ordinary, string fromStore)
+    {
+        var folders = new Dictionary<string, string> { ["usual"] = At("local", "TTRPG.Codex"), ["store"] = At("user", "TTRPG.Codex Data") };
+        if (usualThere) Directory.CreateDirectory(folders["usual"]);
+        if (storeThere) Directory.CreateDirectory(folders["store"]);
+
+        Assert.Equal(folders[ordinary], LauncherPaths.WindowsDataHome(At("local"), At("user"), fromStore: false));
+        Assert.Equal(folders[fromStore], LauncherPaths.WindowsDataHome(At("local"), At("user"), fromStore: true));
+    }
+
     // An older dev run: started from src/Codex.Web, "RavenData" by default; Raven put the database under its own folder in bin/,
     // the key ring and the JSON backups went under the working folder.
     private (LegacyDataMigration.Sources Sources, DataFolders Folders, string Raven, string Old) OldDevRun()

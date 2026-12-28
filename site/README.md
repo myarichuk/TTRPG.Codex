@@ -18,7 +18,7 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 | Path | What |
 |---|---|
 | `src/content/<lang>/site.json` | Navigation, footer and every section of the home page. All languages share one shape; the build fails if a key is missing. |
-| `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md` | The long pages, in Markdown with a small front matter. |
+| `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md`, `privacy.md` | The long pages, in Markdown with a small front matter. |
 | `src/content/<lang>/guide/*.md` | The pages of the guide. `GUIDE` in `build.mjs` sets their order; a new page goes there and in `tools/audit.mjs`. |
 | `src/systems-sample.json` | The game systems page's list for a build that cannot read the newest release. |
 | `src/assets/` | CSS, JS, fonts, the app's icon, the paper texture and brush edge, the screenshots, and the paintings (`art/`). |

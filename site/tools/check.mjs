@@ -54,7 +54,7 @@ for (const lang of ['en', 'ru', 'he']) {
     if (!(await exists(page)) || (hash && !(await idsOf(page)).has(hash))) problems.push(`search/${lang}.json: broken address "${url}"`);
   }
 }
-for (const required of ['index.html', 'ru/index.html', 'he/index.html', 'install/index.html', 'guide/index.html', 'ru/install/index.html', 'he/guide/index.html', 'guide/first-session/index.html', 'ru/guide/join/index.html', 'he/guide/server/index.html', 'systems/index.html', 'ru/systems/index.html', 'he/systems/index.html', 'make-a-system/index.html', 'ru/make-a-system/index.html', 'he/make-a-system/index.html', 'sitemap.xml', 'robots.txt', '404.html', 'assets/og.jpg']) {
+for (const required of ['index.html', 'ru/index.html', 'he/index.html', 'install/index.html', 'guide/index.html', 'ru/install/index.html', 'he/guide/index.html', 'guide/first-session/index.html', 'ru/guide/join/index.html', 'he/guide/server/index.html', 'systems/index.html', 'ru/systems/index.html', 'he/systems/index.html', 'make-a-system/index.html', 'ru/make-a-system/index.html', 'he/make-a-system/index.html', 'privacy/index.html', 'ru/privacy/index.html', 'he/privacy/index.html', 'sitemap.xml', 'robots.txt', '404.html', 'assets/og.jpg']) {
   if (!(await exists(join(dist, required)))) problems.push(`missing ${required}`);
 }
 

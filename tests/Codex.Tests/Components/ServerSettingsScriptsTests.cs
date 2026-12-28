@@ -37,6 +37,16 @@ public sealed class ServerSettingsScriptsTests : ComponentTestBase
         Assert.Equal(shownOn, cut.Find(Id("scripts-on")).HasAttribute("checked"));
     }
 
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)] // the Microsoft Store updates that copy
+    public void TheUpdateSwitch_IsNotOfferedInACopyFromTheStore(bool storeCopy, int shown)
+    {
+        var cut = Render<ServerSettingsForm>(p => p.Add(c => c.Value, new ServerSettingsDocument()).Add(c => c.Part, ServerSettingsForm.SettingsPart.All).Add(c => c.StoreCopy, storeCopy));
+
+        Assert.Equal(shown, cut.FindAll(Id("settings-updates")).Count);
+    }
+
     [Fact]
     public void Choosing_StoresTheChoice_AndLeavingItAloneStoresNothing()
     {

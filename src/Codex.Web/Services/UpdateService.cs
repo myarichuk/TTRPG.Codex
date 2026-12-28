@@ -24,6 +24,10 @@ public sealed partial class UpdateService(IHttpClientFactory http, SystemCatalog
     IConfiguration configuration, ILogger<UpdateService> logger, TimeProvider? clock = null) : BackgroundService
 {
     public const string CheckKey = "Codex:Updates:Check";
+
+    /// <summary>Set by the launcher of a copy from the Microsoft Store: the Store updates the app, so this never looks for a newer one. Game
+    /// systems are still updated here.</summary>
+    public const string StoreKey = "Codex:StoreCopy";
     public const string LatestUrl = "https://github.com/myarichuk/TTRPG.Codex/releases/latest";
     public const int GiveUpAfter = 3;
 
@@ -41,7 +45,11 @@ public sealed partial class UpdateService(IHttpClientFactory http, SystemCatalog
 
     /// <summary>Whether the server asks: the admin's choice when there is one, else the configuration, else only a released build.</summary>
     public static bool ChecksOn(IConfiguration configuration, ServerSettingsDocument settings) =>
-        settings.CheckForUpdates ?? configuration.GetValue(CheckKey, SystemCatalog.IsReleaseBuild());
+        !IsStoreCopy(configuration) && (settings.CheckForUpdates ?? configuration.GetValue(CheckKey, SystemCatalog.IsReleaseBuild()));
+
+    public static bool IsStoreCopy(IConfiguration configuration) => configuration.GetValue<bool>(StoreKey);
+
+    public bool StoreCopy => IsStoreCopy(configuration);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

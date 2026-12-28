@@ -19,6 +19,10 @@ on:
         description: 'Create as a draft: neither the release nor the website is public until you publish it by hand'
         type: boolean
         default: false
+      store:
+        description: 'Also submit to the Microsoft Store, once the release is out (docs/MICROSOFT_STORE.md)'
+        type: boolean
+        default: false
   push:
     tags:
       - 'v*.*.*'
@@ -76,11 +80,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUESTED: ${{ inputs.version }}
           COMPUTED: ${{ steps.gitversion.outputs.semVer }}
+          STORE: ${{ inputs.store }}
+          NOT_FINAL: ${{ inputs.prerelease || inputs.draft }}
         run: |
           version="${REQUESTED:-$COMPUTED}"
           version="${version#v}"
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::'$version' is not a semantic version (expected 1.2.3 or 1.2.3-beta.1)"
+            exit 1
+          fi
+          if [ "$STORE" = "true" ] && { [ "$NOT_FINAL" = "true" ] || [[ "$version" == *-* ]]; }; then
+            echo "::error::The Microsoft Store takes only a finished, public release: untick 'store', or don't make $version a pre-release or a draft"
             exit 1
           fi
           # The app reads its systems list from the release tagged v<version> (Codex:Systems:CatalogUrl), so a pushed tag must be that.
@@ -256,3 +266,95 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  # The two Microsoft Store jobs (docs/MICROSOFT_STORE.md). Nothing waits for them, so the release goes out whatever they do.
+  # The package is made once the app's Store identity is known, and is not part of the GitHub release: unsigned, it can't be installed.
+  store-package:
+    needs: [version, package]
+    if: (vars.STORE_IDENTITY_NAME != '' || inputs.store) && !inputs.prerelease && !contains(needs.version.outputs.version, '-')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+      STORE_PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME }}
+    steps:
+      - name: Check the Store identity
+        shell: bash
+        run: |
+          for name in STORE_IDENTITY_NAME STORE_PUBLISHER STORE_PUBLISHER_NAME; do
+            if [ -z "${!name}" ]; then echo "::error::The repository variable $name is not set, see docs/MICROSOFT_STORE.md"; missing=1; fi
+          done
+          exit ${missing:-0}
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download the Windows package
+        uses: actions/download-artifact@v8
+        with:
+          name: packages-win-x64
+          path: dist
+
+      - name: Pack for the Store
+        shell: pwsh
+        run: |
+          Expand-Archive "dist/TTRPG.Codex-$env:VERSION-win-x64.zip" app
+          packaging/windows/store-package.ps1 -App app -Version $env:VERSION -Out "store/TTRPG.Codex-$env:VERSION.msix" `
+            -IdentityName $env:STORE_IDENTITY_NAME -Publisher $env:STORE_PUBLISHER -PublisherName $env:STORE_PUBLISHER_NAME
+
+      - name: Smoke test
+        shell: pwsh
+        run: packaging/windows/store-smoke-test.ps1 "store/TTRPG.Codex-$env:VERSION.msix"
+
+      - name: Upload the Store package
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-package
+          if-no-files-found: error
+          path: store/*.msix
+
+  # Updates the app in the Store. Microsoft's tool can't make an app's first submission: that one is by hand, with the package above.
+  store:
+    needs: [version, release, store-package]
+    if: inputs.store
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions: {}
+    env:
+      STORE_PRODUCT_ID: ${{ vars.STORE_PRODUCT_ID }}
+      TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+      CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+      SELLER_ID: ${{ secrets.SELLER_ID }}
+    steps:
+      - name: Check the Store credentials
+        shell: bash
+        run: |
+          check() { if [ -z "$2" ]; then echo "::error::$1 is not set, so the Store was not updated (the GitHub release is out). See docs/MICROSOFT_STORE.md"; missing=1; fi; }
+          check 'The repository variable STORE_PRODUCT_ID' "$STORE_PRODUCT_ID"
+          check 'The secret AZURE_AD_TENANT_ID' "$TENANT_ID"
+          check 'The secret AZURE_AD_APPLICATION_CLIENT_ID' "$CLIENT_ID"
+          check 'The secret AZURE_AD_APPLICATION_SECRET' "$CLIENT_SECRET"
+          check 'The secret SELLER_ID' "$SELLER_ID"
+          exit ${missing:-0}
+
+      - name: Download the Store package
+        uses: actions/download-artifact@v8
+        with:
+          name: store-package
+          path: store
+
+      - name: Install Microsoft's Store tool
+        uses: microsoft/microsoft-store-apppublisher@v1.1
+
+      # It replaces a submission that is still open. The Store then checks the app, which can take days.
+      - name: Submit
+        shell: pwsh
+        run: |
+          msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { throw 'Partner Center refused the credentials' }
+          msstore publish (Get-Item store/*.msix).FullName -id $env:STORE_PRODUCT_ID --uploadTimeout 1800
+          if ($LASTEXITCODE -ne 0) { throw 'The submission failed' }
+          'Submitted to the Microsoft Store: https://partner.microsoft.com/dashboard' >> $env:GITHUB_STEP_SUMMARY

@@ -48,7 +48,9 @@ public sealed record DataFolders(string Data, string Keys)
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (OperatingSystem.IsWindows())
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TTRPG.Codex");
+            var usual = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TTRPG.Codex");
+            var store = Path.Combine(home, "TTRPG.Codex Data"); // left by a copy from the Microsoft Store
+            return Directory.Exists(usual) || !Directory.Exists(store) ? usual : store;
         }
 
         if (OperatingSystem.IsMacOS())

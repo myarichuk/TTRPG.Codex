@@ -42,6 +42,8 @@ public class RavenDbService : IDisposable
                 DotNetPath = ResolveDotNetHost()
             };
             options.CommandLineArgs.Add("--Setup.Mode=None");
+            // Raven would ask api.ravendb.net for a newer build twice a day. Nobody here could install one, and the privacy policy says we don't call home.
+            options.CommandLineArgs.Add("--Updates.BackgroundChecks.Disable=true");
             if (!runInMemory)
             {
                 // Raven resolves these against the folder holding Raven.Server.dll, which for an installed

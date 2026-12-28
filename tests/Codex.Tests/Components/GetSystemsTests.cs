@@ -89,7 +89,7 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
         return Render<GetSystems>();
     }
 
-    private async Task PrepareAsync(ClaimsPrincipal user, string? catalogUrl = null, IConfiguration? extra = null, bool release = true)
+    private async Task PrepareAsync(ClaimsPrincipal user, string? catalogUrl = null, IConfiguration? extra = null, bool release = true, bool storeCopy = false)
     {
         var root = Path.Combine(_scratch, "Systems");
         foreach (var (folder, id) in new[] { (Path.Combine(root, "street"), "street"), (Path.Combine(root, "newer"), "newer"), (Path.Combine(_scratch, "content", "rock"), "rock") })
@@ -119,7 +119,7 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
         Services.AddSingleton(new ViewerClock());
         JSInterop.Setup<string>("codexTimeZone").SetResult("UTC");
         Services.AddSingleton(new UpdateService(factory, catalog, installer, stored,
-            new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [UpdateService.CheckKey] = "true" }).Build(), NullLogger<UpdateService>.Instance));
+            new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [UpdateService.CheckKey] = "true", [UpdateService.StoreKey] = storeCopy.ToString() }).Build(), NullLogger<UpdateService>.Instance));
         Services.AddSingleton<AuthenticationStateProvider>(new Signed(user));
     }
 
@@ -348,6 +348,25 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
         cut.Find(Id("update-app-close")).Click();
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("update-app"))));
         Assert.Empty(Render<UpdateNotices>().FindAll(Id("update-app")));
+    }
+
+    [Fact]
+    public async Task ACopyFromTheStore_LeavesTheAppToTheStore_AndStillTellsOfNewerSystems()
+    {
+        var asked = 0;
+        _respond = r => r.RequestUri!.ToString() == UpdateService.LatestUrl ? throw new HttpRequestException($"asked {++asked}") : Listing(Entry("street", "1.1.0"));
+        await PrepareAsync(Admin(), storeCopy: true);
+        // Left by an ordinary copy that used the same data folder before.
+        await Services.GetRequiredService<IServerSettingsStore>().UpdateAsync(s => { s.CheckForUpdates = true; s.Updates.Latest = "1.5.0"; });
+
+        var cut = Render<UpdateNotices>(p => p.Add(n => n.WithCheck, true));
+
+        cut.WaitForAssertion(() => Assert.Contains("came from the Microsoft Store", cut.Find(Id("update-from-store")).TextContent));
+        Assert.Empty(cut.FindAll(Id("update-check-now")));
+        Assert.Empty(cut.FindAll(Id("update-app")));
+        await Services.GetRequiredService<UpdateService>().CheckIfDueAsync();
+        Assert.Equal(0, asked);
+        Assert.NotEmpty(await Services.GetRequiredService<UpdateService>().SystemsAsync());
     }
 
     [Fact]

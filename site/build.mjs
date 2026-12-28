@@ -31,6 +31,7 @@ const LANGS = ['en', 'ru', 'he'];
 const GUIDE_GROUPS = [['first-session', 'join'], ['characters', 'world', 'library', 'encounters'], ['table', 'book'], ['ai', 'settings', 'server']].map((g) => g.map((p) => `guide/${p}`));
 const GUIDE = ['guide', ...GUIDE_GROUPS.flat()];
 const DOCS = ['install', ...GUIDE, 'make-a-system'];
+const PAGES = [...DOCS, 'privacy']; // long pages; the last is in the footer only, not in the reading order
 // Code is coloured here, at build time (highlight.js, pinned in package.json); the page ships no script for it.
 hljs.registerLanguage('yaml', hljsYaml);
 hljs.registerLanguage('bash', hljsBash);
@@ -62,7 +63,7 @@ const content = {};
 for (const lang of LANGS) {
   const t = await readJson('content', lang, 'site.json');
   const docs = {};
-  for (const d of DOCS) docs[d] = parseFrontMatter(await read('content', lang, `${d}.md`));
+  for (const d of PAGES) docs[d] = parseFrontMatter(await read('content', lang, `${d}.md`));
   const ui = await loadStrings(lang);
   content[lang] = { t: resolveUi(t, ui, lang), docs, ui };
 }
@@ -102,7 +103,7 @@ for (const lang of LANGS.filter((l) => l !== 'en')) sameShape(content.en.t, cont
 
 // Section ids in the long-form pages must match across languages, so a language switch keeps the anchor.
 const idsOf = (md) => [...md.matchAll(/^#{2,3} .*\{#([\w-]+)\}\s*$/gm)].map((m) => m[1]).join(',');
-for (const d of DOCS) for (const lang of LANGS.filter((l) => l !== 'en')) {
+for (const d of PAGES) for (const lang of LANGS.filter((l) => l !== 'en')) {
   if (idsOf(content.en.docs[d].body) !== idsOf(content[lang].docs[d].body)) fail(`${lang}/${d}.md: section ids differ from English`);
 }
 
@@ -295,6 +296,7 @@ function footer(lang, dir, slug) {
 <li><a href="${REPO}/releases" rel="noopener">${esc(t.footer.releases)}</a></li>
 <li><a href="${REPO}/issues" rel="noopener">${esc(t.footer.issues)}</a></li>
 <li><a href="${REPO}/blob/main/LEGAL.md" rel="noopener">${esc(t.footer.legal)}</a></li>
+<li><a href="${link(dir, dirOf(lang, 'privacy'))}">${esc(t.footer.privacy)}</a></li>
 <li><a href="${REPO}/tree/main/docs" rel="noopener">${esc(t.footer.docs)}</a></li>
 </ul></div>
 <div><h2>${esc(t.footer.site)}</h2><ul>
@@ -495,7 +497,7 @@ function docPage(lang, slug) {
   const foldAll = inGuide && toc.length > 2 && !steps ? `<p class="fold-all"><button class="btn btn-small" type="button" data-fold-all data-close="${esc(t.ui.closeAll)}" hidden>${esc(t.ui.openAll)}</button></p>` : '';
   const search = (id) => `<form class="search" role="search" hidden data-search="${link(dir, '')}assets/search/${lang}.json" data-base="${link(dir, dirOf(lang, ''))}" data-none="${esc(t.ui.searchNone)}" data-found="${esc(t.ui.searchFound)}"><label for="${id}">${esc(t.ui.search)}</label><input id="${id}" type="search" autocomplete="off" spellcheck="false"><p class="visually-hidden" role="status"></p><ul></ul></form>`;
   const i = DOCS.indexOf(slug);
-  const neighbour = (d, label) => (d ? `<a href="${link(dir, dirOf(lang, d))}"><small>${esc(label)}</small>${esc(docs[d].meta.title)}</a>` : '<span></span>');
+  const neighbour = (d, label) => (i >= 0 && d ? `<a href="${link(dir, dirOf(lang, d))}"><small>${esc(label)}</small>${esc(docs[d].meta.title)}</a>` : '<span></span>');
   const label = inGuide ? t.nav.guide : t.ui.toc;
   // Links to the time when the guide was one page (guide/#table) go on to the page that holds the section now.
   const moved = slug === 'guide' ? ` data-moved="${esc(JSON.stringify(Object.fromEntries([...guideIds].filter(([, to]) => to.slug !== 'guide').map(([id, to]) => [id, link(dir, dirOf(lang, to.slug)) + to.hash]))))}"` : '';
@@ -531,10 +533,10 @@ for (const lang of LANGS) {
   await write(`${dirOf(lang, '')}index.html`, homePage(lang));
   urls.push('');
   await write(`${dirOf(lang, 'systems')}index.html`, systemsPage(lang));
-  for (const slug of DOCS) await write(`${dirOf(lang, slug)}index.html`, docPage(lang, slug));
+  for (const slug of PAGES) await write(`${dirOf(lang, slug)}index.html`, docPage(lang, slug));
   await write(`assets/search/${lang}.json`, JSON.stringify(searchIndex(lang)));
 }
-const slugs = ['', 'systems', ...DOCS];
+const slugs = ['', 'systems', ...PAGES];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${slugs.flatMap((s) => LANGS.map((l) => `<url><loc>${SITE_URL}${dirOf(l, s)}</loc>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${SITE_URL}${dirOf(a, s)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${dirOf('en', s)}"/></url>`)).join('\n')}

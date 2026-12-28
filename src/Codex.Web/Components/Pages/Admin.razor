@@ -214,7 +214,7 @@ else
         <h2 id="admin-settings">@L["Admin.Settings"]</h2>
         <form @onsubmit="SaveSettingsAsync" @onsubmit:preventDefault="true" data-testid="admin-settings-form">
             <ServerSettingsForm Value="draft" Exposed="@ExposurePolicy.IsExposed(Configuration)" ScriptsConfigured="@Configuration.GetValue(SystemInstaller.ScriptsKey, true)"
-                                UpdatesConfigured="@UpdateService.ChecksOn(Configuration, new())" />
+                                UpdatesConfigured="@UpdateService.ChecksOn(Configuration, new())" StoreCopy="@UpdateService.IsStoreCopy(Configuration)" />
             @* Not a setup step: a server starts with no limit (docs/SERVER_ACCESS_AND_VAULT.md 15). *@
             <div class="mb-4">
                 <label for="admin-storage-limit" class="field-label">@L["Admin.Settings.StorageLimit"]</label>
