@@ -4,7 +4,11 @@
 @using Codex.Web.Services
 @implements IDisposable
 @inject CampaignLibrary Library
+@inject RulesAdvisor Advisor
+@inject AiFeatures Ai
+@inject AiProviderService Providers
 @inject IJSRuntime JS
+@inject ILogger<QuickLookup> Logger
 
 @* A search of the campaign's Library over whatever page is open, so a rule asked about mid-scene costs no page change. Opened by any
    [data-lookup-open] button or Ctrl+K (app-startup.js): the browser opens it, not the server, so what is typed right after the shortcut
@@ -16,7 +20,7 @@
             <div class="search">
                 @* No value= here: written back from the server, it would undo the letters typed since. *@
                 <LucideIcon IconName="search" Size="18" Class="search-icon" />
-                <input id="quick-lookup-input" class="field-input" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="@L["Library.Lookup.Placeholder"]"
+                <input id="quick-lookup-input" class="field-input" maxlength="300" autocomplete="off" enterkeyhint="search" placeholder="@L["Library.Lookup.Placeholder"]"
                        aria-label="@L["Library.Lookup.Placeholder"]" aria-describedby="quick-lookup-hint" @oninput="OnInputAsync" data-testid="lookup-input" />
             </div>
             <button type="button" class="icon-btn" aria-label="@L["Common.Close"]" data-lookup-close data-testid="lookup-close"><LucideIcon IconName="x" Size="18" /></button>
@@ -29,7 +33,7 @@
             {
                 <div id="@EntryId" class="lookup-entry" tabindex="-1" data-testid="lookup-entry">
                     <button type="button" class="cx-btn cx-etched cx-sm lookup-back" data-testid="lookup-back" @onclick="BackAsync">
-                        <LucideIcon IconName="arrow-left" Size="14" /> @L["Library.Lookup.Back"]
+                        <LucideIcon IconName="arrow-left" Size="14" /> @(asked == null ? L["Library.Lookup.Back"] : L["Library.Lookup.BackToAnswer"])
                     </button>
                     <EntryDetail Item="item" Type="@TypeOf(item)" ForDm="@Access.IsDm" ConditionSystem="conditionSystem" LeftOut="leftOut" LibraryPath="@LibraryPath">
                         <Actions>
@@ -40,6 +44,48 @@
                     </EntryDetail>
                 </div>
             }
+            else if (asked != null)
+            {
+                <div id="@AnswerId" class="lookup-entry" tabindex="-1" aria-labelledby="quick-lookup-asked" data-testid="lookup-answer">
+                    <button type="button" class="cx-btn cx-etched cx-sm lookup-back" data-testid="lookup-back" @onclick="BackAsync">
+                        <LucideIcon IconName="arrow-left" Size="14" /> @L["Library.Lookup.Back"]
+                    </button>
+                    <h2 id="quick-lookup-asked" class="h5" dir="auto">@asked</h2>
+                    @if (asking)
+                    {
+                        <AiWorking Text="@L["Library.Lookup.Asking"]" OnStop="call.Stop" TestId="lookup-asking" />
+                    }
+                    <div aria-live="polite">
+                        @if (answer != null)
+                        {
+                            <p class="lookup-answer" dir="auto" data-testid="lookup-answer-text">@answer.Text</p>
+                            @if (answer.Read.Count == 0)
+                            {
+                                <p class="small-muted" data-testid="lookup-not-read">@L["Library.Lookup.NotRead"]</p>
+                            }
+                        }
+                        else if (problem != null)
+                        {
+                            <p class="@(failed ? "text-danger" : "small-muted")" data-testid="lookup-problem">@problem</p>
+                        }
+                    </div>
+                    @if (answer is { Read.Count: > 0 })
+                    {
+                        <h3 class="label-caps" id="quick-lookup-read">@L["Library.Lookup.Read"]</h3>
+                        <ul class="lookup-results" aria-labelledby="quick-lookup-read" data-testid="lookup-read">
+                            @foreach (var source in answer.Read)
+                            {
+                                <li>
+                                    <button type="button" class="lookup-row" @onclick="() => OpenAsync(source, 0)">
+                                        <span class="row-title">@source.Entry.Name</span> <span class="row-sub">@TypeLabel(source)</span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                        <p class="small-muted mb-0">@L["Library.Lookup.ReadHint"]</p>
+                    }
+                </div>
+            }
             else if (results.Count > 0)
             {
                 <ul class="lookup-results" data-testid="lookup-results">
@@ -48,7 +94,7 @@
                         var index = i;
                         var row = results[i];
                         <li>
-                            <button type="button" id="@RowId(index)" class="lookup-row" data-testid="lookup-result" @onclick="() => OpenAsync(index)">
+                            <button type="button" id="@RowId(index)" class="lookup-row" data-testid="lookup-result" @onclick="() => OpenAsync(row, index)">
                                 <span class="row-title">@row.Entry.Name @if (row.IsHomebrew) { <span class="pill pill-accent">@L["Library.Homebrew"]</span> }</span>
                                 <span class="row-sub">@string.Join(" · ", new[] { TypeLabel(row), TextFormatting.Summary(row.Entry.Description, 110) }.Where(t => !string.IsNullOrEmpty(t)))</span>
                             </button>
@@ -63,6 +109,13 @@
             else if (searched)
             {
                 <p class="lookup-note" data-testid="lookup-none"><strong>@L["Library.Browser.NothingMatches"].</strong> @L["Library.Lookup.TryDifferent"]</p>
+            }
+
+            @if (aiReady && searched && shown == null && asked == null)
+            {
+                <button type="button" id="quick-lookup-ask" class="lookup-row lookup-ask" data-testid="lookup-ask" @onclick="AskAsync">
+                    <LucideIcon IconName="sparkles" Size="16" /> <span dir="auto">@L["Library.Lookup.Ask", query.Trim()]</span>
+                </button>
             }
 
             <p id="quick-lookup-hint" class="lookup-note" hidden="@(shown != null || searched)">@L["Library.Lookup.Hint"]</p>
@@ -83,15 +136,24 @@
     private LibraryItem? shown;
     private int shownIndex;
     private int opened;
+
+    // Whether the reader has a model to ask, and the question on show: at work, answered, or with what went wrong.
+    private bool aiReady;
+    private string? asked;
+    private bool asking;
+    private RulesAnswer? answer;
+    private string? problem;
+    private bool failed;
+    private readonly AiCall call = new();
     private SystemDefinition? conditionSystem;
     private IReadOnlyList<CampaignConditionProblem>? leftOut;
     private CancellationTokenSource? debounce;
 
     private string LibraryPath => $"/campaigns/{Campaign.Id}/library";
 
-    private object View => shown ?? (object)results;
+    private object View => shown ?? asked ?? (object)results;
 
-    private string Status => shown != null || !searched ? string.Empty
+    private string Status => shown != null || asked != null || !searched ? string.Empty
         : results.Count == 0 ? L["Library.Browser.NothingMatches"]
         : results.Count > Most ? L["Library.Lookup.First", Most]
         : L["Library.Browser.Results", results.Count];
@@ -99,7 +161,11 @@
     // Its own for each opening, so the focus waits for the new entry and does not take the one it replaces.
     private string EntryId => "quick-lookup-entry-" + opened;
 
+    private string AnswerId => "quick-lookup-answer-" + opened;
+
     private static string RowId(int index) => "quick-lookup-row-" + index;
+
+    protected override async Task OnInitializedAsync() => aiReady = await Ai.IsConfiguredAsync(Access.UserId);
 
     private async Task OnInputAsync(ChangeEventArgs e)
     {
@@ -135,6 +201,49 @@
         results = found;
         searched = words.Length > 0;
         shown = null;
+        DropQuestion();
+    }
+
+    // Other words in the box: the question before them is over.
+    private void DropQuestion()
+    {
+        call.Stop();
+        (asked, answer, problem, failed) = (null, null, null, false);
+    }
+
+    /// <summary>Asks the AI what is in the box. Nothing is sent before this is pressed.</summary>
+    private async Task AskAsync()
+    {
+        if (asking) return;
+        var question = query.Trim();
+        (asked, asking, answer, problem, failed) = (question, true, null, null, false);
+        opened++;
+        var ct = call.Begin();
+        try
+        {
+            await JS.InvokeVoidAsync("codex.focusWhenShown", AnswerId, true);
+            var said = await Advisor.AskAsync(Campaign, Access, await Providers.ChatClientForAsync(Access.UserId), question, L.Culture.Name, ct);
+            ct.ThrowIfCancellationRequested();
+            if (said.Text.Length == 0) problem = L["Actor.Advice.Nothing"];
+            else answer = said;
+        }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            // Stopped by its button, which is gone now; or by other words in the box, which has the focus.
+            if (asked == null) return;
+            problem = L["Common.Ai.Stopped"];
+            await JS.InvokeVoidAsync("codex.focusWhenShown", AnswerId, true);
+        }
+        catch (Exception ex)
+        {
+            if (ex is not Codex.Localization.LocalizedException) Logger.LogError(ex, "Asking the AI a rules question failed");
+            (problem, failed) = (L["Actor.Assist.Failed", AiFailureText.For(L, ex)], true);
+        }
+        finally
+        {
+            call.End(ct);
+            asking = false;
+        }
     }
 
     /// <summary>Enter opens the best match, for the words in the box now: it does not wait for the search the last keystroke set off.</summary>
@@ -144,12 +253,11 @@
         debounce = new CancellationTokenSource();
         var token = debounce.Token;
         await SearchAsync(token);
-        if (!token.IsCancellationRequested && results.Count > 0) await OpenAsync(0);
+        if (!token.IsCancellationRequested && results.Count > 0) await OpenAsync(results[0], 0);
     }
 
-    private async Task OpenAsync(int index)
+    private async Task OpenAsync(LibraryItem item, int index)
     {
-        var item = results[index];
         conditionSystem = null;
         leftOut = null;
         if (item.IsHomebrew && TypeOf(item) is { CampaignConditions: true } && Library.Conditions is { } conditions)
@@ -164,8 +272,21 @@
         await JS.InvokeVoidAsync("codex.focusWhenShown", EntryId, true);
     }
 
+    /// <summary>From an entry to the answer it was read for or to the results, and from an answer to the results.</summary>
     private Task BackAsync()
     {
+        if (shown != null && asked != null)
+        {
+            shown = null;
+            return JS.InvokeVoidAsync("codex.focusWhenShown", AnswerId, true).AsTask();
+        }
+
+        if (shown == null)
+        {
+            DropQuestion();
+            return JS.InvokeVoidAsync("codex.focusWhenShown", "quick-lookup-ask").AsTask();
+        }
+
         shown = null;
         return JS.InvokeVoidAsync("codex.focusWhenShown", RowId(shownIndex)).AsTask();
     }
@@ -178,5 +299,6 @@
     {
         debounce?.Cancel();
         debounce?.Dispose();
+        call.Dispose();
     }
 }

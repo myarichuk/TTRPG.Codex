@@ -29,6 +29,8 @@ In a campaign, press [[ui:Library.Lookup.Title]] at the top of the menu (on a ph
 
 Players have it too. They find only what they can open in the Library: the creatures stay with the GM.
 
+With [an AI model](#ai-setup) set up, the box also offers to ask it what you typed ("does a tree give cover?"). It searches the Library, answers in a few sentences, and lists the entries it read, so you can open the exact rule. Nothing is sent until you press that line.
+
 ## What your players ask for {#requests}
 
 Your players can bring ideas too, and all of them wait for you under [[ui:Page.Campaign.Section.Requests]].

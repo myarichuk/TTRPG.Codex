@@ -77,4 +77,10 @@
   <data name="Library.Lookup.All" xml:space="preserve"><value>See all the results in the Library</value></data>
   <data name="Library.Lookup.Back" xml:space="preserve"><value>Back to the results</value></data>
   <data name="Library.Lookup.OpenInLibrary" xml:space="preserve"><value>Open in the Library</value></data>
+  <data name="Library.Lookup.Ask" xml:space="preserve"><value>Ask the AI: {0}</value></data>
+  <data name="Library.Lookup.Asking" xml:space="preserve"><value>Looking it up in the Library…</value></data>
+  <data name="Library.Lookup.Read" xml:space="preserve"><value>Read for this answer</value></data>
+  <data name="Library.Lookup.ReadHint" xml:space="preserve"><value>The AI can be wrong. The entry has the exact rule.</value></data>
+  <data name="Library.Lookup.NotRead" xml:space="preserve"><value>The AI opened no Library entry for this answer. Check it before you rely on it.</value></data>
+  <data name="Library.Lookup.BackToAnswer" xml:space="preserve"><value>Back to the answer</value></data>
 </root>

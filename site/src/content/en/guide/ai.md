@@ -21,6 +21,7 @@ If the AI can't answer, the page says why in your language: the key was refused,
 ## What it can do {#ai-uses}
 
 - Draft the recap of a session.
+- Answer a rules question in the middle of play, from the [quick lookup](#lookup).
 - Write or rework a character's history, or your notes about an NPC.
 - Build a character from a short idea, answer questions while you make one, and suggest choices when you level up.
 - Turn rough wiki notes into a page.

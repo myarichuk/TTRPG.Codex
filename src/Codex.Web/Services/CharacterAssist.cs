@@ -232,7 +232,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         return found.Count == 0 ? "No Library entry matches." : string.Join('\n', found);
     }
 
-    private static string Summary(ContentEntry entry)
+    internal static string Summary(ContentEntry entry)
     {
         var text = YamlValues.GetString(entry.Properties, "summary") ?? entry.Description;
         return string.IsNullOrWhiteSpace(text) ? "" : " - " + TextFormatting.Summary(text, 100);
@@ -246,14 +246,20 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         }
 
         if (await library.GetOfferedAsync(s.Campaign, s.Access, type, id) is not { } item) return $"There is no Library entry {type}/{id} you can use. Use search_library.";
-        var sb = new StringBuilder($"# {item.Entry.Name} ({item.Entry.Type}/{item.Entry.Id}){SaidOn(s, item.Entry)}\n");
-        foreach (var (name, value) in item.Entry.Properties.Take(40))
+        return EntryText(item.Entry, SaidOn(s, item.Entry), maxDescription: 3000);
+    }
+
+    /// <summary>One entry as a model reads it: its name and key, what is <paramref name="said"/> about it, its fields and its rules text.</summary>
+    internal static string EntryText(ContentEntry entry, string said, int maxDescription)
+    {
+        var sb = new StringBuilder($"# {entry.Name} ({entry.Type}/{entry.Id}){said}\n");
+        foreach (var (name, value) in entry.Properties.Take(40))
         {
             var shown = value is string text ? text : System.Text.Json.JsonSerializer.Serialize(value);
             sb.AppendLine($"{name}: {TextFormatting.Summary(shown, 400)}");
         }
 
-        if (!string.IsNullOrWhiteSpace(item.Entry.Description)) sb.AppendLine().AppendLine(TextFormatting.Summary(item.Entry.Description, 3000));
+        if (!string.IsNullOrWhiteSpace(entry.Description)) sb.AppendLine().AppendLine(TextFormatting.Summary(entry.Description, maxDescription));
         return sb.ToString().TrimEnd();
     }
 

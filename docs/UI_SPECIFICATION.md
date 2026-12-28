@@ -163,6 +163,8 @@ Ability plates show the modifier large and the score in a medallion; with the po
 
 `QuickLookup`, on every campaign page for every role: a Library search in a dialog over the page, opened by a `data-lookup-open` button or Ctrl/Cmd+K. The browser opens it (app-startup.js), so letters typed right after the shortcut land in it. Up to eight results; the arrow keys walk them, Enter in the box opens the first, and an entry opens inside the dialog. It searches through `CampaignLibrary.SearchAsync`, so a player is never offered what the Library would not open for them. The box carries no `value`: written back from the server it dropped letters of fast typing.
 
+A reader with a text model also gets "Ask the AI" under the results (`RulesAdvisor`): one question, no conversation, two tools that read (`search_library`, `get_entry`) with the reader's own access. The answer lists the entries `get_entry` handed out, which is what was read and not what the model says it read; when it read none, the box says to check the answer. Typing other words, or Stop, ends the call.
+
 ## The table
 
 A player's own characters come first, as full cards above the order, so on a phone their hit points and
