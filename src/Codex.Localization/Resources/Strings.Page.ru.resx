@@ -334,14 +334,14 @@
   <data name="Page.Systems.DownloadFailed" xml:space="preserve"><value>Не удалось скачать «{0}». Проверьте соединение и повторите или установите скачанный файл.</value></data>
   <data name="Page.Systems.DownloadRefused" xml:space="preserve"><value>Файл системы «{0}» не совпал с тем, что описан в списке, поэтому он не использован. Ничего не установлено.</value></data>
   <data name="Page.Systems.FileHeading" xml:space="preserve"><value>Установить из файла</value></data>
-  <data name="Page.Systems.FileHint" xml:space="preserve"><value>Для сервера без интернета или для системы от другого автора: выберите скачанный zip-файл системы (не больше {0} МБ). Перед установкой он проверяется.</value></data>
+  <data name="Page.Systems.FileHint" xml:space="preserve"><value>Для сервера без интернета или для системы от другого автора: выберите скачанный zip-файл системы (не больше {0} МБ). Если такая система уже есть, файл её заменит, будь он новее или старее. Сначала он проверяется, и до установки вы видите, что изменится.</value></data>
   <data name="Page.Systems.AboutLink" xml:space="preserve"><value>Назад к странице «О проекте и лицензии»</value></data>
   <data name="Page.About.InstallScripts" xml:space="preserve"><value>скрипты</value></data>
   <data name="Page.About.ScriptsOff" xml:space="preserve"><value>Скрипты выключены</value></data>
   <data name="Page.About.ScriptsOffHint" xml:space="preserve"><value>Часть правил этой системы выполняется вручную, потому что на этом сервере скрипты выключены.</value></data>
   <data name="Page.About.ScriptsTurnOn" xml:space="preserve"><value>Включить скрипты</value></data>
   <data name="Page.About.InstallPacks" xml:space="preserve"><value>Наборов материалов: {0}</value></data>
-  <data name="Page.About.InstallReplaces" xml:space="preserve"><value>Заменяет установленную версию {0}, по которой играют кампании: {1}. С этого момента они играют по новой версии, и каждому мастеру покажут, что изменилось. Идущая сейчас игра продолжается по старой версии до конца.</value></data>
+  <data name="Page.About.InstallReplaces" xml:space="preserve"><value>Заменяет установленную версию {0}, по которой играют кампании: {1}. С этого момента они играют по той, которую вы устанавливаете, и каждому мастеру сообщат, если правила изменились. Идущая сейчас игра продолжается по прежней до конца.</value></data>
   <data name="Page.About.InstallSame" xml:space="preserve"><value>Она совпадает с установленной версией.</value></data>
   <data name="Page.About.InstallCannot" xml:space="preserve"><value>Установить нельзя:</value></data>
   <data name="Page.About.InstallWarnings" xml:space="preserve"><value>Установится с проблемами ({0}), их покажет страница «О проекте и лицензии»</value></data>
@@ -416,4 +416,25 @@
   <data name="Page.About.Restore.Error" xml:space="preserve"><value>Восстановление прервано: {0}</value></data>
   <data name="Page.About.Restore.CopyName" xml:space="preserve"><value>{0} (копия от {1})</value></data>
   <data name="Page.Login.Restored" xml:space="preserve"><value>Всё восстановлено из копии. Войдите с именем и паролем, которые были у вас тогда.</value></data>
+  <data name="Page.Updates.NewVersion" xml:space="preserve"><value>Вышла версия TTRPG.Codex {0}. На этом сервере стоит {1}.</value></data>
+  <data name="Page.Updates.Notes" xml:space="preserve"><value>Что нового</value></data>
+  <data name="Page.Updates.Download" xml:space="preserve"><value>Скачать</value></data>
+  <data name="Page.Updates.Systems" xml:space="preserve"><value>Вместе с этой версией приложения вышли обновления для установленных у вас игровых систем:</value></data>
+  <data name="Page.Updates.Review" xml:space="preserve"><value>Посмотреть обновления</value></data>
+  <data name="Page.Updates.Failed" xml:space="preserve"><value>Не удалось проверить, есть ли новая версия приложения, и сервер перестал пытаться. Последняя попытка:</value></data>
+  <data name="Page.Updates.FailedHint" xml:space="preserve"><value>Если у этого сервера нет интернета, ничего страшного: скачайте новую версию на другом компьютере и установите её здесь.</value></data>
+  <data name="Page.Updates.Close" xml:space="preserve"><value>Больше не показывать</value></data>
+  <data name="Page.Updates.Current" xml:space="preserve"><value>На этом сервере стоит TTRPG.Codex {0}.</value></data>
+  <data name="Page.Updates.LastCheck" xml:space="preserve"><value>Последняя проверка новой версии:</value></data>
+  <data name="Page.Updates.CheckNow" xml:space="preserve"><value>Проверить сейчас</value></data>
+  <data name="Page.Updates.NoAnswer" xml:space="preserve"><value>Ответа нет. Проверьте подключение к интернету и попробуйте ещё раз.</value></data>
+  <data name="Page.Updates.UpToDate" xml:space="preserve"><value>Это последняя версия.</value></data>
+  <data name="Page.Systems.UpdateFiles" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Page.Systems.InstalledOther" xml:space="preserve"><value>У установленной копии тот же номер версии, но другие файлы</value></data>
+  <data name="Page.Systems.GoBack" xml:space="preserve"><value>Вернуться к v{0}</value></data>
+  <data name="Page.Systems.PlanOlder" xml:space="preserve"><value>Это более старая версия, чем установленная. К ней можно вернуться, но всего, что есть только в новой версии, не будет, пока вы снова не обновитесь.</value></data>
+  <data name="Page.Systems.PlanSameVersion" xml:space="preserve"><value>У неё тот же номер версии, что и у установленной, но файлы другие, поэтому по номеру не понять, какая новее.</value></data>
+  <data name="Page.Systems.PlanChanges" xml:space="preserve"><value>Отличий: {0}</value></data>
+  <data name="Page.Systems.PlanOurs" xml:space="preserve"><value>Это копия, выпущенная вместе с вашей версией приложения ({0}).</value></data>
+  <data name="Page.Systems.PlanNotOurs" xml:space="preserve"><value>Это не та копия, что выпущена вместе с вашей версией приложения ({0}). Если вы выбрали её намеренно, всё в порядке: на странице кампаний вам не будут предлагать её обновить.</value></data>
 </root>

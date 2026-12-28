@@ -107,6 +107,7 @@ a program on that computer.
 | `Codex:OpenRouterModelsUrl` | Where the AI settings page reads OpenRouter's public model list. Default: `https://openrouter.ai/api/v1`; set it only to point at a mirror. |
 | `Codex:ContentDirectories` | Folders of systems, packs and plugins to load (a list). `Codex:PluginsDirectory` is the older single folder. |
 | `Codex:Systems:InstallDirectory` | Where systems installed from the app live. Default: `Systems` beside the data folder. |
+| `Codex:Updates:Check` | `false` stops the daily look at GitHub for a newer release of the app; on by default in a released build, and the admin page has the same switch |
 | `Codex:Systems:GmInstall` | `true` lets anyone signed in install and remove systems, not only the server admin; never while the server is open to the internet. |
 | `Codex:Systems:Watch` | `true` reloads the systems by itself when a file under a content root changes. Default: on in Development, off otherwise. |
 | `Codex:Systems:Scripts` | `false` turns system scripts off (default on): a system that names one still loads, without its scripts, and the Game Master does those rules by hand. The admin page has the same switch, and its choice wins. |

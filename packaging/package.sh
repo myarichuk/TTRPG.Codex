@@ -6,6 +6,8 @@
 #   packaging/package.sh linux-x64 1.4.0
 #   packaging/package.sh osx-arm64 1.4.0-beta.2 dist
 #
+# SYSTEMS_LIST, when set, is the systems.json packaging/pack-systems.sh wrote for this release; it is packed with the app.
+#
 # Why a bundled runtime instead of a self-contained, trimmed or AOT build: the embedded RavenDB
 # server runs as a separate `dotnet Raven.Server.dll` process and needs the full shared .NET and
 # ASP.NET Core runtimes, so a release has to ship them anyway. The app then runs on that same
@@ -59,6 +61,8 @@ done
 echo "==> Adding content packs and the launcher"
 cp -R "$repo/content" "$app/content"
 "$repo/packaging/content-for-release.sh" "$app/content"
+# The release's list of separate systems travels with the app, so a server with no internet still sees which of its systems are older.
+if [ -n "${SYSTEMS_LIST:-}" ]; then cp "$SYSTEMS_LIST" "$app/systems.json"; fi
 cp "$repo/packaging/launchers/ttrpg-codex" "$app/ttrpg-codex"
 chmod +x "$app/ttrpg-codex"
 cp "$repo/LICENSE" "$repo/LEGAL.md" "$app/"

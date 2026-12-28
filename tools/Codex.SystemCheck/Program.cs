@@ -107,7 +107,8 @@ if (catalogEntry != null)
         return 1;
     }
 
-    var entry = SystemCatalogFile.EntryFor(definition, pack, SystemScripts.FilesNamed(definition).Count > 0, SystemCheck.CountEntries(Path.GetFullPath(folder), definition.Id));
+    var entry = SystemCatalogFile.EntryFor(definition, pack, SystemScripts.FilesNamed(definition).Count > 0, SystemCheck.CountEntries(Path.GetFullPath(folder), definition.Id),
+        SystemArchive.ContentHash(SystemArchive.AllFiles(folder, definition.Version)));
     File.WriteAllText(catalogEntry, System.Text.Json.JsonSerializer.Serialize(entry, SystemCatalogFile.Json));
     if (!quiet) Console.WriteLine($"WROTE   {Path.GetFullPath(catalogEntry)}");
 }

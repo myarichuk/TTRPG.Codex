@@ -153,4 +153,7 @@
   <data name="Launcher.Reset.Copied" xml:space="preserve"><value>Link copied. Send it privately: whoever opens it can set the password.</value></data>
   <data name="Launcher.Reset.NoAccounts" xml:space="preserve"><value>There is no account that signs in with a password.</value></data>
   <data name="Launcher.Reset.NoAnswer" xml:space="preserve"><value>That did not work. Close this window and try again; the log says more.</value></data>
+  <data name="Launcher.Update.New" xml:space="preserve"><value>TTRPG.Codex {0} is out.</value></data>
+  <data name="Launcher.Update.Notes" xml:space="preserve"><value>What's new</value></data>
+  <data name="Launcher.Update.Download" xml:space="preserve"><value>Download</value></data>
 </root>

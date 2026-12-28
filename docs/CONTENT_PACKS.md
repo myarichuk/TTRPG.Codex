@@ -518,7 +518,7 @@ from *Get more game systems* (or from About with a downloaded file), so withdraw
 it with `Codex.SystemCheck --pack <zip> --catalog-entry <entry.json>` and `--catalog <systems.json> <entry.json>...`; with no
 separate systems it is an empty list). Each entry has `id`, `name`, `version`, `description`, `license`, `compatibility`,
 `scripts`, `file`, `size` and `sha256`, and when known `licenseUrl`, `attribution`, `languages` (of the system's labels) and
-`contents` (entries by type). The website's game systems page is built from the same file. The page `/systems/get` (same rights as the install panel; linked from About) reads it and offers each system as Install, Update (the installed one is older), Installed, or Bundled
+`contents` (entries by type), and `contentHash`, which says what the files are (see *Updates and going back* below). The website's game systems page is built from the same file. The page `/systems/get` (same rights as the install panel; linked from About) reads it and offers each system as Install, Update (the installed copy is another one, and not a later version), Go back (the installed one is a later version), Installed, or Bundled
 with the app (the server has it from `content/`, so it is not the app's to change). The systems a server does not have are also offered by
 name (`SystemOffers`) in the New campaign dialog, in the Library and at the end of the first setup, each with Install, which shows the
 same plan before anything is installed. Somebody who may not install sees the names and is told to ask the server admin.
@@ -528,7 +528,8 @@ same plan before anything is installed. Somebody who may not install sees the na
   version (its `InformationalVersion`, without build metadata). Only a release build counts: `packaging/package.sh` and
   `package.ps1` pass `-p:CodexRelease=true`, which `Codex.Web.csproj` turns into assembly metadata, and the release workflow
   refuses a pushed tag that is not `v<version>`. Any other build reads `.../releases/latest/download/systems.json` instead,
-  and the page says so. An empty setting turns the list off: the page then offers only the upload. A mirror for a server with
+  and the page says so. A packaged release carries that same `systems.json` beside the program (`SYSTEMS_LIST` in the packaging scripts) and
+  reads it from there, so only a download needs the internet. An empty setting turns the list off: the page then offers only the upload. A mirror for a server with
   its own file host is set the same way; it must be https, and the file is then served from the same folder as `systems.json`.
 - **Only beside the list.** An archive is fetched only as `<the folder of systems.json>/<file>`, and `file` must be
   `system-<id>-<version>.zip` (an id may hold `a-z`, digits, `-` and `_`; `Codex.SystemCheck --catalog-entry` fails for a name that breaks the rule); the list cannot point anywhere else. Redirects are followed only to https github.com and
@@ -540,6 +541,26 @@ same plan before anything is installed. Somebody who may not install sees the na
   until you press *Install*.
 - **When it fails.** Offline, a 404, a list that is not json or has another `format`: the page says so in a plain sentence
   and the upload stays available.
+
+**Updates and going back.** Nobody has to raise a system's `version` for its files to change, so a version does not say whether a copy is
+old. `contentHash` does: one hash over every file an archive holds, content packs too (`SystemArchive.ContentHash`; line endings and hidden
+files do not count). The same is worked out for the installed folder. When they differ and the installed version is not a later one, the
+system has an update, and whoever may install sees a notice on the campaigns page (`UpdateNotices`, `UpdateService`). It needs no internet,
+as the list comes with the app. Nothing is updated without a click.
+
+- **From a file.** The same upload installs, updates and goes back: a zip of an installed system replaces it, whichever is newer. The plan
+  says when it is an older version, when the version is the same and the files are not, whether it is the copy released with this version of
+  the app, and lists each file that differs.
+- **A copy chosen on purpose** (installed, and not this release's) is not offered an update on the campaigns page, nor is one whose notice was
+  closed, until a release brings yet another copy. `/systems/get` always offers it. A folder edited by hand counts as another copy too, and
+  an update replaces the edits: the plan lists the files first.
+- **Older zips** stay on the page of the release they came with.
+
+**New versions of the app.** Once a day a released build asks GitHub for the latest release (a request to `releases/latest`, of which only the
+redirect's address is read; the user agent names the app and its version, nothing else is sent). The admin sees a notice on the campaigns page,
+the admin page and in the launcher (the server tells it on standard output, `CODEX_UPDATE: <version>`), with links to what is new and to the
+download. After three days with no answer the server stops asking and says so once. The admin page has the switch and *Check now*;
+`Codex:Updates:Check` sets the default. The app never downloads or installs itself.
 
 ## manifest.yaml
 

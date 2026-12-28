@@ -4,6 +4,23 @@ namespace Codex.Tests;
 
 public class LauncherLogRollTests
 {
+    [Theory]
+    [InlineData("CODEX_UPDATE: 2.9.0", "2.9.0")]
+    [InlineData("CODEX_UPDATE: ../../elsewhere", null)]
+    [InlineData("info: CODEX_UPDATE: 2.9.0", null)]
+    public void The_servers_word_of_a_newer_release_is_taken_only_as_a_version(string line, string? version)
+    {
+        var home = Path.Combine(Path.GetTempPath(), "codex-update-" + Guid.NewGuid().ToString("N"));
+        using var controller = new ServerController(home, home);
+        var told = 0;
+        controller.Changed += () => told++;
+
+        controller.Log(line);
+
+        Assert.Equal(version, controller.NewVersion);
+        Assert.Equal(version == null ? 0 : 1, told);
+    }
+
     // On Windows a viewer or antivirus can hold server.log while it should roll. The roll failing must cost nothing
     // worse than a long log: the lines arrive on thread-pool threads, where an exception takes the launcher down.
     [Fact]

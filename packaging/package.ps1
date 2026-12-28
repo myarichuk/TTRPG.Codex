@@ -51,6 +51,8 @@ Get-ChildItem (Join-Path $app 'content/systems') -Directory | Where-Object { $_.
     Write-Host "    leaving out $($_.Name) (released on its own)"
     Remove-Item -Recurse -Force $_.FullName
 }
+# The release's list of separate systems (SYSTEMS_LIST, see package.sh) travels with the app.
+if ($env:SYSTEMS_LIST) { Copy-Item $env:SYSTEMS_LIST (Join-Path $app 'systems.json') }
 Copy-Item (Join-Path $repo 'packaging/launchers/TTRPG.Codex.cmd') $app
 Copy-Item (Join-Path $repo 'LICENSE'), (Join-Path $repo 'LEGAL.md') $app
 # The bundled RavenDB server is AGPLv3: its licence text travels with the binaries (see LEGAL.md).

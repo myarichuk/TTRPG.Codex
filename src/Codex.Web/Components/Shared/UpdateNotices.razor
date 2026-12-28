@@ -1,0 +1,126 @@
+@using System.Security.Claims
+@using Codex.Persistence
+@using Codex.Rules.Systems
+@inject UpdateService Updates
+@inject SystemInstaller Installer
+@inject SystemCatalog Releases
+@inject IServerSettingsStore Settings
+@inject AuthenticationStateProvider AuthStateProvider
+
+@* What is behind on this server, for whoever can do something about it: a newer version of the app and a check that got no answer (the admin),
+   and installed game systems this version of the app has another copy of (whoever may install). Each can be closed, and then stays closed until
+   there is something newer. Nothing here downloads or installs anything. *@
+@if (newVersion != null)
+{
+    <div class="status mb-3" role="note" data-testid="update-app">
+        <LucideIcon IconName="download" Size="18" />
+        <span>@L["Page.Updates.NewVersion", newVersion, Updates.AppVersion]
+            <a href="@SiteLinks.ReleaseNotes(newVersion)" target="_blank" rel="noopener" data-testid="update-app-notes">@L["Page.Updates.Notes"]</a></span>
+        <a class="cx-btn cx-etched cx-sm" href="@SiteLinks.Page("install")" target="_blank" rel="noopener" data-testid="update-app-download">@L["Page.Updates.Download"]</a>
+        @Close("update-app-close", CloseVersionAsync)
+    </div>
+}
+@if (systems.Count > 0)
+{
+    <div class="status mb-3" role="note" data-testid="update-systems">
+        <LucideIcon IconName="package" Size="18" />
+        <span>@L["Page.Updates.Systems"] <bdi>@string.Join(", ", systems.Select(s => s.Name))</bdi></span>
+        <a class="cx-btn cx-etched cx-sm" href="/systems/get" data-testid="update-systems-review">@L["Page.Updates.Review"]</a>
+        @Close("update-systems-close", CloseSystemsAsync)
+    </div>
+}
+@if (failedAt is { } at)
+{
+    <div class="status mb-3" role="note" data-testid="update-failed">
+        <LucideIcon IconName="info" Size="18" />
+        <span>@L["Page.Updates.Failed"] <LocalTime Value="at" Format="d MMM yyyy, HH:mm" /><br />@L["Page.Updates.FailedHint"]
+            <a href="@SiteLinks.Page("install")" target="_blank" rel="noopener">@L["Page.Updates.Download"]</a></span>
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Busy="busy" OnClick="CheckAsync" data-testid="update-failed-retry">@L["Page.Systems.Retry"]</CodexButton>
+        @Close("update-failed-close", CloseFailureAsync)
+    </div>
+}
+@if (WithCheck && isAdmin)
+{
+    <p class="small-muted" data-testid="update-check">
+        @L["Page.Updates.Current", Updates.AppVersion]
+        @if (askedAt is { } asked)
+        {
+            <span class="ms-1">@L["Page.Updates.LastCheck"] <LocalTime Value="asked" Format="d MMM yyyy, HH:mm" /></span>
+        }
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="ms-2" Busy="busy" OnClick="CheckAsync" data-testid="update-check-now">@L["Page.Updates.CheckNow"]</CodexButton>
+    </p>
+}
+<div role="status" aria-live="polite" class="@(said == null ? "visually-hidden" : "small-muted mb-3")" data-testid="update-said">@said</div>
+
+@code {
+    /// <summary>Also shows the app's version, when it was last checked, and a button to check now.</summary>
+    [Parameter] public bool WithCheck { get; set; }
+
+    private bool isAdmin;
+    private bool mayInstall;
+    private bool busy;
+    private string? newVersion;
+    private DateTime? failedAt;
+    private DateTime? askedAt;
+    private string? said;
+    private IReadOnlyList<SystemCatalogEntry> systems = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+        isAdmin = user.IsInRole(ExposurePolicy.ServerAdminRole);
+        mayInstall = Installer.MayInstall(user);
+        await ReadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // After the page is up: it compares files, and a list from a mirror has to be fetched.
+        if (!firstRender || !mayInstall || !Releases.Enabled) return;
+        systems = await Task.Run(Updates.SystemsAsync);
+        if (systems.Count > 0) StateHasChanged();
+    }
+
+    private async Task ReadAsync()
+    {
+        if (!isAdmin) return;
+        (newVersion, failedAt) = await Updates.NewsAsync();
+        askedAt = (await Settings.GetAsync()).Updates.AskedAt;
+    }
+
+    private async Task CheckAsync()
+    {
+        busy = true;
+        said = null;
+        try
+        {
+            var answered = await Updates.CheckNowAsync();
+            await ReadAsync();
+            said = !answered ? L["Page.Updates.NoAnswer"] : newVersion == null ? L["Page.Updates.UpToDate"] : null;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task CloseVersionAsync()
+    {
+        if (newVersion != null) await Updates.CloseVersionAsync(newVersion);
+        newVersion = null;
+    }
+
+    private async Task CloseFailureAsync()
+    {
+        await Updates.CloseFailureAsync();
+        failedAt = null;
+    }
+
+    private async Task CloseSystemsAsync()
+    {
+        await Updates.CloseSystemsAsync(systems);
+        systems = [];
+    }
+
+    private RenderFragment Close(string testId, Func<Task> close) => @<button type="button" class="icon-btn" aria-label="@L["Page.Updates.Close"]" title="@L["Page.Updates.Close"]" @onclick="close" data-testid="@testId"><LucideIcon IconName="x" Size="18" /></button>;
+}

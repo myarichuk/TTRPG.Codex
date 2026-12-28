@@ -29,6 +29,13 @@
         </StackPanel>
         <TextBlock x:Name="ProblemText" Foreground="#e8917a" TextWrapping="Wrap" IsVisible="False" />
 
+        <!-- A newer release is out: only a word and two links, nothing is installed from here. -->
+        <WrapPanel x:Name="UpdatePanel" Orientation="Horizontal" IsVisible="False">
+          <TextBlock x:Name="UpdateText" Foreground="#ffe9ae" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,6" />
+          <Button x:Name="UpdateNotesButton" Classes="etched" Padding="10,3" FontSize="12" Margin="0,0,6,6" Click="OnUpdateNotes" />
+          <Button x:Name="UpdateDownloadButton" Classes="etched" Padding="10,3" FontSize="12" Margin="0,0,0,6" Click="OnUpdateDownload" />
+        </WrapPanel>
+
         <WrapPanel Orientation="Horizontal">
           <Button x:Name="ToggleButton" Classes="plaque" MinWidth="130" Margin="0,0,8,6" Click="OnToggle" />
           <Button x:Name="OpenButton" Classes="etched" Margin="0,0,8,6" Click="OnOpen" />

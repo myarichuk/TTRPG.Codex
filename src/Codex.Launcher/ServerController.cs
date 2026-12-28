@@ -37,6 +37,12 @@ internal sealed class ServerController : IDisposable
     /// <summary>The server prints this prefix, then why it is stopping, when it cannot start (see Program.cs).</summary>
     internal const string StartupProblemPrefix = "CODEX_STARTUP_ERROR: ";
 
+    /// <summary>The server prints this prefix, then the version, when a newer release of the app is out (<c>UpdateService</c> in the server).</summary>
+    internal const string UpdatePrefix = "CODEX_UPDATE: ";
+
+    /// <summary>The newer release the server heard of, or null.</summary>
+    public string? NewVersion { get; private set; }
+
     /// <summary>Requests to the server on its stdin and the start of each answer on its stdout (<c>LauncherCommands</c> in the server).</summary>
     internal const string AnswerPrefix = "CODEX_ANSWER: ";
     internal const string ListAccountsCommand = "list-accounts";
@@ -91,6 +97,7 @@ internal sealed class ServerController : IDisposable
             if (State is ServerState.Starting or ServerState.Running or ServerState.Stopping) return;
             Problem = null;
             startupProblem = null;
+            NewVersion = null; // the server says so again, unless its admin closed the notice
             stopRequested = false;
         }
 
@@ -388,10 +395,17 @@ internal sealed class ServerController : IDisposable
     /// <summary>Adds a launcher line to the log beside the server's own output.</summary>
     public void Note(string line) => Log("[launcher] " + line);
 
-    private void Log(string? line)
+    internal void Log(string? line)
     {
         if (line == null || TakeAnswer(line)) return;
         if (line.StartsWith(StartupProblemPrefix, StringComparison.Ordinal)) startupProblem = line[StartupProblemPrefix.Length..].Trim();
+        // Read as numbers, so nothing else can end up in the link made from it.
+        if (line.StartsWith(UpdatePrefix, StringComparison.Ordinal) && Version.TryParse(line[UpdatePrefix.Length..].Trim(), out var newer))
+        {
+            NewVersion = newer.ToString();
+            Changed?.Invoke();
+        }
+
         recentLines.Enqueue(line);
         while (recentLines.Count > LogLinesKept && recentLines.TryDequeue(out _)) { }
         lock (gate)

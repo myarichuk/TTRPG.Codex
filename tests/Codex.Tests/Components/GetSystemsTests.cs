@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Bunit;
+using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Systems;
@@ -111,7 +112,14 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
 
         Services.AddSingleton(loader);
         Services.AddSingleton(installer);
-        Services.AddSingleton(new SystemCatalog(factory, settings, NullLogger<SystemCatalog>.Instance, "1.4.0", release));
+        var catalog = new SystemCatalog(factory, settings, NullLogger<SystemCatalog>.Instance, "1.4.0", release);
+        var stored = new InMemoryServerSettings(new ServerSettingsDocument { SetupDone = true });
+        Services.AddSingleton(catalog);
+        Services.AddSingleton<IServerSettingsStore>(stored);
+        Services.AddSingleton(new ViewerClock());
+        JSInterop.Setup<string>("codexTimeZone").SetResult("UTC");
+        Services.AddSingleton(new UpdateService(factory, catalog, installer, stored,
+            new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [UpdateService.CheckKey] = "true" }).Build(), NullLogger<UpdateService>.Instance));
         Services.AddSingleton<AuthenticationStateProvider>(new Signed(user));
     }
 
@@ -286,6 +294,87 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
 
         cut.WaitForAssertion(() => Assert.Contains("was not the one the list described", cut.Markup));
         Assert.Empty(cut.FindAll(Id("install-plan")));
+    }
+
+    // ---- Updates, and going back ----
+
+    private static SystemCatalogEntry Hashed(SystemCatalogEntry entry, string hash) => entry with { ContentHash = hash };
+
+    [Fact]
+    public async Task TheSameVersionWithOtherFiles_IsAnUpdate_AndALaterInstalledVersion_CanGoBack()
+    {
+        _respond = _ => Listing(Hashed(Entry("street", "1.0.0"), new string('0', 64)), Entry("newer", "0.9.0"));
+        var cut = await OpenAsync(Admin());
+
+        cut.WaitForAssertion(() => Assert.Equal("Update", cut.Find(Id("catalog-update-street")).TextContent.Trim()));
+        Assert.Contains("same version number", cut.Find(Id("catalog-state-street")).TextContent);
+        Assert.Equal("Go back to v0.9.0", cut.Find(Id("catalog-back-newer")).TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task AnOlderFile_SaysItIsOlder_AndNotThisReleases_InstallsAnyway_AndTheCampaignsPageLeavesItAlone()
+    {
+        _respond = _ => Listing(Hashed(Entry("street", "1.0.0"), new string('0', 64)));
+        var cut = await OpenAsync(Admin());
+        cut.WaitForAssertion(() => cut.Find(Id("catalog-update-street")));
+        var notices = Render<UpdateNotices>();
+        notices.WaitForAssertion(() => Assert.Contains("street rules", notices.Find(Id("update-systems")).TextContent));
+
+        cut.FindComponent<Microsoft.AspNetCore.Components.Forms.InputFile>().UploadFiles(InputFileContent.CreateFromBinary(Zip("street", "0.8.0"), "street.zip"));
+
+        cut.WaitForAssertion(() => Assert.Contains("older version", cut.Find(Id("install-older")).TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("not the copy released with your version", cut.Find(Id("install-made-for")).TextContent));
+        cut.Find(Id("install-confirm")).Click();
+        cut.WaitForAssertion(() => Assert.Contains("v0.8.0", cut.Find(Id("catalog-state-street")).TextContent));
+        Assert.NotEmpty(cut.FindAll(Id("catalog-update-street")));
+        Assert.Empty(await Services.GetRequiredService<UpdateService>().SystemsAsync());
+    }
+
+    [Fact]
+    public async Task TheNotices_TellTheAdminOfANewVersion_AndCanBeClosed()
+    {
+        _respond = r => r.RequestUri!.ToString() == UpdateService.LatestUrl
+            ? new HttpResponseMessage(HttpStatusCode.Found) { Headers = { Location = new Uri("https://github.com/myarichuk/TTRPG.Codex/releases/tag/v1.5.0") } }
+            : Listing();
+        await PrepareAsync(Admin());
+        var cut = Render<UpdateNotices>(p => p.Add(n => n.WithCheck, true));
+        Assert.Empty(cut.FindAll(Id("update-app")));
+
+        cut.Find(Id("update-check-now")).Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("TTRPG.Codex 1.5.0 is out. This server runs 1.4.0.", cut.Find(Id("update-app")).TextContent));
+        Assert.EndsWith("/releases/tag/v1.5.0", cut.Find(Id("update-app-notes")).GetAttribute("href"));
+        Assert.EndsWith("/install/", cut.Find(Id("update-app-download")).GetAttribute("href"));
+        cut.Find(Id("update-app-close")).Click();
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("update-app"))));
+        Assert.Empty(Render<UpdateNotices>().FindAll(Id("update-app")));
+    }
+
+    [Fact]
+    public async Task TheNotices_WhenTheServerGaveUp_SaySo()
+    {
+        _respond = r => r.RequestUri!.ToString() == UpdateService.LatestUrl ? throw new HttpRequestException("offline") : Listing(Entry("newer", "1.1.0"));
+        await PrepareAsync(Admin());
+        var updates = Services.GetRequiredService<UpdateService>();
+        for (var i = 0; i < UpdateService.GiveUpAfter; i++) await updates.CheckNowAsync();
+
+        var cut = Render<UpdateNotices>();
+        cut.WaitForAssertion(() => Assert.Contains("stopped trying", cut.Find(Id("update-failed")).TextContent));
+        cut.Find(Id("update-failed-retry")).Click();
+        cut.WaitForAssertion(() => Assert.Contains("No answer", cut.Find(Id("update-said")).TextContent));
+    }
+
+    [Fact]
+    public async Task APlayer_SeesNoNotices()
+    {
+        _respond = _ => Listing(Entry("newer", "1.1.0"));
+        await PrepareAsync(Player());
+        await Services.GetRequiredService<UpdateService>().CheckNowAsync();
+
+        var cut = Render<UpdateNotices>(p => p.Add(n => n.WithCheck, true));
+
+        await Task.Delay(300);
+        Assert.Empty(cut.FindAll("button, a, [role=note]"));
     }
 
     // ---- The same systems offered where somebody looks for them: the New campaign dialog, the Library, the first setup (SystemOffers) ----

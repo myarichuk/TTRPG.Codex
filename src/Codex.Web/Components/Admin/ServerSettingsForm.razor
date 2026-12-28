@@ -75,12 +75,30 @@
     </fieldset>
 }
 
+@if (Part is SettingsPart.All)
+{
+    <fieldset class="mb-4" data-testid="settings-updates">
+        <legend class="@LegendClass">@L["Admin.Settings.Updates"]</legend>
+        <div class="field-check align-items-start mb-2">
+            <input id="updates-on" type="checkbox" class="field-box" checked="@(Value.CheckForUpdates ?? UpdatesConfigured)" @onchange="e => Value.CheckForUpdates = e.Value is true" aria-describedby="updates-on-hint" data-testid="updates-on" />
+            <div>
+                <label for="updates-on">@L["Admin.Settings.Updates.Switch"]</label>
+                <div id="updates-on-hint" class="field-hint">@L["Admin.Settings.Updates.Hint"]</div>
+            </div>
+        </div>
+    </fieldset>
+}
+
 @code {
     public enum SettingsPart { All, SignUp, Campaigns, ServerAi, Fetching, Scripts }
 
     /// <summary>What the server's configuration says about scripts (<c>Codex:Systems:Scripts</c>), which the switch shows until the admin chooses.</summary>
     [Parameter]
     public bool ScriptsConfigured { get; set; } = true;
+
+    /// <summary>Whether the server checks for a new version while the admin has not chosen (<c>Codex:Updates:Check</c>, or a released build).</summary>
+    [Parameter]
+    public bool UpdatesConfigured { get; set; }
 
     private bool ScriptsOn => Value.SystemScripts ?? ScriptsConfigured;
 

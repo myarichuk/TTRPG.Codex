@@ -313,7 +313,10 @@ AiProviderService.AddImageClient(builder.Services);
 builder.Services.AddHttpClient(SystemCatalog.ClientName)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddSingleton(sp => new SystemCatalog(sp.GetRequiredService<IHttpClientFactory>(), builder.Configuration,
-    sp.GetRequiredService<ILogger<SystemCatalog>>(), SystemCatalog.CurrentAppVersion(), SystemCatalog.IsReleaseBuild()));
+    sp.GetRequiredService<ILogger<SystemCatalog>>(), SystemCatalog.CurrentAppVersion(), SystemCatalog.IsReleaseBuild(),
+    ownList: Path.Combine(AppContext.BaseDirectory, Codex.Rules.Systems.SystemCatalogFile.FileName)));
+builder.Services.AddSingleton<UpdateService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<UpdateService>());
 
 var app = builder.Build();
 

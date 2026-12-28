@@ -3,6 +3,7 @@
 @using Codex.Rules
 @using Codex.Rules.Systems
 @inject SystemInstaller Installer
+@inject UpdateService Updates
 @inject AuthenticationStateProvider AuthStateProvider
 
 @* Overhaul step 10: install, replace and reload systems from the app. Rights are the installer's (the server's admin, and
@@ -86,8 +87,10 @@
         busy = true;
         try
         {
-            var name = plan.Check.Name ?? plan.Check.Id ?? "";
+            var id = plan.Check.Id ?? "";
+            var name = plan.Check.Name ?? id;
             var result = await Installer.InstallAsync(plan.Token, user);
+            if (result.Succeeded) await Updates.KeepChosenAsync(id);
             plan = null;
             flash = result.Succeeded ? Flash.Success(L["Page.About.Installed", name]) : Flash.Error(result.Error ?? "");
             await OnChanged.InvokeAsync();

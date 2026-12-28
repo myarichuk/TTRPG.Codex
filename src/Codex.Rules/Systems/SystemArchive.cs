@@ -301,20 +301,34 @@ public static class SystemArchive
         }
 
         return Array.Empty<string>();
+    }
 
-        static IEnumerable<string> Files(string directory)
+    /// <summary>Every file of the system in <paramref name="folder"/> with its hash, content packs too (which
+    /// <see cref="PluginLoader.GetFingerprint"/> leaves out), but only the files <see cref="Write"/> puts in an archive: a folder and
+    /// the archive made from it come out the same.</summary>
+    public static SystemFingerprint AllFiles(string folder, string version)
+    {
+        folder = Path.GetFullPath(folder);
+        return new SystemFingerprint(version, Files(folder).ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), SystemFingerprint.Hash, StringComparer.Ordinal));
+    }
+
+    /// <summary>One hash for all the files of <see cref="AllFiles"/>: two copies of a system with the same one are the same system,
+    /// whatever version they state.</summary>
+    public static string ContentHash(SystemFingerprint files) =>
+        SystemFingerprint.HashText(string.Join('\n', files.Files.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => $"{f.Key} {f.Value}")));
+
+    private static IEnumerable<string> Files(string directory)
+    {
+        foreach (var file in Directory.GetFiles(directory))
         {
-            foreach (var file in Directory.GetFiles(directory))
-            {
-                if (!Path.GetFileName(file).StartsWith('.')) yield return file;
-            }
+            if (!Path.GetFileName(file).StartsWith('.')) yield return file;
+        }
 
-            foreach (var sub in Directory.GetDirectories(directory))
-            {
-                var name = Path.GetFileName(sub);
-                if (name.StartsWith('.') || name is "bin" or "obj" or "node_modules") continue;
-                foreach (var file in Files(sub)) yield return file;
-            }
+        foreach (var sub in Directory.GetDirectories(directory))
+        {
+            var name = Path.GetFileName(sub);
+            if (name.StartsWith('.') || name is "bin" or "obj" or "node_modules") continue;
+            foreach (var file in Files(sub)) yield return file;
         }
     }
 

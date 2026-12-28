@@ -53,6 +53,8 @@ public partial class MainWindow : Window
         ContentButton.Content = L["Launcher.MyContent"];
         CheckButton.Content = L["Launcher.CantJoin"];
         ResetButton.Content = L["Launcher.Reset"];
+        UpdateNotesButton.Content = L["Launcher.Update.Notes"];
+        UpdateDownloadButton.Content = L["Launcher.Update.Download"];
         FunnelWarning.Text = L["Launcher.Funnel.Hint"];
         FunnelConfirmButton.Content = L["Launcher.Funnel.Confirm"];
         FunnelCancelButton.Content = L["Launcher.Funnel.Cancel"];
@@ -94,6 +96,8 @@ public partial class MainWindow : Window
         ResetButton.IsEnabled = model.CanOpen; // the server makes the link
         ProblemText.Text = model.Controller.Problem;
         ProblemText.IsVisible = !string.IsNullOrEmpty(model.Controller.Problem);
+        UpdateText.Text = model.Controller.NewVersion is { } newer ? L["Launcher.Update.New", newer] : null;
+        UpdatePanel.IsVisible = model.Controller.NewVersion != null;
         RebuildLinks();
         LanHint.IsVisible = model.Settings.AllowLan;
         if (!FunnelConfirmPanel.IsVisible) FunnelBox.IsChecked = model.Settings.OpenToInternet; // a refusal switches it back off
@@ -172,6 +176,9 @@ public partial class MainWindow : Window
     private void OnOpenData(object? sender, RoutedEventArgs e) => model.OpenDataFolder();
     private void OnOpenContent(object? sender, RoutedEventArgs e) => model.OpenMyContentFolder();
     private void OnOpenBackups(object? sender, RoutedEventArgs e) => model.OpenBackupsFolder();
+
+    private void OnUpdateNotes(object? sender, RoutedEventArgs e) => model.OpenReleaseNotes();
+    private void OnUpdateDownload(object? sender, RoutedEventArgs e) => model.OpenDownloadPage();
 
     private void OnToggle(object? sender, RoutedEventArgs e) => model.Toggle();
     private void OnOpen(object? sender, RoutedEventArgs e) => model.OpenBrowser();

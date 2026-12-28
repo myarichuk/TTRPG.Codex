@@ -12,6 +12,8 @@ namespace Codex.Rules.Systems;
 /// <param name="Attribution">The credit the licensor requires, word for word.</param>
 /// <param name="Languages">The languages the system's own labels come in, English first. The entries' text may have fewer.</param>
 /// <param name="Contents">How many Library entries of each type the archive holds, by type id.</param>
+/// <param name="ContentHash">What the system's files are (<see cref="SystemArchive.ContentHash"/>), so a server can tell an older copy of it
+/// even when nobody raised its version. A list from before 2026-12-28 has none.</param>
 public sealed record SystemCatalogEntry(
     string Id,
     string Name,
@@ -26,7 +28,8 @@ public sealed record SystemCatalogEntry(
     string? LicenseUrl = null,
     string? Attribution = null,
     IReadOnlyList<string>? Languages = null,
-    IReadOnlyDictionary<string, int>? Contents = null);
+    IReadOnlyDictionary<string, int>? Contents = null,
+    string? ContentHash = null);
 
 /// <summary>The list of separately released systems a release carries (<c>systems.json</c>): written by
 /// <c>Codex.SystemCheck</c> when the release is packed, read by the app's catalog.</summary>
@@ -54,7 +57,7 @@ public sealed record SystemCatalogFile(int Format, IReadOnlyList<SystemCatalogEn
     public static string ArchiveName(SystemDefinition system) => $"system-{system.Id}-{system.Version}.zip";
 
     /// <summary>The entry for a system and the archive written from it (which is released as <see cref="ArchiveName"/>).</summary>
-    public static SystemCatalogEntry EntryFor(SystemDefinition system, string archivePath, bool scripts, IReadOnlyDictionary<string, int>? contents = null)
+    public static SystemCatalogEntry EntryFor(SystemDefinition system, string archivePath, bool scripts, IReadOnlyDictionary<string, int>? contents = null, string? contentHash = null)
     {
         var file = new FileInfo(archivePath);
         using var stream = file.OpenRead();
@@ -68,7 +71,8 @@ public sealed record SystemCatalogFile(int Format, IReadOnlyList<SystemCatalogEn
             TextOrNull(system.License?.Url),
             TextOrNull(system.License?.Attribution),
             system.Translations.Keys.Where(l => l != "en").Order(StringComparer.Ordinal).Prepend("en").ToList(),
-            contents is { Count: > 0 } ? contents : null);
+            contents is { Count: > 0 } ? contents : null,
+            contentHash);
     }
 
     private static string? TextOrNull(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
