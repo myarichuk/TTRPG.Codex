@@ -369,7 +369,7 @@ else
                 <div class="search mb-2">
                     <LucideIcon IconName="search" Size="18" Class="search-icon" />
                     <label for="encounter-add-search" class="visually-hidden">@(tab == "library" ? L["Encounters.Add.SearchCreatures"] : tab == "hazards" ? L["Encounters.Add.SearchHazards"] : L["Encounters.Add.SearchCast"])</label>
-                    <input id="encounter-add-search" type="search" class="field-input" placeholder="@L["Encounters.Add.Placeholder"]" value="@query" @oninput="OnQueryChanged" aria-describedby="encounter-add-count" data-testid="encounter-add-search" />
+                    <input id="encounter-add-search" type="search" class="field-input" placeholder="@L["Encounters.Add.Placeholder"]" @bind="query" @bind:event="oninput" @bind:after="OnQueryChanged" aria-describedby="encounter-add-count" data-testid="encounter-add-search" />
                 </div>
                 <p id="encounter-add-count" class="small-muted" role="status" aria-live="polite" data-testid="encounter-add-count">@ResultCountText()</p>
 
@@ -975,9 +975,8 @@ else
         await SearchAsync(BeginSearch());
     }
 
-    private async Task OnQueryChanged(ChangeEventArgs e)
+    private async Task OnQueryChanged()
     {
-        query = e.Value?.ToString() ?? string.Empty;
         var token = BeginSearch();
         try { await Task.Delay(150, token); } catch (TaskCanceledException) { return; }
         await SearchAsync(token);

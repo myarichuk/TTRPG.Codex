@@ -57,7 +57,7 @@
                 <p class="small mb-1" data-testid="choice-chosen"><strong>@L["Actor.Choice.Chosen"]</strong> @string.Join(", ", Choice.Made.Select(EntryNameOf))</p>
             }
             <label for="@(id)-search" class="field-label">@L["Actor.Choice.Search"]</label>
-            <input id="@(id)-search" type="search" class="field-input field-sm mb-1" autocomplete="off" value="@search" @oninput="e => search = e.Value?.ToString() ?? string.Empty"
+            <input id="@(id)-search" type="search" class="field-input field-sm mb-1" autocomplete="off" @bind="search" @bind:event="oninput"
                    aria-controls="@(id)-list" data-testid="choice-search" />
             var matches = Shown;
             <p class="small-muted mb-1" role="status" aria-live="polite" data-testid="choice-shown">@(matches.Count == 0 ? L["Actor.Choice.NoMatch", search.Trim()] : L["Actor.Choice.ShownOf", matches.Count, Choice.Options.Count])</p>

@@ -126,7 +126,7 @@ else
                 <div class="search mb-2">
                     <LucideIcon IconName="search" Size="18" Class="search-icon" />
                     <label for="bestiary-search" class="visually-hidden">@L["Campaign.Bestiary.Search"]</label>
-                    <input id="bestiary-search" type="search" class="field-input" placeholder="@L["Campaign.Bestiary.SearchPlaceholder"]" value="@query" @oninput="OnQueryChanged" data-testid="bestiary-search" />
+                    <input id="bestiary-search" type="search" class="field-input" placeholder="@L["Campaign.Bestiary.SearchPlaceholder"]" @bind="query" @bind:event="oninput" @bind:after="OnQueryChanged" data-testid="bestiary-search" />
                 </div>
                 @if (results == null)
                 {
@@ -197,9 +197,8 @@ else
         results = found;
     }
 
-    private async Task OnQueryChanged(ChangeEventArgs e)
+    private async Task OnQueryChanged()
     {
-        query = e.Value?.ToString() ?? string.Empty;
         debounce?.Cancel();
         debounce = new CancellationTokenSource();
         try { await Task.Delay(150, debounce.Token); } catch (TaskCanceledException) { return; }

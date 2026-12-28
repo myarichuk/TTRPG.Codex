@@ -15,7 +15,7 @@
         {
             <label for="@(id)-search" class="visually-hidden">@L["Library.Entries.FilterByName", Field.Label]</label>
             <input id="@(id)-search" type="search" class="field-input field-sm mb-2" autocomplete="off" placeholder="@L["Library.Entries.FilterPlaceholder", Field.Label.ToLower(L.Culture)]"
-                   value="@query" @oninput="e => query = e.Value?.ToString() ?? string.Empty" data-testid="@("entry-" + Field.Key + "-search")" />
+                   @bind="query" @bind:event="oninput" data-testid="@("entry-" + Field.Key + "-search")" />
             <p class="small-muted mb-1" role="status">@L["Library.Entries.Available", Matching.Count, shown.Count]</p>
         }
         <div class="entry-cards @(shown.Count > FilterFrom ? "is-long" : null)">
