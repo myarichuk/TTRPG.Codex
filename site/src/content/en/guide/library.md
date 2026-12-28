@@ -12,7 +12,7 @@ The GM can extend it:
 
 - [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own, or, in a system that allows them, a [condition](#conditions). Homebrew starts hidden from players.
 
-  For a weapon, a spell or a feat, the [[ui:Wizard.Step.Rolls]] step asks for its dice, damage type, magic bonus and saving throw, so the sheet and the table roll it as they roll a published one. Under “[[ui:Actor.Grants.Title]]” a feature can change the character's numbers or train a skill: choose the skills list and press the skills.
+  For a weapon, a spell or a feat, the [[ui:Wizard.Step.Rolls]] step asks for its dice, damage type, magic bonus and saving throw, so the sheet and the table roll it as they roll a published one. If a successful save takes half the damage, tick that box. In Four Degrees, the spell's Defense field says which save it asks for, or `AC` for an attack. Under “[[ui:Actor.Grants.Title]]” a feature can change the character's numbers or train a skill: choose the skills list and press the skills.
 
    In Four Degrees a creature's spells are picked rank by rank. Your own creatures can be added straight to a running fight by name, like any other.
 
@@ -35,7 +35,7 @@ The ability then has a button on the sheet and at the table, and rests refill it
 
 For a new class that casts spells, fill in the spellcasting table in the form, a row for each level. Each new level starts as a copy of the one before it, so you change only what grows. Slots are written from spell level 1 up: `4/3/2` is four of level 1, three of level 2 and two of level 3. In SRD 5.2.1, also choose the class or classes whose spell lists yours picks from. If a published class already casts the way yours should, [[ui:Campaign.Library.HomebrewCopy]] on it brings its table and its spell list along.
 
-Or ask the [world builder](#build). It can look up which resources and tables your system has, build a class on them, and is warned when an ability spends or changes something that doesn't exist. Systems that don't describe abilities this way, such as Forged in the Dark, get the text only.
+Or ask the [world builder](#build). It can look up which resources and tables your system has, build a class on them, and is warned when an ability spends or changes something that doesn't exist. It also reads which rules the game runs by itself, such as death saves, rests and conditions, so it doesn't write them again. It can't change those rules. Systems that don't describe abilities this way, such as Forged in the Dark, get the text only.
 
 ## Look something up without leaving the page {#lookup}
 

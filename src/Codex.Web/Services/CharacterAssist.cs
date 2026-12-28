@@ -109,7 +109,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         AIFunctionFactory.Create(() => WorldChat.Fenced(ReadSheet(session)), "read_sheet",
             "Reads the character: name, history, every field with its value, the attributes, the lists, the gear and the skills, and what the rules say about the sheet now."),
         AIFunctionFactory.Create(async ([System.ComponentModel.Description("Words to look for; empty lists the type's entries.")] string? query,
-                [System.ComponentModel.Description("The content type to search, as sheet_fields names it (\"spell\", \"feat\", \"equipment\"); empty searches them all.")] string? type) =>
+                [System.ComponentModel.Description("The content type to search, as sheet_fields names it (\"spell\", \"feat\", \"equipment\"); empty searches them all.")] string? type = null) =>
                 WorldChat.Fenced(await SearchLibraryAsync(session, query, type)), "search_library",
             "Searches the Library the character may use. Each line gives an entry's type/id and name; a change names the id."),
         AIFunctionFactory.Create(async ([System.ComponentModel.Description("The entry as search_library lists it: type/id.")] string entry) =>

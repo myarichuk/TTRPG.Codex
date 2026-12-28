@@ -113,6 +113,10 @@ Field types: `Text`, `LongText`, `Number` (honours `min`/`max`), `Boolean`, `Dro
 Any field may set `abbreviation` (its short name where space is tight, such as the sheet's plate: `AC`) and a number may
 set `unit` (written after it there: `ft`). A translation can set both for its language.
 
+A spell of a system whose actions have a `defense` (Four Degrees) says what it is cast against in its own `defense` field and only its dice in
+`use`; the form's "What it rolls" step and the AI's guide (`ActionUseGuide`) follow that. `use.onSave: half` halves the damage on a passed save;
+without it a passed save takes all of it.
+
 A `Collection` whose rows are not a name and a description lists its `columns`, each written like a field. When one column is
 `level` and the rest are `Number` or `Text`, the homebrew form and the Library draw a table (`LevelTable`), and a new level starts
 as a copy of the last. Every table the rules read by level (a class's `spellcasting`) needs its columns, or it can't be typed in.

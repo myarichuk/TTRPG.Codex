@@ -322,6 +322,8 @@
   <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>Кости на высоких уровнях персонажа</value></data>
   <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>Для заговора, который усиливается: уровень, двоеточие и кости, через запятую.</value></data>
   <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>Напишите так: 5: 2d10, 11: 3d10.</value></data>
+  <data name="Wizard.Rolls.Kind.defense" xml:space="preserve"><value>Кости, против «Защиты»</value></data>
+  <data name="Wizard.Rolls.Half" xml:space="preserve"><value>Успешный спасбросок уменьшает урон вдвое</value></data>
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>Кости лечат, а не ранят</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>Прибавлять модификатор характеристики заклинателя</value></data>
   <data name="Wizard.DeleteUsed" xml:space="preserve"><value>Запись исчезнет из Библиотеки вместе с иллюстрацией. Её используют эти листы, и в них её будет не хватать, пока вы их не измените: {0}.</value></data>

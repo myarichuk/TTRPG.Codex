@@ -274,7 +274,7 @@ entityTypes:
       range: { label: Дистанция }
       area: { label: Область }
       targets: { label: Цели }
-      defense: { label: Защита }
+      defense: { label: Защита, description: "Против чего применяется: AC для броска атаки заклинанием или спасбросок: Fortitude, Reflex либо Will (по-английски). Пусто: ни то ни другое." }
       duration: { label: Длительность }
       kind: { label: Вид, options: { spell: заклинание, cantrip: заговор, focus: заклинание фокуса, ritual: ритуал } }
       rank: { label: Ранг }

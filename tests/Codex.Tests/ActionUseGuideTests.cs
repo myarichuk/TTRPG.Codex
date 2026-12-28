@@ -36,12 +36,14 @@ public class ActionUseGuideTests : IAsyncLifetime
     }
 
     [Fact]
-    public void ASystemWhoseSpellActionsReadTheirDefenseFromTheEntry_HasNoSpellGuide_ButKeepsItsWeaponGuide()
+    public void ASystemWhoseSpellActionsReadTheirDefenseFromTheEntry_IsToldOfTheDefense_AndNotOfASaveInTheMap()
     {
         var degrees = _loader.GetDefinition("four-degrees")!;
 
-        // Its Cast sources take the attack and save from the spell's own defense text, so a spell carries no roll map to guide; its weapons still do.
-        Assert.Null(ActionUseGuide.For(degrees, "spell"));
+        var guide = ActionUseGuide.For(degrees, "spell")!;
+        Assert.Contains("own \"defense\" property, not \"use\"", guide);
+        Assert.Contains("\"Reflex\"", guide);
+        Assert.DoesNotContain("- \"save\"", guide);
         Assert.NotNull(ActionUseGuide.For(degrees, "weapon"));
     }
 
@@ -58,6 +60,7 @@ public class ActionUseGuideTests : IAsyncLifetime
         Assert.Contains("dex (Dexterity)", guide);
         Assert.Contains("\"save\"", guide);
         Assert.Contains("\"perSlot\"", guide);
+        Assert.Contains("\"onSave\"", guide);
         Assert.Contains("\"atLevels\"", guide);
         Assert.Contains("\"timesAtLevels\"", guide);
         Assert.Contains("Example: \"use\": {\"save\": \"dex\"", guide);

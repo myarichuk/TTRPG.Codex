@@ -274,7 +274,7 @@ entityTypes:
       range: { label: טווח }
       area: { label: שטח }
       targets: { label: מטרות }
-      defense: { label: הגנה }
+      defense: { label: הגנה, description: "נגד מה הלחש מוטל: AC להתקפת לחש, או ההצלה: Fortitude, Reflex או Will (באנגלית). ריק: אף אחד מהם." }
       duration: { label: משך }
       kind: { label: סוג, options: { spell: לחש, cantrip: לחשון, focus: לחש מיקוד, ritual: טקס } }
       rank: { label: דרגה }

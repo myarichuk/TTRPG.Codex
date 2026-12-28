@@ -77,11 +77,11 @@ public sealed partial class WorldChat
                 "Reads the player characters: who each one is, what they are best at, their history, the wiki pages that mention them and what their player asks the world to have. Read it before you build anything around them."),
             AIFunctionFactory.Create(
                 ([Description("A name, or part of it; empty lists the type's entries.")] string query,
-                    [Description("A content type to search (\"monster\", \"spell\", \"magic-item\", \"equipment\"); empty searches creatures.")] string? type) =>
+                    [Description("A content type to search (\"monster\", \"spell\", \"rule\", \"condition\"); empty searches every type.")] string? type = null) =>
                     Step("search_library", new { query, type }, query, null, () => builder.SearchLibraryAsync(campaign, access, query, type)),
                 "search_library",
                 "Searches the rules Library, packs and the campaign's homebrew: for the creature whose statistics suit a person (\"stats\"), an entry to make a variant of (\"basedOn\"), " +
-                "a homebrew entry to change (its key), or to see what already exists."),
+                "a homebrew entry to change (its key), a rule or a condition of the game, or to see what already exists."),
             AIFunctionFactory.Create(
                 ([Description("The entry as search_library lists it: type/id (\"spell/fireball\"), or a homebrew entry's key.")] string entry) =>
                     Step("get_entry", new { entry }, entry, null, () => builder.EntryAsync(campaign, access, entry)),
@@ -96,7 +96,7 @@ public sealed partial class WorldChat
                 () => Step("list_parts", new { }, null, null, () => builder.PartsAsync(campaign, access)),
                 "list_parts",
                 "Lists the working parts this game already has for an ability to be built from: the pools abilities spend from and what each is for, the keys of slots, a real example of " +
-                "each kind of effect, and the tables the sheet reads by level. Read it once before you write homebrew that gives a character abilities."),
+                "each kind of effect, the tables the sheet reads by level, and the rules and conditions the table runs by itself. Read it once before you write homebrew that gives a character abilities."),
             AIFunctionFactory.Create(
                 () => Step("list_tags", new { }, null, null, () => builder.TagsAsync(access)),
                 "list_tags",

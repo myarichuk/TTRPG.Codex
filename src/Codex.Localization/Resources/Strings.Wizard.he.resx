@@ -322,6 +322,8 @@
   <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>קוביות בדרגות דמות גבוהות</value></data>
   <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>ללחשון שמתחזק עם הדרגות: הדרגה, נקודתיים והקוביות, מופרדים בפסיקים.</value></data>
   <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>כתבו כך: 5: 2d10, 11: 3d10.</value></data>
+  <data name="Wizard.Rolls.Kind.defense" xml:space="preserve"><value>קוביות, נגד שדה ההגנה</value></data>
+  <data name="Wizard.Rolls.Half" xml:space="preserve"><value>זריקת הצלה מוצלחת מורידה את הנזק לחצי</value></data>
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>הקוביות מרפאות במקום לפגוע</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>להוסיף את מתאם התכונה של מטיל הלחש</value></data>
   <data name="Wizard.DeleteUsed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה, ואיתה האיור שלה. הדפים האלה משתמשים בה, והיא תחסר בהם עד שתשנו אותם: {0}.</value></data>
