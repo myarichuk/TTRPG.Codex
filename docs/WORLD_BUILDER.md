@@ -216,7 +216,13 @@ What the proposal's texts mention that nothing is called can be asked for in one
 The panel has a second tab, *The party* (`PartyPanel`): the cards of the party view, to read while asking and reviewing. A card's
 *Build around ...* puts that request in the message box, after what is typed there. The party shows while nothing waits; a new
 proposal brings its own tab forward.
-After applying, the panel and the conversation link to everything made or changed.
+*Looks good* only marks an entry as read and moves on: Apply saves every ticked entry, and the line above it says how many nobody looked at.
+After applying, the panel and the conversation link to everything made or changed. The line counts entries, not the records they became (a person is a page and
+a cast member), and links each once, by its page.
+
+A page also links to what the entry's `links` name and its text does not, and a place to the place it is in (`WorldDraft.AlsoLinks`): saved as *See also* in a
+GM block at the end of the page, so sharing the page tells the players nothing its text does not. The wiki list counts the pages a page is joined to by a link,
+whichever of the two holds it.
 
 ## 6. Code shape
 
@@ -479,8 +485,8 @@ because an issue id is built from them.
   item id on a sheet) cannot carry a sentence into an id in the first place. If the re-check itself throws, the apply still succeeded and the note says the checks could not run and that nothing
   may be said to be fixed. Nothing is retried or fixed automatically; a `StillOpen` or `New` issue is the game master's to ask about.
 - **The issue summary.** At the start of each message of a game master with open issues, the chat adds one line to the history after the message, as a
-  note of its own: "(A note from the app, not from the game master: N open issues (E errors, W warnings, I info); call list_issues for details.)". Counts
-  only, in the checker's own words, once per message (never on a later round of the tool loop), never in the system prompt, and absent when nothing is open or
+  note of its own: "(A note from the app, not from the game master: N open issues (E errors, W warnings, I info); call list_issues for details, and only when the message is about them.)". Counts
+  only, in the checker's own words, only when they are not the ones the chat was last told (never on a later round of the tool loop), without the links to pages nobody wrote yet (the proposal listed those, and the Issues page keeps them), never in the system prompt, and absent when nothing is open or
   the check fails. It is stored with the history, so every later request repeats it byte for byte and the prefix before it stays cached. It is stored flagged as the app's own (`WorldChatMessage.AppNote`, `AppNoteMessage`), and `WorldChat.ForModel` does not count it as one of the game master's last few messages, so it does not shorten how long old tool results are kept whole; the flag is stored so a chat opened again is cut where it was (chats stored before have no notes, so their cut is unchanged). It costs one
   snapshot per message.
 - **The prompt cache.** `PromptCacheRegressionTests` captures the requests below `PromptCachingChatClient` for two messages of two agent steps each and

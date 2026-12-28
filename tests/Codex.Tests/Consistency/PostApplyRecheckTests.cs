@@ -362,7 +362,7 @@ public class PromptCacheRegressionTests
         _ => c.GetType().Name
     }));
 
-    private static WikiPageDocument Broken() => new() { Id = "wikipages/1-A", Slug = "road", Title = "Road", Body = "Past [[The Mere of Dead Men]].", Visibility = WikiVisibility.Party };
+    private static WikiPageDocument Broken() => new() { Id = "wikipages/1-A", Slug = "road", Title = "Road", Body = "Past [[actor:gone|Nobody]].", Visibility = WikiVisibility.Party };
 
     private static WikiPageDocument Clean() => new() { Id = "wikipages/1-A", Slug = "road", Title = "Road", Body = "Past the mere.", Visibility = WikiVisibility.Party };
 
@@ -436,15 +436,15 @@ public class PromptCacheRegressionTests
         var without = await TwoTurnsAsync(Clean());
 
         Assert.Equal(Prefix(without.Requests[0]), Prefix(withIssue.Requests[0]));
-        const string line = "(A note from the app, not from the game master: 1 open issues (0 errors, 1 warnings, 0 info); call list_issues for details.)";
+        const string line = "(A note from the app, not from the game master: 1 open issues (1 errors, 0 warnings, 0 info); call list_issues for details, and only when the message is about them.)";
         Assert.DoesNotContain("open issues", Prefix(withIssue.Requests[0]));
         // Step 1 of message 1: system, the message, then the summary; and nothing like it where there is nothing open.
         Assert.Equal(new[] { "System", "User", "User" }, withIssue.Requests[0].Messages.Select(m => m.Role.Value switch { "system" => "System", _ => "User" }));
         Assert.Equal(line, withIssue.Requests[0].Messages[2].Text);
         Assert.DoesNotContain(without.Requests[0].Messages, m => m.Text.Contains("open issues"));
-        // Later steps of the same message repeat it as it was; they do not add another. Each new message adds its own, after itself.
+        // Later steps of the same message repeat it as it was; they do not add another, and neither does the next message while the counts are the same.
         Assert.Equal(1, withIssue.Requests[1].Messages.Count(m => m.Text == line));
-        Assert.Equal(2, withIssue.Requests[3].Messages.Count(m => m.Text == line));
+        Assert.Equal(1, withIssue.Requests[3].Messages.Count(m => m.Text == line));
         // Taking the summary away leaves the same conversation, apart from the lines that carry it (and what a tool read from the two
         // different worlds, which is not under test here).
         static List<string> Said(IEnumerable<ChatMessage> messages) => messages.Where(m => m.Role != ChatRole.Tool).Select(Flat).ToList();

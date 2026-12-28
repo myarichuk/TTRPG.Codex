@@ -213,9 +213,9 @@ public sealed partial class WorldChat
 
         try
         {
-            // The open issues, in a line of counts, once per message and after the message itself: stored with the history, so every
+            // The open issues, in a line of counts, when the counts are not the ones the chat was last told, and after the message itself: stored with the history, so every
             // later request carries it byte for byte (the cached prefix stays the same). Never in the system prompt, never the list.
-            if (await builder.IssueSummaryAsync(campaign, access) is { } summary) history.Add(new AppNoteMessage(summary));
+            if (await builder.IssueSummaryAsync(campaign, access) is { } summary && history.OfType<AppNoteMessage>().LastOrDefault()?.Text != summary) history.Add(new AppNoteMessage(summary));
 
             // Each round of the tool loop sends the tools, the system prompt and the whole history again: worth a prompt cache.
             var (reply, cutShort, unfinished) = await RunTurnAsync(client, system,

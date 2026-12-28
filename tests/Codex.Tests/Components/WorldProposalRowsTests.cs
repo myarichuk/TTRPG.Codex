@@ -89,7 +89,7 @@ public class WorldProposalRowsTests : ComponentTestBase
 
         Assert.DoesNotContain("Feat slot", slots.TextContent);
         Assert.DoesNotContain("{", slots.TextContent);
-        Assert.Contains("Slots: 1, Styles: 1", slots.QuerySelectorAll("li")[1].TextContent);
+        Assert.Contains("Level 4 · Slots: 1, Styles: 1", slots.QuerySelectorAll("li")[1].TextContent);
     }
 
     [Fact]
@@ -115,6 +115,16 @@ public class WorldProposalRowsTests : ComponentTestBase
         Assert.Contains("Old text.", Assert.Single(rows.QuerySelectorAll("del")).TextContent);
         Assert.Contains("New text.", Assert.Single(rows.QuerySelectorAll("ins")).TextContent);
         Assert.DoesNotContain("Extra Attack", rows.TextContent);
+    }
+
+    [Fact]
+    public void TheFooter_SaysHowManyEntriesNobodyLookedAt_AndThatApplySavesThem()
+    {
+        var cut = Open(Bellwarden());
+
+        Assert.Equal("Not reviewed yet: 1. Apply saves every ticked entry.", cut.Find(Id("world-review-pending")).TextContent);
+        cut.Find(Id("world-reader-include")).Change(false);
+        Assert.Empty(cut.FindAll(Id("world-review-pending")));
     }
 
     [Fact]

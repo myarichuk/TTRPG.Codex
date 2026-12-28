@@ -20,6 +20,7 @@ public static class WorldChatView
         ["get_entry"] = ("scroll-text", "WorldChat.Tool.Entry"),
         ["homebrew_fields"] = ("list", "WorldChat.Tool.Fields"),
         ["list_tags"] = ("tags", "WorldChat.Tool.Tags"),
+        ["list_issues"] = ("shield-check", "WorldChat.Tool.Issues"),
         ["list_encounters"] = ("swords", "WorldChat.Tool.Encounters"),
         ["get_encounter"] = ("swords", "WorldChat.Tool.Encounter"),
         ["place_hazards"] = ("alert-triangle", "WorldChat.Tool.Hazards"),

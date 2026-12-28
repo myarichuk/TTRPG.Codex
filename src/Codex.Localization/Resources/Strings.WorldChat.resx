@@ -56,7 +56,7 @@
   <data name="WorldChat.Hint" xml:space="preserve"><value>Enter sends · Shift+Enter for a new line</value></data>
   <data name="WorldChat.Error.Empty" xml:space="preserve"><value>The AI returned nothing, twice. Send the message again, or pick a stronger model in your AI settings.</value></data>
   <data name="WorldChat.ProposalReady" xml:space="preserve"><value>Proposal ready to review.</value></data>
-  <data name="WorldChat.Applied" xml:space="preserve"><value>Applied: {0} added, hidden from players.</value></data>
+  <data name="WorldChat.Applied" xml:space="preserve"><value>{0, plural, one{# entry} other{# entries}} applied, hidden from players.</value></data>
   <data name="WorldChat.Discarded" xml:space="preserve"><value>Proposal discarded.</value></data>
   <data name="WorldChat.DiscardedRest" xml:space="preserve"><value>Discarded the rest of the proposal. What an earlier apply already saved stays:</value></data>
   <data name="WorldChat.Tool.Search" xml:space="preserve"><value>Looked through the campaign for “{0}”</value></data>
@@ -93,10 +93,10 @@
   <data name="WorldChat.Unfinished" xml:space="preserve"><value>(The answer reached the length limit and stops here. Ask the AI to go on.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>Added {0} entries to the proposal</value></data>
   <data name="WorldChat.Review.Step" xml:space="preserve"><value>{0} of {1}</value></data>
-  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>Keep</value></data>
+  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>Looks good</value></data>
   <data name="WorldChat.Review.Skip" xml:space="preserve"><value>Skip</value></data>
   <data name="WorldChat.Review.Back" xml:space="preserve"><value>Back</value></data>
-  <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>Reviewed</value></data>
   <data name="WorldChat.Review.Skipped" xml:space="preserve"><value>Skipped</value></data>
   <data name="WorldChat.Review.Pending" xml:space="preserve"><value>Not reviewed yet</value></data>
   <data name="WorldChat.Review.SkippedAlso" xml:space="preserve"><value>Skipping this also skips what is inside it or only about it ({0})</value></data>
@@ -230,6 +230,9 @@
   <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>changes the campaign settings</value></data>
   <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>Players read this</value></data>
   <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>Only game masters see this</value></data>
-  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>Applied: {0}. Players can read some of what changed.</value></data>
+  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>{0, plural, one{# entry} other{# entries}} applied. Players can read some of what changed.</value></data>
   <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>automatic</value></data>
+  <data name="WorldChat.SeeAlso" xml:space="preserve"><value>See also: {0}</value></data>
+  <data name="WorldChat.Tool.Issues" xml:space="preserve"><value>Checked the open issues</value></data>
+  <data name="WorldChat.Review.PendingCount" xml:space="preserve"><value>Not reviewed yet: {0}. Apply saves every ticked entry.</value></data>
 </root>

@@ -56,7 +56,7 @@
   <data name="WorldChat.Hint" xml:space="preserve"><value>Enter לשליחה · Shift+Enter לשורה חדשה</value></data>
   <data name="WorldChat.Error.Empty" xml:space="preserve"><value>המודל לא החזיר תשובה פעמיים ברציפות. שלחו את ההודעה שוב, או בחרו בהגדרות הבינה המלאכותית מודל חזק יותר.</value></data>
   <data name="WorldChat.ProposalReady" xml:space="preserve"><value>ההצעה מוכנה לבדיקה.</value></data>
-  <data name="WorldChat.Applied" xml:space="preserve"><value>הוחל. רשומות שנוספו: {0}, והן מוסתרות מהשחקנים.</value></data>
+  <data name="WorldChat.Applied" xml:space="preserve"><value>הוחל. רשומות: {0}, והן מוסתרות מהשחקנים.</value></data>
   <data name="WorldChat.Discarded" xml:space="preserve"><value>ההצעה בוטלה.</value></data>
   <data name="WorldChat.DiscardedRest" xml:space="preserve"><value>שאר ההצעה בוטל. מה שכבר נשמר בהחלה קודמת נשאר:</value></data>
   <data name="WorldChat.Tool.Search" xml:space="preserve"><value>חיפוש בקמפיין: ״{0}״</value></data>
@@ -93,10 +93,10 @@
   <data name="WorldChat.Unfinished" xml:space="preserve"><value>(התשובה הגיעה למגבלת האורך ונעצרת כאן. בקשו מהבינה המלאכותית להמשיך.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>נוספו {0} רשומות להצעה</value></data>
   <data name="WorldChat.Review.Step" xml:space="preserve"><value>{0} מתוך {1}</value></data>
-  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>השארה</value></data>
+  <data name="WorldChat.Review.Accept" xml:space="preserve"><value>נראה טוב</value></data>
   <data name="WorldChat.Review.Skip" xml:space="preserve"><value>דילוג</value></data>
   <data name="WorldChat.Review.Back" xml:space="preserve"><value>חזרה</value></data>
-  <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>אושר</value></data>
+  <data name="WorldChat.Review.Accepted" xml:space="preserve"><value>נבדק</value></data>
   <data name="WorldChat.Review.Skipped" xml:space="preserve"><value>נדחה</value></data>
   <data name="WorldChat.Review.Pending" xml:space="preserve"><value>עדיין לא נבדק</value></data>
   <data name="WorldChat.Review.SkippedAlso" xml:space="preserve"><value>דילוג על הרשומה מדלג גם על מה שבתוכה או שעוסק רק בה ({0}).</value></data>
@@ -230,6 +230,9 @@
   <data name="WorldChat.Edit.Campaign" xml:space="preserve"><value>משנה את הגדרות הקמפיין</value></data>
   <data name="WorldChat.Proposal.Campaign.PlayersRead" xml:space="preserve"><value>השחקנים קוראים את זה</value></data>
   <data name="WorldChat.Proposal.Campaign.GmOnly" xml:space="preserve"><value>רק שליטי מבוך רואים את זה</value></data>
-  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>הוחל: {0}. השחקנים יכולים לקרוא חלק ממה שהשתנה.</value></data>
+  <data name="WorldChat.AppliedShared" xml:space="preserve"><value>הוחל. רשומות: {0}. השחקנים יכולים לקרוא חלק ממה שהשתנה.</value></data>
   <data name="WorldChat.Proposal.Campaign.Automatic" xml:space="preserve"><value>אוטומטי</value></data>
+  <data name="WorldChat.SeeAlso" xml:space="preserve"><value>ראו גם: {0}</value></data>
+  <data name="WorldChat.Tool.Issues" xml:space="preserve"><value>נבדקו הבעיות הפתוחות</value></data>
+  <data name="WorldChat.Review.PendingCount" xml:space="preserve"><value>עדיין לא נבדקו: {0}. ההחלה שומרת כל רשומה מסומנת.</value></data>
 </root>

@@ -50,6 +50,8 @@ public sealed partial class WorldChat
         // What the proposal says it resolves is read before it is cleared. Only entries that are saved count, and the checks only run
         // (two snapshots) when something was claimed: the claim is what is checked, never what decides.
         var claimedIds = WorldBuilderService.Kept(proposal).SelectMany(d => d.Resolves).Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToList();
+        // What the DM reviewed: entries, not the records they become (a person is a page and a cast member).
+        var applied = WorldBuilderService.Kept(proposal).Count();
         IReadOnlyList<Codex.Core.Consistency.Issue>? before = null;
         WorldBuildResult result;
         try
@@ -137,7 +139,7 @@ public sealed partial class WorldChat
         if (result.Retagged > 0) note.Append($" Tags changed on {result.Retagged} page(s) or entries.");
         if (result.Recheck is { } recheck) note.Append(recheck.Describe());
         history.Add(new ChatMessage(ChatRole.User, note.Append(')').ToString()));
-        Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)[result.Changes.Any(c => c.Shared) ? "WorldChat.AppliedShared" : "WorldChat.Applied", result.Count], icon: "circle-check") { Links = Links(result) });
+        Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)[result.Changes.Any(c => c.Shared) ? "WorldChat.AppliedShared" : "WorldChat.Applied", applied], icon: "circle-check") { Links = Links(result) });
         foreach (var change in result.Changes.Where(c => c.StillListedBy is { Count: > 0 }))
         {
             Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.DeletedStillListed", CampaignConditionsService.HeldNames(new[] { change.Name }), CampaignConditionsService.HeldNames(change.StillListedBy!)], icon: "triangle-alert"));
@@ -198,8 +200,8 @@ public sealed partial class WorldChat
     {
         var links = new List<WorldChatLink>();
         links.AddRange(result.Pages.Select(p => new WorldChatLink { Kind = "page", Id = p.Slug, Name = p.Title }));
-        links.AddRange(result.Actors.Select(a => new WorldChatLink { Kind = "actor", Id = a.Id, Name = a.Name }));
-        // A new place's page is linked already, and the page leads to the place.
+        // A new person's or place's page is linked already, and the page leads to the person or place.
+        links.AddRange(result.Actors.Where(a => result.Pages.All(page => page.Id != a.WikiPageId)).Select(a => new WorldChatLink { Kind = "actor", Id = a.Id, Name = a.Name }));
         links.AddRange(result.Places.Where(p => result.Pages.All(page => page.Id != p.WikiPageId)).Select(p => new WorldChatLink { Kind = "place", Id = p.Id, Name = p.Name }));
         links.AddRange(result.Entries.Select(e => new WorldChatLink { Kind = "homebrew", Id = $"{e.Type}/{e.EntryId}", Name = e.Name }));
         links.AddRange(result.Changes.Where(c => !c.Removed).Select(c => new WorldChatLink { Kind = "change-" + c.Target.ToString().ToLowerInvariant(), Id = c.Id, Name = c.Name }));

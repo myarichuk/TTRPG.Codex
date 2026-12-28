@@ -96,7 +96,9 @@ public sealed partial class WorldBuilderService
             var page = new WikiPageDocument
             {
                 Title = draft.PageTitle ?? draft.Name.Trim(),
-                Body = WorldBundleParser.ResolveLinks(draft.Body ?? draft.Pitch, bundle),
+                // What it links to beside its text goes in a GM block: sharing the page must not tell the players what the text does not.
+                Body = WorldBundleParser.ResolveLinks(draft.Body ?? draft.Pitch, bundle) +
+                       (WorldBundleParser.SeeAlso(draft, bundle) is { Count: > 0 } also ? $"\n\n:::dm\n{l["WorldChat.SeeAlso", string.Join(", ", also)]}\n:::" : string.Empty),
                 Visibility = WikiVisibility.DmOnly,
                 Kind = PageKindOf(draft),
                 Tags = (TagKey(draft) is { } tag ? new[] { Tag(l, tag) } : Array.Empty<string>()).Concat(draft.Tags).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),

@@ -239,6 +239,10 @@
                             <p class="small-muted" data-testid="world-conditions-was">@(was.Length == 0 ? L["WorldChat.Proposal.ConditionsWasNone"] : L["WorldChat.Proposal.ConditionsWas", was])</p>
                         }
                     }
+                    @if (WorldBundleParser.SeeAlso(current, proposal) is { Count: > 0 } also)
+                    {
+                        <p class="small-muted" data-testid="world-review-also"><LucideIcon IconName="link" Size="14" /> @Resolved(proposal, L["WorldChat.SeeAlso", string.Join(", ", also)])</p>
+                    }
                     @if (Missing.Where(m => m.ByRefs.Contains(current.Ref)).ToList() is { Count: > 0 } here)
                     {
                         <div class="world-missing mt-3">
@@ -274,6 +278,10 @@
                     <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => SkipAsync(proposal, current)" Disabled="@Locked" data-testid="world-review-skip"><LucideIcon IconName="x" Size="16" /> @L["WorldChat.Review.Skip"]</CodexButton>
                     <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => KeepAsync(proposal, current)" Disabled="@Locked" id="world-review-accept" data-testid="world-review-accept"><LucideIcon IconName="check" Size="16" /> @L["WorldChat.Review.Accept"]</CodexButton>
                 </div>
+            }
+            @if (proposal.Drafts.Count(d => State(d) == "Pending") is > 0 and var pending)
+            {
+                <p class="wb-foot-note small-muted" role="status" data-testid="world-review-pending">@L["WorldChat.Review.PendingCount", pending]</p>
             }
             <div class="wb-foot-row">
                 <CodexButton Variant="CodexButtonVariant.Etched" OnClick="DiscardAsync" Disabled="@Locked" data-testid="world-proposal-discard">@L["WorldChat.Proposal.Discard"]</CodexButton>
@@ -522,7 +530,9 @@
     {
         var card = !onlyChanged && IsCondition(d);
         var rows = d.Properties.Where(p => !(card && CampaignConditions.ReservedKeys.Contains(p.Key)))
-            .Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value)).ToList();
+            .Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value))
+            // The numbers by level (feat slots) are a long list with little to read: after everything else.
+            .OrderBy(p => RowsOf(p.Value) is { } table && !table.Any(r => r.ContainsKey("description")) ? 1 : 0).ToList();
         if (rows.Count == 0) return;
         <h4 class="label-caps mt-2">@L["WorldChat.Proposal.Fields"]</h4>
         <dl class="wb-fields" data-testid="world-reader-fields">
@@ -568,7 +578,7 @@
         var columns = Ctx.System?.FindType(type)?.Fields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.Columns;
         // Rows without a text of their own that all carry one name ("Feat slot") say nothing with it.
         var named = changes.Any(c => c.Row.ContainsKey("description")) || changes.Select(c => c.Row.GetValueOrDefault("name")?.ToString()).Distinct().Count() > 1;
-        <ul class="feature-list" data-testid="world-reader-rows">
+        <ul class="feature-list @(named ? null : "wb-rows-tight")" data-testid="world-reader-rows">
             @foreach (var (row, gone) in changes)
             {
                 <li>
@@ -600,11 +610,16 @@
     {
         var others = row.Where(c => c.Key is not ("level" or "name" or "description") && RefCard.IsPlain(c.Value))
             .Select(c => $"{columns?.FirstOrDefault(f => string.Equals(f.Key, c.Key, StringComparison.OrdinalIgnoreCase))?.Label ?? CampaignLibrary.Humanize(c.Key)}: {Show(c.Value)}").ToList();
+        @if (!named)
+        {
+            <span>@(row.TryGetValue("level", out var at) ? L["Library.Detail.Level", at] + " · " : null)@string.Join(", ", others)</span>
+            return;
+        }
         @if (row.TryGetValue("level", out var level))
         {
             <span class="feature-level d-block">@L["Library.Detail.Level", level]</span>
         }
-        @if (named && row.GetValueOrDefault("name") is { } name)
+        @if (row.GetValueOrDefault("name") is { } name)
         {
             <strong>@name</strong>
         }
