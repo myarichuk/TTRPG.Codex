@@ -437,7 +437,7 @@
   <data name="Page.Systems.PlanChanges" xml:space="preserve"><value>What is different: {0}</value></data>
   <data name="Page.Systems.PlanOurs" xml:space="preserve"><value>This is the copy released with your version of the app ({0}).</value></data>
   <data name="Page.Systems.PlanNotOurs" xml:space="preserve"><value>This is not the copy released with your version of the app ({0}). That's fine if you chose it on purpose: you won't be asked to update it on the campaigns page.</value></data>
-  <data name="Page.Updates.FromStore" xml:space="preserve"><value>It came from the Microsoft Store, which keeps it up to date.</value></data>
+  <data name="Page.Updates.FromStore" xml:space="preserve"><value>This copy came from the Microsoft Store, which keeps it up to date.</value></data>
   <data name="Page.About.Privacy" xml:space="preserve"><value>Privacy policy</value></data>
   <data name="Page.About.ReportAi" xml:space="preserve"><value>Report a problem or harmful AI output</value></data>
   <data name="Page.About.ReportHint" xml:space="preserve"><value>Reports go to the developer on GitHub, where everyone can read them. Leave out names and private parts of your campaign.</value></data>
