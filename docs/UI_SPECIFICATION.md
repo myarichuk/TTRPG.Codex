@@ -159,6 +159,10 @@ Build an action (`ActionBuilder`, on the Stat block tab and on the homebrew edit
 
 Ability plates show the modifier large and the score in a medallion; with the point-buy or standard-array method the medallion is the input.
 
+## Quick lookup
+
+`QuickLookup`, on every campaign page for every role: a Library search in a dialog over the page, opened by a `data-lookup-open` button or Ctrl/Cmd+K. The browser opens it (app-startup.js), so letters typed right after the shortcut land in it. Up to eight results; the arrow keys walk them, Enter in the box opens the first, and an entry opens inside the dialog. It searches through `CampaignLibrary.SearchAsync`, so a player is never offered what the Library would not open for them. The box carries no `value`: written back from the server it dropped letters of fast typing.
+
 ## The table
 
 A player's own characters come first, as full cards above the order, so on a phone their hit points and

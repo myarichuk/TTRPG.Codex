@@ -1,0 +1,182 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@using Codex.Web.Services
+@implements IDisposable
+@inject CampaignLibrary Library
+@inject IJSRuntime JS
+
+@* A search of the campaign's Library over whatever page is open, so a rule asked about mid-scene costs no page change. Opened by any
+   [data-lookup-open] button or Ctrl+K (app-startup.js): the browser opens it, not the server, so what is typed right after the shortcut
+   lands in the box. It keeps the last search and entry, and closing it puts the focus back where it was. *@
+
+<dialog id="quick-lookup" class="codex-dialog lookup" aria-label="@L["Library.Lookup.Title"]" data-testid="lookup">
+    <div class="lookup-frame">
+        <form class="lookup-bar" role="search" @onsubmit="OpenFirstAsync" @onsubmit:preventDefault="true">
+            <div class="search">
+                @* No value= here: written back from the server, it would undo the letters typed since. *@
+                <LucideIcon IconName="search" Size="18" Class="search-icon" />
+                <input id="quick-lookup-input" class="field-input" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="@L["Library.Lookup.Placeholder"]"
+                       aria-label="@L["Library.Lookup.Placeholder"]" aria-describedby="quick-lookup-hint" @oninput="OnInputAsync" data-testid="lookup-input" />
+            </div>
+            <button type="button" class="icon-btn" aria-label="@L["Common.Close"]" data-lookup-close data-testid="lookup-close"><LucideIcon IconName="x" Size="18" /></button>
+        </form>
+        <p class="visually-hidden" role="status">@Status</p>
+
+        @* A new view starts at its top, not where the last one was scrolled to. *@
+        <div class="lookup-view" @key="View">
+            @if (shown is { } item)
+            {
+                <div id="@EntryId" class="lookup-entry" tabindex="-1" data-testid="lookup-entry">
+                    <button type="button" class="cx-btn cx-etched cx-sm lookup-back" data-testid="lookup-back" @onclick="BackAsync">
+                        <LucideIcon IconName="arrow-left" Size="14" /> @L["Library.Lookup.Back"]
+                    </button>
+                    <EntryDetail Item="item" Type="@TypeOf(item)" ForDm="@Access.IsDm" ConditionSystem="conditionSystem" LeftOut="leftOut" LibraryPath="@LibraryPath">
+                        <Actions>
+                            <a class="cx-btn cx-etched cx-sm" href="@LibraryLinks.To(LibraryPath, item.Entry.Type, item.Entry.Id, item.IsHomebrew)" data-testid="lookup-open-library">
+                                <LucideIcon IconName="book-open" Size="14" /> @L["Library.Lookup.OpenInLibrary"]
+                            </a>
+                        </Actions>
+                    </EntryDetail>
+                </div>
+            }
+            else if (results.Count > 0)
+            {
+                <ul class="lookup-results" data-testid="lookup-results">
+                    @for (var i = 0; i < Math.Min(results.Count, Most); i++)
+                    {
+                        var index = i;
+                        var row = results[i];
+                        <li>
+                            <button type="button" id="@RowId(index)" class="lookup-row" data-testid="lookup-result" @onclick="() => OpenAsync(index)">
+                                <span class="row-title">@row.Entry.Name @if (row.IsHomebrew) { <span class="pill pill-accent">@L["Library.Homebrew"]</span> }</span>
+                                <span class="row-sub">@string.Join(" · ", new[] { TypeLabel(row), TextFormatting.Summary(row.Entry.Description, 110) }.Where(t => !string.IsNullOrEmpty(t)))</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+                @if (results.Count > Most)
+                {
+                    <a class="lookup-all" href="@($"{LibraryPath}?q={Uri.EscapeDataString(query.Trim())}")" data-testid="lookup-all">@L["Library.Lookup.All"]</a>
+                }
+            }
+            else if (searched)
+            {
+                <p class="lookup-note" data-testid="lookup-none"><strong>@L["Library.Browser.NothingMatches"].</strong> @L["Library.Lookup.TryDifferent"]</p>
+            }
+
+            <p id="quick-lookup-hint" class="lookup-note" hidden="@(shown != null || searched)">@L["Library.Lookup.Hint"]</p>
+        </div>
+    </div>
+</dialog>
+
+@code {
+    [Parameter, EditorRequired] public CampaignDocument Campaign { get; set; } = null!;
+    [Parameter, EditorRequired] public CampaignAccess Access { get; set; } = null!;
+
+    private const int Most = 8;
+
+    private string query = string.Empty;
+    private bool searched;
+    private IReadOnlyList<LibraryItem> results = Array.Empty<LibraryItem>();
+    private IReadOnlyList<ContentTypeDefinition> types = Array.Empty<ContentTypeDefinition>();
+    private LibraryItem? shown;
+    private int shownIndex;
+    private int opened;
+    private SystemDefinition? conditionSystem;
+    private IReadOnlyList<CampaignConditionProblem>? leftOut;
+    private CancellationTokenSource? debounce;
+
+    private string LibraryPath => $"/campaigns/{Campaign.Id}/library";
+
+    private object View => shown ?? (object)results;
+
+    private string Status => shown != null || !searched ? string.Empty
+        : results.Count == 0 ? L["Library.Browser.NothingMatches"]
+        : results.Count > Most ? L["Library.Lookup.First", Most]
+        : L["Library.Browser.Results", results.Count];
+
+    // Its own for each opening, so the focus waits for the new entry and does not take the one it replaces.
+    private string EntryId => "quick-lookup-entry-" + opened;
+
+    private static string RowId(int index) => "quick-lookup-row-" + index;
+
+    private async Task OnInputAsync(ChangeEventArgs e)
+    {
+        query = e.Value?.ToString() ?? string.Empty;
+        debounce?.Cancel();
+        debounce = new CancellationTokenSource();
+        var token = debounce.Token;
+        try
+        {
+            await Task.Delay(150, token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        await SearchAsync(token);
+    }
+
+    private async Task SearchAsync(CancellationToken token)
+    {
+        var words = query.Trim();
+        IReadOnlyList<LibraryItem> found = Array.Empty<LibraryItem>();
+        if (words.Length > 0)
+        {
+            if (types.Count == 0) types = await Library.TypesAsync(Campaign, Access);
+            // One more than is shown, to know whether there are more.
+            found = await Library.SearchAsync(Campaign, Access, words, type: null, limit: Most + 1, culture: L.Culture.Name);
+        }
+
+        // A later keystroke has its own search on the way.
+        if (token.IsCancellationRequested) return;
+        results = found;
+        searched = words.Length > 0;
+        shown = null;
+    }
+
+    /// <summary>Enter opens the best match, for the words in the box now: it does not wait for the search the last keystroke set off.</summary>
+    private async Task OpenFirstAsync()
+    {
+        debounce?.Cancel();
+        debounce = new CancellationTokenSource();
+        var token = debounce.Token;
+        await SearchAsync(token);
+        if (!token.IsCancellationRequested && results.Count > 0) await OpenAsync(0);
+    }
+
+    private async Task OpenAsync(int index)
+    {
+        var item = results[index];
+        conditionSystem = null;
+        leftOut = null;
+        if (item.IsHomebrew && TypeOf(item) is { CampaignConditions: true } && Library.Conditions is { } conditions)
+        {
+            conditionSystem = await conditions.LocalizedAsync(Campaign, L.Culture.Name);
+            if (Access.IsDm) leftOut = (await conditions.LeftOutAsync(Campaign)).Where(p => LibraryBrowser.Names(p, item.Entry)).ToList();
+        }
+
+        shown = item;
+        shownIndex = index;
+        opened++;
+        await JS.InvokeVoidAsync("codex.focusWhenShown", EntryId, true);
+    }
+
+    private Task BackAsync()
+    {
+        shown = null;
+        return JS.InvokeVoidAsync("codex.focusWhenShown", RowId(shownIndex)).AsTask();
+    }
+
+    private ContentTypeDefinition? TypeOf(LibraryItem item) => types.FirstOrDefault(t => string.Equals(t.Type, item.Entry.Type, StringComparison.OrdinalIgnoreCase));
+
+    private string TypeLabel(LibraryItem item) => TypeOf(item)?.Label ?? CampaignLibrary.Humanize(item.Entry.Type);
+
+    public void Dispose()
+    {
+        debounce?.Cancel();
+        debounce?.Dispose();
+    }
+}

@@ -68,4 +68,13 @@
   <data name="Library.Word.Hint" xml:space="preserve"><value>Mark it to guide players who are making a character.</value></data>
   <data name="Library.Word.HintOn" xml:space="preserve"><value>Players see it first in the list when they pick.</value></data>
   <data name="Library.Word.HintOff" xml:space="preserve"><value>Players see it but can't pick it. A character who already has it keeps it, and you can still give it to anyone.</value></data>
+  <data name="Library.Lookup.Title" xml:space="preserve"><value>Quick lookup</value></data>
+  <data name="Library.Lookup.OpenHint" xml:space="preserve"><value>Quick lookup (Ctrl+K)</value></data>
+  <data name="Library.Lookup.Placeholder" xml:space="preserve"><value>Search the Library…</value></data>
+  <data name="Library.Lookup.Hint" xml:space="preserve"><value>Type a word or two. The arrow keys move through the results, and Enter opens one.</value></data>
+  <data name="Library.Lookup.TryDifferent" xml:space="preserve"><value>Try a different word.</value></data>
+  <data name="Library.Lookup.First" xml:space="preserve"><value>The first {0} results</value></data>
+  <data name="Library.Lookup.All" xml:space="preserve"><value>See all the results in the Library</value></data>
+  <data name="Library.Lookup.Back" xml:space="preserve"><value>Back to the results</value></data>
+  <data name="Library.Lookup.OpenInLibrary" xml:space="preserve"><value>Open in the Library</value></data>
 </root>

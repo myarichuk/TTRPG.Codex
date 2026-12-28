@@ -23,6 +23,12 @@ The GM can extend it:
 
 To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md). Systems released with the app, such as the four-degrees d20 system with its player book and its monster book, are installed from the app: see [More game systems](/install/#systems).
 
+## Look something up without leaving the page {#lookup}
+
+In a campaign, press [[ui:Library.Lookup.Title]] at the top of the menu (on a phone, the magnifying glass beside the campaign's name) or Ctrl+K (Cmd+K on a Mac), and type a word or two. The box searches the same Library over whatever page you are on, so your notes and the table stay where you left them. Press Enter for the first result, or choose another. Escape closes the box, and the next time you open it, your last search is still there.
+
+Players have it too. They find only what they can open in the Library: the creatures stay with the GM.
+
 ## What your players ask for {#requests}
 
 Your players can bring ideas too, and all of them wait for you under [[ui:Page.Campaign.Section.Requests]].
