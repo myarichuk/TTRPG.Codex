@@ -1,5 +1,5 @@
 name: Четыре степени
-compatibility: Д20 с четырьмя степенями успеха
+compatibility: d20 с четырьмя степенями успеха
 description: >-
   Система на d20 с четырьмя степенями успеха. Ранги (от обученного до легендарного) равны уровню плюс 2, 4, 6 или 8;
   характеристики строятся из повышений; у состояний есть значение, и одни состояния приносят с собой другие;
@@ -16,7 +16,7 @@ setting:
   factions: [городские власти и торговые союзы, церкви, школы магии, воровские гильдии и тайные культы]
   places: [оживлённые торговые города, поселения на границе, логова чудовищ и многоярусные подземелья, дикие земли со старыми тайнами]
   enemies: [разбойники и наёмники, культисты и беглые заклинатели, звери и странные чудовища, нежить, исчадия и конструкты]
-  play: [отряд исследует, расследует и сражается с точным расчётом, вырастая из местных героев в легенды]
+  play: [группа исследует, расследует и сражается с точным расчётом, вырастая из местных героев в легенды]
   notes: Правила не называют своего мира. Действие кампании может происходить где угодно, и важнее всего то, что она сама говорит о себе.
 
 attributes:
@@ -111,7 +111,7 @@ conditions:
   Unfriendly: Недружелюбен
   Unnoticed: Не замечен
   Wounded: Ранен
-  Heartened: Воодушевлённый
+  Heartened: Воодушевлён
   Lesser cover: Лёгкое укрытие
   Standard cover: Обычное укрытие
   Greater cover: Надёжное укрытие
@@ -307,7 +307,7 @@ entityTypes:
     label: Оружие
     pluralLabel: Оружие
     fields:
-      weaponCategory: { label: Категория, options: { unarmed: без оружия, simple: простое, martial: воинское, advanced: особое } }
+      weaponCategory: { label: Категория, options: { unarmed: без оружия, simple: простое, martial: воинское, advanced: продвинутое } }
       traits: { label: Свойства }
       damage: { label: Кости урона }
       damageType: { label: Вид урона }
@@ -359,7 +359,7 @@ entityTypes:
       duration: { label: Длительность }
       attackBonus: { label: Бонус атаки }
       saveAttribute: { label: Спасбросок }
-      saveDc: { label: Сложность спасброска }
+      saveDc: { label: Сл спасброска }
       onSave: { label: При успешном спасброске, options: { half: половина, none: ничего } }
       damage: { label: Урон }
       area: { label: Область }
@@ -383,7 +383,7 @@ entityTypes:
       saveDex: { label: Спасбросок Реакции }
       saveWis: { label: Спасбросок Воли }
       perceptionBonus: { label: Внимательность }
-      classDcValue: { label: Особая СЛ }
+      classDcValue: { label: Особая Сл }
       strikes: { label: Удары, description: "По строке на удар. Урон — это кости и тип, например 1d8+4 piercing. Дальность и досягаемость пишутся в свойствах. В последнем поле — то, что попадание добавляет помимо урона, например Grab.", columns: { name: { label: Название }, bonus: { label: Бонус }, range: { label: Дальность, options: { melee: ближний, ranged: дальнобойный } }, damage: { label: Урон }, traits: { label: Свойства }, riders: { label: Попадание также } } }
       abilities: { label: Способности, description: "По строке на способность. Действия: one, two, three, reaction, free или диапазон, например one-three. Место — часть блока характеристик, где стоит способность; если пусто, атака.", columns: { name: { label: Название }, actions: { label: Действия }, band: { label: Место, options: { interaction: общее, defense: защита, offense: атака } }, traits: { label: Свойства }, description: { label: Описание } } }
       traits: { label: Свойства, description: "Ключи свойств, как их даёт строка свойств блока характеристик: редкость, размер и остальные свойства." }
@@ -398,7 +398,7 @@ entityTypes:
       weaknesses: { label: Слабости, description: "По строке на слабость: тип, значение и исключение.", columns: { type: { label: Тип }, value: { label: Значение }, exception: { label: Кроме } } }
       resistances: { label: Сопротивления, description: "По строке на сопротивление: тип, значение и исключение.", columns: { type: { label: Тип }, value: { label: Значение }, exception: { label: Кроме } } }
       speeds: { label: Скорости, description: "По строке на вид передвижения.", columns: { type: { label: Тип, options: { land: по земле, burrow: копание, climb: лазание, fly: полёт, swim: плавание } }, value: { label: Футы }, note: { label: Примечание } } }
-      spellcasting: { label: Заклинания, description: "По строке на способ сотворения, с заклинаниями каждого ранга.", columns: { tradition: { label: Традиция, options: { arcane: магическая, divine: сакральная, occult: оккультная, primal: природная, ritual: ритуал } }, kind: { label: Вид, options: { prepared: подготовленные, spontaneous: спонтанные, innate: врождённые, focus: фокусные, ritual: ритуал } }, dc: { label: СЛ }, attack: { label: Бонус атаки }, ranks: { label: Заклинания по рангам, columns: { rank: { label: Ранг }, cantrips: { label: Заговоры }, constant: { label: Действует постоянно }, spells: { label: Заклинания } } } } }
+      spellcasting: { label: Заклинания, description: "По строке на способ сотворения, с заклинаниями каждого ранга.", columns: { tradition: { label: Традиция, options: { arcane: арканная, divine: сакральная, occult: оккультная, primal: природная, ritual: ритуал } }, kind: { label: Вид, options: { prepared: подготовленные, spontaneous: спонтанные, innate: врождённые, focus: фокусные, ritual: ритуал } }, dc: { label: Сл }, attack: { label: Бонус атаки }, ranks: { label: Заклинания по рангам, columns: { rank: { label: Ранг }, cantrips: { label: Заговоры }, constant: { label: Действует постоянно }, spells: { label: Заклинания } } } } }
 
 values:
   arcane: арканная
@@ -525,9 +525,9 @@ values:
   Precision: Точность
   While a composition is active: Пока действует одна из ваших композиций
   Perception: Внимательность
-  Class DC: СЛ класса
+  Class DC: Сл класса
   Spell attack: Атака заклинанием
-  Spell DC: СЛ заклинаний
+  Spell DC: Сл заклинаний
   Wizard archetype slots: Ячейки архетипа волшебника
   wizard archetype slot: ячейка архетипа волшебника
   Cleric archetype slots: Ячейки архетипа жреца
@@ -570,7 +570,7 @@ values:
   Strike: Удар
   Cast: Сотворить
   Rank: Ранг
-  Sense DC: СЛ восприятия
+  Sense DC: Сл восприятия
   Speed: Скорость
   Check: Проверка
   Attack bonus: Бонус атаки
@@ -578,7 +578,7 @@ values:
   Armor class: Класс брони
   Weapon: Оружие
   Bonus: Бонус
-  DC: СЛ
+  DC: Сл
   Character: Персонаж
   Trinkets: Безделушки
   Gear: Снаряжение
@@ -586,9 +586,9 @@ values:
   Focus Points: Очки фокуса
   Hero Point reroll: Перебросить за очко героизма
   Recovery check: Проверка восстановления
-  DC 11: СЛ 11
-  DC 12: СЛ 12
-  DC 13: СЛ 13
+  DC 11: Сл 11
+  DC 12: Сл 12
+  DC 13: Сл 13
   Critical success: Критический успех
   Success: Успех
   Failure: Провал
@@ -626,7 +626,7 @@ values:
   Will: Воля
   Attack bonus (Str): Бонус атаки (Сила)
   Attack bonus (Str or Dex): Бонус атаки (Сила или Ловкость)
-  Damage dice per attack: Кубиков урона за атаку
+  Damage dice per attack: Костей урона за атаку
   Extra damage: Добавочный урон
   Damage bonus: Бонус к урону
   Acrobatics: Акробатика
@@ -723,7 +723,7 @@ sheetRules:
     "not an occult spell.": не заклинание оккультной традиции.
     "not of the tradition your witch dedication chose.": не той традиции, что выбрана в посвящении ведьмы.
     "above your highest spell slot of this archetype.": выше самой высокой ячейки этого архетипа.
-    "above the highest spell rank you can cast.": выше самого высокого ранга заклинаний, который вы можете наложить.
+    "above the highest spell rank you can cast.": выше самого высокого ранга заклинаний, который вы можете сотворить.
     "a companion has one type.": у спутника один тип.
     "a specialization needs a nimble or savage companion; it gives nothing before that.": специализация нужна проворному или свирепому спутнику; раньше она ничего не даёт.
   skills:
@@ -771,7 +771,7 @@ sheetRules:
   inventoryLabel: Снаряжение
 encounters:
   difficulty:
-    note: "Эти числа — собственная оценка приложения. Числа из книги Мастера будут импортированы позже. До тех пор меняйте их, если бои у вас выходят легче или тяжелее."
+    note: "Эти числа — собственная оценка приложения. Числа из книги мастера будут импортированы позже. До тех пор меняйте их, если бои у вас выходят легче или тяжелее."
     bands:
       easy: Лёгкая
       moderate: Умеренная

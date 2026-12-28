@@ -30,8 +30,8 @@ public class LocalizationTests
     [InlineData("ru", 3, "3 раунда")]
     [InlineData("ru", 5, "5 раундов")]
     [InlineData("ru", 21, "21 раунд")]
-    [InlineData("he", 1, "סבב 1")]
-    [InlineData("he", 2, "2 סבבים")]
+    [InlineData("he", 1, "סבב אחד")]
+    [InlineData("he", 2, "שני סבבים")]
     [InlineData("he", 7, "7 סבבים")]
     public void Localizer_FormatsPlurals(string language, int n, string expected) =>
         Assert.Equal(expected, Localizer.For(language).Get("Count.Rounds", n));
@@ -81,6 +81,16 @@ public class LocalizationTests
                 Assert.Equal(Placeholders(source.Get(key)), Placeholders(translation));
             }
         }
+    }
+
+    // The words docs/i18n-glossary.md rules out: a second name for the same thing, and forms that guess the reader's gender ("שלך", "חזר/ה", "скрыт(а)").
+    [Theory]
+    [InlineData("he", @"(?<!\p{L})[והבלמכש]{0,2}(מנחה|מנהלי? המשחק|מערכה|חבורה של|היישום|סיעה|מגלם)(?!\p{L})|שלך(?!\p{L})|\p{L}/[הת](?!\p{L})")]
+    [InlineData("ru", @"[Вв]едущ(ий|его|ему|им|ие|их)(?!\p{L})|(?<!\p{L})(отряд|поставщик|хиты)|\p{L}\((а|ы)\)")]
+    public void Texts_KeepToTheGlossary(string language, string ruledOut)
+    {
+        var text = Localizer.For(language);
+        Assert.Empty(Localizer.Keys(language).Where(key => Regex.IsMatch(text.Get(key), ruledOut)).Select(key => $"{key}: {text.Get(key)}"));
     }
 
     [Fact]

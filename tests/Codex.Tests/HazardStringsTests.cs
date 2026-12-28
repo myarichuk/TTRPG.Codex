@@ -147,7 +147,7 @@ public class HazardStringsTests
     private static Dictionary<string, object> Row(params (string Key, object Value)[] pairs) => pairs.ToDictionary(p => p.Key, p => p.Value);
 
     [Theory]
-    [InlineData("ru", "способ обнаружения «Look»: есть Сл, но нет проверки", "выше нормы", "от 10 до 13", "Сложность спасброска", "помеха")]
+    [InlineData("ru", "способ обнаружения «Look»: есть Сл, но нет проверки", "выше нормы", "от 10 до 13", "Сл спасброска", "помеха")]
     [InlineData("he", "דרך הזיהוי ״Look״: יש דרגת קושי אך אין בדיקה", "מעל", "10 עד 13", "דרגת קושי להצלה", "מטרד")]
     public void TheShapeAndGuideChecks_AreSaidInTheLanguage_WithTheEnglishWhenNoneIsGiven(string culture, string shape, string high, string range, string label, string severity)
     {

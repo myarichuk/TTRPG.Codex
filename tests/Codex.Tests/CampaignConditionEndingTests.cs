@@ -457,16 +457,16 @@ public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisp
 
         await runtime.EnqueueAsync(Add(hero, "Dazzled", new EffectEnd("dailyPrep", 7)));
         Assert.Contains("It lasts until Aria's Daily preparations, which must come 7 more times.", Say("StatusEffect", "en"));
-        Assert.EndsWith("существо: Aria, раз осталось: 7.", Say("StatusEffect", "ru"));
-        Assert.EndsWith("עבור Aria. מספר הפעמים שנותרו: 7.", Say("StatusEffect", "he"));
+        Assert.EndsWith("существо: Aria, осталось раз: 7.", Say("StatusEffect", "ru"));
+        Assert.EndsWith("עבור Aria. פעמים שנותרו: 7.", Say("StatusEffect", "he"));
 
         await runtime.EnqueueAsync(new MomentCommand(hero.Id, "dailyPrep"));
         Assert.Contains($"{Chill} lifted", Say("Rest", "en"));
         Assert.Contains("Dazzled (6 more to go)", Say("Rest", "en"));
         Assert.Contains($"снято: {Chill}", Say("Rest", "ru"));
-        Assert.Contains("Dazzled — раз осталось: 6", Say("Rest", "ru")); // no quotes, as the "lifted" line has none
+        Assert.Contains("Dazzled — осталось раз: 6", Say("Rest", "ru")); // no quotes, as the "lifted" line has none
         Assert.Contains($"הסרה: {Chill}", Say("Rest", "he"));
-        Assert.Contains("Dazzled — מספר הפעמים שנותרו: 6", Say("Rest", "he"));
+        Assert.Contains("Dazzled — פעמים שנותרו: 6", Say("Rest", "he"));
     }
 
     [Fact]

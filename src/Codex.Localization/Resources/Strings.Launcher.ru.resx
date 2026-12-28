@@ -24,7 +24,7 @@
   <data name="Launcher.Log" xml:space="preserve"><value>Лог</value></data>
   <data name="Launcher.CampaignData" xml:space="preserve"><value>Данные кампании</value></data>
   <data name="Launcher.Backups" xml:space="preserve"><value>Резервные копии</value></data>
-  <data name="Launcher.MyContent" xml:space="preserve"><value>Мой контент</value></data>
+  <data name="Launcher.MyContent" xml:space="preserve"><value>Мои материалы</value></data>
   <data name="Launcher.CantJoin" xml:space="preserve"><value>Не могут войти?</value></data>
   <data name="Launcher.CopyLink" xml:space="preserve"><value>Копировать ссылку</value></data>
   <data name="Launcher.Copied" xml:space="preserve"><value>Скопировано ✓</value></data>
@@ -32,12 +32,12 @@
   <data name="Launcher.Link.This" xml:space="preserve"><value>Этот компьютер</value></data>
   <data name="Launcher.Link.Network" xml:space="preserve"><value>Игроки в вашей сети</value></data>
   <data name="Launcher.Link.Tailscale" xml:space="preserve"><value>Игроки в Tailscale</value></data>
-  <data name="Launcher.Link.Internet" xml:space="preserve"><value>Все, у кого есть ссылка, из любой сети</value></data>
+  <data name="Launcher.Link.Internet" xml:space="preserve"><value>Любой, у кого есть ссылка, из любой сети</value></data>
   <data name="Launcher.Funnel.Toggle" xml:space="preserve"><value>Открыть в интернет (Tailscale Funnel)</value></data>
   <data name="Launcher.Funnel.Hint" xml:space="preserve"><value>Игроки получают одну ссылку, которая работает где угодно, и ничего не устанавливают. Любой, кто найдёт ссылку, сможет открыть страницу входа, поэтому новые учётные записи создаются только по приглашению в кампанию, а ваш ключ ИИ остаётся только вашим. Нужен Tailscale на этом компьютере. Опция сама выключается при каждом закрытии программы.</value></data>
   <data name="Launcher.Funnel.Confirm" xml:space="preserve"><value>Открыть в интернет</value></data>
   <data name="Launcher.Funnel.Cancel" xml:space="preserve"><value>Не сейчас</value></data>
-  <data name="Launcher.Funnel.NotInstalled" xml:space="preserve"><value>Tailscale не установлен на этом компьютере. Установите его с tailscale.com, войдите в аккаунт и включите эту опцию снова.</value></data>
+  <data name="Launcher.Funnel.NotInstalled" xml:space="preserve"><value>Tailscale не установлен на этом компьютере. Установите его с сайта tailscale.com, войдите в учётную запись и включите эту опцию снова.</value></data>
   <data name="Launcher.Funnel.NoStatus" xml:space="preserve"><value>Не удалось связаться с Tailscale. Убедитесь, что он запущен, и включите эту опцию снова.</value></data>
   <data name="Launcher.Funnel.SignedOut" xml:space="preserve"><value>Tailscale установлен, но вход не выполнен. Откройте Tailscale, войдите и включите эту опцию снова.</value></data>
   <data name="Launcher.Funnel.NoName" xml:space="preserve"><value>Tailscale ещё не присвоил этому компьютеру имя. Включите MagicDNS в настройках администратора Tailscale и включите эту опцию снова.</value></data>
@@ -46,12 +46,12 @@
   <data name="Launcher.Funnel.Approve" xml:space="preserve"><value>Владелец вашей сети Tailscale должен один раз подтвердить Funnel. В браузере открылась страница: подтвердите там, и ссылка заработает сама.</value></data>
   <data name="Launcher.Funnel.ApproveButton" xml:space="preserve"><value>Открыть страницу подтверждения</value></data>
   <data name="Launcher.Funnel.Permission" xml:space="preserve"><value>Tailscale не разрешил программе менять его настройки. В Linux обычно помогает однократная команда: {0}</value></data>
-  <data name="Launcher.Funnel.Stopped" xml:space="preserve"><value>Ссылка в интернете перестала работать. Подробности в журнале.</value></data>
+  <data name="Launcher.Funnel.Stopped" xml:space="preserve"><value>Ссылка в интернете перестала работать. Подробности в логе.</value></data>
   <data name="Launcher.Funnel.Stray" xml:space="preserve"><value>Ссылка в интернете от прошлого запуска, возможно, всё ещё ведёт к этому столу, поэтому он запускается в режиме «только по приглашению». Чтобы закрыть её, выполните: {0}</value></data>
   <data name="Launcher.Tray.Open" xml:space="preserve"><value>Открыть TTRPG.Codex</value></data>
   <data name="Launcher.Tray.CopyPlayers" xml:space="preserve"><value>Копировать ссылку для игроков</value></data>
   <data name="Launcher.Tray.CopyLocal" xml:space="preserve"><value>Копировать ссылку для этого компьютера</value></data>
-  <data name="Launcher.Tray.ContentFolder" xml:space="preserve"><value>Открыть папку с моим контентом</value></data>
+  <data name="Launcher.Tray.ContentFolder" xml:space="preserve"><value>Открыть папку с моими материалами</value></data>
   <data name="Launcher.Tray.BackupsFolder" xml:space="preserve"><value>Открыть папку с резервными копиями</value></data>
   <data name="Launcher.Tray.Show" xml:space="preserve"><value>Показать окно</value></data>
   <data name="Launcher.Tray.Help" xml:space="preserve"><value>Как присоединяются игроки?</value></data>
@@ -81,13 +81,13 @@
   <data name="Launcher.Help.Room1" xml:space="preserve"><value>Нажмите «{0}» в лаунчере.</value></data>
   <data name="Launcher.Help.Room2" xml:space="preserve"><value>Нажмите «{0}» рядом с «{1}», и пусть игроки отсканируют код камерой телефона. Или нажмите «{2}» и отправьте им ссылку.</value></data>
   <data name="Launcher.Help.Room3" xml:space="preserve"><value>Они открывают ссылку в браузере на телефоне, планшете или ноутбуке. Устройство должно быть в той же сети Wi-Fi, что и ваше.</value></data>
-  <data name="Launcher.Help.Room4" xml:space="preserve"><value>В своей кампании скопируйте ссылку-приглашение на странице «Обзор» и тоже отправьте её. Игроки создают аккаунт — и они в игре.</value></data>
+  <data name="Launcher.Help.Room4" xml:space="preserve"><value>В своей кампании скопируйте ссылку-приглашение на странице «Обзор» и тоже отправьте её. Игроки создают учётную запись — и они в игре.</value></data>
   <data name="Launcher.Help.Head.Away" xml:space="preserve"><value>Игроки в другом месте</value></data>
   <data name="Launcher.Help.AwayIntro" xml:space="preserve"><value>Оба способа ниже используют Tailscale (tailscale.com), бесплатный для личного использования. Сначала установите его на этот компьютер и войдите.</value></data>
   <data name="Launcher.Help.AwayLink" xml:space="preserve"><value>Одна ссылка для всех: проще всего, игрокам ничего не нужно устанавливать</value></data>
   <data name="Launcher.Help.AwayLink1" xml:space="preserve"><value>Сначала создайте свою учётную запись в приложении, если её ещё нет.</value></data>
   <data name="Launcher.Help.AwayLink2" xml:space="preserve"><value>Включите «{0}» и нажмите «{1}». В первый раз в браузере может открыться страница, где это нужно одобрить.</value></data>
-  <data name="Launcher.Help.AwayLink3" xml:space="preserve"><value>В кампании скопируйте ссылку-приглашение на странице «Обзор» и отправьте её. Она работает из любой сети.</value></data>
+  <data name="Launcher.Help.AwayLink3" xml:space="preserve"><value>В своей кампании скопируйте ссылку-приглашение на странице «Обзор» и отправьте её. Она работает из любой сети.</value></data>
   <data name="Launcher.Help.AwayLink4" xml:space="preserve"><value>Ссылка открыта, пока вы не нажмёте «{0}». В следующий раз включите её снова.</value></data>
   <data name="Launcher.Help.AwayPrivate" xml:space="preserve"><value>Закрытая ссылка: только для тех, кому вы открыли доступ к этому компьютеру</value></data>
   <data name="Launcher.Help.Away1" xml:space="preserve"><value>Каждый игрок тоже устанавливает Tailscale и входит.</value></data>
@@ -127,12 +127,12 @@
   <data name="Launcher.Join.Multi.Title" xml:space="preserve"><value>У этого компьютера несколько адресов</value></data>
   <data name="Launcher.Join.Multi.Detail" xml:space="preserve"><value>Если первая ссылка не работает, попробуйте одну из этих: {0}.</value></data>
   <data name="Launcher.Join.Answers.Title" xml:space="preserve"><value>Сервер отвечает по вашему сетевому адресу</value></data>
-  <data name="Launcher.Join.Answers.Detail" xml:space="preserve"><value>Этот компьютер может открыть себя по этой ссылке.</value></data>
+  <data name="Launcher.Join.Answers.Detail" xml:space="preserve"><value>Этот компьютер сам открывает стол по этой ссылке.</value></data>
   <data name="Launcher.Join.NoAnswer.Title" xml:space="preserve"><value>Сервер не отвечает по вашему сетевому адресу</value></data>
   <data name="Launcher.Join.NoAnswer.Detail" xml:space="preserve"><value>Доступ из сети мог быть включён уже после запуска сервера: нажмите «{0}», затем «{1}».</value></data>
   <data name="Launcher.Join.Tailscale.Title" xml:space="preserve"><value>Tailscale включён</value></data>
   <data name="Launcher.Join.Tailscale.Detail" xml:space="preserve"><value>Друзья, которых нет в вашей сети Wi-Fi, могут использовать {0}, если у них есть Tailscale и вы открыли им доступ к этому компьютеру.</value></data>
-  <data name="Launcher.Join.Unknown.Title" xml:space="preserve"><value>Что я не могу проверить отсюда</value></data>
+  <data name="Launcher.Join.Unknown.Title" xml:space="preserve"><value>Что нельзя проверить отсюда</value></data>
   <data name="Launcher.Join.Unknown.Detail" xml:space="preserve"><value>Ваш брандмауэр и Wi-Fi-роутер. Если всё выше в порядке, а игрок всё равно не может подключиться: разрешите TTRPG.Codex доступ через брандмауэр для частных сетей, когда компьютер спросит; убедитесь, что его телефон в той же сети Wi-Fi (а не в мобильном интернете), и не используйте гостевой Wi-Fi, который часто не даёт устройствам видеть друг друга.</value></data>
   <data name="Launcher.Server.NotFound" xml:space="preserve"><value>Файл Codex.Web.dll не найден в {0}.</value></data>
   <data name="Launcher.Server.RuntimeIncomplete" xml:space="preserve"><value>Встроенная среда выполнения .NET неполная.</value></data>

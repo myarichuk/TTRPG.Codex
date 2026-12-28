@@ -32,9 +32,9 @@
   <data name="Layout.Reconnect.Failed" xml:space="preserve"><value>לא ניתן היה לשחזר את החיבור לשרת.</value></data>
   <data name="Layout.Reconnect.Paused" xml:space="preserve"><value>העבודה הושהתה בזמן שהלשונית הייתה ברקע.</value></data>
   <data name="Layout.Reconnect.ResumeFailed" xml:space="preserve"><value>לא ניתן היה לחדש את העבודה. טענו את הדף מחדש כדי להמשיך.</value></data>
-  <data name="Layout.Reconnect.Rejected" xml:space="preserve"><value>הדף הזה כבר לא פתוח בשרת, ולכן צריך לטעון אותו מחדש. כל מה שהקלדתם ולא שמרתם נשמר, ויוצע לכם שוב אחרי הטעינה.</value></data>
+  <data name="Layout.Reconnect.Rejected" xml:space="preserve"><value>הדף הזה כבר לא פתוח בשרת, ולכן צריך לטעון אותו מחדש. מה שהקלדתם ועוד לא שמרתם לא יאבד, ויוצע לכם שוב אחרי הטעינה.</value></data>
   <data name="Layout.Drafts.FoundOne" xml:space="preserve"><value>הדף נטען מחדש אחרי שהחיבור אבד. בתיבה אחת כאן היה טקסט שהקלדתם ולא נשמר.</value></data>
-  <data name="Layout.Drafts.FoundMany" xml:space="preserve"><value>הדף נטען מחדש אחרי שהחיבור אבד. ב-{0} תיבות כאן היה טקסט שהקלדתם ולא נשמר.</value></data>
+  <data name="Layout.Drafts.FoundMany" xml:space="preserve"><value>הדף נטען מחדש אחרי שהחיבור אבד. ב־{0} תיבות כאן היה טקסט שהקלדתם ולא נשמר.</value></data>
   <data name="Layout.Drafts.Restore" xml:space="preserve"><value>החזרת הטקסט</value></data>
   <data name="Layout.Preview.Pin" xml:space="preserve"><value>נעיצה: הכרטיס יישאר פתוח</value></data>
   <data name="Layout.Preview.Unpin" xml:space="preserve"><value>ביטול נעיצה</value></data>
@@ -42,7 +42,7 @@
   <data name="Layout.Preview.Open" xml:space="preserve"><value>פתיחה</value></data>
   <data name="Layout.Preview.Back" xml:space="preserve"><value>חזרה</value></data>
   <data name="Layout.Preview.Names" xml:space="preserve"><value>מוזכרים:</value></data>
-  <data name="Layout.Drafts.Discard" xml:space="preserve"><value>ביטול</value></data>
+  <data name="Layout.Drafts.Discard" xml:space="preserve"><value>ויתור על הטקסט</value></data>
   <data name="Layout.Reconnect.TryAgain" xml:space="preserve"><value>נסו שוב</value></data>
   <data name="Layout.Reconnect.Resume" xml:space="preserve"><value>המשך</value></data>
   <data name="Layout.Reconnect.Reload" xml:space="preserve"><value>טעינת הדף מחדש</value></data>
@@ -52,9 +52,9 @@
   <data name="Layout.Picker.Picked" xml:space="preserve"><value>נבחרו: {0}</value></data>
   <data name="Layout.Picker.Remove" xml:space="preserve"><value>הסרת {0}</value></data>
   <data name="Layout.Picker.Homebrew" xml:space="preserve"><value>תוכן ביתי</value></data>
-  <data name="Layout.Picker.MissingTitle" xml:space="preserve"><value>כבר לא בספרייה. הסירו אותו, או בקשו ממנהל המשחק להחזיר את הערך.</value></data>
+  <data name="Layout.Picker.MissingTitle" xml:space="preserve"><value>כבר לא בספרייה. הסירו אותו, או בקשו משליט המבוך להחזיר את הרשומה.</value></data>
   <data name="Layout.Picker.LimitReached" xml:space="preserve"><value>הגעתם למגבלה</value></data>
-  <data name="Layout.Picker.EmptyOptions" xml:space="preserve"><value>כרגע אין אפשרויות זמינות. בדקו את המקצוע, הדרגה והכללים שמעל.</value></data>
+  <data name="Layout.Picker.EmptyOptions" xml:space="preserve"><value>כרגע אין אפשרויות זמינות. בדקו את המקצוע, את הדרגה ואת הכללים שלמעלה.</value></data>
   <data name="Layout.AiKeyUnreadable" xml:space="preserve"><value>לא ניתן עוד לקרוא את מפתח הבינה המלאכותית השמור, ולכן כפתורי הבינה המלאכותית מוסתרים. הזינו את המפתח מחדש כדי להחזיר אותם.</value></data>
   <data name="Layout.AiKeyUnreadable.Link" xml:space="preserve"><value>לפתיחת הגדרות הבינה המלאכותית</value></data>
   <data name="Layout.Nav.Admin" xml:space="preserve"><value>ניהול</value></data>

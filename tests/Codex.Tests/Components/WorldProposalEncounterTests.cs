@@ -193,7 +193,7 @@ public class WorldProposalEncounterTests : ComponentTestBase
 
     [Theory]
     [InlineData("ru", "Удаляет столкновение «Ambush». Это нельзя отменить.")]
-    [InlineData("he", "מוחק את מפגש הקרב „Ambush”. אי אפשר לבטל את זה.")]
+    [InlineData("he", "מוחק את מפגש הקרב ״Ambush״. אי אפשר לבטל את זה.")]
     public void TheDeleteWarning_SpeaksTheReadersLanguage(string culture, string text)
     {
         var cut = Draw(Proposal(), culture);

@@ -19,7 +19,7 @@ output `OUT/class/classes.yaml`.
    Do NOT convert units: feet stay `רגל`, pounds stay pounds, no metres/kg.
 3. Keep the markdown layout identical: same lines/paragraphs, blank lines, `**Label:**` headers with two trailing spaces where the English has them, bullets, bold/italic markers, table rows.
 4. Terminology (binding): `content/systems/srd5e/system.he.yaml` (attributes, skills, conditions, damage types, schools, sizes, class/species labels), `docs/i18n-glossary.md`,
-   and the "Decisions (applied)" section of `docs/i18n-he-terms.md`. Examples: זריקת הצלה, תוסף שליטה, שליטה (proficiency), כשרון (feat), מקצוע (class),
+   and the "Decisions (applied)" section of `docs/i18n-he-terms.md`. Examples: זריקת הצלה, תוסף שליטה, שליטה (proficiency), כישרון (feat), מקצוע (class),
    דרגה (level), פעולה / פעולה נוספת / תגובה, נקודות חיים, דרגת שריון, לחשון, תא לחשים, ריכוז, רכיבים, יתרון / חיסרון. One term per concept. Do not browse websites for terms.
 5. Voice: rulebook Hebrew addressing the reader in the masculine singular ("אתה"), like the published Hebrew D&D books. Hebrew punctuation (geresh ׳, gershayim ״), no nikud.
    Read your Hebrew once as a native reader: rewrite word-for-word calques idiomatically.

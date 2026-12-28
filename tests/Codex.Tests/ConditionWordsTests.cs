@@ -284,8 +284,8 @@ public class ConditionWordsTests
         var he = Localizer.For("he");
         string Rounds(int n) => Plain(ConditionWords.Lines(he, system, Homesick, live: new LiveEnding(n, EffectExpiry.EndOfTurn, null))!.Ending);
 
-        Assert.Equal("נותר סבב 1", Rounds(1));
-        Assert.Equal("נותרו 2 סבבים", Rounds(2));
+        Assert.Equal("נותר סבב אחד", Rounds(1));
+        Assert.Equal("נותרו שני סבבים", Rounds(2));
         Assert.Equal("נותרו 5 סבבים", Rounds(5));
     }
 }

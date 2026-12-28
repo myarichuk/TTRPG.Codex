@@ -153,7 +153,7 @@ public class InitiativeRowConditionTests : ComponentTestBase
 
     [Theory]
     [InlineData("he", "ברכה", "מדף הדמות. עד להסרה.")]
-    [InlineData("ru", "Благословение", "Задано в листе персонажа. Пока не снято.")]
+    [InlineData("ru", "Благословение", "Задано в листе персонажа. Действует, пока не снято.")]
     public void TheChip_IsInTheReadersLanguage(string culture, string name, string title)
     {
         var chip = Draw(State(new[] { "Bless" }), culture: culture).Find("[data-on-sheet='true']");

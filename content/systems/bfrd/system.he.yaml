@@ -2,7 +2,7 @@
 # have no section of their own, so their words are under values.
 name: מסמך ההתייחסות Black Flag‏ (1.2)
 compatibility: תואם 5E
-description: 'החוקים של מסמך ההתייחסות Black Flag 1.2: מקצועות, שושלות ומורשות, רקעים, כשרונות, מעגלי קסם ומזל.'
+description: 'החוקים של מסמך ההתייחסות Black Flag 1.2: מקצועות, שושלות ומורשות, רקעים, כישרונות, מעגלי קסם ומזל.'
 
 setting:
   summary: >-
@@ -15,7 +15,7 @@ setting:
   factions: [ערים חופשיות וכתרים יריבים, מקדשים וחוגים סודיים, בתי מסחר, פורעי חוק וכתות]
   places: [עיירות צומת וערי נהר, יערות רדופים, חורבות מתחת לגבעות, ארצות ספר בלי שליט]
   enemies: [ראשי שודדים ושכירי חרב, אנשי כתות ומה שהם מזמנים, חיות מאגדות עם, מתים חסרי מנוחה, פיות ושדים שמציעים עסקאות]
-  play: [החבורה חוקרת, מדברת ונלחמת, המזל הופך כישלון להזדמנות שנייה]
+  play: [הקבוצה חוקרת, מדברת ונלחמת, המזל הופך כישלון להזדמנות שנייה]
   notes: החוקים אינם מתארים עולם משלהם. קמפיין יכול להתרחש בכל מקום, ומה שהוא אומר על עצמו קודם לכול.
 
 attributes:
@@ -33,17 +33,17 @@ resources:
 actorFields:
   level: { label: דרגה, category: כללי }
   class: { label: מקצוע, category: כללי }
-  subclass: { label: תת-מקצוע, category: כללי }
+  subclass: { label: תת־מקצוע, category: כללי }
   lineage: { label: שושלת, category: כללי }
   heritage: { label: מורשת, category: כללי }
   background: { label: רקע, category: כללי }
-  backgroundTalent: { label: כשרון הרקע, category: כללי, description: אחד הכשרונות שהרקע מציע. }
+  backgroundTalent: { label: כישרון הרקע, category: כללי, description: אחד הכישרונות שהרקע מציע. }
   languages: { label: שפות, category: כללי, description: השפות שהדמות יודעת. בוחרים אותן מהרשימה. }
   armorClass: { label: דרגת שריון, category: קרב }
   armorClassMisc:
     label: בונוסים אחרים לדרגת שריון
     category: קרב
-    description: השפעות קסם או לחשים שאינם פריט שאתה נושא.
+    description: השפעות קסם או לחשים שאינם פריט שהדמות נושאת.
   speed:
     label: מהירות (רגל)
     unit: רגל
@@ -65,7 +65,7 @@ categories:
   Attributes: תכונות
   Resources: משאבים
   Spellcasting: הטלת לחשים
-  Talents: כשרונות
+  Talents: כישרונות
 
 conditions:
   Blinded: עיוור
@@ -102,14 +102,14 @@ entityTypes:
       skillChoices: { label: מיומנויות }
       startingEquipment: { label: ציוד התחלתי }
       multiclassPrerequisites:
-        label: דרישות לרב-מקצועיות
+        label: דרישות לרב־מקצועיות
         description: אפשרויות כמו "STR 13+" או "DEX 13+, WIS 13+"; מספיק לעמוד באחת מהן.
       multiclassProficiencies:
-        label: שליטות ברב-מקצועיות
+        label: שליטות ברב־מקצועיות
         description: מה מקבלת דמות שלוקחת את המקצוע הזה בהמשך.
       talentLists:
-        label: רשימות כשרונות
-        description: 'הרשימות שמהן אפשר לקחת כשרון בשיפור: קסם, לחימה, טכני.'
+        label: רשימות כישרונות
+        description: 'הרשימות שמהן אפשר לקחת כישרון בשיפור: קסם, לחימה, טכני.'
       casterType: { label: הטלת לחשים, description: 'full (מלאה), half (חצי) או none (אין).' }
       spellcastingAbility: { label: תכונת הטלת לחשים }
       spellSource: { label: מקור הקסם, description: 'מסתורי, אלוהי, קמאי או ווירד; לתאורג יש שניים.' }
@@ -134,11 +134,11 @@ entityTypes:
         label: תאי שיפורים
         description: 'שורה לכל דרגה: slots, כמה שיפורים יש עד אותה דרגה.'
   subclass:
-    label: תת-מקצוע
-    pluralLabel: תתי-מקצועות
+    label: תת־מקצוע
+    pluralLabel: תתי־מקצועות
     fields:
       class: { label: מקצוע }
-      talentLists: { label: רשימות כשרונות, description: רשימות כשרונות שהוא מוסיף לאלה של המקצוע. }
+      talentLists: { label: רשימות כישרונות, description: רשימות כישרונות שהוא מוסיף לאלה של המקצוע. }
       features: { label: יכולות }
   class-option:
     label: אפשרות מקצוע
@@ -150,7 +150,7 @@ entityTypes:
         options:
           Augment Effect: אפקט שדרוג
           Eldritch Invocation: קריאה קמאית
-          Metamagic: מטא-קסם
+          Metamagic: מטא־קסם
           Stratagem: תכסיס
           Witch Implement: כלי מכשפה
       minLevel: { label: דרגת מקצוע, description: דרגת המקצוע הנדרשת. }
@@ -176,10 +176,10 @@ entityTypes:
       skillChoices: { label: מיומנויות }
       additionalProficiencies: { label: שליטות נוספות }
       equipment: { label: ציוד }
-      talents: { label: כשרונות, description: מזהי הכשרונות שהרקע מציע; בוחרים אחד. }
+      talents: { label: כישרונות, description: מזהי הכישרונות שהרקע מציע; בוחרים אחד. }
   talent:
-    label: כשרון
-    pluralLabel: כשרונות
+    label: כישרון
+    pluralLabel: כישרונות
     fields:
       category:
         label: רשימה
@@ -340,7 +340,7 @@ entityTypes:
         category: תוצאה
         description: מה הצלה מוצלחת עושה לנזק.
         options: { half: חצי נזק, none: ללא נזק }
-      damage: { label: נזק, category: תוצאה, description: 'שורה לכל חלק: dice, type ו-count (כמה פוגעים).' }
+      damage: { label: נזק, category: תוצאה, description: 'שורה לכל חלק: dice, type ו־count (כמה פוגעים).' }
       conditions:
         label: מצבים
         category: תוצאה
@@ -380,14 +380,14 @@ values:
   "What your character does best. It sets hit points, training and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות חיים, מיומנויות ולחשים."
   "The family your character was born into. Size, speed and inborn traits come with it.": "המשפחה שהדמות נולדה אליה. מכאן מגיעים הגודל, המהירות והתכונות המולדות."
   "The people your character grew up with. It teaches languages, skills and other traits.": "האנשים שהדמות גדלה ביניהם. מכאן מגיעות שפות, מיומנויות ותכונות אחרות."
-  "What your character did before adventuring. It trains two skills and offers a talent.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מעניק שתי מיומנויות ומציע כשרון."
+  "What your character did before adventuring. It trains two skills and offers a talent.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מעניק שתי מיומנויות ומציע כישרון."
   "Set the six scores. Put the best one in the ability your class relies on most.": "קובעים את ששת הערכים. את הגבוה ביותר כדאי לשים בתכונה שהמקצוע נשען עליה יותר מכול."
   "What your class lets you learn at this level. Some classes learn nothing here.": "מה המקצוע מאפשר ללמוד בדרגה הזו. יש מקצועות שאין להם כאן מה ללמוד."
   "Your class and background each say what you start with. Add it here, and put on what you wear and wield.": "המקצוע והרקע מפרטים עם מה מתחילים. מוסיפים את הציוד כאן, ומסמנים מה לובשים ומה מחזיקים."
   "Which languages your character speaks, and who they are.": "אילו שפות הדמות מדברת, ומי היא."
   Class: מקצוע
   Background: רקע
-  Abilities: מאפיינים
+  Abilities: תכונות
   homebrew: ביתי
   Barbarian: ברברי
   Bard: פייטן
@@ -446,13 +446,13 @@ values:
   dragon: דרקון
   elemental: יסודן
   fey: יצור פייה
-  fiend: בן-תופת
+  fiend: בן־תופת
   giant: ענק
   humanoid: דמוי אדם
   monstrosity: תפלץ
   ooze: רפש
   plant: צמח
-  undead: אל-מת
+  undead: אל־מת
   swarm of tiny beasts: נחיל של חיות קטנטנות
   Adventuring Gear: ציוד הרפתקנות
   Weapons: נשקים
@@ -550,14 +550,14 @@ values:
   Pinning Shot: ירי מרתק
   Harmless Fusillade: מטח לא מזיק
   Pull: משיכה
-  Ricochet Shot: ירי נתז
+  Ricochet Shot: ירי נתזים
   Heavy: כבד
   Light: קל
   Noisy: רועש
   Loading: טעינה
   Finesse: עידון
   Reach: הישג יד
-  Versatile: רב-שימושי
+  Versatile: רב־שימושי
   Gunpowder: אבק שריפה
   Natural Materials: חומרים טבעיים
   Special: מיוחד
@@ -598,8 +598,8 @@ values:
   Angel: מלאך
   swarm of tiny aberrations: נחיל של שיקוצים קטנטנים
   Pantheon: פנתאון
-  Encounter Gameplay: משחק בהיתקלויות
-  Elements of a Stat Block: חלקי בלוק הנתונים
+  Encounter Gameplay: ניהול מפגשי קרב
+  Elements of a Stat Block: חלקי גיליון הנתונים
   Skills: מיומנויות
   Life and Death: חיים ומוות
   Spellcasting: הטלת לחשים
@@ -623,10 +623,10 @@ sheetRules:
     cantrips: לחשונים ידועים. רק ממקור הקסם של המקצוע, עד המספר שבטבלת המקצוע.
     spells: 'לחשים מהמעגל הראשון ומעלה, ידועים או מוכנים: ממקור הקסם של המקצוע, ולא גבוהים מתא הלחשים הגבוה ביותר. את המספר בודקים מול המקצוע.'
     rituals: טקסים ידועים. הם אינם צורכים תא לחשים ואינם נספרים בלחשים.
-    grantedSpells: לחשים שיכולת או כשרון מעניקים מחוץ למקור הקסם של המקצוע. הם אינם נספרים ברשימות האחרות.
-    classOptions: הקריאות, המטא-קסם, התכסיסים, אפקטי השדרוג או כלי המכשפה שנלמדו, עד המספר שבטבלת המקצוע.
+    grantedSpells: לחשים שיכולת או כישרון מעניקים מחוץ למקור הקסם של המקצוע. הם אינם נספרים ברשימות האחרות.
+    classOptions: הקריאות, המטא־קסם, התכסיסים, אפקטי השדרוג או כלי המכשפה שנלמדו, עד המספר שבטבלת המקצוע.
     improvements: מה נבחר בכל פעם שהמקצוע העניק את היכולת ״שיפור״.
-    grantedTalents: כשרונות משיפורים, מהשושלת או משליט המבוך. לכשרון של הרקע יש שדה משלו.
+    grantedTalents: כישרונות משיפורים, מהשושלת או משליט המבוך. לכישרון של הרקע יש שדה משלו.
   messages:
     that is not a cantrip.: זה אינו לחשון.
     not from your class's source of magic.: אינו ממקור הקסם של המקצוע.
@@ -635,13 +635,13 @@ sheetRules:
     above the highest circle you can cast.: גבוה מהמעגל הגבוה ביותר שאפשר להטיל.
     that spell is not a ritual.: הלחש הזה אינו טקס.
     that belongs to another class.: זה שייך למקצוע אחר.
-    you are not high enough level for it.: הדרגה שלך אינה גבוהה מספיק בשביל זה.
-    that subclass belongs to another class.: תת-המקצוע הזה שייך למקצוע אחר.
-    your background does not offer that talent.: הרקע אינו מציע את הכשרון הזה.
+    you are not high enough level for it.: הדרגה נמוכה מדי בשביל זה.
+    that subclass belongs to another class.: תת־המקצוע הזה שייך למקצוע אחר.
+    your background does not offer that talent.: הרקע אינו מציע את הכישרון הזה.
   derived: { proficiencyBonus: תוסף שליטה, initiative: יוזמה, attacks: התקפות, critFrom: פגיעה קריטית מ־ }
   derivedDescriptions:
-    proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, גלגולי הצלה ולחשים. גדל עם הדרגה."
-    initiative: "מתווסף לגלגול שקובע את סדר התורות בקרב."
+    proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, זריקות הצלה ולחשים. גדל עם הדרגה."
+    initiative: "מתווסף להטלה שקובעת את סדר התורות בקרב."
     attacks: "מספר ההתקפות בפעולת התקפה אחת."
     critFrom: "המספר הנמוך ביותר בקוביית d20 שהופך התקפה לפגיעה קריטית."
   lists:
@@ -651,7 +651,7 @@ sheetRules:
     grantedSpells: לחשים מוענקים
     classOptions: אפשרויות מקצוע
     improvements: שיפורים
-    grantedTalents: כשרונות
+    grantedTalents: כישרונות
   skills:
     acrobatics: אקרובטיקה
     animal-handling: טיפול בחיות
@@ -670,7 +670,7 @@ sheetRules:
     religion: דת
     sleight-of-hand: זריזות ידיים
     stealth: התגנבות
-    survival: השרדות
+    survival: הישרדות
   passives: { passivePerception: הבחנה קבועה, passiveInsight: תובנה קבועה, passiveInvestigation: חקירה קבועה }
   slotPools: { slots: תאי לחשים }
   ranks: { proficient: מיומן, expert: מומחה }

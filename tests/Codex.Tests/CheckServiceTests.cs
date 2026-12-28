@@ -687,7 +687,7 @@ public class CheckServiceTests : IClassFixture<RavenDbFixture>, IDisposable
 
         var said = Assert.Single(table.Session.Events, e => e.Type == "DiceRoll");
         Assert.Equal("Aria: armor class 13 vs DC 12", said.Description);
-        Assert.Contains("класс доспеха 13", said.Text(Codex.Localization.Localizer.For("ru")));
+        Assert.Contains("класс брони 13", said.Text(Codex.Localization.Localizer.For("ru")));
         Assert.Contains("דרגת שריון 13", said.Text(Codex.Localization.Localizer.For("he")));
     }
 }

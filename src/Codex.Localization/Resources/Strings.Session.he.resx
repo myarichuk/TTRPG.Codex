@@ -12,24 +12,24 @@
   <data name="Session.Campaigns" xml:space="preserve"><value>קמפיינים</value></data>
   <data name="Session.Sessions" xml:space="preserve"><value>מפגשים</value></data>
   <data name="Session.Status.Planned" xml:space="preserve"><value>מתוכנן</value></data>
-  <data name="Session.Status.Live" xml:space="preserve"><value>חי</value></data>
+  <data name="Session.Status.Live" xml:space="preserve"><value>בשידור חי</value></data>
   <data name="Session.Status.Completed" xml:space="preserve"><value>הושלם</value></data>
-  <data name="Session.Events" xml:space="preserve"><value>{0, plural, one{אירוע #} two{# אירועים} other{# אירועים}}</value></data>
+  <data name="Session.Events" xml:space="preserve"><value>{0, plural, one{אירוע אחד} two{שני אירועים} other{# אירועים}}</value></data>
   <data name="Session.GoToTable" xml:space="preserve"><value>מעבר לשולחן</value></data>
   <data name="Session.ReopenTable" xml:space="preserve"><value>פתיחה מחדש בשולחן</value></data>
   <data name="Session.CloseTableTitle" xml:space="preserve"><value>לסיים את המפגש ולסגור את השולחן שלו?</value></data>
   <data name="Session.CloseTable" xml:space="preserve"><value>סיום וסגירה</value></data>
   <data name="Session.Flash.FightRunning" xml:space="preserve"><value>יש קרב בשולחן של המפגש הזה. סיימו קודם את הקרב שם, ואז את המפגש.</value></data>
-  <data name="Session.RunTable" xml:space="preserve"><value>הרצה בשולחן</value></data>
+  <data name="Session.RunTable" xml:space="preserve"><value>ניהול בשולחן</value></data>
   <data name="Session.Delete.Label" xml:space="preserve"><value>מחיקת המפגש</value></data>
-  <data name="Session.Delete.Title" xml:space="preserve"><value>למחוק את „{0}”?</value></data>
-  <data name="Session.Delete.Body" xml:space="preserve"><value>ההערות, היומן, ההטלות והקרבות שלו יימחקו איתו. רשומות יומן אישי עליו ישמרו את הטקסט שלהן. אי אפשר לבטל.</value></data>
-  <data name="Session.Delete.Running" xml:space="preserve"><value>השולחן פועל על המפגש הזה. סיימו קודם את השולחן.</value></data>
+  <data name="Session.Delete.Title" xml:space="preserve"><value>למחוק את ״{0}״?</value></data>
+  <data name="Session.Delete.Body" xml:space="preserve"><value>ההערות, היומן, ההטלות והקרבות של המפגש יימחקו איתו. רשומות ביומנים האישיים על המפגש ישמרו את הטקסט שלהן. אי אפשר לבטל את זה.</value></data>
+  <data name="Session.Delete.Running" xml:space="preserve"><value>המפגש הזה מתנהל עכשיו בשולחן. סגרו קודם את השולחן.</value></data>
   <data name="Session.Delete.Failed" xml:space="preserve"><value>לא ניתן היה למחוק את המפגש.</value></data>
-  <data name="Session.Delete.Done" xml:space="preserve"><value>„{0}” נמחק.</value></data>
+  <data name="Session.Delete.Done" xml:space="preserve"><value>״{0}״ נמחק.</value></data>
   <data name="Session.Details" xml:space="preserve"><value>פרטים</value></data>
   <data name="Session.TitleLabel" xml:space="preserve"><value>כותרת</value></data>
-  <data name="Session.StatusLabel" xml:space="preserve"><value>סטטוס</value></data>
+  <data name="Session.StatusLabel" xml:space="preserve"><value>מצב</value></data>
   <data name="Session.DateLabel" xml:space="preserve"><value>תאריך</value></data>
   <data name="Session.Recap" xml:space="preserve"><value>סיכום</value></data>
   <data name="Session.PlayersCanRead" xml:space="preserve"><value>השחקנים יכולים לקרוא את זה</value></data>
@@ -41,25 +41,25 @@
   <data name="Session.Drafting" xml:space="preserve"><value>מנסח טיוטה…</value></data>
   <data name="Session.DraftAi" xml:space="preserve"><value>טיוטה עם בינה מלאכותית</value></data>
   <data name="Session.MentionHint" xml:space="preserve"><value>הזכירו מישהו עם @, מקום עם # או פריט עם $; השחקנים קוראים רק את השמות שהם מכירים.</value></data>
-  <data name="Session.AiHelp" xml:space="preserve"><value>טיוטת השחקנים נבנית רק מיומן האירועים, הערות הצוות והטלות גלויות. הטלות סודיות, הערות פרטיות והערות שולחן סודיות לעולם לא מגיעות אליה.</value></data>
+  <data name="Session.AiHelp" xml:space="preserve"><value>טיוטת השחקנים נבנית רק מיומן האירועים, מהערות הקבוצה ומהטלות גלויות. הטלות סודיות, הערות פרטיות והערות שולחן סודיות לעולם לא מגיעות אליה.</value></data>
   <data name="Session.NoRecap" xml:space="preserve"><value>שליט המבוך עדיין לא כתב סיכום.</value></data>
   <data name="Session.DmSummary" xml:space="preserve"><value>סיכום שליט המבוך</value></data>
   <data name="Session.OnlyYou" xml:space="preserve"><value>רק אתם</value></data>
-  <data name="Session.DmSummaryPlaceholder" xml:space="preserve"><value>סודות, קצוות פתוחים, עוגנים למפגש הבא…</value></data>
-  <data name="Session.DmDraftHint" xml:space="preserve"><value>טיוטת שליט המבוך רואה הכול: הטלות סודיות, הערות פרטיות והסיכום הקודם שלכם.</value></data>
+  <data name="Session.DmSummaryPlaceholder" xml:space="preserve"><value>סודות, קצוות פתוחים, קרסים למפגש הבא…</value></data>
+  <data name="Session.DmDraftHint" xml:space="preserve"><value>טיוטת שליט המבוך מביאה בחשבון הכול: הטלות סודיות, הערות פרטיות והסיכום הקודם שלכם.</value></data>
   <data name="Session.TableNotes" xml:space="preserve"><value>הערות שולחן</value></data>
   <data name="Session.NoNotes" xml:space="preserve"><value>עדיין אין הערות.</value></data>
-  <data name="Session.Label.Party" xml:space="preserve"><value>צוות</value></data>
-  <data name="Session.Label.Private" xml:space="preserve"><value>פרטי</value></data>
-  <data name="Session.Label.Secret" xml:space="preserve"><value>סודי</value></data>
+  <data name="Session.Label.Party" xml:space="preserve"><value>קבוצה</value></data>
+  <data name="Session.Label.Private" xml:space="preserve"><value>פרטית</value></data>
+  <data name="Session.Label.Secret" xml:space="preserve"><value>סודית</value></data>
   <data name="Session.AtTable" xml:space="preserve"><value>ליד השולחן</value></data>
   <data name="Session.Round" xml:space="preserve"><value>סבב {0}</value></data>
   <data name="Session.RoundTurn" xml:space="preserve"><value>סבב {0} · התור של {1}</value></data>
   <data name="Session.To" xml:space="preserve"><value>אל {0}</value></data>
   <data name="Session.AddNoteLabel" xml:space="preserve"><value>הוספת הערה</value></data>
   <data name="Session.NoteVisibility" xml:space="preserve"><value>נראות ההערה</value></data>
-  <data name="Session.VisPrivate" xml:space="preserve"><value>פרטי (אתם ושליט המבוך)</value></data>
-  <data name="Session.VisParty" xml:space="preserve"><value>צוות (כל מי שבקמפיין)</value></data>
+  <data name="Session.VisPrivate" xml:space="preserve"><value>פרטית (אתם ושליט המבוך)</value></data>
+  <data name="Session.VisParty" xml:space="preserve"><value>קבוצה (כל מי שבקמפיין)</value></data>
   <data name="Session.AddNote" xml:space="preserve"><value>הוספת הערה</value></data>
   <data name="Session.MyJournal" xml:space="preserve"><value>היומן שלי</value></data>
   <data name="Session.JournalHint" xml:space="preserve"><value>המחברת הפרטית שלכם למפגש הזה. אף אחד אחר, אפילו לא שליט המבוך, לא יכול לקרוא אותה.</value></data>

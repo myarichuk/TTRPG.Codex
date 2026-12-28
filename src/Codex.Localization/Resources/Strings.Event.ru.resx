@@ -4,30 +4,30 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Event.Damage.Immune" xml:space="preserve"><value>{0} имеет иммунитет к урону ({1}): {2} не подействовало.</value></data>
-  <data name="Event.Damage.Took" xml:space="preserve"><value>{0} получает урон {1}.</value></data>
-  <data name="Event.Damage.TookTyped" xml:space="preserve"><value>{0} получает урон {1} ({2}).</value></data>
+  <data name="Event.Damage.Immune" xml:space="preserve"><value>У {0} иммунитет к урону ({1}): {2} не подействовало.</value></data>
+  <data name="Event.Damage.Took" xml:space="preserve"><value>{0} получает урон: {1}.</value></data>
+  <data name="Event.Damage.TookTyped" xml:space="preserve"><value>{0} получает урон: {1} ({2}).</value></data>
   <data name="Event.Damage.Resisted" xml:space="preserve"><value>Сопротивление: выпало {0}.</value></data>
   <data name="Event.Damage.Vulnerable" xml:space="preserve"><value>Уязвимость: выпало {0}.</value></data>
   <data name="Event.Damage.ResistedVulnerable" xml:space="preserve"><value>Сопротивление и уязвимость: выпало {0}.</value></data>
   <data name="Event.Damage.Absorbed" xml:space="preserve"><value>{0} поглощено временными очками здоровья.</value></data>
   <data name="Event.Damage.Died" xml:space="preserve"><value>{0} погибает.</value></data>
-  <data name="Event.Damage.Down" xml:space="preserve"><value>{0} падает до 0 и выходит из строя.</value></data>
-  <data name="Event.Damage.HitWhileDown" xml:space="preserve"><value>{0} получает удар в беспамятстве: {1, plural, one{# проваленный спасбросок от смерти} few{# проваленных спасброска от смерти} many{# проваленных спасбросков от смерти} other{# проваленного спасброска от смерти}}.</value></data>
+  <data name="Event.Damage.Down" xml:space="preserve"><value>{0} падает до 0 и теряет сознание.</value></data>
+  <data name="Event.Damage.HitWhileDown" xml:space="preserve"><value>{0} получает удар без сознания: {1, plural, one{# проваленный спасбросок от смерти} few{# проваленных спасброска от смерти} many{# проваленных спасбросков от смерти} other{# проваленного спасброска от смерти}}.</value></data>
   <data name="Event.Damage.PlayerDied" xml:space="preserve"><value>{0} получает урон и погибает.</value></data>
-  <data name="Event.Damage.PlayerDown" xml:space="preserve"><value>{0} получает урон и выходит из строя.</value></data>
+  <data name="Event.Damage.PlayerDown" xml:space="preserve"><value>{0} получает урон и теряет сознание.</value></data>
   <data name="Event.Damage.Player" xml:space="preserve"><value>{0} получает урон.</value></data>
   <data name="Event.Healing.Dead" xml:space="preserve"><value>{0}: смерть; лечение {1} не подействовало.</value></data>
   <data name="Event.Healing.Recovered" xml:space="preserve"><value>{0} восстанавливает {1} ({2}).</value></data>
   <data name="Event.Healing.Revived" xml:space="preserve"><value>{0} снова на ногах.</value></data>
-  <data name="Event.Healing.Player" xml:space="preserve"><value>{0} исцелён.</value></data>
-  <data name="Event.Healing.PlayerRevived" xml:space="preserve"><value>{0} исцелён и снова на ногах.</value></data>
-  <data name="Event.TempHp.Gained" xml:space="preserve"><value>{0} получает {1} временных очков здоровья.</value></data>
-  <data name="Event.TempHp.Kept" xml:space="preserve"><value>У {0} уже есть не менее {1} временных очков здоровья.</value></data>
+  <data name="Event.Healing.Player" xml:space="preserve"><value>{0} получает лечение.</value></data>
+  <data name="Event.Healing.PlayerRevived" xml:space="preserve"><value>{0} получает лечение и снова на ногах.</value></data>
+  <data name="Event.TempHp.Gained" xml:space="preserve"><value>{0} получает временные очки здоровья: {1}.</value></data>
+  <data name="Event.TempHp.Kept" xml:space="preserve"><value>У {0} уже не меньше {1} временных очков здоровья.</value></data>
   <data name="Event.TempHp.PlayerGained" xml:space="preserve"><value>{0} получает временные очки здоровья.</value></data>
   <data name="Event.TempHp.PlayerKept" xml:space="preserve"><value>У {0} уже были временные очки здоровья.</value></data>
   <data name="Event.DeathSave.NotApplicable" xml:space="preserve"><value>{0} не совершает спасбросков от смерти.</value></data>
-  <data name="Event.DeathSave.Revived" xml:space="preserve"><value>{0} выбрасывает натуральную {1} в спасброске от смерти и встаёт с 1 очком здоровья.</value></data>
+  <data name="Event.DeathSave.Revived" xml:space="preserve"><value>У {0} натуральная {1} в спасброске от смерти: снова на ногах с 1 очком здоровья.</value></data>
   <data name="Event.DeathSave.Died" xml:space="preserve"><value>{0} проваливает спасбросок от смерти и погибает.</value></data>
   <data name="Event.DeathSave.Stable" xml:space="preserve"><value>{0} проходит спасбросок от смерти и стабилизируется.</value></data>
   <data name="Event.DeathSave.Succeeded" xml:space="preserve"><value>{0} проходит спасбросок от смерти.</value></data>
@@ -37,45 +37,45 @@
   <data name="Event.Stabilized.Done" xml:space="preserve"><value>{0}: стабилизация.</value></data>
   <data name="Event.Stabilized.None" xml:space="preserve"><value>{0} не нуждается в стабилизации.</value></data>
   <data name="Event.Exhaustion.Died" xml:space="preserve"><value>{0} достигает последнего уровня истощения и погибает.</value></data>
-  <data name="Event.Exhaustion.None" xml:space="preserve"><value>{0} больше не истощён.</value></data>
-  <data name="Event.Exhaustion.Level" xml:space="preserve"><value>У {0} истощение {1}-го уровня.</value></data>
-  <data name="Event.Exhaustion.Failed" xml:space="preserve"><value>Истощение {0} изменить не удалось.</value></data>
-  <data name="Event.Condition.Level" xml:space="preserve"><value>{0}: «{1}» теперь {2}.</value></data>
-  <data name="Event.Condition.None" xml:space="preserve"><value>{0}: «{1}» закончилось.</value></data>
-  <data name="Event.Condition.Failed" xml:space="preserve"><value>Изменить «{1}» у {0} не удалось.</value></data>
-  <data name="Event.Condition.Drops" xml:space="preserve"><value>{0}: «{1}» снижается до {2}.</value></data>
-  <data name="Event.Condition.Ends" xml:space="preserve"><value>{0}: «{1}» заканчивается.</value></data>
+  <data name="Event.Exhaustion.None" xml:space="preserve"><value>{0}: истощение прошло.</value></data>
+  <data name="Event.Exhaustion.Level" xml:space="preserve"><value>{0}: истощение {1}-го уровня.</value></data>
+  <data name="Event.Exhaustion.Failed" xml:space="preserve"><value>{0}: изменить истощение не удалось.</value></data>
+  <data name="Event.Condition.Level" xml:space="preserve"><value>{0}: состояние «{1}» теперь {2}.</value></data>
+  <data name="Event.Condition.None" xml:space="preserve"><value>{0}: состояние «{1}» закончилось.</value></data>
+  <data name="Event.Condition.Failed" xml:space="preserve"><value>{0}: изменить состояние «{1}» не удалось.</value></data>
+  <data name="Event.Condition.Drops" xml:space="preserve"><value>{0}: состояние «{1}» снижается до {2}.</value></data>
+  <data name="Event.Condition.Ends" xml:space="preserve"><value>{0}: состояние «{1}» заканчивается.</value></data>
   <data name="Event.Condition.Reason" xml:space="preserve"><value>Причина: {0}.</value></data>
   <data name="Event.Condition.Waived" xml:space="preserve"><value>{0} отменяет действие состояния «{1}» для {2}.</value></data>
   <data name="Event.Condition.WaivedBecause" xml:space="preserve"><value>{0} отменяет действие состояния «{1}» для {2}: {3}.</value></data>
   <data name="Event.Condition.WaiveLifted" xml:space="preserve"><value>{0} возвращает действие состояния «{1}» для {2}.</value></data>
-  <data name="Event.Condition.WaiveRefused" xml:space="preserve"><value>Отменять или возвращать действие состояния «{0}» для {1} может только Мастер.</value></data>
+  <data name="Event.Condition.WaiveRefused" xml:space="preserve"><value>Отменять или возвращать действие состояния «{0}» для {1} может только мастер.</value></data>
   <data name="Event.Condition.WaiveUnavailable" xml:space="preserve"><value>Действие состояния «{0}» нельзя отменить для {1}: лист не определяет его сам.</value></data>
-  <data name="Event.Condition.WaiveUnchanged" xml:space="preserve"><value>«{0}» у {1}: всё уже так, как просили, ничего не изменилось.</value></data>
-  <data name="Event.HitDice.Spent" xml:space="preserve"><value>{0} тратит кости хитов: {1} (d{2}: {3}) и восстанавливает {4} хитов.</value></data>
+  <data name="Event.Condition.WaiveUnchanged" xml:space="preserve"><value>«{0}» у {1}: всё уже так, как просили, поэтому ничего не изменилось.</value></data>
+  <data name="Event.HitDice.Spent" xml:space="preserve"><value>{0} тратит кости хитов: {1} (d{2}: {3}) и восстанавливает очки здоровья: {4}.</value></data>
   <data name="Event.HitDice.None" xml:space="preserve"><value>У {0} не осталось костей хитов.</value></data>
-  <data name="Event.HitDice.Player" xml:space="preserve"><value>{0} тратит кости хитов и восстанавливает хиты.</value></data>
+  <data name="Event.HitDice.Player" xml:space="preserve"><value>{0} тратит кости хитов и восстанавливает очки здоровья.</value></data>
   <data name="Event.Status.Gained" xml:space="preserve"><value>{0} получает состояние «{1}».</value></data>
   <data name="Event.Status.Indefinite" xml:space="preserve"><value>Длится, пока не будет снято.</value></data>
   <data name="Event.Status.Lost" xml:space="preserve"><value>{0} теряет состояние «{1}».</value></data>
-  <data name="Event.Concentration.Save" xml:space="preserve"><value>{0} концентрируется: спасбросок со СЛ {1} сохранит концентрацию.</value></data>
+  <data name="Event.Concentration.Save" xml:space="preserve"><value>{0} концентрируется: спасбросок со Сл {1} сохранит концентрацию.</value></data>
   <data name="Event.Concentration.Lost" xml:space="preserve"><value>{0} теряет концентрацию.</value></data>
   <data name="Event.Concentration.Holds" xml:space="preserve"><value>Держится на концентрации: {0}.</value></data>
-  <data name="Event.Concentration.Released" xml:space="preserve"><value>{0, plural, one{Закончился # эффект, который держала концентрация.} few{Закончились # эффекта, которые держала концентрация.} many{Закончились # эффектов, которые держала концентрация.} other{Закончились # эффекта, которые держала концентрация.}}</value></data>
-  <data name="Event.Killed.Done" xml:space="preserve"><value>{0}: мёртв.</value></data>
-  <data name="Event.Killed.Already" xml:space="preserve"><value>{0}: уже мёртв.</value></data>
-  <data name="Event.Revived.Done" xml:space="preserve"><value>{0}: возвращается из мёртвых, хотя бы с 1 хитом.</value></data>
-  <data name="Event.Revived.NotDead" xml:space="preserve"><value>{0}: не был мёртв.</value></data>
+  <data name="Event.Concentration.Released" xml:space="preserve"><value>{0, plural, one{Закончился # эффект, который держался на концентрации.} few{Закончились # эффекта, которые держались на концентрации.} many{Закончились # эффектов, которые держались на концентрации.} other{Закончились # эффекта, которые держались на концентрации.}}</value></data>
+  <data name="Event.Killed.Done" xml:space="preserve"><value>{0}: смерть.</value></data>
+  <data name="Event.Killed.Already" xml:space="preserve"><value>{0}: смерть уже была отмечена.</value></data>
+  <data name="Event.Revived.Done" xml:space="preserve"><value>{0} возвращается из мёртвых, хотя бы с 1 очком здоровья.</value></data>
+  <data name="Event.Revived.NotDead" xml:space="preserve"><value>{0}: воскрешать не нужно, смерти не было.</value></data>
   <data name="Event.Undo.Done" xml:space="preserve"><value>{0}: последнее изменение отменено.</value></data>
   <data name="Event.Undo.Nothing" xml:space="preserve"><value>{0}: отменять нечего, с тех пор что-то изменилось.</value></data>
-  <data name="Event.Visibility.Known" xml:space="preserve"><value>{0}: теперь известен игрокам.</value></data>
-  <data name="Event.Visibility.Unknown" xml:space="preserve"><value>{0}: теперь виден игрокам как незнакомец.</value></data>
-  <data name="Event.Visibility.Hidden" xml:space="preserve"><value>{0}: теперь скрыт от игроков.</value></data>
+  <data name="Event.Visibility.Known" xml:space="preserve"><value>{0}: теперь игроки знают, кто это.</value></data>
+  <data name="Event.Visibility.Unknown" xml:space="preserve"><value>{0}: теперь игроки видят незнакомца.</value></data>
+  <data name="Event.Visibility.Hidden" xml:space="preserve"><value>{0}: теперь игроки этого не видят.</value></data>
   <data name="Event.Visibility.Player" xml:space="preserve"><value>{0}: здесь.</value></data>
   <data name="Event.Someone" xml:space="preserve"><value>кто-то</value></data>
   <data name="Event.Somewhere" xml:space="preserve"><value>где-то</value></data>
   <data name="Event.Something" xml:space="preserve"><value>что-то</value></data>
-  <data name="Event.Turn.Ended" xml:space="preserve"><value>Ход {0} закончился.</value></data>
+  <data name="Event.Turn.Ended" xml:space="preserve"><value>Ход закончен: {0}.</value></data>
   <data name="Event.Turn.Passed" xml:space="preserve"><value>Ход переходит к {0} (раунд {1}).</value></data>
   <data name="Event.Turn.PassedNobody" xml:space="preserve"><value>Ход не перешёл ни к кому (раунд {0}).</value></data>
   <data name="Event.Turn.Back" xml:space="preserve"><value>Ход возвращается к {0}.</value></data>
@@ -84,10 +84,10 @@
   <data name="Event.Turn.Delayed" xml:space="preserve"><value>{0} откладывает ход.</value></data>
   <data name="Event.Turn.Readied" xml:space="preserve"><value>{0} готовит действие.</value></data>
   <data name="Event.Turn.Normal" xml:space="preserve"><value>{0} снова действует как обычно.</value></data>
-  <data name="Event.Initiative.Rolled" xml:space="preserve"><value>{0} бросает инициативу: {1}.</value></data>
+  <data name="Event.Initiative.Rolled" xml:space="preserve"><value>Бросок инициативы: {0} — {1}.</value></data>
   <data name="Event.Initiative.Refused" xml:space="preserve"><value>{0}: сейчас нельзя вступить в этот бой.</value></data>
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0} выходит из порядка инициативы.</value></data>
-  <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0} не было в порядке инициативы.</value></data>
+  <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0}: в порядке инициативы не участвует.</value></data>
   <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0}: новое место в порядке инициативы, прямо перед текущим ходом.</value></data>
   <data name="Event.Offer.Taken" xml:space="preserve"><value>{0}: выбор — «{1}».</value></data>
   <data name="Event.Offer.DeathUndone" xml:space="preserve"><value>{0}: то, что смерть прекратила у других существ (концентрацию, эффекты, считаемые по его ходам), не возвращается. Восстановите это вручную.</value></data>
@@ -116,7 +116,7 @@
   <data name="Event.Roll.Name.Healing" xml:space="preserve"><value>{0}: лечение</value></data>
   <data name="Event.Roll.Name.Check" xml:space="preserve"><value>Проверка: {0}</value></data>
   <data name="Event.Roll.Name.Save" xml:space="preserve"><value>Спасбросок: {0}</value></data>
-  <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (спасбросок {0}, Сл {1})</value></data>
+  <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (спасбросок: {0}, Сл {1})</value></data>
   <data name="Event.Roll.Name.WithDice" xml:space="preserve"><value>{1} ({0})</value></data>
   <data name="Event.Roll.Name.Critical" xml:space="preserve"><value>{0}, критическое попадание</value></data>
   <data name="Event.Roll.Why.Part" xml:space="preserve"><value>{0} {1}</value></data>
@@ -132,8 +132,8 @@
   <data name="Event.Roll.Added" xml:space="preserve"><value>{0} добавляет {2} к броску «{3}» ({1}): {4}, было {5}.</value></data>
   <data name="Event.Roll.AddedDegree" xml:space="preserve"><value>{0} добавляет {2} к броску «{3}» ({1}): {4}, было {5}. {6}.</value></data>
   <data name="Event.Roll.Added.Secret" xml:space="preserve"><value>{0} добавляет очки к тайному броску.</value></data>
-  <data name="Event.Undo.NotAllowed" xml:space="preserve"><value>{0}: отменить это может только ведущий или игрок, которому принадлежат оба персонажа.</value></data>
-  <data name="Event.Undo.Returned" xml:space="preserve"><value>{1}: возвращено то, что оплатил {0}.</value></data>
+  <data name="Event.Undo.NotAllowed" xml:space="preserve"><value>{0}: отменить это может только мастер или игрок, которому принадлежат оба персонажа.</value></data>
+  <data name="Event.Undo.Returned" xml:space="preserve"><value>{1}: возвращено то, что было оплачено за {0}.</value></data>
   <data name="Event.Roll.Reroll.Secret" xml:space="preserve"><value>{0} перебрасывает тайный бросок.</value></data>
   <data name="Event.Roll.Reroll.Short" xml:space="preserve"><value>{0} не может оплатить «{1}».</value></data>
   <data name="Event.Roll.Reroll.Refused" xml:space="preserve"><value>{0}: этот бросок нельзя перебросить.</value></data>
@@ -151,7 +151,7 @@
   <data name="Event.Rest.Moment" xml:space="preserve"><value>{1} для {0}.</value></data>
   <data name="Event.Rest.MomentWith" xml:space="preserve"><value>{1} для {0}: {2}.</value></data>
   <data name="Event.Initiative.RolledWith" xml:space="preserve"><value>{0}: инициатива {1} — {2}.</value></data>
-  <data name="Event.Rest.HitDice" xml:space="preserve"><value>костей хитов восстановлено: {0}</value></data>
+  <data name="Event.Rest.HitDice" xml:space="preserve"><value>кости хитов восстановлены: {0}</value></data>
   <data name="Event.Rest.ExhaustionGone" xml:space="preserve"><value>истощение прошло</value></data>
   <data name="Event.Rest.ExhaustionNow" xml:space="preserve"><value>истощение теперь {0}</value></data>
   <data name="Event.Rest.Lifted" xml:space="preserve"><value>снято: {0}</value></data>
@@ -175,21 +175,21 @@
   <data name="Event.Note.Noun.Loot" xml:space="preserve"><value>запись о добыче</value></data>
   <data name="Event.Note.Noun.Ruling" xml:space="preserve"><value>решение</value></data>
   <data name="Event.Note.Noun.FollowUp" xml:space="preserve"><value>дело на потом</value></data>
-  <data name="Event.Damage.ImmuneFrom" xml:space="preserve"><value>{0} имеет иммунитет к урону ({1}): {2} от {3} не подействовало.</value></data>
-  <data name="Event.Damage.TookFrom" xml:space="preserve"><value>{0} получает урон {1} от {2}.</value></data>
-  <data name="Event.Damage.TookTypedFrom" xml:space="preserve"><value>{0} получает урон {1} ({2}) от {3}.</value></data>
+  <data name="Event.Damage.ImmuneFrom" xml:space="preserve"><value>У {0} иммунитет к урону ({1}): {2} от {3} не подействовало.</value></data>
+  <data name="Event.Damage.TookFrom" xml:space="preserve"><value>{0} получает урон: {1}, источник: {2}.</value></data>
+  <data name="Event.Damage.TookTypedFrom" xml:space="preserve"><value>{0} получает урон: {1} ({2}), источник: {3}.</value></data>
   <data name="Event.Healing.DeadFrom" xml:space="preserve"><value>{0}: смерть; лечение {1} от {2} не подействовало.</value></data>
-  <data name="Event.Healing.RecoveredFrom" xml:space="preserve"><value>{0} восстанавливает {1} ({2}) от {3}.</value></data>
-  <data name="Event.TempHp.GainedFrom" xml:space="preserve"><value>{0} получает {1} временных очков здоровья от {2}.</value></data>
-  <data name="Event.TempHp.KeptFrom" xml:space="preserve"><value>У {0} уже есть не менее {1} временных очков здоровья; {2} ничего не изменило.</value></data>
+  <data name="Event.Healing.RecoveredFrom" xml:space="preserve"><value>{0} восстанавливает {1} ({2}), источник: {3}.</value></data>
+  <data name="Event.TempHp.GainedFrom" xml:space="preserve"><value>{0} получает временные очки здоровья: {1}, источник: {2}.</value></data>
+  <data name="Event.TempHp.KeptFrom" xml:space="preserve"><value>У {0} уже не меньше {1} временных очков здоровья; {2} ничего не меняет.</value></data>
   <data name="Event.Stabilized.DoneBy" xml:space="preserve"><value>{0}: стабилизация ({1}).</value></data>
   <data name="Event.Status.GainedFrom" xml:space="preserve"><value>{0} получает состояние «{1}» от {2}.</value></data>
-  <data name="Event.Status.UntilStart" xml:space="preserve"><value>Длится раундов: {0}, до начала хода: {1}.</value></data>
-  <data name="Event.Status.UntilEnd" xml:space="preserve"><value>Длится раундов: {0}, до конца хода: {1}.</value></data>
+  <data name="Event.Status.UntilStart" xml:space="preserve"><value>Длится {0, plural, one{# раунд} few{# раунда} many{# раундов} other{# раунда}}, до начала хода: {1}.</value></data>
+  <data name="Event.Status.UntilEnd" xml:space="preserve"><value>Длится {0, plural, one{# раунд} few{# раунда} many{# раундов} other{# раунда}}, до конца хода: {1}.</value></data>
   <data name="Event.Status.UntilMoment" xml:space="preserve"><value>Длится до ближайшего момента «{1}», существо: {0}.</value></data>
-  <data name="Event.Status.UntilMomentTimes" xml:space="preserve"><value>Длится до момента «{1}», существо: {0}, раз осталось: {2}.</value></data>
-  <data name="Event.Rest.ConditionTimes" xml:space="preserve"><value>{0} — раз осталось: {1}</value></data>
-  <data name="Event.Slot.Other" xml:space="preserve"><value>{1} {0} уровня</value></data>
+  <data name="Event.Status.UntilMomentTimes" xml:space="preserve"><value>Длится до момента «{1}», существо: {0}, осталось раз: {2}.</value></data>
+  <data name="Event.Rest.ConditionTimes" xml:space="preserve"><value>{0} — осталось раз: {1}</value></data>
+  <data name="Event.Slot.Other" xml:space="preserve"><value>{1} {0}-го уровня</value></data>
   <data name="Event.Type.ActorJoined" xml:space="preserve"><value>Вход</value></data>
   <data name="Event.Type.ActorLeft" xml:space="preserve"><value>Выход</value></data>
   <data name="Event.Type.Damage" xml:space="preserve"><value>Урон</value></data>
@@ -212,7 +212,7 @@
   <data name="Event.Type.StatusEffect" xml:space="preserve"><value>Состояние</value></data>
   <data name="Event.Type.StatusEffectRemoved" xml:space="preserve"><value>Состояние снято</value></data>
   <data name="Event.Type.ConditionWaive" xml:space="preserve"><value>Отмена действия состояния</value></data>
-  <data name="Event.Type.TemporaryHitPoints" xml:space="preserve"><value>Временные хиты</value></data>
+  <data name="Event.Type.TemporaryHitPoints" xml:space="preserve"><value>Временные ОЗ</value></data>
   <data name="Event.Type.TurnAdvance" xml:space="preserve"><value>Ход</value></data>
   <data name="Event.Type.TurnState" xml:space="preserve"><value>Состояние хода</value></data>
   <data name="Event.Type.Killed" xml:space="preserve"><value>Смерть</value></data>
@@ -223,27 +223,27 @@
   <data name="Event.Sheet.Failed" xml:space="preserve"><value>{0}: правило системы для «{1}» не сработало ({2}).</value></data>
   <data name="Event.Sheet.NotAtTable" xml:space="preserve"><value>{0} нет за столом, поэтому «{1}» не применено.</value></data>
   <data name="Event.Sheet.Nothing" xml:space="preserve"><value>{0}: {1}, ничего не меняется.</value></data>
-  <data name="Event.Sheet.ConditionAdded" xml:space="preserve"><value>{0}: теперь {1}.</value></data>
-  <data name="Event.Sheet.ConditionRemoved" xml:space="preserve"><value>{0}: больше не {1}.</value></data>
+  <data name="Event.Sheet.ConditionAdded" xml:space="preserve"><value>{0} получает состояние «{1}».</value></data>
+  <data name="Event.Sheet.ConditionRemoved" xml:space="preserve"><value>{0} теряет состояние «{1}».</value></data>
   <data name="Event.Sheet.TrackChanged" xml:space="preserve"><value>{0}: {1} {2} → {3}.</value></data>
   <data name="Event.Sheet.SlotsChanged" xml:space="preserve"><value>{0}: {1} — {2}.</value></data>
   <data name="Event.Sheet.ListChanged" xml:space="preserve"><value>{0}: изменён список «{1}».</value></data>
-  <data name="Event.Sheet.RollAsked" xml:space="preserve"><value>{0} должен бросить «{1}».</value></data>
+  <data name="Event.Sheet.RollAsked" xml:space="preserve"><value>{0}: нужен бросок «{1}».</value></data>
   <data name="Event.Sheet.AskGm" xml:space="preserve"><value>Мастер выбирает за {0}: {1}.</value></data>
-  <data name="Event.Sheet.AskPlayer" xml:space="preserve"><value>Игрок, ведущий {0}, выбирает: {1}.</value></data>
+  <data name="Event.Sheet.AskPlayer" xml:space="preserve"><value>За {0} выбирает игрок: {1}.</value></data>
   <data name="Event.Sheet.Log" xml:space="preserve"><value>{0}: {1} {2}</value></data>
   <data name="Event.Sheet.ScriptRolled" xml:space="preserve"><value>{0}: правило «{1}» бросило {2}.</value></data>
   <data name="Event.Sheet.Killed" xml:space="preserve"><value>{0} погибает.</value></data>
-  <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0} теряет концентрацию; удерживаемых эффектов закончилось: {1}.</value></data>
+  <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0} теряет концентрацию; закончилось эффектов, которые на ней держались: {1}.</value></data>
   <data name="Event.Sheet.CounterChanged" xml:space="preserve"><value>{0}: {1} {2} → {3}.</value></data>
   <data name="Event.Sheet.NotDone" xml:space="preserve"><value>{0}: стол пока не умеет «{1}».</value></data>
   <data name="Event.Roll.Degree" xml:space="preserve"><value>{0} бросает {1} ({2}) против {5}: {3} ({4}).</value></data>
   <data name="Event.Roll.Outcome" xml:space="preserve"><value>{0} бросает «{1}»: {2} ({3}).</value></data>
   <data name="Event.Check.Made" xml:space="preserve"><value>{0}: {1} {2} против Сл {3}, {4}</value></data>
-  <data name="Event.Check.Passive" xml:space="preserve"><value>{0}: пассивная проверка {1} {2} против Сл {3}</value></data>
+  <data name="Event.Check.Passive" xml:space="preserve"><value>{0}: {1}, пассивное значение {2} против Сл {3}</value></data>
   <data name="Event.Check.NeedsBonus" xml:space="preserve"><value>{0}: для проверки «{1}» нужен введённый бонус, бросок не сделан.</value></data>
   <data name="Event.Check.Unresolved" xml:space="preserve"><value>{0}: у проверки «{1}» нет пассивного значения, ничего не считано.</value></data>
-  <data name="Event.Check.ArmorClass" xml:space="preserve"><value>{0}: класс доспеха {1} против Сл {2}</value></data>
+  <data name="Event.Check.ArmorClass" xml:space="preserve"><value>{0}: класс брони {1} против Сл {2}</value></data>
   <data name="Event.Check.Failed" xml:space="preserve"><value>{0}: проверку «{1}» не удалось сделать.</value></data>
   <data name="Event.Check.Outcome.Success" xml:space="preserve"><value>успех</value></data>
   <data name="Event.Check.Outcome.Failure" xml:space="preserve"><value>провал</value></data>
@@ -272,13 +272,13 @@
   <data name="Event.Hazard.Step" xml:space="preserve"><value>{0} делает свой шаг: {1}.</value></data>
   <data name="Event.Hazard.StepOn" xml:space="preserve"><value>{0} применяет свой шаг к существам: {1}.</value></data>
   <data name="Event.Hazard.Left" xml:space="preserve"><value>{0} выходит из порядка инициативы.</value></data>
-  <data name="Event.Hazard.Returned" xml:space="preserve"><value>{0} возвращается в порядок инициативы на {1}.</value></data>
-  <data name="Event.Hazard.Joined" xml:space="preserve"><value>{0} вступает в порядок инициативы на {1}.</value></data>
-  <data name="Event.Hazard.Hit" xml:space="preserve"><value>{0}: атака {1} против КД {2}, {3} задет(а).</value></data>
-  <data name="Event.Hazard.CriticalHit" xml:space="preserve"><value>{0}: атака {1} против КД {2}, критическое попадание. Цель: {3}.</value></data>
-  <data name="Event.Hazard.Miss" xml:space="preserve"><value>{0}: атака {1} против КД {2}, {3} не задет(а).</value></data>
+  <data name="Event.Hazard.Returned" xml:space="preserve"><value>{0} возвращается в порядок инициативы со значением {1}.</value></data>
+  <data name="Event.Hazard.Joined" xml:space="preserve"><value>{0} вступает в порядок инициативы со значением {1}.</value></data>
+  <data name="Event.Hazard.Hit" xml:space="preserve"><value>{0}: атака {1} против КБ {2}, попадание. Цель: {3}.</value></data>
+  <data name="Event.Hazard.CriticalHit" xml:space="preserve"><value>{0}: атака {1} против КБ {2}, критическое попадание. Цель: {3}.</value></data>
+  <data name="Event.Hazard.Miss" xml:space="preserve"><value>{0}: атака {1} против КБ {2}, промах. Цель: {3}.</value></data>
   <data name="Event.Hazard.NeedsNumber" xml:space="preserve"><value>{0}: для {1} нужно ввести число, поэтому ничего не сделано.</value></data>
-  <data name="Event.Hazard.SavedHalf" xml:space="preserve"><value>{0}: {1} проходит спасбросок и получает половину.</value></data>
+  <data name="Event.Hazard.SavedHalf" xml:space="preserve"><value>{0}: {1} проходит спасбросок и получает половину урона.</value></data>
   <data name="Event.Hazard.SavedNone" xml:space="preserve"><value>{0}: {1} проходит спасбросок и не получает урона.</value></data>
   <data name="Event.Hazard.Damage" xml:space="preserve"><value>{0}: {1} получает урон: {2}.</value></data>
   <data name="Event.Hazard.DamageTyped" xml:space="preserve"><value>{0}: {1} получает урон: {2} ({3}).</value></data>
@@ -288,12 +288,12 @@
   <data name="Event.Hazard.Immune" xml:space="preserve"><value>{0}: у {1} иммунитет к урону: {2}.</value></data>
   <data name="Event.Hazard.Resisted" xml:space="preserve"><value>{0}: у {1} сопротивление этому урону.</value></data>
   <data name="Event.Hazard.Vulnerable" xml:space="preserve"><value>{0}: у {1} уязвимость к этому урону.</value></data>
-  <data name="Event.Hazard.Absorbed" xml:space="preserve"><value>{0}: временные хиты поглотили {2} урона у {1}.</value></data>
+  <data name="Event.Hazard.Absorbed" xml:space="preserve"><value>{0}: временные очки здоровья поглотили {2} урона, цель — {1}.</value></data>
   <data name="Event.Hazard.Died" xml:space="preserve"><value>{0}: {1} погибает.</value></data>
-  <data name="Event.Hazard.Down" xml:space="preserve"><value>{0}: {1} падает без сознания.</value></data>
-  <data name="Event.Hazard.HitWhileDown" xml:space="preserve"><value>{0}: {1} получает урон без сознания, провалов спасбросков смерти добавлено: {2}.</value></data>
+  <data name="Event.Hazard.Down" xml:space="preserve"><value>{0}: {1} теряет сознание.</value></data>
+  <data name="Event.Hazard.HitWhileDown" xml:space="preserve"><value>{0}: {1} получает урон без сознания, добавлено проваленных спасбросков от смерти: {2}.</value></data>
   <data name="Event.Hazard.ConcentrationLost" xml:space="preserve"><value>{0}: {1} теряет концентрацию.</value></data>
-  <data name="Event.Hazard.ConcentrationSave" xml:space="preserve"><value>{0}: у {1} спасбросок концентрации, Сл {2}.</value></data>
+  <data name="Event.Hazard.ConcentrationSave" xml:space="preserve"><value>{0}: {1}, нужен спасбросок концентрации, Сл {2}.</value></data>
   <data name="Event.Hazard.Conditions" xml:space="preserve"><value>{0}: {1} получает состояние: {2}; добавьте его вручную.</value></data>
   <data name="Event.Hazard.State.Hidden" xml:space="preserve"><value>{0}: опасность теперь скрыта.</value></data>
   <data name="Event.Hazard.State.Noticed" xml:space="preserve"><value>{0}: опасность теперь замечена.</value></data>
@@ -303,7 +303,7 @@
   <data name="Event.Campaign.ClockChanged" xml:space="preserve"><value>{0}: {1} → {2} из {3}.</value></data>
   <data name="Event.Campaign.ClockFull" xml:space="preserve"><value>Часы «{0}» заполнены.</value></data>
   <data name="Event.Campaign.RowChanged" xml:space="preserve"><value>{0}, {1}: {2} {3} → {4}.</value></data>
-  <data name="Event.Campaign.NotThere" xml:space="preserve"><value>В кампании нет ничего с именем «{0}».</value></data>
+  <data name="Event.Campaign.NotThere" xml:space="preserve"><value>В кампании нет ничего с названием «{0}».</value></data>
   <data name="Event.Campaign.Failed" xml:space="preserve"><value>Правило системы для «{0}» не сработало ({1}).</value></data>
   <data name="Event.Campaign.Nothing" xml:space="preserve"><value>{0}: ничего не меняется.</value></data>
   <data name="Event.Campaign.Unchanged" xml:space="preserve"><value>Часы и таблицы кампании: ничего не меняется.</value></data>
@@ -320,19 +320,19 @@
   <data name="Event.Encounter.StartEmpty" xml:space="preserve"><value>«{0}» не начато: никого из него нет за столом.</value></data>
   <data name="Event.Encounter.Added" xml:space="preserve"><value>Столкновение «{0}» добавлено к бою.</value></data>
   <data name="Event.Encounter.AddRefused" xml:space="preserve"><value>«{0}» не добавлено: столкновение не идёт.</value></data>
-  <data name="Event.Initiative.JoinedOrder" xml:space="preserve"><value>{0} встаёт в порядок действий.</value></data>
-  <data name="Event.Initiative.LeftOrder" xml:space="preserve"><value>{0} выходит из порядка действий.</value></data>
-  <data name="Event.Type.OrderJoined" xml:space="preserve"><value>Вступление в порядок</value></data>
-  <data name="Event.Type.OrderLeft" xml:space="preserve"><value>Выход из порядка</value></data>
+  <data name="Event.Initiative.JoinedOrder" xml:space="preserve"><value>{0} вступает в порядок ходов.</value></data>
+  <data name="Event.Initiative.LeftOrder" xml:space="preserve"><value>{0} выходит из порядка ходов.</value></data>
+  <data name="Event.Type.OrderJoined" xml:space="preserve"><value>Вступление в порядок ходов</value></data>
+  <data name="Event.Type.OrderLeft" xml:space="preserve"><value>Выход из порядка ходов</value></data>
   <data name="Event.Roll.Name.FlatCheck" xml:space="preserve"><value>Чистая проверка: {0}</value></data>
   <data name="Event.Ongoing.Helped" xml:space="preserve"><value>{0} получает помощь.</value></data>
   <data name="Event.Ongoing.HelpedWell" xml:space="preserve"><value>{0} получает подходящую к случаю помощь.</value></data>
   <data name="Event.Ongoing.Rolled" xml:space="preserve"><value>{0}, {1}: выпало {2}.</value></data>
   <data name="Event.Ongoing.Fixed" xml:space="preserve"><value>{0}.</value></data>
-  <data name="Event.Ongoing.Ends" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2}: действие прекращается.</value></data>
-  <data name="Event.Ongoing.Stays" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2}: действие продолжается.</value></data>
-  <data name="Event.Ongoing.EndsTyped" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2} ({3}): действие прекращается.</value></data>
-  <data name="Event.Ongoing.StaysTyped" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2} ({3}): действие продолжается.</value></data>
+  <data name="Event.Ongoing.Ends" xml:space="preserve"><value>Чистая проверка Сл {0}: выпало {1}. {2}: действие прекращается.</value></data>
+  <data name="Event.Ongoing.Stays" xml:space="preserve"><value>Чистая проверка Сл {0}: выпало {1}. {2}: действие продолжается.</value></data>
+  <data name="Event.Ongoing.EndsTyped" xml:space="preserve"><value>Чистая проверка Сл {0}: выпало {1}. {2} ({3}): действие прекращается.</value></data>
+  <data name="Event.Ongoing.StaysTyped" xml:space="preserve"><value>Чистая проверка Сл {0}: выпало {1}. {2} ({3}): действие продолжается.</value></data>
   <data name="Event.Status.Deals" xml:space="preserve"><value>Урон в конце каждого хода: {0}.</value></data>
   <data name="Event.Status.DealsTyped" xml:space="preserve"><value>Урон в конце каждого хода: {0} ({1}).</value></data>
   <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: уже действует «{1}» {2}, не меньше нового, поэтому остаётся прежнее.</value></data>
@@ -341,7 +341,7 @@
   <data name="Event.Type.Challenge" xml:space="preserve"><value>Испытание</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
-  <data name="Event.Improvise.RealDie" xml:space="preserve"><value>Брошено на столе, на кости выпало {0}.</value></data>
+  <data name="Event.Improvise.RealDie" xml:space="preserve"><value>Бросок сделан настоящей костью, выпало {0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>Получилось.</value></data>
   <data name="Event.Improvise.Failed" xml:space="preserve"><value>Не получилось.</value></data>
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: урон</value></data>
@@ -359,8 +359,8 @@
   <data name="Event.Story.UndoneUnnamed" xml:space="preserve"><value>Отменено: импровизация.</value></data>
   <data name="Event.Items.Got" xml:space="preserve"><value>{0} получает: {1} × {2}.</value></data>
   <data name="Event.Items.Lost" xml:space="preserve"><value>{0} теряет: {1} × {2}.</value></data>
-  <data name="Event.Damage.Blocked" xml:space="preserve"><value>{0} принимает на себя {1}.</value></data>
-  <data name="Event.Damage.ShieldTook" xml:space="preserve"><value>{0} получает {1} (осталось {2} из {3}).</value></data>
-  <data name="Event.Damage.ShieldBroken" xml:space="preserve"><value>{0} получает {1} и ломается (осталось {2} из {3}).</value></data>
-  <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0} получает {1} и разрушен.</value></data>
+  <data name="Event.Damage.Blocked" xml:space="preserve"><value>{0} блокирует {1}.</value></data>
+  <data name="Event.Damage.ShieldTook" xml:space="preserve"><value>{0} получает урон {1} (осталось {2} из {3}).</value></data>
+  <data name="Event.Damage.ShieldBroken" xml:space="preserve"><value>{0} получает урон {1} и ломается (осталось {2} из {3}).</value></data>
+  <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0} получает урон {1} и разрушается.</value></data>
 </root>

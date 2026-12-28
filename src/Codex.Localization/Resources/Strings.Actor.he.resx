@@ -11,8 +11,8 @@
   <data name="Actor.Slots.Count" xml:space="preserve"><value>{0} מתוך {1}</value></data>
   <data name="Actor.Slots.Use" xml:space="preserve"><value>שימוש</value></data>
   <data name="Actor.Slots.Regain" xml:space="preserve"><value>החזרה</value></data>
-  <data name="Actor.Slots.UseOther" xml:space="preserve"><value>שימוש ב{1} בדרגה {0}</value></data>
-  <data name="Actor.Slots.RegainOther" xml:space="preserve"><value>החזרת {1} בדרגה {0}</value></data>
+  <data name="Actor.Slots.UseOther" xml:space="preserve"><value>שימוש: {1}, דרגה {0}</value></data>
+  <data name="Actor.Slots.RegainOther" xml:space="preserve"><value>החזרה: {1}, דרגה {0}</value></data>
   <data name="Actor.Slots.UseOtherWord" xml:space="preserve"><value>שימוש: {2}, {0} {1}</value></data>
   <data name="Actor.Slots.RegainOtherWord" xml:space="preserve"><value>החזרה: {2}, {0} {1}</value></data>
   <data name="Actor.Slots.PreparedFor" xml:space="preserve"><value>לחש מוכן, {0}, תא {1}</value></data>
@@ -23,7 +23,7 @@
   <data name="Actor.Actions.NoPreparedSlot" xml:space="preserve"><value>לא הוכן או שהתאים שלו נוצלו: יש להכין את הלחש בתא בדף הדמות</value></data>
   <data name="Actor.Slots.PreparedLog" xml:space="preserve"><value>{0}, לחש מוכן: {1}</value></data>
   <data name="Actor.Slots.PreparedLogEmpty" xml:space="preserve"><value>{0}, לא הוכן לחש</value></data>
-  <data name="Actor.Slots.TradeHint" xml:space="preserve"><value>אפשר להחליף תאים בתא נוסף. התאים שמוותרים עליהם נעלמים עד שמבטלים את ההחלפה.</value></data>
+  <data name="Actor.Slots.TradeHint" xml:space="preserve"><value>אפשר להחליף תאים בתא נוסף. התאים שתוותרו עליהם ייעלמו עד שתבטלו את ההחלפה.</value></data>
   <data name="Actor.Slots.TradeFor" xml:space="preserve"><value>תא נוסף, {0}</value></data>
   <data name="Actor.Slots.TradeList" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="Actor.Slots.TradeNone" xml:space="preserve"><value>ללא החלפה</value></data>
@@ -32,28 +32,28 @@
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>מחושב: ממוצע לכל דרגה</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>מחושב: ההטלות שלי</value></data>
   <data name="Actor.Hp.ModeManual" xml:space="preserve"><value>הוזן ידנית</value></data>
-  <data name="Actor.Hp.NoteLead" xml:space="preserve"><value> {0, plural, one{מדרגה אחת} two{מ-# דרגות} other{מ-# דרגות}} (קוביית חיים + חוסן </value></data>
-  <data name="Actor.Hp.NoteExtra" xml:space="preserve"><value> + {0} מ-{1}</value></data>
-  <data name="Actor.Hp.NoteTail" xml:space="preserve"><value> לכל דרגה, בדרגה הראשונה לוקחים את הקוביה במלואה).</value></data>
-  <data name="Actor.Hp.NoteLeadFlat" xml:space="preserve"><value> מ-{0, plural, one{דרגה #} other{# דרגות}} (נקודות הפגיעה של הכיתה לכל דרגה + חוסן </value></data>
+  <data name="Actor.Hp.NoteLead" xml:space="preserve"><value> {0, plural, one{מדרגה אחת} two{משתי דרגות} other{מ־# דרגות}} (קוביית חיים + חוסן </value></data>
+  <data name="Actor.Hp.NoteExtra" xml:space="preserve"><value> + {0} מ־{1}</value></data>
+  <data name="Actor.Hp.NoteTail" xml:space="preserve"><value> לכל דרגה; בדרגה הראשונה לוקחים את הקובייה במלואה).</value></data>
+  <data name="Actor.Hp.NoteLeadFlat" xml:space="preserve"><value> {0, plural, one{מדרגה אחת} two{משתי דרגות} other{מ־# דרגות}} (נקודות החיים של המקצוע לכל דרגה + חוסן </value></data>
   <data name="Actor.Hp.NoteTailFlat" xml:space="preserve"><value> לכל דרגה).</value></data>
-  <data name="Actor.Hp.NoteOnce" xml:space="preserve"><value> ועוד {0} מ-{1}, פעם אחת.</value></data>
+  <data name="Actor.Hp.NoteOnce" xml:space="preserve"><value> ועוד {0} מ־{1}, פעם אחת.</value></data>
   <data name="Actor.Hp.HowSummary" xml:space="preserve"><value>איך זה מחושב</value></data>
   <data name="Actor.Hp.TableCaption" xml:space="preserve"><value>נקודות חיים שנוספו בכל דרגה</value></data>
   <data name="Actor.Hp.ColLevel" xml:space="preserve"><value>דרגה</value></data>
   <data name="Actor.Hp.ColClass" xml:space="preserve"><value>מקצוע</value></data>
-  <data name="Actor.Hp.ColDie" xml:space="preserve"><value>קוביה</value></data>
+  <data name="Actor.Hp.ColDie" xml:space="preserve"><value>קובייה</value></data>
   <data name="Actor.Hp.ColRoll" xml:space="preserve"><value>הטלה או ממוצע</value></data>
   <data name="Actor.Hp.ColCon" xml:space="preserve"><value>חוס</value></data>
   <data name="Actor.Hp.ColGain" xml:space="preserve"><value>תוספת</value></data>
   <data name="Actor.Hp.RollAria" xml:space="preserve"><value>הטלת קוביית חיים לדרגה {0}</value></data>
   <data name="Actor.Hp.ChooseClass" xml:space="preserve"><value>בחרו מקצוע והמקסימום יחושב לפי קוביית החיים שלו.</value></data>
-  <data name="Actor.Hp.ManualNote" xml:space="preserve"><value>מוזן ידנית תחת "דף".</value></data>
+  <data name="Actor.Hp.ManualNote" xml:space="preserve"><value>מוזן ידנית תחת ״דף״.</value></data>
   <data name="Actor.Ac.Heading" xml:space="preserve"><value>דרגת שריון</value></data>
   <data name="Actor.Ac.Auto" xml:space="preserve"><value>מחושב לפי הציוד שלכם</value></data>
   <data name="Actor.Ac.LinesAria" xml:space="preserve"><value>ממה מורכבת דרגת השריון</value></data>
   <data name="Actor.Ac.AutoLabel" xml:space="preserve"><value>חישוב לפי ציוד ומקצוע</value></data>
-  <data name="Actor.Ac.Misc" xml:space="preserve"><value>בונוסים נוספים (לחשים, אפקטים קסומים)</value></data>
+  <data name="Actor.Ac.Misc" xml:space="preserve"><value>בונוסים נוספים (לחשים, השפעות קסומות)</value></data>
   <data name="Actor.Avatar.Portrait" xml:space="preserve"><value>דיוקן של {0}</value></data>
   <data name="Actor.Dice.Secret" xml:space="preserve"><value>סודי</value></data>
   <data name="Actor.Dice.Faces" xml:space="preserve"><value>קוביות</value></data>
@@ -85,23 +85,23 @@
   <data name="Actor.Skills.SumPassive" xml:space="preserve"><value>{0} + {1} {2}</value></data>
   <data name="Actor.Skills.SumDc" xml:space="preserve"><value>{0}, שליטה {1}, {2} {3}</value></data>
   <data name="Actor.Skills.Roll" xml:space="preserve"><value>הטלה: {0}</value></data>
-  <data name="Actor.Skills.Hint" xml:space="preserve"><value>מיומנויות הרקע שלכם מסומנות עבורכם. סמנו את אלה שהמקצוע והיכולות האחרות מעניקים.</value></data>
-  <data name="Actor.Skills.LockedFrom" xml:space="preserve"><value>{0}, מתוך {1}</value></data>
+  <data name="Actor.Skills.Hint" xml:space="preserve"><value>המיומנויות של הרקע שלכם כבר מסומנות. סמנו את אלה שהמקצוע ויכולות אחרות מעניקים.</value></data>
+  <data name="Actor.Skills.LockedFrom" xml:space="preserve"><value>{0}, מקור: {1}</value></data>
   <data name="Actor.Skills.RankNone" xml:space="preserve"><value>ללא</value></data>
-  <data name="Actor.Choice.Heading" xml:space="preserve"><value>בחירות לבצע</value></data>
+  <data name="Actor.Choice.Heading" xml:space="preserve"><value>בחירות שצריך לעשות</value></data>
   <data name="Actor.Choice.MadeHeading" xml:space="preserve"><value>בחירות שנעשו ({0})</value></data>
   <data name="Actor.Choice.Legend" xml:space="preserve"><value>{0}: בחרו {1} ({2})</value></data>
-  <data name="Actor.Choice.LegendRaise" xml:space="preserve"><value>{0}: בחרו {1} לשדרוג ({2})</value></data>
-  <data name="Actor.Choice.SourceLevel" xml:space="preserve"><value>{0}, רמה {1}</value></data>
+  <data name="Actor.Choice.LegendRaise" xml:space="preserve"><value>{0}: בחרו {1} להעלאה ({2})</value></data>
+  <data name="Actor.Choice.SourceLevel" xml:space="preserve"><value>{0}, דרגה {1}</value></data>
   <data name="Actor.Choice.Count" xml:space="preserve"><value>נבחרו {0} מתוך {1}</value></data>
   <data name="Actor.Choice.Confirm" xml:space="preserve"><value>אישור</value></data>
   <data name="Actor.Choice.ConfirmHelp" xml:space="preserve"><value>כבר סימנתם אותם. אשרו כדי לשמור אותם כבחירה הזאת.</value></data>
-  <data name="Actor.Choice.ChooseAgain" xml:space="preserve"><value>בחרו מחדש</value></data>
+  <data name="Actor.Choice.ChooseAgain" xml:space="preserve"><value>בחירה מחדש</value></data>
   <data name="Actor.Choice.MadeSummary" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Choice.Full" xml:space="preserve"><value>הכול נבחר. בטלו סימון אחד כדי לבחור אחר.</value></data>
-  <data name="Actor.Sheet.LevelPicks" xml:space="preserve"><value>בחירות שהרמה הזאת פותחת</value></data>
-  <data name="Actor.Sheet.LevelLeftOpen" xml:space="preserve"><value>עדיין פתוח: {0}. אפשר לקחת את הרמה עכשיו ולבחור מאוחר יותר מהגיליון.</value></data>
-  <data name="Actor.Inv.Empty" xml:space="preserve"><value>עדיין לא נושאים דבר.</value></data>
+  <data name="Actor.Sheet.LevelPicks" xml:space="preserve"><value>בחירות שהדרגה הזאת פותחת</value></data>
+  <data name="Actor.Sheet.LevelLeftOpen" xml:space="preserve"><value>עדיין פתוח: {0}. אפשר לעלות בדרגה עכשיו ולבחור מאוחר יותר בדף הדמות.</value></data>
+  <data name="Actor.Inv.Empty" xml:space="preserve"><value>עדיין אין כאן ציוד.</value></data>
   <data name="Actor.Kits.Title" xml:space="preserve"><value>ציוד התחלתי</value></data>
   <data name="Actor.Kits.Letters" xml:space="preserve"><value>אבגדהו</value></data>
   <data name="Actor.Kits.Name" xml:space="preserve"><value>{0}: ערכה {1}</value></data>
@@ -110,49 +110,49 @@
   <data name="Actor.Kits.TakeLabel" xml:space="preserve"><value>לקיחת הציוד ההתחלתי: {0}, ערכה {1}</value></data>
   <data name="Actor.Kits.Taken" xml:space="preserve"><value>כבר אצלכם</value></data>
   <data name="Actor.Kits.TakenLabel" xml:space="preserve"><value>הפריטים כבר אצלכם: {0}, ערכה {1}</value></data>
-  <data name="Actor.Inv.Carried" xml:space="preserve"><value>{0} שנישא</value></data>
-  <data name="Actor.Inv.Quantity" xml:space="preserve"><value>כמות של {0}</value></data>
-  <data name="Actor.Inv.Equipped" xml:space="preserve"><value>מצויד</value></data>
-  <data name="Actor.Inv.EquippedLower" xml:space="preserve"><value>מצויד</value></data>
+  <data name="Actor.Inv.Carried" xml:space="preserve"><value>ציוד נישא: {0}</value></data>
+  <data name="Actor.Inv.Quantity" xml:space="preserve"><value>כמות: {0}</value></data>
+  <data name="Actor.Inv.Equipped" xml:space="preserve"><value>בשימוש</value></data>
+  <data name="Actor.Inv.EquippedLower" xml:space="preserve"><value>בשימוש</value></data>
   <data name="Actor.Inv.Remove" xml:space="preserve"><value>הסרת {0}</value></data>
   <data name="Actor.Inv.Browse" xml:space="preserve"><value>עיון</value></data>
   <data name="Actor.Inv.Items" xml:space="preserve"><value>פריטים</value></data>
   <data name="Actor.Inv.NoneInLibrary" xml:space="preserve"><value>אין פריטים בספרייה.</value></data>
-  <data name="Actor.Inv.Ac" xml:space="preserve"><value>AC {0}</value></data>
-  <data name="Actor.Own.List" xml:space="preserve"><value>פריטים משלך</value></data>
-  <data name="Actor.Own.Ask" xml:space="preserve"><value>לבקש פריט משלך משליט המבוך</value></data>
+  <data name="Actor.Inv.Ac" xml:space="preserve"><value>דר״ש {0}</value></data>
+  <data name="Actor.Own.List" xml:space="preserve"><value>פריטים משלכם</value></data>
+  <data name="Actor.Own.Ask" xml:space="preserve"><value>בקשת פריט משלכם משליט המבוך</value></data>
   <data name="Actor.Own.Waiting" xml:space="preserve"><value>ממתין לשליט המבוך</value></data>
   <data name="Actor.Own.TurnedDown" xml:space="preserve"><value>נדחה</value></data>
   <data name="Actor.Own.Answer" xml:space="preserve"><value>שליט המבוך: {0}</value></data>
   <data name="Actor.Own.Review" xml:space="preserve"><value>בדיקה</value></data>
   <data name="Actor.Own.ReviewLabel" xml:space="preserve"><value>בדיקת {0}</value></data>
-  <data name="Actor.Own.Change" xml:space="preserve"><value>לשנות</value></data>
-  <data name="Actor.Own.ChangeLabel" xml:space="preserve"><value>לשנות את {0}</value></data>
-  <data name="Actor.Own.TakeBackLabel" xml:space="preserve"><value>לבטל את {0}</value></data>
-  <data name="Actor.Own.Title" xml:space="preserve"><value>פריט משלך</value></data>
-  <data name="Actor.Own.Hint" xml:space="preserve"><value>מתארים את הרעיון. שליט המבוך יכול לאשר אותו, לשנות אותו או לדחות אותו. הפריט יצטרף לציוד רק אחרי האישור, ועד אז לא ישנה שום מספר.</value></data>
+  <data name="Actor.Own.Change" xml:space="preserve"><value>שינוי</value></data>
+  <data name="Actor.Own.ChangeLabel" xml:space="preserve"><value>שינוי של {0}</value></data>
+  <data name="Actor.Own.TakeBackLabel" xml:space="preserve"><value>ביטול הבקשה: {0}</value></data>
+  <data name="Actor.Own.Title" xml:space="preserve"><value>פריט משלכם</value></data>
+  <data name="Actor.Own.Hint" xml:space="preserve"><value>תארו את הרעיון. שליט המבוך יכול לאשר אותו, לשנות אותו או לדחות אותו. הפריט יצטרף לציוד רק אחרי האישור, ועד אז לא ישנה שום מספר.</value></data>
   <data name="Actor.Own.Text" xml:space="preserve"><value>מה זה, ומה זה עושה?</value></data>
   <data name="Actor.Own.TextPlaceholder" xml:space="preserve"><value>המצפן של סבתא שלי. הוא מצביע על מי ששיקר לי לאחרונה.</value></data>
-  <data name="Actor.Own.Numbers" xml:space="preserve"><value>פרטים ומספרים, אם ידועים</value></data>
-  <data name="Actor.Own.NumbersHint" xml:space="preserve"><value>אפשר להשאיר ריק מה שלא בטוח: שליט המבוך יכול להשלים.</value></data>
-  <data name="Actor.Own.Send" xml:space="preserve"><value>לבקש משליט המבוך</value></data>
-  <data name="Actor.Own.Failed" xml:space="preserve"><value>לא ניתן היה לשמור. יש לטעון את הדף מחדש ולנסות שוב.</value></data>
+  <data name="Actor.Own.Numbers" xml:space="preserve"><value>פרטים ומספרים, אם אתם יודעים</value></data>
+  <data name="Actor.Own.NumbersHint" xml:space="preserve"><value>השאירו ריק מה שאתם לא בטוחים בו: שליט המבוך יכול להשלים.</value></data>
+  <data name="Actor.Own.Send" xml:space="preserve"><value>בקשה משליט המבוך</value></data>
+  <data name="Actor.Own.Failed" xml:space="preserve"><value>לא ניתן היה לשמור. טענו את הדף מחדש ונסו שוב.</value></data>
   <data name="Actor.Ideas.Heading" xml:space="preserve"><value>חלק מהעולם</value></data>
-  <data name="Actor.Ideas.Intro" xml:space="preserve"><value>מישהו שהדמות חייבת לו, חבורה שהיא עזבה, הרחוב שבו גדלה. שליט המבוך יכול להכניס את זה לעולם.</value></data>
-  <data name="Actor.Ideas.Add" xml:space="preserve"><value>להוסיף אדם, פלג או מקום</value></data>
-  <data name="Actor.Ideas.Suggest" xml:space="preserve"><value>להציע לפי הרקע שלי</value></data>
+  <data name="Actor.Ideas.Intro" xml:space="preserve"><value>מישהו שהדמות חייבת לו, החבורה שעזבה, הרחוב שבו גדלה. שליט המבוך יכול להכניס את זה לעולם.</value></data>
+  <data name="Actor.Ideas.Add" xml:space="preserve"><value>הוספת אדם, פלג או מקום</value></data>
+  <data name="Actor.Ideas.Suggest" xml:space="preserve"><value>הצעות מההיסטוריה שלי</value></data>
   <data name="Actor.Ideas.Title" xml:space="preserve"><value>רעיון לעולם</value></data>
-  <data name="Actor.Ideas.Hint" xml:space="preserve"><value>כמה משפטים מספיקים. שליט המבוך יכול לאשר את הרעיון, לשנות אותו או לדחות אותו, ורק אחרי האישור הוא נכנס לוויקי. עד אז הוא גלוי רק לך ולשליט המבוך.</value></data>
-  <data name="Actor.Ideas.Text" xml:space="preserve"><value>מי או מה זה, ומה הקשר לדמות שלך?</value></data>
+  <data name="Actor.Ideas.Hint" xml:space="preserve"><value>כמה משפטים מספיקים. שליט המבוך יכול לאשר את הרעיון, לשנות אותו או לדחות אותו, ורק אחרי האישור הוא נכנס לוויקי. עד אז רק אתם ושליט המבוך רואים אותו.</value></data>
+  <data name="Actor.Ideas.Text" xml:space="preserve"><value>מי או מה זה, ומה הקשר לדמות שלכם?</value></data>
   <data name="Actor.Ideas.TextPlaceholder" xml:space="preserve"><value>מארק הזקן לימד אותי לפרוץ מנעולים. השארתי אותו מאחור כשהמשמר הגיע.</value></data>
   <data name="Actor.Ideas.InWorld" xml:space="preserve"><value>בעולם</value></data>
-  <data name="Actor.Ideas.OffList" xml:space="preserve"><value>להוריד את {0} מהרשימה</value></data>
-  <data name="Actor.Ideas.Found" xml:space="preserve"><value>{0, plural, one{רעיון אחד מהרקע שלך. אפשר לבקש אותו משליט המבוך או לדלג עליו.} two{שני רעיונות מהרקע שלך. אפשר לבקש משליט המבוך את מה שמתאים ולדלג על השאר.} other{# רעיונות מהרקע שלך. אפשר לבקש משליט המבוך את מה שמתאים ולדלג על השאר.}}</value></data>
+  <data name="Actor.Ideas.OffList" xml:space="preserve"><value>הסרת {0} מהרשימה</value></data>
+  <data name="Actor.Ideas.Found" xml:space="preserve"><value>{0, plural, one{רעיון אחד מההיסטוריה שלכם. בקשו אותו משליט המבוך או דלגו עליו.} two{שני רעיונות מההיסטוריה שלכם. בקשו משליט המבוך את מה שמתאים ודלגו על השאר.} other{# רעיונות מההיסטוריה שלכם. בקשו משליט המבוך את מה שמתאים ודלגו על השאר.}}</value></data>
   <data name="Actor.Ideas.Suggested" xml:space="preserve"><value>רעיונות מוצעים</value></data>
-  <data name="Actor.Ideas.OfferLabel" xml:space="preserve"><value>לבקש משליט המבוך את {0}</value></data>
-  <data name="Actor.Ideas.Drop" xml:space="preserve"><value>לדלג</value></data>
-  <data name="Actor.Ideas.DropLabel" xml:space="preserve"><value>לדלג על {0}</value></data>
-  <data name="Actor.Ideas.NothingFound" xml:space="preserve"><value>אין רעיונות חדשים הפעם. אפשר להוסיף עוד קצת רקע ולנסות שוב.</value></data>
+  <data name="Actor.Ideas.OfferLabel" xml:space="preserve"><value>בקשה משליט המבוך: {0}</value></data>
+  <data name="Actor.Ideas.Drop" xml:space="preserve"><value>דילוג</value></data>
+  <data name="Actor.Ideas.DropLabel" xml:space="preserve"><value>דילוג על {0}</value></data>
+  <data name="Actor.Ideas.NothingFound" xml:space="preserve"><value>אין רעיונות חדשים הפעם. הרחיבו קצת את ההיסטוריה ונסו שוב.</value></data>
   <data name="Actor.Card.ArmorClass" xml:space="preserve"><value>דרגת שריון</value></data>
   <data name="Actor.Card.HitPoints" xml:space="preserve"><value>נקודות חיים</value></data>
   <data name="Actor.Card.Speed" xml:space="preserve"><value>מהירות</value></data>
@@ -173,7 +173,7 @@
   <data name="Actor.Card.LegendaryActions" xml:space="preserve"><value>פעולות אגדיות</value></data>
   <data name="Actor.Card.SavingThrows" xml:space="preserve"><value>זריקות הצלה</value></data>
   <data name="Actor.Card.Skills" xml:space="preserve"><value>מיומנויות</value></data>
-  <data name="Actor.Card.DamageVulnerabilities" xml:space="preserve"><value>רגישות לנזק</value></data>
+  <data name="Actor.Card.DamageVulnerabilities" xml:space="preserve"><value>פגיעות לנזק</value></data>
   <data name="Actor.Card.DamageResistances" xml:space="preserve"><value>עמידות לנזק</value></data>
   <data name="Actor.Card.DamageImmunities" xml:space="preserve"><value>חסינות לנזק</value></data>
   <data name="Actor.Card.ConditionImmunities" xml:space="preserve"><value>חסינות למצבים</value></data>
@@ -203,10 +203,10 @@
   <data name="Actor.Card.Concentration" xml:space="preserve"><value>ריכוז</value></data>
   <data name="Actor.Card.Ritual" xml:space="preserve"><value>טקס</value></data>
   <data name="Actor.Card.DamageTag" xml:space="preserve"><value>נזק {0}</value></data>
-  <data name="Actor.Creature.Title" xml:space="preserve"><value>גוש נתונים: {0}</value></data>
+  <data name="Actor.Creature.Title" xml:space="preserve"><value>גיליון נתונים: {0}</value></data>
   <data name="Actor.Creature.Traits" xml:space="preserve"><value>מאפיינים</value></data>
-  <data name="Actor.Creature.PrintedHidden" xml:space="preserve"><value>(מודפס: {0})</value></data>
-  <data name="Actor.Creature.Level" xml:space="preserve"><value>רמה {0}</value></data>
+  <data name="Actor.Creature.PrintedHidden" xml:space="preserve"><value>(במקור: {0})</value></data>
+  <data name="Actor.Creature.Level" xml:space="preserve"><value>דרגה {0}</value></data>
   <data name="Actor.Creature.Items" xml:space="preserve"><value>חפצים</value></data>
   <data name="Actor.Creature.Modifiers" xml:space="preserve"><value>מתאמי תכונות</value></data>
   <data name="Actor.Creature.Immunities" xml:space="preserve"><value>חסינויות</value></data>
@@ -214,18 +214,18 @@
   <data name="Actor.Creature.Resistances" xml:space="preserve"><value>עמידויות</value></data>
   <data name="Actor.Creature.Feet" xml:space="preserve"><value>{0} רגל</value></data>
   <data name="Actor.Creature.Except" xml:space="preserve"><value>למעט {0}</value></data>
-  <data name="Actor.Creature.BandInteraction" xml:space="preserve"><value>יכולות: אינטראקציה</value></data>
-  <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>יכולות: הגנה</value></data>
-  <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>יכולות: התקפה</value></data>
+  <data name="Actor.Creature.BandInteraction" xml:space="preserve"><value>יכולות אינטראקציה</value></data>
+  <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>יכולות הגנה</value></data>
+  <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>יכולות התקפה</value></data>
   <data name="Actor.Creature.Strikes" xml:space="preserve"><value>מכות</value></data>
   <data name="Actor.Creature.Checks" xml:space="preserve"><value>תפיסה והצלות</value></data>
-  <data name="Actor.Creature.Melee" xml:space="preserve"><value>תגרה</value></data>
-  <data name="Actor.Creature.Ranged" xml:space="preserve"><value>מטווח</value></data>
+  <data name="Actor.Creature.Melee" xml:space="preserve"><value>קרב מגע</value></data>
+  <data name="Actor.Creature.Ranged" xml:space="preserve"><value>טווח</value></data>
   <data name="Actor.Creature.Plus" xml:space="preserve"><value>ועוד</value></data>
   <data name="Actor.Creature.Spellcasting" xml:space="preserve"><value>הטלת לחשים</value></data>
   <data name="Actor.Creature.SpellEntry" xml:space="preserve"><value>לחשים: {0}, {1}</value></data>
   <data name="Actor.Creature.SpellDc" xml:space="preserve"><value>דרגת קושי {0}</value></data>
-  <data name="Actor.Creature.SpellAttack" xml:space="preserve"><value>תקיפה {0}</value></data>
+  <data name="Actor.Creature.SpellAttack" xml:space="preserve"><value>התקפה {0}</value></data>
   <data name="Actor.Creature.Rank" xml:space="preserve"><value>דרגה {0}</value></data>
   <data name="Actor.Creature.CantripsRank" xml:space="preserve"><value>לחשונים (דרגה {0})</value></data>
   <data name="Actor.Creature.ConstantRank" xml:space="preserve"><value>קבועים (דרגה {0})</value></data>
@@ -235,24 +235,24 @@
   <data name="Actor.Creature.ActionThree" xml:space="preserve"><value>שלוש פעולות</value></data>
   <data name="Actor.Creature.ActionReaction" xml:space="preserve"><value>תגובה</value></data>
   <data name="Actor.Creature.ActionFree" xml:space="preserve"><value>פעולה חופשית</value></data>
-  <data name="Actor.Creature.ActionRange" xml:space="preserve"><value>{0} עד {1} פעולות</value></data>
-  <data name="Actor.Creature.Printed" xml:space="preserve"><value>מודפס: {0}; השתנה בגלל מצבים</value></data>
+  <data name="Actor.Creature.ActionRange" xml:space="preserve"><value>מ־{0} עד {1} פעולות</value></data>
+  <data name="Actor.Creature.Printed" xml:space="preserve"><value>במקור: {0}; השתנה בגלל מצבים</value></data>
   <data name="Actor.Art.Label" xml:space="preserve"><value>איור</value></data>
   <data name="Actor.Art.Drop" xml:space="preserve"><value>גררו תמונה לכאן</value></data>
   <data name="Actor.Art.DropTitle" xml:space="preserve"><value>גררו תמונה או לחצו לבחירה</value></data>
-  <data name="Actor.Art.Choose" xml:space="preserve"><value>בחירת {0} (PNG, JPEG או WebP, עד 6 MB)</value></data>
+  <data name="Actor.Art.Choose" xml:space="preserve"><value>בחירת {0} (PNG, JPEG או WebP, עד 6 מ״ב)</value></data>
   <data name="Actor.Art.Generate" xml:space="preserve"><value>יצירה באמצעות בינה מלאכותית</value></data>
   <data name="Actor.Art.Remove" xml:space="preserve"><value>הסרה</value></data>
   <data name="Actor.Art.SetUp" xml:space="preserve"><value>הגדרת מודל תמונות</value></data>
   <data name="Actor.Art.WideHint" xml:space="preserve"><value>תמונות רחבות נראות הכי טוב.</value></data>
   <data name="Actor.Art.TallHint" xml:space="preserve"><value>תמונות גבוהות נראות הכי טוב.</value></data>
-  <data name="Actor.Art.FormatHint" xml:space="preserve"><value>PNG, JPEG או WebP, עד 6 MB.</value></data>
-  <data name="Actor.Art.Uploading" xml:space="preserve"><value>מעלה…</value></data>
-  <data name="Actor.Art.Drawing" xml:space="preserve"><value>מצייר… זה עלול לקחת דקה</value></data>
+  <data name="Actor.Art.FormatHint" xml:space="preserve"><value>PNG, JPEG או WebP, עד 6 מ״ב.</value></data>
+  <data name="Actor.Art.Uploading" xml:space="preserve"><value>מעלים…</value></data>
+  <data name="Actor.Art.Drawing" xml:space="preserve"><value>מציירים… זה עשוי לקחת דקה</value></data>
   <data name="Actor.Art.UploadFailed" xml:space="preserve"><value>ההעלאה נכשלה: {0}</value></data>
   <data name="Actor.Art.NotConfigured" xml:space="preserve"><value>עדיין לא הוגדר מודל תמונות.</value></data>
   <data name="Actor.Art.DrawFailed" xml:space="preserve"><value>מודל התמונות לא הצליח לצייר זאת: {0}</value></data>
-  <data name="Actor.Form.WrongEditor" xml:space="preserve"><value>סוג ישות זה מיועד לעורך מסוג {0}, שאינו זמין כאן.</value></data>
+  <data name="Actor.Form.WrongEditor" xml:space="preserve"><value>הסוג הזה מיועד לעורך {0}, שאינו זמין כאן.</value></data>
   <data name="Actor.Form.General" xml:space="preserve"><value>כללי</value></data>
   <data name="Actor.Form.Required" xml:space="preserve"><value>(חובה)</value></data>
   <data name="Actor.Form.None" xml:space="preserve"><value>— ללא —</value></data>
@@ -266,12 +266,12 @@
   <data name="Actor.Form.RowNamePlaceholder" xml:space="preserve"><value>שם: {0}</value></data>
   <data name="Actor.Form.RowRemove" xml:space="preserve"><value>הסרת {0} {1}</value></data>
   <data name="Actor.Form.RowRemoveTitle" xml:space="preserve"><value>להסיר את השורה?</value></data>
-  <data name="Actor.Form.RowRemoveBody" xml:space="preserve"><value>מה שכתוב בה יאבד ברגע שהדף יישמר.</value></data>
+  <data name="Actor.Form.RowRemoveBody" xml:space="preserve"><value>מה שכתוב בה יאבד כשהדף יישמר.</value></data>
   <data name="Actor.Form.ReferenceCount" xml:space="preserve"><value>נבחרו {0} מתוך {1}</value></data>
   <data name="Actor.Form.ReferenceNone" xml:space="preserve"><value>עדיין לא נבחר דבר.</value></data>
   <data name="Actor.Form.ReferenceRemove" xml:space="preserve"><value>הסרת {0}</value></data>
   <data name="Actor.Form.ReferenceAdd" xml:space="preserve"><value>הוספה אל {0}</value></data>
-  <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>להוסיף…</value></data>
+  <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>הוספה…</value></data>
   <data name="Actor.Form.RowDescribePlaceholder" xml:space="preserve"><value>מה זה עושה, למשל: התקפת קרב מגע +5, טווח 5 רגל. פגיעה: 8 (1d10 + 3) נזק דוקר.</value></data>
   <data name="Actor.Form.AddRow" xml:space="preserve"><value>הוספת {0}</value></data>
   <data name="Actor.Form.NotAllowed" xml:space="preserve"><value>{0} (לא מותר)</value></data>
@@ -281,26 +281,26 @@
   <data name="Actor.Sheet.NotFoundBody" xml:space="preserve"><value>ייתכן שהיא אינה קיימת או שאין לכם גישה אליה.</value></data>
   <data name="Actor.Sheet.BackToCampaigns" xml:space="preserve"><value>חזרה לקמפיינים</value></data>
   <data name="Actor.Sheet.UploadPortrait" xml:space="preserve"><value>העלאת דיוקן</value></data>
-  <data name="Actor.Sheet.Breadcrumb" xml:space="preserve"><value>שביל ניווט</value></data>
+  <data name="Actor.Sheet.Breadcrumb" xml:space="preserve"><value>נתיב ניווט</value></data>
   <data name="Actor.Sheet.Campaigns" xml:space="preserve"><value>קמפיינים</value></data>
-  <data name="Actor.Sheet.Cast" xml:space="preserve"><value>צוות דמויות</value></data>
+  <data name="Actor.Sheet.Cast" xml:space="preserve"><value>דמויות</value></data>
   <data name="Actor.Sheet.From" xml:space="preserve"><value>מתוך {0}</value></data>
   <data name="Actor.Sheet.PortraitNew" xml:space="preserve"><value>דיוקן חדש באמצעות בינה מלאכותית</value></data>
   <data name="Actor.Sheet.PortraitAi" xml:space="preserve"><value>דיוקן באמצעות בינה מלאכותית</value></data>
   <data name="Actor.Sheet.RemovePortrait" xml:space="preserve"><value>הסרת הדיוקן</value></data>
-  <data name="Actor.Sheet.Dirty" xml:space="preserve"><value>{0, plural, one{שינוי אחד שלא נשמר} two{# שינויים שלא נשמרו} other{# שינויים שלא נשמרו}}</value></data>
+  <data name="Actor.Sheet.Dirty" xml:space="preserve"><value>{0, plural, one{שינוי אחד שלא נשמר} two{שני שינויים שלא נשמרו} other{# שינויים שלא נשמרו}}</value></data>
   <data name="Actor.Sheet.SaveChanges" xml:space="preserve"><value>שמירת שינויים</value></data>
   <data name="Actor.Sheet.KeyNumbers" xml:space="preserve"><value>מספרים עיקריים</value></data>
-  <data name="Actor.Sheet.Missing" xml:space="preserve"><value>תוכן חסר: הדמות הזו נוצרה מ"{0}", שאינו בחבילה טעונה. הדף ממשיך לעבוד.</value></data>
-  <data name="Actor.Sheet.ReadOnlyNote" xml:space="preserve"><value>רק הבעלים ושליט המבוך יכולים לערוך דף זה.</value></data>
+  <data name="Actor.Sheet.Missing" xml:space="preserve"><value>תוכן חסר: הדמות הזאת נוצרה מתוך ״{0}״, שאינו נמצא באף חבילה טעונה. הדף ממשיך לעבוד.</value></data>
+  <data name="Actor.Sheet.ReadOnlyNote" xml:space="preserve"><value>רק הבעלים ושליט המבוך יכולים לערוך את הדף הזה.</value></data>
   <data name="Actor.Sheet.RulesToFix" xml:space="preserve"><value>{0, plural, one{כלל אחד לתיקון} two{שני כללים לתיקון} other{# כללים לתיקון}}</value></data>
-  <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>שווה מבט: {0}</value></data>
+  <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>כדאי לבדוק: {0}</value></data>
   <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>בונוסים</value></data>
   <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>בונוסים: {0}</value></data>
   <data name="Actor.Sheet.Vitals" xml:space="preserve"><value>מדדים</value></data>
   <data name="Actor.Sheet.PortraitMenu" xml:space="preserve"><value>דיוקן</value></data>
   <data name="Actor.Sheet.StrictOverride" xml:space="preserve"><value>מחמיר (אפשר לעקוף)</value></data>
-  <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>מחמיר: יש לתקן לפני השמירה</value></data>
+  <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>מחמיר: תקנו לפני השמירה</value></data>
   <data name="Actor.Sheet.WarningsOnly" xml:space="preserve"><value>אזהרות בלבד</value></data>
   <data name="Actor.Sheet.NotBlocking" xml:space="preserve"><value>לא חוסם שמירה</value></data>
   <data name="Actor.Sheet.Dice" xml:space="preserve"><value>קוביות</value></data>
@@ -337,18 +337,18 @@
   <data name="Actor.Bonus.CannotPay" xml:space="preserve"><value>אי אפשר לשלם על בונוס שסימנתם, ולכן לא בוצעה הטלה.</value></data>
   <data name="Actor.Bonus.On.Attack" xml:space="preserve"><value>בהטלות התקפה</value></data>
   <data name="Actor.Bonus.On.AttackWeapon" xml:space="preserve"><value>בהטלות התקפה בנשק</value></data>
-  <data name="Actor.Bonus.On.AttackSpell" xml:space="preserve"><value>בהטלות התקפה בכישוף</value></data>
-  <data name="Actor.Bonus.On.AttackMelee" xml:space="preserve"><value>בהטלות התקפה בטווח קרוב</value></data>
-  <data name="Actor.Bonus.On.AttackRanged" xml:space="preserve"><value>בהטלות התקפה בטווח רחוק</value></data>
-  <data name="Actor.Bonus.On.AttackWeaponMelee" xml:space="preserve"><value>בהטלות התקפה בנשק בטווח קרוב</value></data>
-  <data name="Actor.Bonus.On.AttackWeaponRanged" xml:space="preserve"><value>בהטלות התקפה בנשק בטווח רחוק</value></data>
-  <data name="Actor.Bonus.On.AttackSpellMelee" xml:space="preserve"><value>בהטלות התקפה בכישוף בטווח קרוב</value></data>
-  <data name="Actor.Bonus.On.AttackSpellRanged" xml:space="preserve"><value>בהטלות התקפה בכישוף בטווח רחוק</value></data>
+  <data name="Actor.Bonus.On.AttackSpell" xml:space="preserve"><value>בהטלות התקפת לחש</value></data>
+  <data name="Actor.Bonus.On.AttackMelee" xml:space="preserve"><value>בהטלות התקפה בקרב מגע</value></data>
+  <data name="Actor.Bonus.On.AttackRanged" xml:space="preserve"><value>בהטלות התקפה מטווח</value></data>
+  <data name="Actor.Bonus.On.AttackWeaponMelee" xml:space="preserve"><value>בהטלות התקפה בנשק בקרב מגע</value></data>
+  <data name="Actor.Bonus.On.AttackWeaponRanged" xml:space="preserve"><value>בהטלות התקפה בנשק מטווח</value></data>
+  <data name="Actor.Bonus.On.AttackSpellMelee" xml:space="preserve"><value>בהטלות התקפת לחש בקרב מגע</value></data>
+  <data name="Actor.Bonus.On.AttackSpellRanged" xml:space="preserve"><value>בהטלות התקפת לחש מטווח</value></data>
   <data name="Actor.Bonus.On.Damage" xml:space="preserve"><value>בהטלות נזק</value></data>
   <data name="Actor.Bonus.On.DamageWeapon" xml:space="preserve"><value>בנזק מנשק</value></data>
-  <data name="Actor.Bonus.On.DamageSpell" xml:space="preserve"><value>בנזק מכישוף</value></data>
-  <data name="Actor.Bonus.On.DamageMelee" xml:space="preserve"><value>בנזק בטווח קרוב</value></data>
-  <data name="Actor.Bonus.On.DamageRanged" xml:space="preserve"><value>בנזק בטווח רחוק</value></data>
+  <data name="Actor.Bonus.On.DamageSpell" xml:space="preserve"><value>בנזק מלחש</value></data>
+  <data name="Actor.Bonus.On.DamageMelee" xml:space="preserve"><value>בנזק בקרב מגע</value></data>
+  <data name="Actor.Bonus.On.DamageRanged" xml:space="preserve"><value>בנזק מטווח</value></data>
   <data name="Actor.Bonus.On.Save" xml:space="preserve"><value>בהצלות</value></data>
   <data name="Actor.Bonus.On.Check" xml:space="preserve"><value>בבדיקות תכונה ומיומנות</value></data>
   <data name="Actor.Bonus.On.AttackEntry" xml:space="preserve"><value>בהתקפות עם {0}</value></data>
@@ -358,8 +358,8 @@
   <data name="Actor.Bonus.On.CheckSkill" xml:space="preserve"><value>בבדיקות של {0}</value></data>
   <data name="Actor.Bonus.On.Initiative" xml:space="preserve"><value>ביוזמה</value></data>
   <data name="Actor.Grants.OptIn" xml:space="preserve"><value>השחקן בוחר בהטלה</value></data>
-  <data name="Actor.Grants.OptInOf" xml:space="preserve"><value>פרטי בחירה בהטלה לשינוי {0}</value></data>
-  <data name="Actor.Grants.OptInLabel" xml:space="preserve"><value>כיתוב התיבה</value></data>
+  <data name="Actor.Grants.OptInOf" xml:space="preserve"><value>פרטי הבחירה בהטלה למתאם {0}</value></data>
+  <data name="Actor.Grants.OptInLabel" xml:space="preserve"><value>תווית התיבה</value></data>
   <data name="Actor.Grants.OptInSpends" xml:space="preserve"><value>מאגר להוצאה</value></data>
   <data name="Actor.Grants.OptInSpendsPlaceholder" xml:space="preserve"><value>לא חובה: מפתח של מונה</value></data>
   <data name="Actor.Grants.OptInCost" xml:space="preserve"><value>כמות להוצאה</value></data>
@@ -377,39 +377,39 @@
   <data name="Actor.Sheet.DmNotes" xml:space="preserve"><value>הערות שליט המבוך</value></data>
   <data name="Actor.Sheet.Method" xml:space="preserve"><value>שיטה</value></data>
   <data name="Actor.Sheet.MethodPointBuy" xml:space="preserve"><value>קנייה בנקודות</value></data>
-  <data name="Actor.Sheet.MethodStandardArray" xml:space="preserve"><value>סט סטנדרטי</value></data>
+  <data name="Actor.Sheet.MethodStandardArray" xml:space="preserve"><value>מערך סטנדרטי</value></data>
   <data name="Actor.Sheet.MethodManual" xml:space="preserve"><value>ידני</value></data>
   <data name="Actor.Sheet.MethodPrinted" xml:space="preserve"><value>כמו בתיאור</value></data>
   <data name="Actor.Sheet.MethodBoosts" xml:space="preserve"><value>שיפורים</value></data>
-  <data name="Actor.Sheet.BoostFixed" xml:space="preserve"><value>קבועים: {0}</value></data>
+  <data name="Actor.Sheet.BoostFixed" xml:space="preserve"><value>קבוע: {0}</value></data>
   <data name="Actor.Sheet.BoostFree" xml:space="preserve"><value>אחת לבחירתכם</value></data>
   <data name="Actor.Sheet.BoostFlaw" xml:space="preserve"><value>חולשה: {0}</value></data>
   <data name="Actor.Sheet.BoostAssumed" xml:space="preserve"><value>עוד לא בחרתם, ולכן נחשב: {0}.</value></data>
   <data name="Actor.Sheet.BoostChoice" xml:space="preserve"><value>{0}: שיפור {1}</value></data>
   <data name="Actor.Sheet.BoostChoiceOneOf" xml:space="preserve"><value>{0}: שיפור {1} ({2})</value></data>
-  <data name="Actor.Sheet.BoostTrade" xml:space="preserve"><value>מוותרים על {0} שיפורים קבועים תמורת {1} חופשיים</value></data>
-  <data name="Actor.Sheet.BoostNone" xml:space="preserve"><value>אין עדיין שיפורים. בחרו את מה שנותן אותם, כמו מוצא או מקצוע.</value></data>
-  <data name="Actor.Sheet.BoostHalf" xml:space="preserve"><value>{0}, חצי צעד לקראת המקדם הבא</value></data>
+  <data name="Actor.Sheet.BoostTrade" xml:space="preserve"><value>ויתור על {0} שיפורים קבועים תמורת {1} חופשיים</value></data>
+  <data name="Actor.Sheet.BoostNone" xml:space="preserve"><value>עדיין אין שיפורים. בחרו את מה שנותן אותם, כמו מוצא או מקצוע.</value></data>
+  <data name="Actor.Sheet.BoostHalf" xml:space="preserve"><value>{0}, חצי צעד לקראת המתאם הבא</value></data>
   <data name="Actor.Sheet.BoostPartial" xml:space="preserve"><value>שיפור חלקי</value></data>
-  <data name="Actor.Sheet.BoostPartialNote" xml:space="preserve"><value>שיפור למקדם +{0} ומעלה הוא שיפור חלקי: הוא מסומן והמקדם נשאר. שיפור חלקי שני מוסיף 1 ומנקה את הסימון.</value></data>
-  <data name="Actor.Sheet.BoostHalfNote" xml:space="preserve"><value>שיפור במקדם +{0} ומעלה נחשב לחצי צעד. שני חצאים הם צעד אחד, וחצי מוצג כ־½.</value></data>
-  <data name="Actor.Sheet.BoostTradeGive" xml:space="preserve"><value>מוותרים על: {0}</value></data>
+  <data name="Actor.Sheet.BoostPartialNote" xml:space="preserve"><value>שיפור למתאם של +{0} ומעלה הוא שיפור חלקי: הוא מסומן והמתאם לא משתנה. שיפור חלקי שני מוסיף 1 ומנקה את הסימון.</value></data>
+  <data name="Actor.Sheet.BoostHalfNote" xml:space="preserve"><value>שיפור במתאם של +{0} ומעלה נחשב לחצי צעד. שני חצאים הם צעד אחד, וחצי מוצג כ־½.</value></data>
+  <data name="Actor.Sheet.BoostTradeGive" xml:space="preserve"><value>ויתור על: {0}</value></data>
   <data name="Actor.Sheet.BoostTradeDropsFlaws" xml:space="preserve"><value>אם יש לו חולשה, גם היא נעלמת.</value></data>
   <data name="Actor.Sheet.BoostVoluntary" xml:space="preserve"><value>{0}: חולשות נוספות לבחירה (ללא שיפור בתמורה), אחת לכל תכונה</value></data>
   <data name="Actor.Sheet.PrintedNote" xml:space="preserve"><value>כמו בתיאור: אלה הערכים מתיאור היצור. בונוסי רקע והגדלות תכונה מבחירות אינם מתווספים; בחרו שיטה אחרת כדי להוסיף אותם.</value></data>
   <data name="Actor.Sheet.PointBuyLead" xml:space="preserve"><value>קנייה בנקודות: </value></data>
-  <data name="Actor.Sheet.PointBuyTail" xml:space="preserve"><value> מתוך {0, plural, one{נקודה אחת} two{# נקודות} other{# נקודות}} נוצלו. הערכים נעים בין {1} ל-{2} לפני בונוסים.</value></data>
-  <data name="Actor.Sheet.StdArrayLead" xml:space="preserve"><value>סט סטנדרטי: חלקו </value></data>
+  <data name="Actor.Sheet.PointBuyTail" xml:space="preserve"><value> מתוך {0, plural, one{נקודה אחת} two{שתי נקודות} other{# נקודות}} נוצלו. הערכים נעים בין {1} ל־{2} לפני בונוסים.</value></data>
+  <data name="Actor.Sheet.StdArrayLead" xml:space="preserve"><value>מערך סטנדרטי: חלקו </value></data>
   <data name="Actor.Sheet.StdArrayTail" xml:space="preserve"><value>, ערך אחד לכל תכונה.</value></data>
   <data name="Actor.Sheet.TotalOnly" xml:space="preserve"><value>סך הכול {0}</value></data>
   <data name="Actor.Sheet.Modifier" xml:space="preserve"><value>מתאם של {0}</value></data>
   <data name="Actor.Sheet.Score" xml:space="preserve"><value>ערך {0}</value></data>
-  <data name="Actor.Sheet.ChooseUnderSheet" xml:space="preserve"><value>בחרו {0} תחת "דף" כדי לפתוח את הבונוסים שלו.</value></data>
-  <data name="Actor.Sheet.SpreadLead" xml:space="preserve"><value>חלקו כ-</value></data>
+  <data name="Actor.Sheet.ChooseUnderSheet" xml:space="preserve"><value>בחרו {0} תחת ״דף״ כדי לפתוח את הבונוסים.</value></data>
+  <data name="Actor.Sheet.SpreadLead" xml:space="preserve"><value>חלקו כך: </value></data>
   <data name="Actor.Sheet.SpreadMid" xml:space="preserve"><value> בין: </value></data>
   <data name="Actor.Sheet.Or" xml:space="preserve"><value> או </value></data>
-  <data name="Actor.Sheet.IncNone" xml:space="preserve"><value>עדיין אין. בחירות שמעלות ערכים, כמו העלאת ערך תכונה, יופיעו כאן לאחר שתוסיפו אותן תחת "בחירות".</value></data>
-  <data name="Actor.Sheet.Points" xml:space="preserve"><value>{0, plural, one{נקודה אחת} two{# נקודות} other{# נקודות}}</value></data>
+  <data name="Actor.Sheet.IncNone" xml:space="preserve"><value>עדיין אין. בחירות שמעלות ערכים, כמו שיפור ערכי תכונות, יופיעו כאן אחרי שתוסיפו אותן תחת ״בחירות״.</value></data>
+  <data name="Actor.Sheet.Points" xml:space="preserve"><value>{0, plural, one{נקודה אחת} two{שתי נקודות} other{# נקודות}}</value></data>
   <data name="Actor.Sheet.UpTo" xml:space="preserve"><value>, עד {0}</value></data>
   <data name="Actor.Sheet.PlusOneTo" xml:space="preserve"><value>+1 ל</value></data>
   <data name="Actor.Sheet.PointOf" xml:space="preserve"><value> ({0}, נקודה {1} מתוך {2})</value></data>
@@ -430,9 +430,9 @@
   <data name="Actor.Build.Kind.Other" xml:space="preserve"><value>משהו אחר</value></data>
   <data name="Actor.Build.Kind.Other.Hint" xml:space="preserve"><value>טקסט בלבד, למשל התקפה מרובה או תכונה.</value></data>
   <data name="Actor.Build.Idea" xml:space="preserve"><value>או תארו אותה, והבינה המלאכותית תמלא את השלבים</value></data>
-  <data name="Actor.Build.IdeaPlaceholder" xml:space="preserve"><value>הצלפת זנב שמפילה את כל מי שקרוב אל הגלים</value></data>
-  <data name="Actor.Build.Write" xml:space="preserve"><value>מילוי בבינה מלאכותית</value></data>
-  <data name="Actor.Build.Written" xml:space="preserve"><value>מולא בידי בינה מלאכותית. בדקו לפני שמוסיפים.</value></data>
+  <data name="Actor.Build.IdeaPlaceholder" xml:space="preserve"><value>הצלפת זנב שמפילה לגלים את כל מי שבקרבת מקום</value></data>
+  <data name="Actor.Build.Write" xml:space="preserve"><value>מילוי באמצעות בינה מלאכותית</value></data>
+  <data name="Actor.Build.Written" xml:space="preserve"><value>מולא באמצעות בינה מלאכותית. בדקו לפני שאתם מוסיפים.</value></data>
   <data name="Actor.Build.NothingWritten" xml:space="preserve"><value>הבינה המלאכותית לא החזירה משהו שאפשר להשתמש בו. נסו לתאר את הפעולה במילים אחרות.</value></data>
   <data name="Actor.Build.Spell" xml:space="preserve"><value>לחש</value></data>
   <data name="Actor.Build.SpellHint" xml:space="preserve"><value>בחרו לחש כדי למלא את ההטלה והנזק שלו. אפשר לשנות אותם למטה.</value></data>
@@ -443,8 +443,8 @@
   <data name="Actor.Build.Ranged" xml:space="preserve"><value>טווח</value></data>
   <data name="Actor.Build.Distance" xml:space="preserve"><value>טווח הגעה או ירי (רגל)</value></data>
   <data name="Actor.Build.Dc" xml:space="preserve"><value>דרגת קושי להצלה</value></data>
-  <data name="Actor.Build.SaveWith" xml:space="preserve"><value>המטרה מצילה עם</value></data>
-  <data name="Actor.Build.Area" xml:space="preserve"><value>מי מציל</value></data>
+  <data name="Actor.Build.SaveWith" xml:space="preserve"><value>ההצלה של המטרה</value></data>
+  <data name="Actor.Build.Area" xml:space="preserve"><value>מי מטיל הצלה</value></data>
   <data name="Actor.Build.AreaPlaceholder" xml:space="preserve"><value>each creature in a 30-foot Cone</value></data>
   <data name="Actor.Build.Worked" xml:space="preserve"><value>תוסף ההתקפה או דרגת הקושי מחושבים לפי התכונה ותוסף שליטה של &#x200E;{0}&#x200E;. אפשר להקליד ערך אחר.</value></data>
   <data name="Actor.Build.Damage" xml:space="preserve"><value>קוביות נזק</value></data>
@@ -464,56 +464,56 @@
   <data name="Actor.Build.Preview" xml:space="preserve"><value>תצוגה מקדימה</value></data>
   <data name="Actor.Build.Unnamed" xml:space="preserve"><value>פעולה ללא שם</value></data>
   <data name="Actor.Build.Next" xml:space="preserve"><value>הבא</value></data>
-  <data name="Actor.Build.Add" xml:space="preserve"><value>הוספה לנתוני המשחק</value></data>
+  <data name="Actor.Build.Add" xml:space="preserve"><value>הוספה לגיליון הנתונים</value></data>
   <data name="Actor.Build.NeedsName" xml:space="preserve"><value>תנו לפעולה שם.</value></data>
   <data name="Actor.Build.NeedsSpell" xml:space="preserve"><value>בחרו לחש, או חזרו ובחרו סוג אחר.</value></data>
   <data name="Actor.Build.BadDice" xml:space="preserve"><value>כתבו את הנזק כקוביות, למשל &#x200E;2d6&#x200E; או &#x200E;2d6 + 4&#x200E;.</value></data>
-  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>נתוני משחק</value></data>
-  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>עריכת נתוני משחק</value></data>
+  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>גיליון נתונים</value></data>
+  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>עריכת גיליון הנתונים</value></data>
   <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>סיום</value></data>
   <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>השינויים חלים על היצור הזה בלבד; הרשומה בספרייה נשארת כפי שהיא. נקודות חיים, דרגת שריון וערכי תכונות נערכים בלוחות שלהם.</value></data>
   <data name="Actor.Sheet.Name" xml:space="preserve"><value>שם</value></data>
-  <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>לא נרשמו תכונות, והמערכת "{0}" אינה מגדירה דף.</value></data>
+  <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>לא נרשמו תכונות, והמערכת ״{0}״ אינה מגדירה דף.</value></data>
   <data name="Actor.Sheet.Classes" xml:space="preserve"><value>מקצועות</value></data>
   <data name="Actor.Sheet.LevelInAll" xml:space="preserve"><value>דרגה {0} בסך הכול</value></data>
-  <data name="Actor.Sheet.ChooseClassFirst" xml:space="preserve"><value>קודם בחרו מקצוע תחת "דף". אחר כך אפשר להוסיף כאן מקצועות נוספים.</value></data>
+  <data name="Actor.Sheet.ChooseClassFirst" xml:space="preserve"><value>קודם בחרו מקצוע תחת ״דף״. אחר כך אפשר להוסיף כאן מקצועות נוספים.</value></data>
   <data name="Actor.Sheet.FirstClass" xml:space="preserve"><value>מקצוע ראשון</value></data>
-  <data name="Actor.Sheet.Levels" xml:space="preserve"><value>{0, plural, one{דרגה אחת} two{# דרגות} other{# דרגות}}</value></data>
+  <data name="Actor.Sheet.Levels" xml:space="preserve"><value>{0, plural, one{דרגה אחת} two{שתי דרגות} other{# דרגות}}</value></data>
   <data name="Actor.Sheet.ClassLevelsAria" xml:space="preserve"><value>דרגות של {0}</value></data>
   <data name="Actor.Sheet.Remove" xml:space="preserve"><value>הסרת {0}</value></data>
-  <data name="Actor.Sheet.Subclass" xml:space="preserve"><value>תת-מקצוע של {0}</value></data>
+  <data name="Actor.Sheet.Subclass" xml:space="preserve"><value>תת־מקצוע של {0}</value></data>
   <data name="Actor.Sheet.NoneYet" xml:space="preserve"><value>עדיין אין</value></data>
   <data name="Actor.Sheet.AddClass" xml:space="preserve"><value>הוספת מקצוע</value></data>
   <data name="Actor.Sheet.Add" xml:space="preserve"><value>הוספה</value></data>
-  <data name="Actor.Sheet.NewClassHint" xml:space="preserve"><value>מקצוע חדש לוקח דרגה אחת מהמקצוע הראשון. מוצגים רק מקצועות שהערכים שלכם עומדים בדרישותיהם.</value></data>
-  <data name="Actor.Sheet.NewClassHintRaise" xml:space="preserve"><value>מקצוע חדש לוקח דרגה אחת מהמקצוע הראשון (קודם העלו את דרגת הדמות). מוצגים רק מקצועות שהערכים שלכם עומדים בדרישותיהם.</value></data>
+  <data name="Actor.Sheet.NewClassHint" xml:space="preserve"><value>מקצוע חדש לוקח דרגה אחת מהמקצוע הראשון. מוצגים רק מקצועות שהערכים שלכם עומדים בדרישות שלהם.</value></data>
+  <data name="Actor.Sheet.NewClassHintRaise" xml:space="preserve"><value>מקצוע חדש לוקח דרגה אחת מהמקצוע הראשון (העלו קודם את דרגת הדמות). מוצגים רק מקצועות שהערכים שלכם עומדים בדרישות שלהם.</value></data>
   <data name="Actor.Sheet.ClassLevelOption" xml:space="preserve"><value>{0} (דרגה {1})</value></data>
   <data name="Actor.Sheet.ClassNewOption" xml:space="preserve"><value>{0} (חדש, דרגה 1)</value></data>
   <data name="Actor.Sheet.FromLibrary" xml:space="preserve"><value>מהספרייה</value></data>
   <data name="Actor.Sheet.Homebrew.Title" xml:space="preserve"><value>תוכן ביתי</value></data>
-  <data name="Actor.Sheet.Homebrew.Hint" xml:space="preserve"><value>נכתב עבור הדמות הזו ועדיין אינו בספרייה. מנהל המשחק יבדוק כל פריט כשהדמות תבקש להצטרף למערכה.</value></data>
+  <data name="Actor.Sheet.Homebrew.Hint" xml:space="preserve"><value>נכתב עבור הדמות הזאת ועדיין אינו באף ספרייה. שליט המבוך יבדוק כל רשומה כשהדמות תבקש להצטרף לקמפיין.</value></data>
   <data name="Actor.Sheet.HistoryVisible" xml:space="preserve"><value>גלוי לכל מי שרואה את הדמות</value></data>
-  <data name="Actor.Sheet.HistoryPlaceholder" xml:space="preserve"><value>מאיפה הם באו, מה הם רוצים, למי הם חייבים…</value></data>
+  <data name="Actor.Sheet.HistoryPlaceholder" xml:space="preserve"><value>מאיפה הדמות הגיעה, מה היא רוצה, למי היא חייבת…</value></data>
   <data name="Actor.Sheet.AiInstruction" xml:space="preserve"><value>הנחיה לבינה המלאכותית</value></data>
-  <data name="Actor.Sheet.BioInstructionPh" xml:space="preserve"><value>הנחיה אופציונלית: "הרחב לשלוש פסקאות", "הפוך לקודר יותר", "הוסף יריב"…</value></data>
-  <data name="Actor.Sheet.Writing" xml:space="preserve"><value>כותב…</value></data>
+  <data name="Actor.Sheet.BioInstructionPh" xml:space="preserve"><value>הנחיה (לא חובה): ״הרחבה לשלוש פסקאות״, ״קודר יותר״, ״להוסיף יריב״…</value></data>
+  <data name="Actor.Sheet.Writing" xml:space="preserve"><value>כותבים…</value></data>
   <data name="Actor.Sheet.WriteAi" xml:space="preserve"><value>כתיבה באמצעות בינה מלאכותית</value></data>
   <data name="Actor.Sheet.RewriteAi" xml:space="preserve"><value>כתיבה מחדש באמצעות בינה מלאכותית</value></data>
-  <data name="Actor.Sheet.MentionHint" xml:space="preserve"><value>אזכרו מישהו עם @, מקום עם # או פריט עם $. הבינה המלאכותית רואה את הדף ואת הטקסט הזה. שמרו שינויים כדי לשמור את התוצאה.</value></data>
+  <data name="Actor.Sheet.MentionHint" xml:space="preserve"><value>אפשר לאזכר מישהו עם @, מקום עם # או פריט עם $. הבינה המלאכותית רואה את הדף ואת הטקסט הזה. שמרו את השינויים כדי לשמור את התוצאה.</value></data>
   <data name="Actor.Sheet.NoHistory" xml:space="preserve"><value>עדיין לא נכתבה היסטוריה.</value></data>
-  <data name="Actor.Sheet.SaidLines" xml:space="preserve"><value>{0, plural, one{שורה אחת מהשולחן} two{# שורות מהשולחן} other{# שורות מהשולחן}}</value></data>
+  <data name="Actor.Sheet.SaidLines" xml:space="preserve"><value>{0, plural, one{שורה אחת מהשולחן} two{שתי שורות מהשולחן} other{# שורות מהשולחן}}</value></data>
   <data name="Actor.Sheet.Secret" xml:space="preserve"><value>סודי</value></data>
-  <data name="Actor.Sheet.MentionNotes" xml:space="preserve"><value>{1}: {0, plural, one{הערה אחת} two{# הערות} other{# הערות}}</value></data>
+  <data name="Actor.Sheet.MentionNotes" xml:space="preserve"><value>{1}: {0, plural, one{הערה אחת} two{שתי הערות} other{# הערות}}</value></data>
   <data name="Actor.Sheet.OnlyYou" xml:space="preserve"><value>רק אתם</value></data>
-  <data name="Actor.Sheet.DmNotesPlaceholder" xml:space="preserve"><value>מזימה סודית, זהות אמיתית, מה הם באמת מרגישים כלפי החבורה…</value></data>
-  <data name="Actor.Sheet.DmInstructionPh" xml:space="preserve"><value>הנחיה אופציונלית: "תן להם סוד שקשור לחבורה"…</value></data>
+  <data name="Actor.Sheet.DmNotesPlaceholder" xml:space="preserve"><value>מזימה סודית, זהות אמיתית, מה הדמות באמת חושבת על הקבוצה…</value></data>
+  <data name="Actor.Sheet.DmInstructionPh" xml:space="preserve"><value>הנחיה (לא חובה): ״סוד שקשור לקבוצה״…</value></data>
   <data name="Actor.Sheet.DraftAi" xml:space="preserve"><value>טיוטה באמצעות בינה מלאכותית</value></data>
-  <data name="Actor.Sheet.HpLiveNoteEdit" xml:space="preserve"><value>שינויים בשולחן החי מעדכנים את המספר הזה; כדי לקבוע ערכים ישירות, ערכו אותם תחת "דף".</value></data>
+  <data name="Actor.Sheet.HpLiveNoteEdit" xml:space="preserve"><value>שינויים בשולחן החי מעדכנים את המספר הזה; כדי לקבוע ערכים ישירות, ערכו אותם תחת ״דף״.</value></data>
   <data name="Actor.Sheet.HpLiveNote" xml:space="preserve"><value>שינויים בשולחן החי מעדכנים את המספר הזה.</value></data>
-  <data name="Actor.Sheet.SlotsNote" xml:space="preserve"><value>במהלך מפגש השתמשו בלשונית "שולחן": שינויים שם מגיעים לכולם מיד. שינויים כאן דורשים "שמירת שינויים".</value></data>
+  <data name="Actor.Sheet.SlotsNote" xml:space="preserve"><value>במהלך מפגש השתמשו בלשונית ״שולחן״: שינויים שם מגיעים לכולם מיד. שינויים כאן דורשים ״שמירת שינויים״.</value></data>
   <data name="Actor.Sheet.LevelUp" xml:space="preserve"><value>עלייה בדרגה</value></data>
   <data name="Actor.Sheet.LevelUpIntro" xml:space="preserve"><value>כרגע דרגה {0}. ראו מה דרגה {1} מביאה לפני שעולים, או שאלו את הבינה המלאכותית אילו בחירות מתאימות לדמות.</value></data>
-  <data name="Actor.Sheet.LevelMax" xml:space="preserve"><value>דרגה {0}: הדרגה הגבוהה ביותר בשיטה הזו.</value></data>
+  <data name="Actor.Sheet.LevelMax" xml:space="preserve"><value>דרגה {0}: הדרגה הגבוהה ביותר במערכת הזאת.</value></data>
   <data name="Actor.Sheet.LevelUpTo" xml:space="preserve"><value>עלייה לדרגה {0}</value></data>
   <data name="Actor.Sheet.LevelBrings" xml:space="preserve"><value>מה מביאה דרגה {1} של {0}</value></data>
   <data name="Actor.Sheet.LevelBringsPlain" xml:space="preserve"><value>מה מביאה דרגה {0}</value></data>
@@ -524,166 +524,166 @@
   <data name="Actor.Sheet.LevelHpFlat" xml:space="preserve"><value>({0} לכל דרגה, מתאם {1})</value></data>
   <data name="Actor.Sheet.LevelRollDie" xml:space="preserve"><value>הטלת d{0}</value></data>
   <data name="Actor.Sheet.LevelPb" xml:space="preserve"><value>תוסף שליטה</value></data>
-  <data name="Actor.Sheet.LevelChoose" xml:space="preserve"><value>לבחור אחרי העלייה</value></data>
-  <data name="Actor.Sheet.LevelSubclass" xml:space="preserve"><value>תת-מקצוע ל{0}</value></data>
+  <data name="Actor.Sheet.LevelChoose" xml:space="preserve"><value>מה לבחור אחרי העלייה</value></data>
+  <data name="Actor.Sheet.LevelSubclass" xml:space="preserve"><value>תת־מקצוע ל{0}</value></data>
   <data name="Actor.Sheet.LevelMore" xml:space="preserve"><value>עוד {0}: {1}</value></data>
   <data name="Actor.Sheet.LevelTake" xml:space="preserve"><value>עלייה לדרגה {0}</value></data>
   <data name="Actor.Sheet.LevelToDo" xml:space="preserve"><value>עוד לבחור לדרגה {0}</value></data>
-  <data name="Actor.Sheet.GoThere" xml:space="preserve"><value>לשם</value></data>
+  <data name="Actor.Sheet.GoThere" xml:space="preserve"><value>מעבר לשם</value></data>
   <data name="Actor.Sheet.ShowRule" xml:space="preserve"><value>הצגה</value></data>
-  <data name="Actor.Sheet.TabProblems" xml:space="preserve"><value>{0} בעיות בכללים כאן</value></data>
+  <data name="Actor.Sheet.TabProblems" xml:space="preserve"><value>בעיות בכללים כאן: {0}</value></data>
   <data name="Actor.Sheet.ClassGaining" xml:space="preserve"><value>המקצוע שעולה בדרגה</value></data>
-  <data name="Actor.Sheet.Thinking" xml:space="preserve"><value>חושב…</value></data>
+  <data name="Actor.Sheet.Thinking" xml:space="preserve"><value>חושבים…</value></data>
   <data name="Actor.Sheet.SuggestLevel" xml:space="preserve"><value>הצעה לדרגה {0}</value></data>
   <data name="Actor.Sheet.Dismiss" xml:space="preserve"><value>סגירה</value></data>
   <data name="Actor.Sheet.KeepInNotes" xml:space="preserve"><value>שמירה בהערות</value></data>
   <data name="Actor.Sheet.Visibility" xml:space="preserve"><value>נראות לשחקנים</value></data>
   <data name="Actor.Sheet.WhoSees" xml:space="preserve"><value>מי רואה את הדמות</value></data>
-  <data name="Actor.Sheet.VisHidden" xml:space="preserve"><value>מוסתר (השחקנים לא יודעים שהוא קיים)</value></data>
-  <data name="Actor.Sheet.VisUnknown" xml:space="preserve"><value>נראה אך לא מזוהה</value></data>
-  <data name="Actor.Sheet.VisKnown" xml:space="preserve"><value>ידוע</value></data>
-  <data name="Actor.Sheet.ShownAs" xml:space="preserve"><value>מוצג לשחקנים כ</value></data>
+  <data name="Actor.Sheet.VisHidden" xml:space="preserve"><value>מוסתרת (השחקנים לא יודעים שהיא קיימת)</value></data>
+  <data name="Actor.Sheet.VisUnknown" xml:space="preserve"><value>נראתה, אך לא זוהתה</value></data>
+  <data name="Actor.Sheet.VisKnown" xml:space="preserve"><value>ידועה</value></data>
+  <data name="Actor.Sheet.ShownAs" xml:space="preserve"><value>איך השחקנים רואים אותה</value></data>
   <data name="Actor.Sheet.Kind" xml:space="preserve"><value>סוג</value></data>
   <data name="Actor.Sheet.KindPc" xml:space="preserve"><value>דמות שחקן</value></data>
-  <data name="Actor.Sheet.KindNpc" xml:space="preserve"><value>דמות לא-שחקנית (NPC)</value></data>
+  <data name="Actor.Sheet.KindNpc" xml:space="preserve"><value>דמות לא־שחקנית (NPC)</value></data>
   <data name="Actor.Sheet.KindMonster" xml:space="preserve"><value>מפלצת</value></data>
-  <data name="Actor.Sheet.PlayedBy" xml:space="preserve"><value>משוחק על ידי</value></data>
+  <data name="Actor.Sheet.PlayedBy" xml:space="preserve"><value>מי משחק</value></data>
   <data name="Actor.Sheet.Nobody" xml:space="preserve"><value>— אף אחד —</value></data>
-  <data name="Actor.Sheet.VisLabelKnown" xml:space="preserve"><value>ידוע לשחקנים</value></data>
-  <data name="Actor.Sheet.VisLabelUnknown" xml:space="preserve"><value>נראה, לא מזוהה</value></data>
-  <data name="Actor.Sheet.VisLabelHidden" xml:space="preserve"><value>מוסתר מהשחקנים</value></data>
+  <data name="Actor.Sheet.VisLabelKnown" xml:space="preserve"><value>ידועה לשחקנים</value></data>
+  <data name="Actor.Sheet.VisLabelUnknown" xml:space="preserve"><value>נראתה, לא זוהתה</value></data>
+  <data name="Actor.Sheet.VisLabelHidden" xml:space="preserve"><value>מוסתרת מהשחקנים</value></data>
   <data name="Actor.Sheet.Level" xml:space="preserve"><value>דרגה {0}</value></data>
-  <data name="Actor.Sheet.ConfirmDiscardTitle" xml:space="preserve"><value>לבטל {0, plural, one{שינוי אחד שלא נשמר} two{# שינויים שלא נשמרו} other{# שינויים שלא נשמרו}}?</value></data>
+  <data name="Actor.Sheet.ConfirmDiscardTitle" xml:space="preserve"><value>לבטל {0, plural, one{שינוי אחד שלא נשמר} two{שני שינויים שלא נשמרו} other{# שינויים שלא נשמרו}}?</value></data>
   <data name="Actor.Sheet.ConfirmDiscardBody" xml:space="preserve"><value>שיניתם את הדף בלי לשמור. אם תעזבו עכשיו, השינויים יאבדו.</value></data>
   <data name="Actor.Sheet.DiscardLeave" xml:space="preserve"><value>ביטול ויציאה</value></data>
   <data name="Actor.Sheet.KeepEditing" xml:space="preserve"><value>המשך עריכה</value></data>
-  <data name="Actor.Sheet.SlotsRefilled" xml:space="preserve"><value>{0}: מה שהיא ממלאת חזר. שמרו שינויים כדי לשמור זאת.</value></data>
-  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>לא נשמר: יש לתקן קודם {0, plural, one{בעיית כללים אחת} two{# בעיות כללים} other{# בעיות כללים}} (הרשימה מתחת לשם). שליט המבוך יכול להקל על כך בהגדרות.</value></data>
-  <data name="Actor.Sheet.SavedWarnings" xml:space="preserve"><value>נשמר עם {0, plural, one{אזהרת כללים אחת} two{# אזהרות כללים} other{# אזהרות כללים}}.</value></data>
+  <data name="Actor.Sheet.SlotsRefilled" xml:space="preserve"><value>{0}: כל מה שמתמלא בעקבותיה חזר. שמרו שינויים כדי לשמור זאת.</value></data>
+  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>לא נשמר: קודם יש לתקן {0, plural, one{בעיית כללים אחת} two{שתי בעיות כללים} other{# בעיות כללים}} (הרשימה מתחת לשם). שליט המבוך יכול להקל על כך בהגדרות.</value></data>
+  <data name="Actor.Sheet.SavedWarnings" xml:space="preserve"><value>נשמר עם {0, plural, one{אזהרת כללים אחת} two{שתי אזהרות כללים} other{# אזהרות כללים}}.</value></data>
   <data name="Actor.Sheet.NoPermission" xml:space="preserve"><value>אין לכם הרשאה לערוך את הדף הזה.</value></data>
-  <data name="Actor.Sheet.HistoryChanged" xml:space="preserve"><value>מנחה המשחק שינה את ההיסטוריה הזו בזמן שערכתם אותה, ולכן השינוי שלכם לא נשמר. הטקסט שלכם עדיין בתיבה: העתיקו אותו, טענו את הדף מחדש והוסיפו אותו שוב.</value></data>
+  <data name="Actor.Sheet.HistoryChanged" xml:space="preserve"><value>שליט המבוך שינה את ההיסטוריה הזאת בזמן שערכתם אותה, ולכן השינוי שלכם לא נשמר. הטקסט שלכם עדיין בתיבה: העתיקו אותו, טענו את הדף מחדש והוסיפו אותו שוב.</value></data>
   <data name="Actor.Sheet.SavedTogether" xml:space="preserve"><value>נשמר. מישהו אחר שינה את אותם מספרים בזמן שהדף היה פתוח אצלכם, ולכן שני השינויים נספרים. עכשיו: {0}.</value></data>
   <data name="Actor.Sheet.ChangedMeanwhile" xml:space="preserve"><value>מישהו שמר את הדף הזה אחרי שפתחתם אותו, ולכן השינויים שלכם לא נשמרו. הם עדיין כאן: בדקו אותם, ושמרו שוב כדי להחליף את הגרסה ההיא.</value></data>
   <data name="Actor.Sheet.PortraitTypeError" xml:space="preserve"><value>השתמשו בתמונה מסוג PNG, JPEG, WebP, GIF או AVIF.</value></data>
-  <data name="Actor.Sheet.PortraitTooBig" xml:space="preserve"><value>התמונה גדולה מ-6 MB. הקטינו אותה ונסו שוב.</value></data>
+  <data name="Actor.Sheet.PortraitTooBig" xml:space="preserve"><value>התמונה גדולה מ־6 מ״ב. הקטינו אותה ונסו שוב.</value></data>
   <data name="Actor.Sheet.PortraitUpdated" xml:space="preserve"><value>הדיוקן עודכן.</value></data>
   <data name="Actor.Sheet.PortraitRemoved" xml:space="preserve"><value>הדיוקן הוסר.</value></data>
   <data name="Actor.Sheet.PortraitDrawn" xml:space="preserve"><value>דיוקן חדש צויר.</value></data>
   <data name="Actor.Sheet.NoImageModel" xml:space="preserve"><value>לא הוגדר מודל תמונות. הוסיפו אחד בהגדרות הבינה המלאכותית (למעלה), בקטע התמונות.</value></data>
   <data name="Actor.Sheet.ReplacePortraitTitle" xml:space="preserve"><value>להחליף את הדיוקן?</value></data>
-  <data name="Actor.Sheet.ReplacePortraitBody" xml:space="preserve"><value>מודל התמונות מצייר דיוקן חדש לפי הדף וההיסטוריה ומחליף את הנוכחי. רוב שירותי התמונות גובים תשלום על כל תמונה.</value></data>
-  <data name="Actor.Sheet.DrawNew" xml:space="preserve"><value>לצייר חדש</value></data>
-  <data name="Actor.Sheet.KeepThis" xml:space="preserve"><value>להשאיר את הקיים</value></data>
-  <data name="Actor.Sheet.AiDraftReady" xml:space="preserve"><value>טיוטת הבינה המלאכותית בעורך. עברו עליה ואז שמרו שינויים.</value></data>
+  <data name="Actor.Sheet.ReplacePortraitBody" xml:space="preserve"><value>מודל התמונות יצייר דיוקן חדש לפי הדף וההיסטוריה, והוא יחליף את הנוכחי. רוב שירותי התמונות גובים תשלום על כל תמונה.</value></data>
+  <data name="Actor.Sheet.DrawNew" xml:space="preserve"><value>ציור דיוקן חדש</value></data>
+  <data name="Actor.Sheet.KeepThis" xml:space="preserve"><value>השארת הדיוקן הקיים</value></data>
+  <data name="Actor.Sheet.AiDraftReady" xml:space="preserve"><value>טיוטת הבינה המלאכותית נמצאת בעורך. עברו עליה ואז שמרו את השינויים.</value></data>
   <data name="Actor.Sheet.NoAiProvider" xml:space="preserve"><value>לא הוגדר ספק בינה מלאכותית. הוסיפו אחד בהגדרות הבינה המלאכותית (למעלה).</value></data>
   <data name="Actor.Sheet.AiDraftFailed" xml:space="preserve"><value>טיוטת הבינה המלאכותית נכשלה: {0}</value></data>
   <data name="Actor.Sheet.AiSuggestFailed" xml:space="preserve"><value>הצעת הבינה המלאכותית נכשלה: {0}</value></data>
-  <data name="Actor.Sheet.LevelSet" xml:space="preserve"><value>עליתם לדרגה {0}. בחרו את מה שנפתח ואז שמרו שינויים.</value></data>
+  <data name="Actor.Sheet.LevelSet" xml:space="preserve"><value>עליתם לדרגה {0}. בחרו את מה שנפתח ואז שמרו את השינויים.</value></data>
   <data name="Actor.Sheet.LevelPlan" xml:space="preserve"><value>תוכנית לדרגה {0}:</value></data>
   <data name="Actor.Sheet.AddedNotes" xml:space="preserve"><value>נוסף לשדה ההערות. שמרו שינויים כדי לשמור זאת.</value></data>
   <data name="Actor.Sheet.WikiPage" xml:space="preserve"><value>ויקי: {0}</value></data>
-  <data name="Actor.Sheet.RevealHistory" xml:space="preserve"><value>אחרי השמירה השחקנים יוכלו לקרוא את ההיסטוריה של הדמות, מלבד הבלוקים של שליט המבוך. כדאי לבדוק קודם שאין סודות בשאר.</value></data>
-  <data name="Actor.Rule.NotInLibrary" xml:space="preserve"><value>{0}: "{1}" אינו בספרייה.</value></data>
-  <data name="Actor.Rule.CriticalEffectMissing" xml:space="preserve"><value>{0}: רשומת החוקים '{1}', שמפרטת מה עושה התמחות קריטית, לא נמצאה, ולכן הטקסט שלה מושמט.</value></data>
-  <data name="Actor.Rule.FormulaError" xml:space="preserve"><value>{0}: אי אפשר לחשב את הנוסחה של השיטה לערך הזה, ולכן הוא מושמט. מנהל המשחק יכול לבדוק את חוקי השיטה.</value></data>
-  <data name="Actor.Rule.ScriptError" xml:space="preserve"><value>{0}: הסקריפט של השיטה נכשל, ולכן הערך מושמט. {1}</value></data>
-  <data name="Actor.Rule.CompiledError" xml:space="preserve"><value>{0}: הקוד המהודר של השיטה נכשל, ולכן הערך מושמט. {1}</value></data>
+  <data name="Actor.Sheet.RevealHistory" xml:space="preserve"><value>אחרי השמירה השחקנים יוכלו לקרוא את ההיסטוריה של הדמות, מלבד הקטעים של שליט המבוך. בדקו קודם שאין סודות בשאר.</value></data>
+  <data name="Actor.Rule.NotInLibrary" xml:space="preserve"><value>{0}: ״{1}״ אינו בספרייה.</value></data>
+  <data name="Actor.Rule.CriticalEffectMissing" xml:space="preserve"><value>{0}: רשומת הכללים ״{1}״, שמפרטת מה עושה התמחות קריטית, לא נמצאה, ולכן הטקסט שלה מושמט.</value></data>
+  <data name="Actor.Rule.FormulaError" xml:space="preserve"><value>{0}: אי אפשר לחשב את הנוסחה של המערכת לערך הזה, ולכן הוא מושמט. שליט המבוך יכול לבדוק את כללי המערכת.</value></data>
+  <data name="Actor.Rule.ScriptError" xml:space="preserve"><value>{0}: הסקריפט של המערכת נכשל, ולכן הערך מושמט. {1}</value></data>
+  <data name="Actor.Rule.CompiledError" xml:space="preserve"><value>{0}: הקוד המהודר של המערכת נכשל, ולכן הערך מושמט. {1}</value></data>
   <data name="Actor.Rule.Choice" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Rule.Pick" xml:space="preserve"><value>{0}: {1} – {2}</value></data>
   <data name="Actor.Rule.Once" xml:space="preserve"><value>{0}: אפשר לקחת את {1} פעם אחת בלבד.</value></data>
   <data name="Actor.Rule.LimitForClass" xml:space="preserve"><value>{0}: {1} עבור {2}, אבל {2} מתיר בדרגה הזו רק {3}.</value></data>
-  <data name="Actor.Rule.NoHitDie" xml:space="preserve"><value>ל־{0} אין קוביית פגיעה, ולכן הדרגות שלו לא מוסיפות נקודות פגיעה.</value></data>
-  <data name="Actor.Rule.NoHitPointsPerLevel" xml:space="preserve"><value>ל־{0} אין נקודות פגיעה לכל דרגה, ולכן הדרגות שלו לא מוסיפות נקודות פגיעה.</value></data>
-  <data name="Actor.Rule.NoArmorCategory" xml:space="preserve"><value>ל־{0} אין {1}, ולכן דרגת השריון לא נספרת כל עוד הוא לבוש.</value></data>
-  <data name="Actor.Rule.NoSpellAbility" xml:space="preserve"><value>ל־{0} יש תאי לחשים אבל אין לו תכונת הטלת לחשים, ולכן אין לו דרגת קושי להצלה או התקפת לחש.</value></data>
-  <data name="Actor.Rule.NoSpellTable" xml:space="preserve"><value>{0} מציין תכונת הטלת לחשים אבל אין לו טבלת הטלת לחשים, ולכן אין לו תאי לחשים או לחשים מוכנים.</value></data>
-  <data name="Actor.Rule.SkillChoices" xml:space="preserve"><value>{0}: נבחרו {1} מעבר לרקע, אבל {2} נותן {3}. זן או הישג עשויים לתת עוד.</value></data>
-  <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: נשאים {1:0.##} מתוך {2} שאפשר לשאת.</value></data>
-  <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: המשקל של {1} הוא "{2}", אי אפשר לחבר אותו, ולכן הוא נחשב כאפס.</value></data>
+  <data name="Actor.Rule.NoHitDie" xml:space="preserve"><value>ל{0} אין קוביית חיים, ולכן הדרגות של המקצוע הזה לא מוסיפות נקודות חיים.</value></data>
+  <data name="Actor.Rule.NoHitPointsPerLevel" xml:space="preserve"><value>ל{0} אין נקודות חיים לכל דרגה, ולכן הדרגות של המקצוע הזה לא מוסיפות נקודות חיים.</value></data>
+  <data name="Actor.Rule.NoArmorCategory" xml:space="preserve"><value>ל{0} אין {1}, ולכן דרגת השליטה בשריון לא נספרת כל עוד לובשים אותו.</value></data>
+  <data name="Actor.Rule.NoSpellAbility" xml:space="preserve"><value>ל{0} יש תאי לחשים, אבל לא צוינה תכונה להטלת לחשים, ולכן אין דרגת קושי להצלה ואין התקפת לחש.</value></data>
+  <data name="Actor.Rule.NoSpellTable" xml:space="preserve"><value>ל{0} צוינה תכונה להטלת לחשים, אבל אין טבלת הטלת לחשים, ולכן אין תאי לחשים או לחשים מוכנים.</value></data>
+  <data name="Actor.Rule.SkillChoices" xml:space="preserve"><value>{0}: נבחרו {1} מעבר לרקע, אבל {2} נותן {3}. גזע או כישרון עשויים לתת עוד.</value></data>
+  <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: אתם נושאים {1:0.##} מתוך {2} שאפשר לשאת.</value></data>
+  <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: המשקל של {1} הוא ״{2}״. אי אפשר לחבר אותו, ולכן הוא נחשב כאפס.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: נבחרו {1}, אבל בדרגה הזו מותרים רק {2}.</value></data>
   <data name="Actor.Rule.SlotTrade" xml:space="preserve"><value>{0}: ההחלפה דורשת {1} תאים, ובדרגה {2} לא נשארו מספיק.</value></data>
-  <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: בקניית נקודות הציונים נעים בין {1} ל-{2}.</value></data>
-  <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>קניית נקודות: נוצלו {0} מתוך {1} נקודות.</value></data>
-  <data name="Actor.Rule.StandardArray" xml:space="preserve"><value>מערך סטנדרטי: יש להקצות בדיוק {0}, ציון אחד לכל תכונה.</value></data>
+  <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: בקנייה בנקודות הערכים נעים בין {1} ל־{2}.</value></data>
+  <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>קנייה בנקודות: נוצלו {0} מתוך {1} נקודות.</value></data>
+  <data name="Actor.Rule.StandardArray" xml:space="preserve"><value>מערך סטנדרטי: יש לחלק בדיוק את {0}, ערך אחד לכל תכונה.</value></data>
   <data name="Actor.Rule.BonusNotEligible" xml:space="preserve"><value>{0}: {1} אינה אחת התכונות המתאימות.</value></data>
   <data name="Actor.Rule.BonusSpread" xml:space="preserve"><value>{0}: יש לחלק אותם כך: {1}, כל אחד על תכונה אחרת.</value></data>
-  <data name="Actor.Rule.ScoreMax" xml:space="preserve"><value>{0}: הציון לא יכול לעלות על {1}.</value></data>
-  <data name="Actor.Rule.ScoreCap" xml:space="preserve"><value>{0}: עם {2} הציון לא יכול לעלות על {1}.</value></data>
+  <data name="Actor.Rule.ScoreMax" xml:space="preserve"><value>{0}: הערך לא יכול לעלות על {1}.</value></data>
+  <data name="Actor.Rule.ScoreCap" xml:space="preserve"><value>{0}: עם {2} הערך לא יכול לעלות על {1}.</value></data>
   <data name="Actor.Rule.OneArmor" xml:space="preserve"><value>{0}: אפשר ללבוש שריון אחד בלבד בכל פעם.</value></data>
-  <data name="Actor.Rule.RuneNotFound" xml:space="preserve"><value>{0}: על {1} יש רונה "{2}" שאינה בספרייה.</value></data>
+  <data name="Actor.Rule.RuneNotFound" xml:space="preserve"><value>{0}: על {1} יש רונה ״{2}״ שאינה בספרייה.</value></data>
   <data name="Actor.Rule.RuneWrongItem" xml:space="preserve"><value>{0}: אי אפשר לשים את {1} על {2}.</value></data>
   <data name="Actor.Rule.RuneGroup" xml:space="preserve"><value>{0}: על {1} יש גם {2} וגם {3}, ואפשר להשאיר רק אחת מהשתיים.</value></data>
-  <data name="Actor.Rule.RuneSlots" xml:space="preserve"><value>{0}: על {1} {2, plural, one{רונת תכונה אחת} other{# רונות תכונה}} אבל יש מקום ל-{3}.</value></data>
+  <data name="Actor.Rule.RuneSlots" xml:space="preserve"><value>{0}: על {1} יש {2, plural, one{רונת תכונה אחת} two{שתי רונות תכונה} other{# רונות תכונה}}, אבל יש מקום רק ל־{3}.</value></data>
   <data name="Actor.Rule.OneShield" xml:space="preserve"><value>{0}: אפשר להחזיק ביד מגן אחד בלבד.</value></data>
-  <data name="Actor.Rule.IncNone" xml:space="preserve"><value>{0}: {1} אינו מעלה אף ציון.</value></data>
+  <data name="Actor.Rule.IncNone" xml:space="preserve"><value>{0}: {1} לא מעלה אף ערך.</value></data>
   <data name="Actor.Rule.IncRemaining" xml:space="preserve"><value>{0}: יש לבחור לאן הולכות הנקודות הנותרות של {1}: {2}.</value></data>
-  <data name="Actor.Rule.IncGrants" xml:space="preserve"><value>{0}: {1} מעניק {2} נקודות, לא {3}.</value></data>
+  <data name="Actor.Rule.IncGrants" xml:space="preserve"><value>{0}: נקודות ש{1} מעניק: {2}, ולא {3}.</value></data>
   <data name="Actor.Rule.IncCant" xml:space="preserve"><value>{0}: {1} אינו יכול להעלות את {2}.</value></data>
   <data name="Actor.Rule.BoostOpen" xml:space="preserve"><value>{0}: נותרו שיפורים להצבה: {1}.</value></data>
-  <data name="Actor.Rule.BoostSame" xml:space="preserve"><value>{0}: כל שיפור הולך לתכונה אחרת, ול{1} יש יותר מאחד.</value></data>
+  <data name="Actor.Rule.BoostSame" xml:space="preserve"><value>{0}: כל שיפור הולך לתכונה אחרת, אבל {1} מופיעה יותר מפעם אחת.</value></data>
   <data name="Actor.Rule.BoostCant" xml:space="preserve"><value>{0}: {1} אינה אחת האפשרויות לשיפור הזה.</value></data>
   <data name="Actor.Rule.BoostTrade" xml:space="preserve"><value>{0}: כדי להחליף, ויתרו על {1} שיפורים קבועים בדיוק.</value></data>
-  <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: ל{1} יכולה להיות חולשה אחת בלבד.</value></data>
-  <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: ברמה {1} המתאם נע בין &#x200E;{2}&#x200E; לבין &#x200E;{3}&#x200E;, והמתאם כאן הוא &#x200E;{4}&#x200E;.</value></data>
+  <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: ל{1} יכולה להיות רק חולשה אחת.</value></data>
+  <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: בדרגה {1} המתאם נע בין ‎{2}‎ לבין ‎{3}‎, והמתאם כאן הוא ‎{4}‎.</value></data>
   <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>{0}: יותר ממקור אחד מקנה אימון במיומנות הזו ({1}). במקום זאת מתאמנים במיומנות אחרת לבחירה, ולכן יש לסמן מיומנות אחרת.</value></data>
   <data name="Actor.Rule.SkillPickedTwice" xml:space="preserve"><value>{0}: יש לכם את המיומנות הזו מיותר ממקור אחד ({1}). הבחירה השנייה לא מוסיפה דבר, אז אפשר לבחור מיומנות אחרת.</value></data>
   <data name="Actor.Rule.PickTwice" xml:space="preserve"><value>{0}: מופיע גם ב״{1}״ וגם ב״{2}״. ההופעה השנייה לא מוסיפה דבר, אז אפשר לבחור משהו אחר.</value></data>
   <data name="Actor.Rule.SlotOver" xml:space="preserve"><value>{0}: נלקחו {1}, אבל עד דרגה {3} מגיעים רק {2}.</value></data>
-  <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>{0}: זה כשרון של דרגה {1}, והדרגה הנוכחית היא {2}.</value></data>
+  <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>{0}: זה כישרון של דרגה {1}, והדרגה הנוכחית היא {2}.</value></data>
   <data name="Actor.Rule.FeatPrerequisite" xml:space="preserve"><value>{0}: נדרשת רמת מיומנות {1} במיומנות {2}.</value></data>
   <data name="Actor.Rule.SkillRankLevel" xml:space="preserve"><value>{0}: רמת מיומנות {1} זמינה מדרגה {2}.</value></data>
-  <data name="Actor.Rule.BackgroundFeatPending" xml:space="preserve"><value>{0}: יש לבחור את מיומנות הרקע כדי לקבוע איזה כשרון הוא נותן.</value></data>
+  <data name="Actor.Rule.BackgroundFeatPending" xml:space="preserve"><value>{0}: יש לבחור את מיומנות הרקע כדי לקבוע איזה כישרון הוא נותן.</value></data>
   <data name="Actor.Rule.FeatPrerequisiteAny" xml:space="preserve"><value>{0}: נדרשת רמת מיומנות {1} באחת מהמיומנויות האלה: {2}.</value></data>
-  <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: אימנתם {1}, אבל המקצוע {3} נותן {2} ברמה הראשונה. כשרון, מורשת או אימון כפול עשויים לתת יותר.</value></data>
-  <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: הכשרון מופיע ברשימות האלה: {1}. זה כשרון אחד, ולכן יש להשאיר אותו ברשימה אחת.</value></data>
-  <data name="Actor.Rule.RepeatCap" xml:space="preserve"><value>{0}: יש {1} עותקים, ומותר לכל היותר {2}.</value></data>
+  <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: אימנתם {1}, אבל המקצוע {3} נותן {2} בדרגה הראשונה. כישרון, מורשת או אימון כפול עשויים לתת יותר.</value></data>
+  <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: הכישרון מופיע ברשימות האלה: {1}. זה כישרון אחד, ולכן יש להשאיר אותו ברשימה אחת.</value></data>
+  <data name="Actor.Rule.RepeatCap" xml:space="preserve"><value>{0}: נלקח {1} פעמים, ומותר לכל היותר {2}.</value></data>
   <data name="Actor.Rule.RepeatLevel" xml:space="preserve"><value>{0}: עותק {1} זמין מדרגה {2}.</value></data>
-  <data name="Actor.Rule.ArchetypeNeedsDedication" xml:space="preserve"><value>{0}: נדרש כשרון ההקדשה {1}.</value></data>
+  <data name="Actor.Rule.ArchetypeNeedsDedication" xml:space="preserve"><value>{0}: נדרש כישרון ההקדשה {1}.</value></data>
   <data name="Actor.Rule.ArchetypeOwnClass" xml:space="preserve"><value>{0}: לא מיועד למקצוע שלכם ({1}).</value></data>
-  <data name="Actor.Rule.ArchetypeFinish" xml:space="preserve"><value>יש להשלים את {0} לפני הקדשה אחרת: {1, plural, one{חסר עוד כשרון אחד} two{חסרים עוד # כשרונות} other{חסרים עוד # כשרונות}} של אותו ארכיטיפ.</value></data>
-  <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>מקומות בשימוש ברמה שלכם: {0} מתוך {1}.</value></data>
+  <data name="Actor.Rule.ArchetypeFinish" xml:space="preserve"><value>יש להשלים את {0} לפני הקדשה אחרת: {1, plural, one{חסר עוד כישרון אחד} two{חסרים עוד # כישרונות} other{חסרים עוד # כישרונות}} של אותו ארכיטיפ.</value></data>
+  <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>מקומות בשימוש בדרגה שלכם: {0} מתוך {1}.</value></data>
   <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>{0} כבר מופיע בדף הדמות.</value></data>
   <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>הוספת תחום: {0}</value></data>
   <data name="Actor.Skills.AddOpenButton" xml:space="preserve"><value>הוספה</value></data>
-  <data name="Actor.Skills.AddOpenHint" xml:space="preserve"><value>יש לכתוב את התחום, למשל כתיבה או מדבר. הוא מתווסף כמאומן, ובחירה ב"ללא" בשורה שלו מסירה אותו.</value></data>
+  <data name="Actor.Skills.AddOpenHint" xml:space="preserve"><value>יש לכתוב את התחום, למשל כתיבה או מדבר. הוא מתווסף כמאומן, ובחירה ב־״ללא״ בשורה שלו מסירה אותו.</value></data>
   <data name="Actor.Choice.SubjectLabel" xml:space="preserve"><value>ציינו תחום: {0}</value></data>
-  <data name="Actor.Choice.SubjectAdd" xml:space="preserve"><value>לקחת את התחום הזה</value></data>
+  <data name="Actor.Choice.SubjectAdd" xml:space="preserve"><value>בחירת התחום הזה</value></data>
   <data name="Actor.Choice.SubjectHint" xml:space="preserve"><value>יש לכתוב תחום אחד, למשל מדבר או כתיבה. אין צורך להוסיף לפניו או אחריו את המילה {0}.</value></data>
   <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: {1} אינו מאומן ב{2}. ללא אימון יש חיסרון בבדיקות, בהתקפות ובהצלות שמשתמשות בכוח או בזריזות, ואי אפשר להטיל לחשים.</value></data>
-  <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: דורש כוח {1}, אחרת המהירות יורדת ב-10 רגל.</value></data>
+  <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: דורש כוח {1}, אחרת המהירות יורדת ב־10 רגל.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: נותן חיסרון בבדיקות התגנבות.</value></data>
-  <data name="Actor.Rule.WeaponUntrained" xml:space="preserve"><value>{0}: {1} אינו מאומן בו, ולכן לא מוסיפים את תוסף השליטה להתקפות שלו.</value></data>
+  <data name="Actor.Rule.WeaponUntrained" xml:space="preserve"><value>{0}: {1} לא מאומן בנשק הזה, ולכן לא מוסיפים את תוסף השליטה להתקפות שלו.</value></data>
   <data name="Actor.Ac.Dex" xml:space="preserve"><value>{1}: {0}</value></data>
-  <data name="Actor.Ac.DexCapped" xml:space="preserve"><value>{2}: {0} (מוגבל ל-+{1})</value></data>
+  <data name="Actor.Ac.DexCapped" xml:space="preserve"><value>{2}: {0} (מוגבל ל־+{1})</value></data>
   <data name="Actor.Ac.Unarmored" xml:space="preserve"><value>ללא שריון</value></data>
-  <data name="Actor.Ac.Defense" xml:space="preserve"><value>הגנת {0}</value></data>
+  <data name="Actor.Ac.Defense" xml:space="preserve"><value>הגנה: {0}</value></data>
   <data name="Actor.Ac.Other" xml:space="preserve"><value>בונוסים אחרים</value></data>
-  <data name="Actor.Ac.ShieldWhenRaised" xml:space="preserve"><value>{0}, כשהוא מורם: {1} (לא נספר כרגע)</value></data>
+  <data name="Actor.Ac.ShieldWhenRaised" xml:space="preserve"><value>{0}, כשהמגן מורם: {1} (לא נספר כרגע)</value></data>
   <data name="Actor.Stranger" xml:space="preserve"><value>דמות זרה</value></data>
   <data name="Actor.Stranger.NotIdentified" xml:space="preserve"><value>זהות לא ידועה</value></data>
-  <data name="Actor.Stranger.NothingYet" xml:space="preserve"><value>החבורה עדיין לא יודעת עליהם יותר מזה.</value></data>
-  <data name="Actor.Sheet.UnknownHint" xml:space="preserve"><value>השחקנים רואים דמות זרה: רק את השם והתיאור שלמטה, לעולם לא את השם האמיתי, ההיסטוריה, הדיוקן או דף הדמות.</value></data>
-  <data name="Actor.Sheet.PublicDescription" xml:space="preserve"><value>מה החבורה רואה</value></data>
+  <data name="Actor.Stranger.NothingYet" xml:space="preserve"><value>הקבוצה עדיין לא יודעת על הדמות הזאת יותר מזה.</value></data>
+  <data name="Actor.Sheet.UnknownHint" xml:space="preserve"><value>השחקנים רואים דמות זרה: רק את השם והתיאור שלמטה, ולעולם לא את השם האמיתי, ההיסטוריה, הדיוקן או דף הדמות.</value></data>
+  <data name="Actor.Sheet.PublicDescription" xml:space="preserve"><value>מה הקבוצה רואה</value></data>
   <data name="Actor.Sheet.PublicDescriptionPh" xml:space="preserve"><value>דמות עטויה בברדס שמשלמת בכסף ישן ולעולם לא מוסרת שם.</value></data>
   <data name="Actor.Sheet.RevealedToYou" xml:space="preserve"><value>נחשף לכם</value></data>
   <data name="Actor.Sheet.RollDice" xml:space="preserve"><value>קוביות שנספרו: {0}; סה״כ {1}</value></data>
   <data name="Actor.Sheet.RollFailed" xml:space="preserve"><value>לא ניתן היה להטיל: {0}</value></data>
-  <data name="Actor.Sheet.RollLeft" xml:space="preserve"><value>חלק ממה שההטלה מבקשת שייך לשולחן: נותרו {0}.</value></data>
+  <data name="Actor.Sheet.RollLeft" xml:space="preserve"><value>חלק ממה שההטלה דורשת שייך לשולחן: נותרו {0}.</value></data>
   <data name="Actor.Sheet.TableAsks" xml:space="preserve"><value>השולחן מבקש בחירה: {0}</value></data>
   <data name="Actor.Widget.Add" xml:space="preserve"><value>הוספה</value></data>
   <data name="Actor.Widget.AddTo" xml:space="preserve"><value>הוספה אל {0}</value></data>
   <data name="Actor.Widget.Box" xml:space="preserve"><value>תיבה {0} מתוך {1}</value></data>
   <data name="Actor.Widget.Choose" xml:space="preserve"><value>בחירה…</value></data>
-  <data name="Actor.Widget.CompiledFailed" xml:space="preserve"><value>לא ניתן להציג את הווידג'ט הזה.</value></data>
+  <data name="Actor.Widget.CompiledFailed" xml:space="preserve"><value>אי אפשר להציג את הרכיב הזה.</value></data>
   <data name="Actor.Widget.Clear" xml:space="preserve"><value>ניקוי {0}</value></data>
-  <data name="Actor.Widget.Empty" xml:space="preserve"><value>אין כאן עדיין דבר.</value></data>
+  <data name="Actor.Widget.Empty" xml:space="preserve"><value>עדיין אין כאן דבר.</value></data>
   <data name="Actor.Widget.Free" xml:space="preserve"><value>פנוי</value></data>
   <data name="Actor.Widget.Less" xml:space="preserve"><value>{0}: אחד פחות</value></data>
   <data name="Actor.Widget.Level" xml:space="preserve"><value>רמה {0}</value></data>
   <data name="Actor.Widget.Mark" xml:space="preserve"><value>סימון</value></data>
   <data name="Actor.Widget.MarkLevel" xml:space="preserve"><value>רמה לסימון</value></data>
   <data name="Actor.Widget.MarkPlaceholder" xml:space="preserve"><value>מה זה</value></data>
-  <data name="Actor.Widget.MarkText" xml:space="preserve"><value>מה לסמן ב{0}</value></data>
+  <data name="Actor.Widget.MarkText" xml:space="preserve"><value>מה לסמן: {0}</value></data>
   <data name="Actor.Widget.ModifiersOf" xml:space="preserve"><value>ממה מורכב {0}</value></data>
   <data name="Actor.Widget.More" xml:space="preserve"><value>{0}: אחד יותר</value></data>
   <data name="Actor.Widget.Name" xml:space="preserve"><value>שם</value></data>
@@ -693,64 +693,64 @@
   <data name="Actor.Link.Deleted" xml:space="preserve"><value>הצוות המקושר נמחק. הבונוסים שלו מושהים עד שישוחזר או עד שתבחרו צוות אחר.</value></data>
   <data name="Actor.Link.Missing" xml:space="preserve"><value>הצוות המקושר לא נמצא. הבונוסים שלו מושהים עד שיחזור או עד שתבחרו צוות אחר.</value></data>
   <data name="Actor.Members.Heading" xml:space="preserve"><value>חברים</value></data>
-  <data name="Actor.Members.Empty" xml:space="preserve"><value>אין חברים עדיין</value></data>
-  <data name="Actor.Members.LinkedHeading" xml:space="preserve"><value>מקושרים לגיליון הזה</value></data>
-  <data name="Actor.Widget.NotCounted" xml:space="preserve"><value>לא נספר: נספר הטוב יותר מאותו סוג</value></data>
+  <data name="Actor.Members.Empty" xml:space="preserve"><value>עדיין אין חברים</value></data>
+  <data name="Actor.Members.LinkedHeading" xml:space="preserve"><value>מקושרים לדף הזה</value></data>
+  <data name="Actor.Widget.NotCounted" xml:space="preserve"><value>לא נספר: נספר מתאם טוב יותר מאותו סוג</value></data>
   <data name="Actor.Widget.Of" xml:space="preserve"><value>{0} מתוך {1}</value></data>
   <data name="Actor.Widget.Remove" xml:space="preserve"><value>הסרה</value></data>
   <data name="Actor.Widget.RemoveOne" xml:space="preserve"><value>הסרת {0}</value></data>
   <data name="Actor.Widget.SlotsUsed" xml:space="preserve"><value>בשימוש {0} מתוך {1}</value></data>
-  <data name="Actor.Sheet.RollAtTable" xml:space="preserve"><value>ההטלה נעשתה ליד השולחן: היא ביומן ההטלות המשותף, ומה שהיא עולה הוחל שם.</value></data>
+  <data name="Actor.Sheet.RollAtTable" xml:space="preserve"><value>ההטלה נעשתה בשולחן: היא ביומן ההטלות המשותף, והמחיר שלה נגבה שם.</value></data>
   <data name="Actor.Sheet.RerollFailed" xml:space="preserve"><value>לא ניתן היה להטיל שוב.</value></data>
-  <data name="Actor.Sheet.RerollKept" xml:space="preserve"><value>ההטלה הקודמת גבוהה יותר, ולכן היא נשארת: {0}.</value></data>
-  <data name="Actor.Sheet.RerollAtTable" xml:space="preserve"><value>ההטלה חזרה ליד השולחן: שתי ההטלות ביומן המשותף, והמחיר נגבה שם.</value></data>
-  <data name="Actor.Rule.ClockSegments" xml:space="preserve"><value>{0}: לשעון יש {2} מקטעים, לא {1}.</value></data>
+  <data name="Actor.Sheet.RerollKept" xml:space="preserve"><value>ההטלה הקודמת הייתה גבוהה יותר, ולכן היא נשארת: {0}.</value></data>
+  <data name="Actor.Sheet.RerollAtTable" xml:space="preserve"><value>ההטלה החוזרת נעשתה בשולחן: שתי ההטלות ביומן המשותף, והמחיר נגבה שם.</value></data>
+  <data name="Actor.Rule.ClockSegments" xml:space="preserve"><value>{0}: מספר המקטעים בשעון יכול להיות {2}, לא {1}.</value></data>
   <data name="Actor.Rule.ClockFilled" xml:space="preserve"><value>{0}: {1} מלאים מתוך {2}.</value></data>
-  <data name="Actor.Rule.ClockVisibility" xml:space="preserve"><value>{0}: "{1}" אינו אפשרות; שעון שמור למנחה או מוצג לשחקנים.</value></data>
+  <data name="Actor.Rule.ClockVisibility" xml:space="preserve"><value>{0}: ״{1}״ אינו אפשרות; שעון גלוי רק לשליט המבוך או גם לשחקנים.</value></data>
   <data name="Actor.Rule.Range" xml:space="preserve"><value>{0}: {1} {2} מחוץ לטווח {3}.</value></data>
   <data name="Actor.Rule.CampaignDuplicate" xml:space="preserve"><value>לשניים יש את השם {0}.</value></data>
   <data name="Actor.Rule.CampaignUnnamed" xml:space="preserve"><value>לאחד אין שם.</value></data>
-  <data name="Actor.Vault.Title" xml:space="preserve"><value>מהדמויות שלך</value></data>
-  <data name="Actor.Vault.Loading" xml:space="preserve"><value>טוען…</value></data>
-  <data name="Actor.Vault.Gone" xml:space="preserve"><value>הדמות שממנה הגיע העותק הזה כבר לא נמצאת בדמויות שלך.</value></data>
-  <data name="Actor.Vault.From" xml:space="preserve"><value>זה העותק של {0} במערכה. שינויים כאן נשארים במערכה עד שתשלחו אותם בחזרה.</value></data>
-  <data name="Actor.Vault.Push" xml:space="preserve"><value>לעדכן את הדמות שלי מהגיליון הזה</value></data>
-  <data name="Actor.Vault.PushHint" xml:space="preserve"><value>נלקחים הגיליון השמור, השם וההיסטוריה. ההערות והסודות של שליט המבוך נשארים כאן.</value></data>
-  <data name="Actor.Vault.Pushed" xml:space="preserve"><value>{0} עודכנה בדמויות שלך.</value></data>
-  <data name="Actor.Vault.SaveFirst" xml:space="preserve"><value>שמרו קודם את הגיליון, ואז עדכנו את הדמות.</value></data>
-  <data name="Actor.Vault.Pull" xml:space="preserve"><value>לבקש להביא לכאן את הגרסה החדשה שלי</value></data>
-  <data name="Actor.Vault.PullHint" xml:space="preserve"><value>שליט המבוך מאשר את זה קודם. ההערות והסודות שלו בהיסטוריה נשמרים.</value></data>
+  <data name="Actor.Vault.Title" xml:space="preserve"><value>מהדמויות שלכם</value></data>
+  <data name="Actor.Vault.Loading" xml:space="preserve"><value>טוענים…</value></data>
+  <data name="Actor.Vault.Gone" xml:space="preserve"><value>הדמות שממנה הועתק העותק הזה כבר לא נמצאת ב״הדמויות שלי״.</value></data>
+  <data name="Actor.Vault.From" xml:space="preserve"><value>זה העותק של {0} בקמפיין. שינויים כאן נשארים בקמפיין עד שתשלחו אותם בחזרה.</value></data>
+  <data name="Actor.Vault.Push" xml:space="preserve"><value>עדכון הדמות שלי מהדף הזה</value></data>
+  <data name="Actor.Vault.PushHint" xml:space="preserve"><value>נלקחים הדף השמור, השם וההיסטוריה. ההערות והסודות של שליט המבוך נשארים כאן.</value></data>
+  <data name="Actor.Vault.Pushed" xml:space="preserve"><value>הדמות {0} עודכנה ב״הדמויות שלי״.</value></data>
+  <data name="Actor.Vault.SaveFirst" xml:space="preserve"><value>שמרו קודם את הדף, ואז עדכנו את הדמות.</value></data>
+  <data name="Actor.Vault.Pull" xml:space="preserve"><value>בקשה להביא לכאן את הגרסה החדשה שלי</value></data>
+  <data name="Actor.Vault.PullHint" xml:space="preserve"><value>שליט המבוך מאשר זאת קודם. ההערות והסודות שלו בהיסטוריה נשמרים.</value></data>
   <data name="Actor.Vault.Asked" xml:space="preserve"><value>נשלח לשליט המבוך.</value></data>
-  <data name="Actor.Vault.Waiting" xml:space="preserve"><value>ממתין ששליט המבוך יביא לכאן את הגרסה החדשה.</value></data>
-  <data name="Actor.Vault.Withdraw" xml:space="preserve"><value>לבטל את הבקשה</value></data>
+  <data name="Actor.Vault.Waiting" xml:space="preserve"><value>ממתין לכך ששליט המבוך יביא לכאן את הגרסה החדשה.</value></data>
+  <data name="Actor.Vault.Withdraw" xml:space="preserve"><value>ביטול הבקשה</value></data>
   <data name="Actor.Vault.NotDone" xml:space="preserve"><value>זה לא הצליח. טענו את הדף מחדש ונסו שוב.</value></data>
-  <data name="Actor.Assist.Title" xml:space="preserve"><value>לשאול את ה־AI</value></data>
-  <data name="Actor.Assist.Intro" xml:space="preserve"><value>בקשו שינוי, או מה מתאים לדמות. ה־AI בוחר מהספרייה שהדמות הזו יכולה להשתמש בה. דבר לא משתנה עד שתקבלו, ודבר לא נשמר עד שתשמרו.</value></data>
+  <data name="Actor.Assist.Title" xml:space="preserve"><value>שאלה לבינה המלאכותית</value></data>
+  <data name="Actor.Assist.Intro" xml:space="preserve"><value>בקשו שינוי, או שאלו מה מתאים לדמות. הבינה המלאכותית בוחרת מתוך הספרייה שהדמות הזאת יכולה להשתמש בה. דבר לא משתנה עד שתקבלו את ההצעה, ודבר לא נשמר עד שתשמרו.</value></data>
   <data name="Actor.Assist.Instruction" xml:space="preserve"><value>מה לשנות?</value></data>
-  <data name="Actor.Assist.Placeholder" xml:space="preserve"><value>למשל: שיטפס טוב יותר, או הוסף כוח אש.</value></data>
-  <data name="Actor.Assist.Hint" xml:space="preserve"><value>להדגשות, אפשר לכתוב כאן את הרעיון (“פיראט לשעבר”); אם ריק, ה־AI יקרא את ההיסטוריה.</value></data>
-  <data name="Actor.Assist.Propose" xml:space="preserve"><value>להציע שינויים</value></data>
-  <data name="Actor.Assist.Highlight" xml:space="preserve"><value>להדגיש מה מתאים</value></data>
-  <data name="Actor.Assist.Working" xml:space="preserve"><value>קורא את הגיליון והספרייה…</value></data>
+  <data name="Actor.Assist.Placeholder" xml:space="preserve"><value>למשל: שתטפס טוב יותר, או כוח של אש.</value></data>
+  <data name="Actor.Assist.Hint" xml:space="preserve"><value>להדגשות אפשר לכתוב כאן את הרעיון (״פיראט לשעבר״); אם התיבה ריקה, הבינה המלאכותית תקרא את ההיסטוריה.</value></data>
+  <data name="Actor.Assist.Propose" xml:space="preserve"><value>הצעת שינויים</value></data>
+  <data name="Actor.Assist.Highlight" xml:space="preserve"><value>הדגשת מה שמתאים</value></data>
+  <data name="Actor.Assist.Working" xml:space="preserve"><value>קוראים את הדף ואת הספרייה…</value></data>
   <data name="Actor.Assist.NeedsText" xml:space="preserve"><value>קודם כתבו מה לשנות.</value></data>
-  <data name="Actor.Assist.Nothing" xml:space="preserve"><value>ה־AI לא הציע דבר. נסו לנסח אחרת.</value></data>
-  <data name="Actor.Assist.Failed" xml:space="preserve"><value>ה־AI לא הצליח לענות: {0}</value></data>
+  <data name="Actor.Assist.Nothing" xml:space="preserve"><value>הבינה המלאכותית לא הציעה דבר. נסו לנסח אחרת.</value></data>
+  <data name="Actor.Assist.Failed" xml:space="preserve"><value>הבינה המלאכותית לא הצליחה לענות: {0}</value></data>
   <data name="Actor.Assist.Changes" xml:space="preserve"><value>שינויים מוצעים ({0})</value></data>
   <data name="Actor.Assist.Set" xml:space="preserve"><value>{0} ← {1}</value></data>
   <data name="Actor.Assist.Empty" xml:space="preserve"><value>ריק</value></data>
-  <data name="Actor.Assist.Append" xml:space="preserve"><value>להוסיף “{0}”</value></data>
+  <data name="Actor.Assist.Append" xml:space="preserve"><value>הוספת ״{0}״</value></data>
   <data name="Actor.Assist.Add" xml:space="preserve"><value>+ {0}</value></data>
   <data name="Actor.Assist.AddMany" xml:space="preserve"><value>+ {0} ×{1}</value></data>
   <data name="Actor.Assist.Remove" xml:space="preserve"><value>− {0}</value></data>
   <data name="Actor.Assist.RulesSay" xml:space="preserve"><value>עם השינויים המסומנים, הכללים אומרים:</value></data>
-  <data name="Actor.Assist.Take" xml:space="preserve"><value>לקבל את המסומנים ({0})</value></data>
-  <data name="Actor.Assist.Drop" xml:space="preserve"><value>לוותר על כולם</value></data>
-  <data name="Actor.Assist.Taken" xml:space="preserve"><value>{0} שינויים בגיליון. שמרו כדי לשמור אותם.</value></data>
-  <data name="Actor.Assist.TakenSome" xml:space="preserve"><value>{0} שינויים בגיליון. אלה כבר לא מתאימים למה שבגיליון עכשיו ולא נכללו: {1}. שמרו כדי לשמור את השאר.</value></data>
+  <data name="Actor.Assist.Take" xml:space="preserve"><value>קבלת המסומנים ({0})</value></data>
+  <data name="Actor.Assist.Drop" xml:space="preserve"><value>ויתור על כולם</value></data>
+  <data name="Actor.Assist.Taken" xml:space="preserve"><value>שינויים שנוספו לדף: {0}. שמרו כדי לשמור אותם.</value></data>
+  <data name="Actor.Assist.TakenSome" xml:space="preserve"><value>שינויים שנוספו לדף: {0}. אלה כבר לא מתאימים למה שכתוב בדף ולא נכללו: {1}. שמרו כדי לשמור את השאר.</value></data>
   <data name="Actor.Assist.Highlights" xml:space="preserve"><value>מה מתאים ({0})</value></data>
-  <data name="Actor.Assist.GoThere" xml:space="preserve"><value>ללכת לשם</value></data>
+  <data name="Actor.Assist.GoThere" xml:space="preserve"><value>מעבר לשם</value></data>
   <data name="Actor.Assist.HighlightsKept" xml:space="preserve"><value>הדגשות לא משנות דבר ולא נשמרות.</value></data>
-  <data name="Actor.Assist.Dismiss" xml:space="preserve"><value>להסתיר</value></data>
+  <data name="Actor.Assist.Dismiss" xml:space="preserve"><value>הסתרה</value></data>
   <data name="Actor.Features.Title" xml:space="preserve"><value>יכולות</value></data>
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>שימוש: {0}</value></data>
   <data name="Actor.Features.UseHeals" xml:space="preserve"><value>שימוש וריפוי {0}</value></data>
@@ -769,7 +769,7 @@
   <data name="Actor.Actions.RankFromEntry" xml:space="preserve"><value>דרגה: {0} (נשק מועדף)</value></data>
   <data name="Actor.Actions.RankFromCategory" xml:space="preserve"><value>דרגה: {0} (בתור {1}: {2})</value></data>
   <data name="Actor.Actions.RankFromGroupCategory" xml:space="preserve"><value>דרגה: {0} (קבוצה: {1}; בתור {2}: {3})</value></data>
-  <data name="Actor.Actions.Save" xml:space="preserve"><value>הצלת {0}, ד"ק {1}</value></data>
+  <data name="Actor.Actions.Save" xml:space="preserve"><value>הצלת {0}, ד״ק {1}</value></data>
   <data name="Actor.Actions.Heals" xml:space="preserve"><value>מרפא {0}</value></data>
   <data name="Actor.Actions.Damage" xml:space="preserve"><value>נזק</value></data>
   <data name="Actor.Actions.Healing" xml:space="preserve"><value>ריפוי</value></data>
@@ -782,7 +782,7 @@
   <data name="Actor.Actions.AttackOptionLater" xml:space="preserve"><value>התקפה {0} ואילך ({1})</value></data>
   <data name="Actor.Actions.AttackNoPenalty" xml:space="preserve"><value>ללא קנס</value></data>
   <data name="Actor.Actions.AttackNumberHint" xml:space="preserve"><value>הקנס חל על הטלת ההתקפה הבאה. כשמתחיל תור חדש, החזירו ל״התקפה 1״.</value></data>
-  <data name="Actor.Actions.Against" xml:space="preserve"><value>נגד (דרגת שריון או רמת קושי, אופציונלי)</value></data>
+  <data name="Actor.Actions.Against" xml:space="preserve"><value>נגד (דרגת שריון או דרגת קושי, לא חובה)</value></data>
   <data name="Actor.Actions.CriticalNext" xml:space="preserve"><value>הטלת הנזק הבאה היא פגיעה קריטית</value></data>
   <data name="Actor.Actions.CriticalLabel" xml:space="preserve"><value>{0}, פגיעה קריטית</value></data>
   <data name="Actor.Degree.criticalSuccess" xml:space="preserve"><value>הצלחה קריטית</value></data>
@@ -793,11 +793,11 @@
   <data name="Actor.Actions.RollDamage" xml:space="preserve"><value>{0}: נזק ({1})</value></data>
   <data name="Actor.Actions.RollDamagePlain" xml:space="preserve"><value>{0}: נזק</value></data>
   <data name="Actor.Actions.RollHealing" xml:space="preserve"><value>{0}: ריפוי</value></data>
-  <data name="Actor.Actions.SaveSuffix" xml:space="preserve"><value>{0} (הצלת {1}, ד"ק {2})</value></data>
-  <data name="Actor.Actions.SlotFor" xml:space="preserve"><value>משבצת עבור {0}</value></data>
+  <data name="Actor.Actions.SaveSuffix" xml:space="preserve"><value>{0} (הצלת {1}, ד״ק {2})</value></data>
+  <data name="Actor.Actions.SlotFor" xml:space="preserve"><value>תא עבור {0}</value></data>
   <data name="Actor.Actions.SlotOption" xml:space="preserve"><value>דרגה {0} (נותרו {1})</value></data>
   <data name="Actor.Actions.SlotOptionWord" xml:space="preserve"><value>{0} {1} (נותרו {2})</value></data>
-  <data name="Actor.Actions.NoSlots" xml:space="preserve"><value>אין משבצת מתאימה</value></data>
+  <data name="Actor.Actions.NoSlots" xml:space="preserve"><value>אין תא מתאים</value></data>
   <data name="Actor.Actions.Spent" xml:space="preserve"><value>{0}: {2}, דרגה {1}</value></data>
   <data name="Actor.Actions.SpentWord" xml:space="preserve"><value>{0}: {1}, {2} {3}</value></data>
   <data name="Actor.Actions.CostFor" xml:space="preserve"><value>מחיר עבור {0}</value></data>
@@ -806,20 +806,20 @@
   <data name="Actor.Actions.PoolOption" xml:space="preserve"><value>{0} ×{1} (נותרו {2})</value></data>
   <data name="Actor.Actions.SpentFrom" xml:space="preserve"><value>{0}: {2} ×{1}</value></data>
   <data name="Actor.Actions.CannotPay" xml:space="preserve"><value>לא נותר מספיק</value></data>
-  <data name="Actor.Actions.Note" xml:space="preserve"><value>הטלות הפעולות נעשות כאן, ובזמן מפגש נכנסות ליומן השולחן. משבצת שנוצלה מסומנת אוטומטית; פגיעות, הצלות ונזק מוחלים על ידי המנחה.</value></data>
-  <data name="Actor.Rule.FeatureError" xml:space="preserve"><value>{0}: אי אפשר לחשב מה היכולת הזאת מעניקה, ולכן היא מושמטת. מנהל המשחק יכול לבדוק את הערך.</value></data>
+  <data name="Actor.Actions.Note" xml:space="preserve"><value>ההטלות של הפעולות נעשות כאן, ובזמן מפגש הן נכנסות ליומן השולחן. תא שנוצל מסומן אוטומטית; פגיעות, הצלות ונזק מחיל שליט המבוך.</value></data>
+  <data name="Actor.Rule.FeatureError" xml:space="preserve"><value>{0}: אי אפשר לחשב מה היכולת הזאת מעניקה, ולכן היא מושמטת. שליט המבוך יכול לבדוק את הרשומה.</value></data>
   <data name="Actor.Rule.ChoicePending" xml:space="preserve"><value>{0} ({1}): בחרו עוד {2} ({3}).</value></data>
   <data name="Actor.Rule.ChoicePendingOwn" xml:space="preserve"><value>{0}: בחרו עוד {2} ({3}).</value></data>
-  <data name="Actor.Rule.ChoiceStaleOwn" xml:space="preserve"><value>{0}: "{2}" כבר לא מתאים לבחירה הזאת. בחרו מחדש.</value></data>
-  <data name="Actor.Rule.ChoiceConfirmOwn" xml:space="preserve"><value>{0}: {2} הסימונים שלכם ב"{3}" כבר מתאימים לבחירה הזאת. אשרו אותם.</value></data>
-  <data name="Actor.Rule.ChoiceConfirm" xml:space="preserve"><value>{0} ({1}): {2} הסימונים שלכם ב"{3}" כבר מתאימים לבחירה הזאת. אשרו אותם.</value></data>
+  <data name="Actor.Rule.ChoiceStaleOwn" xml:space="preserve"><value>{0}: ״{2}״ כבר לא מתאים לבחירה הזאת. בחרו מחדש.</value></data>
+  <data name="Actor.Rule.ChoiceConfirmOwn" xml:space="preserve"><value>{0}: הסימונים שלכם ({2}) תחת ״{3}״ כבר מתאימים לבחירה הזאת. אשרו אותם.</value></data>
+  <data name="Actor.Rule.ChoiceConfirm" xml:space="preserve"><value>{0} ({1}): הסימונים שלכם ({2}) תחת ״{3}״ כבר מתאימים לבחירה הזאת. אשרו אותם.</value></data>
   <data name="Actor.Choice.LegendRow" xml:space="preserve"><value>{0}: בחרו {1}</value></data>
   <data name="Actor.Choice.ChangesOn" xml:space="preserve"><value>בדרך כלל משתנה: {0}</value></data>
   <data name="Actor.Choice.Details" xml:space="preserve"><value>פרטים</value></data>
   <data name="Actor.Choice.AfterRest" xml:space="preserve"><value>אחרי {0} אפשר לשנות:</value></data>
   <data name="Actor.Choice.ChangeLink" xml:space="preserve"><value>שינוי: {0}</value></data>
   <data name="Actor.Rule.ChoiceRowPending" xml:space="preserve"><value>{0} ({1}): בחרו עוד {2}.</value></data>
-  <data name="Actor.Grants.Options" xml:space="preserve"><value>בחירה באחד מ</value></data>
+  <data name="Actor.Grants.Options" xml:space="preserve"><value>בחירה מתוך</value></data>
   <data name="Actor.Grants.ChooseId" xml:space="preserve"><value>מזהה הבחירה</value></data>
   <data name="Actor.Grants.ChooseCount" xml:space="preserve"><value>כמה לבחור</value></data>
   <data name="Actor.Grants.OnChange" xml:space="preserve"><value>כשהבחירה משתנה, המונים</value></data>
@@ -827,26 +827,26 @@
   <data name="Actor.Grants.OnChange.refill" xml:space="preserve"><value>מתחילים מלאים</value></data>
   <data name="Actor.Grants.OnChange.empty" xml:space="preserve"><value>מתחילים מאפס</value></data>
   <data name="Actor.Grants.ChooseHelp" xml:space="preserve"><value>המזהה הוא חובה: הדף שומר תחתיו את הבחירה. אם לאפשרויות יש מונה משותף, תנו לו אותו מפתח.</value></data>
-  <data name="Actor.Grants.ChangesOn" xml:space="preserve"><value>בדרך כלל משנים ב</value></data>
+  <data name="Actor.Grants.ChangesOn" xml:space="preserve"><value>מתי בדרך כלל משנים</value></data>
   <data name="Actor.Grants.OptionName" xml:space="preserve"><value>אפשרות {0}: שם</value></data>
   <data name="Actor.Grants.OptionText" xml:space="preserve"><value>אפשרות {0}: טקסט</value></data>
   <data name="Actor.Grants.RemoveOption" xml:space="preserve"><value>הסרת אפשרות {0}</value></data>
   <data name="Actor.Grants.AddOption" xml:space="preserve"><value>הוספת אפשרות</value></data>
   <data name="Actor.Grants.SumOptions" xml:space="preserve"><value>{0} אפשרויות</value></data>
-  <data name="Actor.Rule.ChoiceStale" xml:space="preserve"><value>{0} ({1}): "{2}" כבר לא מתאים לבחירה הזאת. בחרו מחדש.</value></data>
-  <data name="Actor.Rule.CounterKeyShared" xml:space="preserve"><value>{0}: יותר מיכולת אחת קובעת את המקסימום של אותו מאגר. נעשה שימוש בגבוה ביותר, {1}. מנהל המשחק יכול לבדוק את הערכים.</value></data>
-  <data name="Actor.Rule.SpendNoPool" xml:space="preserve"><value>{0}: מוציא מ-"{1}", ואין בדף הדמות מאגר כזה, ולכן אין כפתור. מנהל המשחק יכול לבדוק את הערך.</value></data>
+  <data name="Actor.Rule.ChoiceStale" xml:space="preserve"><value>{0} ({1}): ״{2}״ כבר לא מתאים לבחירה הזאת. בחרו מחדש.</value></data>
+  <data name="Actor.Rule.CounterKeyShared" xml:space="preserve"><value>{0}: יותר מיכולת אחת קובעת את המקסימום של אותו מאגר. הגבוה ביותר, {1}, הוא הקובע. שליט המבוך יכול לבדוק את הרשומות.</value></data>
+  <data name="Actor.Rule.SpendNoPool" xml:space="preserve"><value>{0}: מוציא מתוך ״{1}״, אבל בדף הדמות אין מאגר כזה, ולכן אין כפתור. שליט המבוך יכול לבדוק את הרשומה.</value></data>
   <data name="Actor.Features.SpendLeft" xml:space="preserve"><value>{0}: נותרו {1}</value></data>
   <data name="Actor.Features.SpendUse" xml:space="preserve"><value>שימוש ({0})</value></data>
   <data name="Actor.Features.SpendUseOf" xml:space="preserve"><value>{0}: הוצאת {1} מתוך {2}</value></data>
-  <data name="Actor.Features.SpendCannot" xml:space="preserve"><value>לא נותר מספיק ב-{0}.</value></data>
+  <data name="Actor.Features.SpendCannot" xml:space="preserve"><value>לא נותר מספיק ב־{0}.</value></data>
   <data name="Actor.Features.SpendAmountOf" xml:space="preserve"><value>כמה מוציא {0}</value></data>
   <data name="Actor.Features.Spent" xml:space="preserve"><value>{0}: הוצאו {1} {2}</value></data>
   <data name="Actor.Grants.UsesKey" xml:space="preserve"><value>שם מאגר משותף</value></data>
   <data name="Actor.Grants.UsesKeyPlaceholder" xml:space="preserve"><value>לא חובה, למשל focus</value></data>
   <data name="Actor.Grants.Regain" xml:space="preserve"><value>מי יכול להחזיר שימוש ידנית</value></data>
-  <data name="Actor.Grants.RegainOwner" xml:space="preserve"><value>הבעלים ומנהל המשחק</value></data>
-  <data name="Actor.Grants.RegainGm" xml:space="preserve"><value>מנהל המשחק בלבד</value></data>
+  <data name="Actor.Grants.RegainOwner" xml:space="preserve"><value>הבעלים ושליט המבוך</value></data>
+  <data name="Actor.Grants.RegainGm" xml:space="preserve"><value>שליט המבוך בלבד</value></data>
   <data name="Actor.Grants.Moment.initiative" xml:space="preserve"><value>הטלת יוזמה</value></data>
   <data name="Actor.Grants.Moment.dawn" xml:space="preserve"><value>עלות השחר</value></data>
   <data name="Actor.Grants.Moment.manual" xml:space="preserve"><value>ידנית בלבד</value></data>
@@ -879,9 +879,9 @@
   <data name="Actor.Grants.Adds" xml:space="preserve"><value>מוסיף לרשימות</value></data>
   <data name="Actor.Grants.List" xml:space="preserve"><value>רשימה</value></data>
   <data name="Actor.Grants.ListOf" xml:space="preserve"><value>הוספה {0}: איזו רשימה</value></data>
-  <data name="Actor.Grants.Entries" xml:space="preserve"><value>ערכים</value></data>
-  <data name="Actor.Grants.EntriesOf" xml:space="preserve"><value>הוספה {0}: ערכים מופרדים בפסיקים</value></data>
-  <data name="Actor.Grants.EntriesPlaceholder" xml:space="preserve"><value>אחד או יותר, מופרדים בפסיקים</value></data>
+  <data name="Actor.Grants.Entries" xml:space="preserve"><value>רשומות</value></data>
+  <data name="Actor.Grants.EntriesOf" xml:space="preserve"><value>הוספה {0}: רשומות מופרדות בפסיקים</value></data>
+  <data name="Actor.Grants.EntriesPlaceholder" xml:space="preserve"><value>אחת או יותר, מופרדות בפסיקים</value></data>
   <data name="Actor.Grants.FromLevel" xml:space="preserve"><value>מדרגה</value></data>
   <data name="Actor.Grants.Mode" xml:space="preserve"><value>אופן ההוספה</value></data>
   <data name="Actor.Grants.ModeFixed" xml:space="preserve"><value>קבוע: המפתחות האלה בדרגה</value></data>
@@ -894,13 +894,13 @@
   <data name="Actor.Grants.RankAny" xml:space="preserve"><value>כלשהי</value></data>
   <data name="Actor.Grants.RaiseBy" xml:space="preserve"><value>מספר דרגות</value></data>
   <data name="Actor.Grants.PickCount" xml:space="preserve"><value>השחקן בוחר</value></data>
-  <data name="Actor.Grants.FromKind" xml:space="preserve"><value>לבחור מתוך</value></data>
+  <data name="Actor.Grants.FromKind" xml:space="preserve"><value>מתוך מה לבחור</value></data>
   <data name="Actor.Grants.FromAny" xml:space="preserve"><value>כל מפתח</value></data>
   <data name="Actor.Grants.FromThese" xml:space="preserve"><value>המפתחות האלה</value></data>
   <data name="Actor.Grants.FromAttribute" xml:space="preserve"><value>מפתחות של התכונות האלה</value></data>
   <data name="Actor.Grants.FromKeys" xml:space="preserve"><value>מפתחות</value></data>
-  <data name="Actor.Grants.MinRank" xml:space="preserve"><value>חייב להיות לפחות ב</value></data>
-  <data name="Actor.Grants.MaxRank" xml:space="preserve"><value>לא גבוה מ</value></data>
+  <data name="Actor.Grants.MinRank" xml:space="preserve"><value>הדרגה הנוכחית לפחות</value></data>
+  <data name="Actor.Grants.MaxRank" xml:space="preserve"><value>הדרגה הנוכחית לכל היותר</value></data>
   <data name="Actor.Grants.Gives" xml:space="preserve"><value>הבחירות</value></data>
   <data name="Actor.Grants.GivesRank" xml:space="preserve"><value>מוצבות בדרגה</value></data>
   <data name="Actor.Grants.GivesRaise" xml:space="preserve"><value>מועלות דרגה</value></data>
@@ -926,39 +926,39 @@
   <data name="Actor.Actions.CritEffectWhen" xml:space="preserve"><value>רק אם: {0}</value></data>
   <data name="Actor.Actions.CritEffectOr" xml:space="preserve"><value>או</value></data>
   <data name="Actor.Grants.Unknown" xml:space="preserve"><value>{0} (לא קיים במערכת הזו)</value></data>
-  <data name="Actor.Grants.UsesKeyHint" xml:space="preserve"><value>יכולות עם אותו שם חולקות מאגר אחד: אחת קובעת את המקסימום, והאחרות מוציאות ממנו.</value></data>
+  <data name="Actor.Grants.UsesKeyHint" xml:space="preserve"><value>יכולות עם אותו שם מאגר חולקות מאגר אחד: אחת קובעת את המקסימום, והאחרות מוציאות ממנו.</value></data>
   <data name="Actor.Grants.Refills" xml:space="preserve"><value>מילוי מחדש</value></data>
-  <data name="Actor.Grants.RefillsHint" xml:space="preserve"><value>כמה שימושים חוזרים בכל מנוחה או רגע.</value></data>
+  <data name="Actor.Grants.RefillsHint" xml:space="preserve"><value>כמה שימושים חוזרים בכל מנוחה או אירוע.</value></data>
   <data name="Actor.Grants.RefillNone" xml:space="preserve"><value>כלום</value></data>
-  <data name="Actor.Grants.RefillAll" xml:space="preserve"><value>את כולם</value></data>
+  <data name="Actor.Grants.RefillAll" xml:space="preserve"><value>כולם</value></data>
   <data name="Actor.Grants.RefillSome" xml:space="preserve"><value>חלק</value></data>
   <data name="Actor.Grants.RefillAmountOf" xml:space="preserve"><value>{0}: כמה חוזרים</value></data>
   <data name="Actor.Grants.RefillAmountPlaceholder" xml:space="preserve"><value>1, 1d4 או נוסחה</value></data>
   <data name="Actor.Grants.RefillOnlyEmpty" xml:space="preserve"><value>רק כשלא נשאר כלום</value></data>
   <data name="Actor.Grants.RefillWhenNote" xml:space="preserve"><value>ובתנאי ש־{0}</value></data>
   <data name="Actor.Grants.SpendKeyPlaceholder" xml:space="preserve"><value>שם המאגר, למשל focus</value></data>
-  <data name="Actor.Moments.Title" xml:space="preserve"><value>רגעים</value></data>
+  <data name="Actor.Moments.Title" xml:space="preserve"><value>אירועים</value></data>
   <data name="Actor.Moments.Restores" xml:space="preserve"><value>משחזר: {0}</value></data>
   <data name="Actor.Moments.Refills" xml:space="preserve"><value>ממלא: {0}</value></data>
   <data name="Actor.Moments.Done" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Moments.Nothing" xml:space="preserve"><value>{0}: אין מה לשחזר.</value></data>
-  <data name="Actor.Tracks.NoSource" xml:space="preserve"><value>אין יכולת שנותנת את התיבה הזו.</value></data>
+  <data name="Actor.Tracks.NoSource" xml:space="preserve"><value>אין יכולת שנותנת את התיבה הזאת.</value></data>
   <data name="Actor.Tracks.GivenBy" xml:space="preserve"><value>{0} ({1})</value></data>
-  <data name="Actor.Choice.TitleLevel" xml:space="preserve"><value>{0}: בחרו {1}: {3} ברמה {2}</value></data>
+  <data name="Actor.Choice.TitleLevel" xml:space="preserve"><value>{0}: בחרו {1}: {3} בדרגה {2}</value></data>
   <data name="Actor.Choice.TitleNoun" xml:space="preserve"><value>{0}: בחרו {1}: {2}</value></data>
   <data name="Actor.Choice.TitleValue" xml:space="preserve"><value>{0}: בחרו {1}</value></data>
   <data name="Actor.Choice.Search" xml:space="preserve"><value>חיפוש לפי שם</value></data>
-  <data name="Actor.Choice.NoMatch" xml:space="preserve"><value>לא נמצא דבר עבור "{0}".</value></data>
+  <data name="Actor.Choice.NoMatch" xml:space="preserve"><value>לא נמצא דבר עבור ״{0}״.</value></data>
   <data name="Actor.Choice.ShownOf" xml:space="preserve"><value>מוצגים {0} מתוך {1}</value></data>
   <data name="Actor.Choice.ChooseFirst" xml:space="preserve"><value>קודם בחרו: {0}</value></data>
-  <data name="Actor.Choice.NoOptions" xml:space="preserve"><value>אין עדיין מה לבחור.</value></data>
+  <data name="Actor.Choice.NoOptions" xml:space="preserve"><value>עדיין אין מה לבחור.</value></data>
   <data name="Actor.Choice.Chosen" xml:space="preserve"><value>נבחרו:</value></data>
   <data name="Actor.Choice.Card" xml:space="preserve"><value>כרטיס</value></data>
   <data name="Actor.Grants.Where" xml:space="preserve"><value>אילו רשומות</value></data>
   <data name="Actor.Grants.WhereNone" xml:space="preserve"><value>אין תנאים.</value></data>
   <data name="Actor.Grants.WhereHint" xml:space="preserve"><value>התנאים מוגדרים בנתונים ומוצגים כאן לקריאה בלבד.</value></data>
   <data name="Actor.Grants.Cond.Equals" xml:space="preserve"><value>{0} {1}</value></data>
-  <data name="Actor.Grants.Cond.In" xml:space="preserve"><value>{0} הוא אחד מ-{1}</value></data>
+  <data name="Actor.Grants.Cond.In" xml:space="preserve"><value>{0} הוא אחד מ־{1}</value></data>
   <data name="Actor.Grants.Cond.Gte" xml:space="preserve"><value>{0} לפחות {1}</value></data>
   <data name="Actor.Grants.Cond.Lte" xml:space="preserve"><value>{0} לכל היותר {1}</value></data>
   <data name="Actor.Grants.Cond.Contains" xml:space="preserve"><value>{0} כולל {1}</value></data>
@@ -967,13 +967,13 @@
   <data name="Actor.Grants.Cond.Other" xml:space="preserve"><value>{0} (תנאי אחר)</value></data>
   <data name="Actor.Grants.ValueFrom" xml:space="preserve"><value>מציע: {0}</value></data>
   <data name="Actor.Grants.FromList" xml:space="preserve"><value>בחירה מתוך מה שכבר ברשימה {0}</value></data>
-  <data name="Actor.Grants.Free" xml:space="preserve"><value>הטלה חינם</value></data>
+  <data name="Actor.Grants.Free" xml:space="preserve"><value>הטלה בחינם</value></data>
   <data name="Actor.Grants.FreeNone" xml:space="preserve"><value>אין</value></data>
   <data name="Actor.Grants.FreeAtWill" xml:space="preserve"><value>ללא הגבלה</value></data>
   <data name="Actor.Grants.FreeUses" xml:space="preserve"><value>מספר פעמים מוגבל</value></data>
   <data name="Actor.Grants.FreeMax" xml:space="preserve"><value>פעמים לכל בחירה</value></data>
   <data name="Actor.Grants.FreeRecovers" xml:space="preserve"><value>מתחדש אחרי</value></data>
-  <data name="Actor.JoinNotes.Heading" xml:space="preserve"><value>מנהל המשחק שינה לפני האישור:</value></data>
+  <data name="Actor.JoinNotes.Heading" xml:space="preserve"><value>שליט המבוך שינה את אלה לפני האישור:</value></data>
   <data name="Actor.JoinNotes.EditedNew" xml:space="preserve"><value>{0}: עכשיו {1}</value></data>
   <data name="Actor.JoinNotes.LeftOut" xml:space="preserve"><value>הושמט: {0}</value></data>
   <data name="Actor.JoinNotes.Swapped" xml:space="preserve"><value>{0} הוחלף ב־{1}</value></data>
@@ -982,7 +982,7 @@
   <data name="Actor.Guide.Steps" xml:space="preserve"><value>שלבים</value></data>
   <data name="Actor.Guide.StepOf" xml:space="preserve"><value>שלב {0} מתוך {1}</value></data>
   <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(הושלם)</value></data>
-  <data name="Actor.Guide.Review" xml:space="preserve"><value>סיכום</value></data>
+  <data name="Actor.Guide.Review" xml:space="preserve"><value>בדיקה</value></data>
   <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>מה עוד חסר בכל שלב. אפשר לסיים עכשיו ולהשלים את הבחירות הפתוחות בדף הדמות בהמשך.</value></data>
   <data name="Actor.Guide.Story" xml:space="preserve"><value>סיפור</value></data>
   <data name="Actor.Guide.AttributesHint" xml:space="preserve"><value>קבעו את הערכים שאומרים במה הדמות שלכם טובה.</value></data>
@@ -1005,14 +1005,14 @@
   <data name="Actor.Guide.GapBonuses" xml:space="preserve"><value>{0}: טרם נוספו</value></data>
   <data name="Actor.Guide.NoPicks" xml:space="preserve"><value>לדמות הזו אין מה לבחור כאן בדרגה הזו.</value></data>
   <data name="Actor.Guide.Offer" xml:space="preserve"><value>הדמות הזו עוד לא גמורה. נשאר לבחור: {0}.</value></data>
-  <data name="Actor.Guide.Resume" xml:space="preserve"><value>המשך שלב אחר שלב</value></data>
+  <data name="Actor.Guide.Resume" xml:space="preserve"><value>המשך שלב אחרי שלב</value></data>
   <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>פתיחה בספרייה</value></data>
-  <data name="Actor.Advice.Title" xml:space="preserve"><value>לשאול את ה־AI</value></data>
-  <data name="Actor.Advice.Intro" xml:space="preserve"><value>הוא עונה ומסמן בדף על מה הוא מדבר. הבחירה היא שלכם.</value></data>
+  <data name="Actor.Advice.Title" xml:space="preserve"><value>שאלה לבינה המלאכותית</value></data>
+  <data name="Actor.Advice.Intro" xml:space="preserve"><value>היא עונה ומסמנת בדף על מה היא מדברת. הבחירה היא שלכם.</value></data>
   <data name="Actor.Advice.Concept" xml:space="preserve"><value>את מי תרצו לשחק?</value></data>
   <data name="Actor.Advice.ConceptPh" xml:space="preserve"><value>מבריח לשעבר שהפך לכוהן</value></data>
   <data name="Actor.Advice.Question" xml:space="preserve"><value>שאלה על השלב הזה</value></data>
-  <data name="Actor.Advice.Ask" xml:space="preserve"><value>לשאול</value></data>
+  <data name="Actor.Advice.Ask" xml:space="preserve"><value>שליחת השאלה</value></data>
   <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>מה מתאים לרעיון שלי?</value></data>
   <data name="Actor.Advice.Simplest" xml:space="preserve"><value>מה הכי פשוט למתחילים?</value></data>
   <data name="Actor.Advice.Explain" xml:space="preserve"><value>מה קובעים בשלב הזה?</value></data>
@@ -1021,17 +1021,17 @@
   <data name="Actor.Advice.YourIdea" xml:space="preserve"><value>הרעיון שלכם: {0}</value></data>
   <data name="Actor.Advice.ConceptChange" xml:space="preserve"><value>שינוי</value></data>
   <data name="Actor.Advice.ConceptChangeLabel" xml:space="preserve"><value>שינוי הרעיון שלכם</value></data>
-  <data name="Actor.Advice.Nothing" xml:space="preserve"><value>ל־AI לא הייתה תשובה. נסו לשאול במילים אחרות.</value></data>
+  <data name="Actor.Advice.Nothing" xml:space="preserve"><value>לבינה המלאכותית לא הייתה תשובה. נסו לשאול במילים אחרות.</value></data>
   <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: מעבר אל {1}</value></data>
-  <data name="Actor.Advice.StartOver" xml:space="preserve"><value>להתחיל מחדש</value></data>
-  <data name="Actor.Advice.Talk" xml:space="preserve"><value>השיחה שלכם עם ה־AI</value></data>
-  <data name="Actor.Guide.UseText" xml:space="preserve"><value>להשתמש בטקסט הזה</value></data>
-  <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>להחליף בזה את הטקסט שלי</value></data>
-  <data name="Actor.Guide.DropText" xml:space="preserve"><value>לוותר עליו</value></data>
+  <data name="Actor.Advice.StartOver" xml:space="preserve"><value>התחלה מחדש</value></data>
+  <data name="Actor.Advice.Talk" xml:space="preserve"><value>השיחה שלכם עם הבינה המלאכותית</value></data>
+  <data name="Actor.Guide.UseText" xml:space="preserve"><value>שימוש בטקסט הזה</value></data>
+  <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>החלפת הטקסט שלי בזה</value></data>
+  <data name="Actor.Guide.DropText" xml:space="preserve"><value>ויתור עליו</value></data>
   <data name="Actor.Guide.FromGm" xml:space="preserve"><value>משליט המבוך</value></data>
   <data name="Actor.Why.StartsAt" xml:space="preserve"><value>מתחיל מ־{0}</value></data>
   <data name="Actor.Why.Rank" xml:space="preserve"><value>רמת שליטה</value></data>
-  <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{דרגה אחת} other{# דרגות}}: {2}</value></data>
+  <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{דרגה אחת} two{שתי דרגות} other{# דרגות}}: {2}</value></data>
   <data name="Actor.Inv.ShieldHp" xml:space="preserve"><value>נ״ח מתוך {0}</value></data>
   <data name="Actor.Actions.Times" xml:space="preserve"><value>{0} התקפות, לכל אחת הטלה ונזק משלה</value></data>
 </root>

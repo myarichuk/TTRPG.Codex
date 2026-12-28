@@ -127,7 +127,7 @@
                             <li data-testid="book-draft-leak" data-kind="@hit.Kind">
                                 <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => ShowAsync(hit.Section.Length == 0 ? null : hit.Section)"
                                         Disabled="@AiBusy"><bdi>@(hit.Section.Length == 0 ? L["Campaign.Book.Draft.Stylesheet"] : TitleOf(hit.Section))</bdi></CodexButton>:
-                                @LeakLabel(hit) <bdi class="text-break">“@Snippet(hit.Text)”</bdi>
+                                @LeakLabel(hit) <bdi class="text-break">@L["Common.Quoted", Snippet(hit.Text)]</bdi>
                             </li>
                         }
                         @if (leaks.Total > leaks.Hits.Count)

@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Encounters.DmOnly" xml:space="preserve"><value>רק מנחה המשחק מכין מפגשי קרב.</value></data>
+  <data name="Encounters.DmOnly" xml:space="preserve"><value>רק שליט המבוך מכין מפגשי קרב.</value></data>
   <data name="Encounters.Title" xml:space="preserve"><value>מפגשי קרב</value></data>
   <data name="Encounters.Subtitle" xml:space="preserve"><value>קרבות שמכינים לפני המפגש.</value></data>
   <data name="Encounters.New" xml:space="preserve"><value>מפגש קרב חדש</value></data>
@@ -47,7 +47,7 @@
   <data name="Encounters.Creatures.Empty" xml:space="preserve"><value>אין עדיין יצורים. הוסיפו אותם בעזרת החיפוש.</value></data>
   <data name="Encounters.Homebrew" xml:space="preserve"><value>תוכן ביתי</value></data>
   <data name="Encounters.CastMember" xml:space="preserve"><value>מהדמויות</value></data>
-  <data name="Encounters.Gone.Cast" xml:space="preserve"><value>כבר לא בין הדמויות</value></data>
+  <data name="Encounters.Gone.Cast" xml:space="preserve"><value>כבר לא ברשימת הדמויות</value></data>
   <data name="Encounters.Gone.Entry" xml:space="preserve"><value>לא בספרייה</value></data>
   <data name="Encounters.NoteFor" xml:space="preserve"><value>הערה עבור {0}</value></data>
   <data name="Encounters.NotePlaceholder" xml:space="preserve"><value>מחכה מאחורי הדלת</value></data>
@@ -66,14 +66,14 @@
   <data name="Encounters.Check.Errors" xml:space="preserve"><value>יש לתקן לפני השמירה</value></data>
   <data name="Encounters.Check.Warnings" xml:space="preserve"><value>כדאי לשים לב</value></data>
   <data name="Encounters.Check.NoName" xml:space="preserve"><value>תנו שם למפגש הקרב.</value></data>
-  <data name="Encounters.Check.CountRange" xml:space="preserve"><value>{0}: הכמות צריכה להיות בין 1 ל-{1}.</value></data>
+  <data name="Encounters.Check.CountRange" xml:space="preserve"><value>הכמות של {0} צריכה להיות בין 1 ל־{1}.</value></data>
   <data name="Encounters.Check.CastCount" xml:space="preserve"><value>{0} הוא דמות אחת, ולכן הכמות חייבת להיות 1.</value></data>
-  <data name="Encounters.Check.CastIsPlayer" xml:space="preserve"><value>{0}: דמות של שחקן או בן לוויה שלה. רק דמויות שמנחה המשחק מנהל יכולות להיות במפגש קרב.</value></data>
-  <data name="Encounters.Check.HazardLine" xml:space="preserve"><value>{0}: זו סכנה ולא יצור. סכנה מורכבת מוסיפים דרך "סכנות" בחלונית ההוספה, ואת האחרות מציבים בדף המקום.</value></data>
+  <data name="Encounters.Check.CastIsPlayer" xml:space="preserve"><value>{0}: דמות של שחקן או בן לוויה שלה. רק דמויות ששליט המבוך מנהל יכולות להיות במפגש קרב.</value></data>
+  <data name="Encounters.Check.HazardLine" xml:space="preserve"><value>{0}: זו סכנה ולא יצור. סכנה מורכבת מוסיפים דרך ״סכנות״ בחלונית ההוספה, ואת האחרות מציבים בדף המקום.</value></data>
   <data name="Encounters.Warn.EntryGone" xml:space="preserve"><value>{0} כבר לא בספרייה.</value></data>
-  <data name="Encounters.Warn.CastGone" xml:space="preserve"><value>{0} כבר לא בין הדמויות.</value></data>
+  <data name="Encounters.Warn.CastGone" xml:space="preserve"><value>{0}: כבר לא ברשימת הדמויות.</value></data>
   <data name="Encounters.Warn.PlaceGone" xml:space="preserve"><value>המקום נמחק.</value></data>
-  <data name="Encounters.Error.NotAllowed" xml:space="preserve"><value>רק מנחה המשחק יכול לעשות זאת.</value></data>
+  <data name="Encounters.Error.NotAllowed" xml:space="preserve"><value>רק שליט המבוך יכול לעשות את זה.</value></data>
   <data name="Encounters.Error.NotSaved" xml:space="preserve"><value>לא ניתן היה לשמור את מפגש הקרב. טענו את הדף מחדש ונסו שוב.</value></data>
   <data name="Encounters.Save" xml:space="preserve"><value>שמירת מפגש הקרב</value></data>
   <data name="Encounters.Cancel" xml:space="preserve"><value>ביטול</value></data>
@@ -89,12 +89,12 @@
   <data name="Encounters.Add.Library" xml:space="preserve"><value>ספרייה</value></data>
   <data name="Encounters.Add.Cast" xml:space="preserve"><value>דמויות</value></data>
   <data name="Encounters.Add.SearchCreatures" xml:space="preserve"><value>חיפוש ביצורי הספרייה ובתוכן הביתי שלכם</value></data>
-  <data name="Encounters.Add.SearchCast" xml:space="preserve"><value>חיפוש בין הדמויות</value></data>
+  <data name="Encounters.Add.SearchCast" xml:space="preserve"><value>חיפוש דמות</value></data>
   <data name="Encounters.Add.Placeholder" xml:space="preserve"><value>חיפוש לפי שם</value></data>
   <data name="Encounters.Add.Count" xml:space="preserve"><value>{0, plural, one{תוצאה אחת} two{שתי תוצאות} other{# תוצאות}}</value></data>
   <data name="Encounters.Add.Creature" xml:space="preserve"><value>הוספה: {0}</value></data>
   <data name="Encounters.Add.Button" xml:space="preserve"><value>הוספה</value></data>
-  <data name="Encounters.Add.Shortlist" xml:space="preserve"><value>הוספה מהרשימה הקצרה של ספר המפלצות</value></data>
+  <data name="Encounters.Add.Shortlist" xml:space="preserve"><value>הוספה מהרשימה הקצרה של ספר היצורים</value></data>
   <data name="Encounters.Hazards" xml:space="preserve"><value>סכנות במקום הזה</value></data>
   <data name="Encounters.Hazards.ChoosePlace" xml:space="preserve"><value>בחרו מקום כדי לראות את הסכנות שבו.</value></data>
   <data name="Encounters.Hazards.None" xml:space="preserve"><value>אין כאן סכנות. הציבו אותן בדף המקום, או הוסיפו כאן סכנה מורכבת.</value></data>
@@ -103,7 +103,7 @@
   <data name="Encounters.Start" xml:space="preserve"><value>התחלה ליד השולחן</value></data>
   <data name="Encounters.Start.NoTable" xml:space="preserve"><value>הפעילו את השולחן כדי לקיים את מפגש הקרב הזה</value></data>
   <data name="Encounters.Start.SaveFirst" xml:space="preserve"><value>שמרו את השינויים כדי להתחיל.</value></data>
-  <data name="Encounters.RanOn" xml:space="preserve"><value>{0, plural, one{התקיים ב-{1}} two{התקיים פעמיים, לאחרונה ב-{1}} other{התקיים # פעמים, לאחרונה ב-{1}}}</value></data>
+  <data name="Encounters.RanOn" xml:space="preserve"><value>{0, plural, one{התקיים ב־{1}} two{התקיים פעמיים, לאחרונה ב־{1}} other{התקיים # פעמים, לאחרונה ב־{1}}}</value></data>
   <data name="Encounters.Difficulty.Title" xml:space="preserve"><value>רמת קושי</value></data>
   <data name="Encounters.Difficulty.Above" xml:space="preserve"><value>מעל לרמה {0}</value></data>
   <data name="Encounters.Difficulty.Below" xml:space="preserve"><value>מתחת לרמה {0}</value></data>
@@ -115,12 +115,12 @@
   <data name="Encounters.Difficulty.PartyLevelVaries" xml:space="preserve"><value>{0, plural, one{דמות אחת} two{שתי דמויות} other{# דמויות}}, דרגת הקבוצה {1} (הדרגות שונות)</value></data>
   <data name="Encounters.Difficulty.Bands" xml:space="preserve"><value>הטווחים לקבוצה הזאת</value></data>
   <data name="Encounters.Difficulty.UpTo" xml:space="preserve"><value>{0} עד {1}</value></data>
-  <data name="Encounters.Difficulty.From" xml:space="preserve"><value>{0} מ-{1}</value></data>
+  <data name="Encounters.Difficulty.From" xml:space="preserve"><value>{0} מ־{1}</value></data>
   <data name="Encounters.Difficulty.NotCounted" xml:space="preserve"><value>{0, plural, one{שורה אחת לא נספרה} two{שתי שורות לא נספרו} other{# שורות לא נספרו}}</value></data>
   <data name="Encounters.Difficulty.HazardsNotCounted" xml:space="preserve"><value>{0, plural, one{סכנה אחת לא נספרת} two{שתי סכנות לא נספרות} other{# סכנות לא נספרות}}</value></data>
   <data name="Encounters.Difficulty.NoValue" xml:space="preserve"><value>{0}: אין ערך ({1})</value></data>
   <data name="Encounters.Difficulty.NoEntry" xml:space="preserve"><value>{0} כבר לא בספרייה</value></data>
-  <data name="Encounters.Difficulty.NoActor" xml:space="preserve"><value>{0} כבר לא בין הדמויות</value></data>
+  <data name="Encounters.Difficulty.NoActor" xml:space="preserve"><value>{0}: כבר לא ברשימת הדמויות</value></data>
   <data name="Encounters.Difficulty.TooFarAbove" xml:space="preserve"><value>{0} חזק מדי ביחס לקבוצה, ואין לו שורה בטבלה</value></data>
   <data name="Encounters.Difficulty.TooFarBelow" xml:space="preserve"><value>{0} חלש מדי ביחס לקבוצה, ואין לו שורה בטבלה</value></data>
   <data name="Encounters.Difficulty.NotWhole" xml:space="preserve"><value>הדרגה של {0} אינה מספר שלם</value></data>
@@ -133,18 +133,18 @@
   <data name="Encounters.Difficulty.Different" xml:space="preserve"><value>הערכה עבור קבוצה אחרת</value></data>
   <data name="Encounters.Difficulty.Characters" xml:space="preserve"><value>דמויות</value></data>
   <data name="Encounters.Difficulty.Level" xml:space="preserve"><value>דרגה</value></data>
-  <data name="Encounters.Difficulty.DifferentHint" xml:space="preserve"><value>זה משנה רק את מה שמוצג כאן. הוא לא נשמר.</value></data>
+  <data name="Encounters.Difficulty.DifferentHint" xml:space="preserve"><value>זה משנה רק את מה שמוצג כאן, ולא נשמר.</value></data>
   <data name="Encounters.Difficulty.UseCampaign" xml:space="preserve"><value>שימוש בקבוצת הקמפיין</value></data>
-  <data name="Encounters.BuildWithAi" xml:space="preserve"><value>בנייה באמצעות AI</value></data>
+  <data name="Encounters.BuildWithAi" xml:space="preserve"><value>יצירה עם בינה מלאכותית</value></data>
   <data name="Encounters.Hazards.JoinsOrder" xml:space="preserve"><value>מצטרפת לסדר היוזמה</value></data>
   <data name="Encounters.Hazards.JoinsFor" xml:space="preserve"><value>{0}: מצטרפת לסדר היוזמה</value></data>
-  <data name="Encounters.Error.NotSavedHazardPlaced" xml:space="preserve"><value>הסכנה הוצבה במקום, אבל מפגש הקרב לא נשמר. שמרו שוב.</value></data>
+  <data name="Encounters.Error.NotSavedHazardPlaced" xml:space="preserve"><value>הסכנה הוצבה במקום, אבל מפגש הקרב לא נשמר. שמרו שוב כדי לשמור גם אותו.</value></data>
   <data name="Encounters.Hazards.LeftOutFor" xml:space="preserve"><value>{0}: לא תצטרף לסדר היוזמה</value></data>
   <data name="Encounters.Hazards.WontJoin.Disabled" xml:space="preserve"><value>מנוטרלת: לא תצטרף</value></data>
   <data name="Encounters.Hazards.WontJoin.Triggered" xml:space="preserve"><value>כבר הופעלה: לא תצטרף</value></data>
   <data name="Encounters.Hazards.Pending" xml:space="preserve"><value>{0}: תוצב במקום {1} בעת השמירה</value></data>
   <data name="Encounters.Hazards.PendingRemove" xml:space="preserve"><value>לא להציב: {0}</value></data>
-  <data name="Encounters.Hazards.PendingCleared" xml:space="preserve"><value>{0} לא נוספה: כבר יש סכנה במקום {1}.</value></data>
+  <data name="Encounters.Hazards.PendingCleared" xml:space="preserve"><value>{0}: הסכנה לא נוספה, כי כבר יש סכנה במקום {1}.</value></data>
   <data name="Encounters.Add.Hazards" xml:space="preserve"><value>סכנות</value></data>
   <data name="Encounters.Add.HazardsChoosePlace" xml:space="preserve"><value>כדי להוסיף סכנות, בחרו קודם מקום.</value></data>
   <data name="Encounters.Add.SearchHazards" xml:space="preserve"><value>חיפוש סכנות מורכבות בספרייה ובתכנים שלכם</value></data>
@@ -152,15 +152,15 @@
   <data name="Encounters.Add.HazardPlaced" xml:space="preserve"><value>{0}: תוצב במקום {1} בעת השמירה.</value></data>
   <data name="Encounters.Add.HazardTaken" xml:space="preserve"><value>במקום {0} כבר יש סכנה ({1}). במקום אחד יש סכנה אחת.</value></data>
   <data name="Encounters.Add.HazardPendingAlready" xml:space="preserve"><value>סכנה כבר ממתינה להצבה במקום {0}. במקום אחד יש סכנה אחת.</value></data>
-  <data name="Encounters.Add.HazardsHint" xml:space="preserve"><value>סכנה מורכבת שנוספה כאן תוצב במקום של מפגש הקרב הזה בעת השמירה. היא פועלת בתורה בסדר היוזמה.</value></data>
+  <data name="Encounters.Add.HazardsHint" xml:space="preserve"><value>סכנה מורכבת שנוספה כאן תוצב במקום של מפגש הקרב הזה בעת השמירה. יש לה תור משלה בסדר היוזמה.</value></data>
   <data name="Encounters.Error.HazardNoPlace" xml:space="preserve"><value>בחרו מקום לפני שמוסיפים לו סכנה.</value></data>
   <data name="Encounters.Error.HazardGone" xml:space="preserve"><value>הסכנה הזאת כבר אינה בספרייה. בחרו אחרת.</value></data>
-  <data name="Encounters.Error.HazardNotComplex" xml:space="preserve"><value>אפשר להוסיף כאן רק סכנה מורכבת, כזאת שפועלת בתורה. את האחרות מציבים בדף המקום.</value></data>
+  <data name="Encounters.Error.HazardNotComplex" xml:space="preserve"><value>אפשר להוסיף כאן רק סכנה מורכבת, כזאת שיש לה תור משלה. את האחרות מציבים בדף המקום.</value></data>
   <data name="Encounters.Error.HazardPlaceGone" xml:space="preserve"><value>המקום כבר אינו קיים, ולכן הסכנה לא הוצבה. דבר לא נשמר.</value></data>
   <data name="Encounters.Error.HazardTaken" xml:space="preserve"><value>כבר יש סכנה במקום, ובמקום אחד יש סכנה אחת. דבר לא נשמר.</value></data>
   <data name="Encounters.Error.HazardNotPlaced" xml:space="preserve"><value>לא ניתן היה להציב את הסכנה במקום. דבר לא נשמר.</value></data>
   <data name="Encounters.Difficulty.HazardsJoin" xml:space="preserve"><value>מצטרפות לסדר: {0}</value></data>
-  <data name="Encounters.Field.Conditions" xml:space="preserve"><value>מצבים (למנהל המשחק בלבד)</value></data>
+  <data name="Encounters.Field.Conditions" xml:space="preserve"><value>מצבים (לשליט המבוך בלבד)</value></data>
   <data name="Encounters.ConditionsHint" xml:space="preserve"><value>מוצעים ככפתורי הוספה מהירה ליד השולחן בזמן שמפגש הקרב הזה מתנהל. לא מוצגים לשחקנים.</value></data>
   <data name="Encounters.Numbers.Edit" xml:space="preserve"><value>שינוי המספרים</value></data>
   <data name="Encounters.Numbers.Estimate" xml:space="preserve"><value>מספרים משוערים</value></data>
@@ -182,6 +182,6 @@
   <data name="Encounters.Numbers.Filled" xml:space="preserve"><value>המספרים של המערכת מולאו. שמרו כדי להשאיר אותם.</value></data>
   <data name="Encounters.Numbers.Saved" xml:space="preserve"><value>מספרי הקושי נשמרו.</value></data>
   <data name="Encounters.Numbers.NotWhole" xml:space="preserve"><value>{0}: יש להזין מספר שלם מ־0 עד {1}.</value></data>
-  <data name="Encounters.Numbers.CrossLevel" xml:space="preserve"><value>דרגה {2}: התקציב של {0} נמוך מהתקציב של {1}.</value></data>
-  <data name="Encounters.Numbers.Cross" xml:space="preserve"><value>התקציב של {0} נמוך מהתקציב של {1}.</value></data>
+  <data name="Encounters.Numbers.CrossLevel" xml:space="preserve"><value>דרגה {2}: התקציב של {0} לא יכול להיות נמוך מזה של {1}.</value></data>
+  <data name="Encounters.Numbers.Cross" xml:space="preserve"><value>התקציב של {0} לא יכול להיות נמוך מזה של {1}.</value></data>
 </root>

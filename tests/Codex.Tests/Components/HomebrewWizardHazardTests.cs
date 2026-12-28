@@ -445,7 +445,7 @@ public class HomebrewWizardHazardTests : ComponentTestBase
             Field(cut, "דרגות").Change("1-4");
             Field(cut, "חומרה").Change("Nuisance");
             GoTo(cut, "Effect");
-            Field(cut, "הצלת מגן").Change("Dexterity");
+            Field(cut, "זריקת הצלה").Change("Dexterity");
             Field(cut, "דרגת קושי להצלה").Change("19");
 
             var scale = cut.Find("[data-testid=hazard-scale]").TextContent;
