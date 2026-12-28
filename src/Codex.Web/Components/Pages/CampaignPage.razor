@@ -62,9 +62,14 @@ else
                 <span class="pill">@Catalog.GetDisplayName(campaign.SystemId)</span>
                 <span class="pill @(access.IsDm ? "pill-accent" : "")" data-testid="my-role">@RoleLabel(access.Role, campaign.OwnerId == access.UserId)</span>
             </div>
+            @* On a narrow screen, where the side rail is not shown. *@
+            <button type="button" class="icon-btn ws-lookup-icon" aria-label="@L["Library.Lookup.Title"]" data-lookup-open data-testid="lookup-open-phone"><LucideIcon IconName="search" Size="20" /></button>
         </header>
 
         <nav class="ws-nav" aria-label="@L["Page.Campaign.Sections"]">
+            <button type="button" class="ws-lookup" aria-keyshortcuts="Control+K Meta+K" title="@L["Library.Lookup.OpenHint"]" data-lookup-open data-testid="lookup-open">
+                <LucideIcon IconName="search" Size="18" /><span>@L["Library.Lookup.Title"]</span>
+            </button>
             @foreach (var group in Groups.Where(g => access.IsDm || g.Sections.Any(s => !IsDmOnly(s.Key))))
             {
                 <div class="ws-nav-group" role="group" aria-label="@GroupLabel(group.Label)">
@@ -124,6 +129,7 @@ else
                     <LucideIcon IconName="layout-grid" Size="20" /><span>@L["Page.Campaign.More"]</span>
                 </summary>
                 <div class="popover-panel">
+                    <button type="button" class="menu-item tabbar-lookup" data-lookup-open><LucideIcon IconName="search" Size="18" />@L["Library.Lookup.Title"]</button>
                     @foreach (var group in Groups.Where(g => access.IsDm || g.Sections.Any(s => !IsDmOnly(s.Key))))
                     {
                         <div class="tabbar-more-label eyebrow" aria-hidden="true">@GroupLabel(group.Label)</div>
@@ -264,6 +270,8 @@ else
 
         <TableNotesHost CampaignId="@CampaignId" Campaign="campaign" Actors="actors" Access="access" CurrentUserId="@(currentUserId ?? "")" @bind-Open="notesOpen" />
     </div>
+
+    <QuickLookup @key="CampaignId" Campaign="campaign" Access="access" />
 }
 
 @code {

@@ -248,7 +248,7 @@
 
     // A problem belongs to the card whose entry it is about, by the entry's own id as written (not its slug): two entries that fight for one id (my-hex and My_Hex) have ids that differ as written, so
     // each gets only its own problem ("id taken" is said on the one left out). The name is not compared: the merge may have stripped a secret block from it.
-    private static bool Names(CampaignConditionProblem problem, ContentEntry entry) =>
+    internal static bool Names(CampaignConditionProblem problem, ContentEntry entry) =>
         string.Equals(problem.EntryId, entry.Id, StringComparison.Ordinal);
 
     private bool IsLeftOut(LibraryItem item) => item.IsHomebrew && allLeftOut.Count > 0 && TypeDefinition(item.Entry.Type) is { CampaignConditions: true } && allLeftOut.Any(p => Names(p, item.Entry));

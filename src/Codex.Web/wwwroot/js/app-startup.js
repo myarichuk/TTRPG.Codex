@@ -747,6 +747,15 @@ window.codex = {
         const el = document.getElementById(id);
         if (el) el.focus();
     },
+    // The same for an element the server has only just asked for: its drawing can arrive after this call, so it is waited for, a second at most.
+    focusWhenShown: function (id, keepScroll) {
+        const until = performance.now() + 1000;
+        (function look() {
+            const el = document.getElementById(id);
+            if (el) el.focus({ preventScroll: keepScroll === true });
+            else if (performance.now() < until) requestAnimationFrame(look);
+        })();
+    },
     guardModal: function (id) {
         const el = document.getElementById(id);
         if (el && !el.dataset.guarded) {
@@ -1279,6 +1288,55 @@ document.addEventListener("keydown", function (e) {
     button.click();
     if (field instanceof HTMLElement && field !== document.body) field.focus({ preventScroll: true });
 });
+
+// The quick lookup (QuickLookup.razor): Ctrl/Cmd+K or a [data-lookup-open] button opens it over the page. Not over another dialog, which is
+// waiting for its own answer. The browser gives the focus back where it was when a dialog closes.
+(function () {
+    const box = () => document.getElementById("quick-lookup");
+    function open() {
+        const el = box();
+        if (!el || document.querySelector("dialog[open]:not(#quick-lookup)")) return false;
+        if (!el.open) el.showModal();
+        // What was looked up last is selected, so typing replaces it.
+        const input = document.getElementById("quick-lookup-input");
+        input.focus();
+        input.select();
+        return true;
+    }
+    document.addEventListener("keydown", function (e) {
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && !e.altKey && !e.shiftKey && !e.defaultPrevented && shortcutKey(e) === "k") {
+            if (open()) e.preventDefault();
+            return;
+        }
+        // The arrows walk from the box into the results and back.
+        const el = box();
+        if (mod || e.altKey || e.shiftKey || (e.key !== "ArrowDown" && e.key !== "ArrowUp") || !el || !el.contains(e.target)) return;
+        const rows = Array.from(el.querySelectorAll(".lookup-row"));
+        const at = rows.indexOf(e.target);
+        if (!rows.length || (at < 0 && e.target.id !== "quick-lookup-input")) return;
+        e.preventDefault();
+        const to = at + (e.key === "ArrowDown" ? 1 : -1);
+        if (to >= 0 && to < rows.length) rows[to].focus();
+        else if (to < 0) document.getElementById("quick-lookup-input").focus();
+    });
+    document.addEventListener("click", function (e) {
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+        const opener = target.closest("[data-lookup-open]");
+        if (opener) {
+            // The menu it sits in is closing: the focus goes back to the menu's own button, not to nowhere.
+            opener.closest("details")?.querySelector("summary")?.focus();
+            open();
+            return;
+        }
+        // A link out of an entry goes to its page, which would open under the box.
+        const el = box();
+        if (el && el.contains(target) && target.closest("[data-lookup-close], a[href]:not([target])")) el.close();
+    });
+    // A press beside the box closes it. On the press, not the click: a selection dragged out of the box ends there.
+    document.addEventListener("pointerdown", function (e) { if (e.target === box()) e.target.close(); });
+})();
 
 // Where the page was scrolled when a link was last followed (captured before Blazor handles the click).
 let lastLinkScroll = 0;

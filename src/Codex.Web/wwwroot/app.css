@@ -3488,3 +3488,47 @@ body.book-splitting.rows { cursor: row-resize; }
     .challenge-panel .console-row > div { flex: 1 1 7rem; }
     .challenge-panel .console-row .field-input, .challenge-panel .console-row .field-select { width: 100% !important; }
 }
+
+/* ---------------------------------------------------------------------------
+   Quick lookup: a search of the Library over the page (QuickLookup.razor).
+   --------------------------------------------------------------------------- */
+.ws-lookup {
+    flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-5); width: 100%; margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface); color: var(--text-2); font-size: var(--fs-base); font-weight: 500; text-align: start; cursor: pointer;
+    transition: border-color var(--transition), color var(--transition);
+}
+.ws-lookup:hover { border-color: var(--border-strong); color: var(--text); }
+.ws-lookup-icon { display: none; }
+/* It stays under the page's header and keeps its top edge while the results come and go; only the view under the box scrolls. */
+dialog.lookup { width: min(680px, calc(100vw - 2rem)); margin-top: 10vh; overflow: hidden; }
+.lookup-frame { display: flex; flex-direction: column; max-height: 80vh; }
+.lookup-bar { flex: none; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-7); border-bottom: 1px solid var(--border); }
+.lookup-bar .search { flex: 1 1 auto; }
+.lookup-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-5) var(--space-7) var(--space-7); }
+.lookup-entry:focus { outline: none; }
+.lookup-back { margin-bottom: var(--space-6); }
+.lookup-results { list-style: none; margin: 0; padding: 0; }
+.lookup-row {
+    display: block; width: 100%; padding: var(--space-4) var(--space-5); border: 0; border-radius: var(--radius-md);
+    background: transparent; color: var(--text); text-align: start; cursor: pointer;
+}
+.lookup-row:hover, .lookup-row:focus-visible { background: var(--surface-2); }
+.lookup-row .row-title { display: block; font-weight: 600; }
+.lookup-row .row-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lookup-all { display: inline-block; padding: var(--space-4) var(--space-5); }
+.lookup-note { margin: 0; padding: var(--space-4) var(--space-5); color: var(--text-2); }
+@media (max-width: 991px) {
+    /* The sections are a strip that scrolls sideways, or a tab bar: the way in is on the header. */
+    .ws-lookup { display: none; }
+    .ws-head { position: relative; }
+    .ws-head h1 { padding-inline-end: 3rem; }
+    .ws-lookup-icon { display: inline-flex; position: absolute; top: 50%; inset-inline-end: var(--space-2); transform: translateY(-50%); }
+    .ws-lookup-icon:active { transform: translateY(-50%) scale(0.92); }
+    .ws-head.has-cover .ws-lookup-icon { color: var(--cover-ink); }
+}
+@media (max-width: 720px) {
+    .tabbar-more .tabbar-lookup { grid-column: 1 / -1; }
+    dialog.lookup { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+    .lookup-frame { height: 100%; max-height: none; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+}
