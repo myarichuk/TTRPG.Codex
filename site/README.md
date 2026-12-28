@@ -120,5 +120,5 @@ people cannot download yet. `release.yml` starts `.github/workflows/pages.yml` w
 check the site.
 
 To correct the published site between releases, run **Actions > Website > Run workflow** and pick `main` under
-"What to publish". The other choice publishes the latest release again. The run's title says which it was. In the repository settings, set **Pages > Source** to
-**GitHub Actions** once.
+"What to publish". The other choice publishes the latest release again. The run's title says which it was. In the repository
+settings, set **Pages > Source** to **GitHub Actions** once.
