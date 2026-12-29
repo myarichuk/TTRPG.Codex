@@ -118,6 +118,25 @@ public class WorldProposalRowsTests : ComponentTestBase
     }
 
     [Fact]
+    public void AnEdit_ThatDropsAnAbilityWithAScript_NamesIt_AndShowsTheScriptToCopy()
+    {
+        var bell = Feature("Bell Hand", 1, "Old text.");
+        bell["script"] = "export const onUsed = () => [];";
+        var cut = Open(new WorldDraft
+        {
+            Ref = "e", Kind = DraftKinds.Edit, Type = "class", Name = "Bellwarden", OutlineName = "Bellwarden", Target = "existing:homebrew:class/bellwarden", Selected = false,
+            BeforeProperties = new Dictionary<string, object> { ["features"] = new List<object> { bell } },
+            Properties = { ["features"] = new List<object> { Feature("Gong Hand", 1, "New text.") } }
+        });
+
+        var note = cut.Find(Id("world-proposal-lost-scripts"));
+        Assert.Contains("removes the script of: Bell Hand", note.TextContent);
+        Assert.Contains("onUsed", note.QuerySelector("pre")!.TextContent);
+        Assert.Contains("Contains a script", cut.Find(Id("world-reader-rows")).QuerySelector("del")!.TextContent);
+        Assert.DoesNotContain("onUsed", cut.Find(Id("world-reader-rows")).TextContent);
+    }
+
+    [Fact]
     public void TheFooter_SaysHowManyEntriesNobodyLookedAt_AndThatApplySavesThem()
     {
         var cut = Open(Bellwarden());

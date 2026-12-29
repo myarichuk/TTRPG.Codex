@@ -31,8 +31,9 @@ second for all the scripts of one event together; those after it are skipped and
 
 - The admin's switch (`Codex:Systems:Scripts`) turns homebrew scripts off with the systems' own. The text is kept.
 - Only a GM saves homebrew, and an entry with a script is marked in the Library and in the review of requests, where its text can be read.
-- The world builder can't propose one: `FieldCoercion` drops the key from a model's rows. So a model that rewrites an entry's whole feature
-  list also drops the scripts those rows had.
+- The world builder can't propose one: `FieldCoercion` drops the key from a model's rows. When a model
+  rewrites an entry's features, `AbilityScripts.CarryOver` gives each script to the ability of the same name (then the same `id`) in the
+  proposal. A script with nowhere to go leaves the edit unticked, and the review names it and shows its text.
 
 ## Where it runs
 

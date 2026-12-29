@@ -444,7 +444,8 @@ public class WorldBuilderTests
             {
                 Type = "spell",
                 Fields = { new FieldDefinition("level", "Level", FieldType.Number), new FieldDefinition("school", "School", FieldType.Text), new FieldDefinition("damageType", "Damage Type", FieldType.Text) }
-            }
+            },
+            new() { Type = "class", Fields = { new FieldDefinition("features", "Features", FieldType.Collection) } }
         }
     };
 
@@ -2389,6 +2390,47 @@ public class WorldBuilderTests
         var change = Assert.Single(result.Changes);
         Assert.Equal((EditTarget.Homebrew, "spell/brine-ward", "Greater Brine Ward"), (change.Target, change.Id, change.Name));
         Assert.Equal(1, result.Count);
+    }
+
+    private static HomebrewEntryDocument Emberguard() => new()
+    {
+        Id = "hb-2", Type = "class", EntryId = "emberguard", Name = "Emberguard", SystemId = "srd5e", Description = "Fire keeps them.", UpdatedAt = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc),
+        Properties = { ["features"] = new List<object> { new Dictionary<string, object> { ["name"] = "Ember Ward", ["level"] = 1L, ["description"] = "Old.", ["script"] = "export const onUsed = () => [];" } } }
+    };
+
+    private static string Rewrite(string feature) =>
+        """{"entries": [{"ref": "e", "kind": "edit", "target": "existing:homebrew:class/emberguard", "properties": {"features": [{"name": "FEATURE", "level": 1, "description": "New."}]}}]}""".Replace("FEATURE", feature);
+
+    [Fact]
+    public async Task AHomebrewEdit_KeepsTheScriptOfAnAbilityItRewrites()
+    {
+        var entry = Emberguard();
+        var saving = Service(null, entry);
+
+        var check = await saving.Service.CheckAsync(Campaign, Dm, Rewrite("Ember Ward"));
+        Assert.True(check.Ok, string.Join("; ", check.Errors));
+        Assert.True(check.Bundle.Drafts.Single().Selected);
+        await saving.Service.SaveAsync(Campaign, Dm, check.Bundle);
+
+        var row = Assert.Single(((IEnumerable<object>)entry.Properties["features"]).Cast<IDictionary<string, object>>());
+        Assert.Equal(("New.", "export const onUsed = () => [];"), (row["description"], row["script"]));
+    }
+
+    [Fact]
+    public async Task AHomebrewEdit_ThatWouldLoseAScript_ArrivesUnticked_AndSaysSo_AlsoAsARevision()
+    {
+        var service = Service(null, Emberguard()).Service;
+        var kept = await service.CheckAsync(Campaign, Dm, Rewrite("Ember Ward"));
+
+        var check = await service.CheckAsync(Campaign, Dm, Rewrite("Cinder Ward"));
+
+        var edit = check.Bundle.Drafts.Single();
+        Assert.False(edit.Selected);
+        Assert.Equal("Ember Ward", Assert.Single(edit.LostScripts()).Name);
+        Assert.Contains(check.Warnings, w => w.Contains("\"Ember Ward\" has a script"));
+
+        WorldChat.CarryOver(kept.Bundle, check.Bundle, decisions: true);
+        Assert.False(edit.Selected);
     }
 
     [Fact]

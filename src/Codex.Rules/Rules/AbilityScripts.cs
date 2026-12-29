@@ -103,6 +103,58 @@ public static class AbilityScripts
         return found;
     }
 
+    /// <summary>Gives the scripts of <paramref name="before"/> to the same abilities in <paramref name="after"/>, the properties somebody who can't write scripts (the world builder)
+    /// proposes in their place. An ability is the same when it has the same name, or the same <c>id</c>, in the same list; of several with one name, the one at the same level. A property
+    /// <paramref name="after"/> does not name stays as it is, so nothing in it is lost. Returns the scripts no ability was found for. Running it again changes nothing.</summary>
+    public static IReadOnlyList<(string Name, string Source)> CarryOver(IReadOnlyDictionary<string, object> before, IDictionary<string, object> after)
+    {
+        var lost = new List<(string, string)>();
+        foreach (var (key, value) in before)
+        {
+            if (after.TryGetValue(key, out var proposed)) CarryOver(value, proposed, string.Empty, lost);
+        }
+
+        return lost;
+    }
+
+    private static void CarryOver(object? before, object? after, string name, List<(string, string)> lost)
+    {
+        switch (before, after)
+        {
+            case (IDictionary<string, object> old, IDictionary<string, object> now):
+                if (Text(old, "name") is { } named) name = named;
+                if (Text(old, Key) is { } source && Text(now, Key) == null) now[Key] = source;
+                foreach (var (key, value) in old.Where(p => p.Key != Key)) CarryOver(value, now.TryGetValue(key, out var proposed) ? proposed : null, name, lost);
+                break;
+            case (IEnumerable old and not string, IEnumerable now and not string) when old is not IDictionary<string, object> && now is not IDictionary<string, object>:
+                var rows = old.OfType<IDictionary<string, object>>().ToList();
+                var free = now.OfType<IDictionary<string, object>>().ToList();
+                var pairs = new Dictionary<IDictionary<string, object>, IDictionary<string, object>>(ReferenceEqualityComparer.Instance);
+                // The surest pairs first, over the whole list: a row without a script takes its own pair too, so its namesake with one can't be given to it.
+                foreach (var same in new Func<IDictionary<string, object>, IDictionary<string, object>, bool>[]
+                         {
+                             (a, b) => Alike(a, b, "name") && Text(a, "level") == Text(b, "level"), (a, b) => Alike(a, b, "name"), (a, b) => Alike(a, b, "id")
+                         })
+                {
+                    foreach (var row in rows.Where(r => !pairs.ContainsKey(r)))
+                    {
+                        if (free.FirstOrDefault(r => same(row, r)) is not { } match) continue;
+                        pairs[row] = match;
+                        free.Remove(match);
+                    }
+                }
+
+                foreach (var row in rows) CarryOver(row, pairs.GetValueOrDefault(row), name, lost);
+                break;
+            default:
+                Collect(before, name, lost);
+                break;
+        }
+
+        static string? Text(IDictionary<string, object> map, string key) => map.TryGetValue(key, out var value) && value?.ToString()?.Trim() is { Length: > 0 } text ? text : null;
+        static bool Alike(IDictionary<string, object> a, IDictionary<string, object> b, string key) => Text(a, key) is { } text && string.Equals(text, Text(b, key), StringComparison.OrdinalIgnoreCase);
+    }
+
     private static void Collect(object? value, string name, List<(string, string)> found)
     {
         switch (value)

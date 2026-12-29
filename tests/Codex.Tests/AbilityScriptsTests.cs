@@ -66,6 +66,41 @@ public class AbilityScriptsTests
 
     // ---- What a script declares ----
 
+    private static Dictionary<string, object> Row(string name, string? script = null, long? level = null, string? id = null, object? options = null)
+    {
+        var row = new Dictionary<string, object> { ["name"] = name };
+        if (script != null) row["script"] = script;
+        if (level != null) row["level"] = level;
+        if (id != null) row["id"] = id;
+        if (options != null) row["choose"] = new Dictionary<string, object> { ["options"] = options };
+        return row;
+    }
+
+    private static Dictionary<string, object> Features(params object[] rows) => new() { ["features"] = rows.ToList() };
+
+    [Fact]
+    public void ScriptsStayWithTheirAbility_WhenTheListIsRewritten()
+    {
+        var before = Features(Row("Ward"), Row("Ward", "high", 7), Row("Stance", "stance", id: "stance"), Row("Paths", options: new List<object> { Row("Fire", "fire"), Row("Ice", "ice") }));
+        var after = Features(Row("Paths", options: new List<object> { Row("ICE "), Row("Fire") }), Row("Battle stance", id: "stance"), Row("Ward", level: 7), Row("Ward"));
+
+        Assert.Empty(AbilityScripts.CarryOver(before, after));
+        Assert.Empty(AbilityScripts.CarryOver(before, after)); // again: nothing more to do
+
+        var scripts = AbilityScripts.In(new ContentEntry { Name = "Class", Properties = after });
+        Assert.Equal(new[] { ("ICE ", "ice"), ("Fire", "fire"), ("Battle stance", "stance"), ("Ward", "high") }, scripts);
+        Assert.False(((Dictionary<string, object>)((List<object>)after["features"])[3]).ContainsKey("script"));
+    }
+
+    [Fact]
+    public void AScriptWhoseAbilityIsRenamedOrGone_IsReported_AndAPropertyNotNamedIsNot()
+    {
+        var before = Features(Row("Ward", "ward"), Row("Paths", options: new List<object> { Row("Fire", "fire") }));
+        before["traits"] = new List<object> { Row("Untouched", "kept") };
+
+        Assert.Equal(new[] { ("Ward", "ward"), ("Fire", "fire") }, AbilityScripts.CarryOver(before, Features(Row("Shield"), Row("Paths"))));
+    }
+
     [Theory, InlineData("en"), InlineData("he"), InlineData("ru")]
     public void TheGuidesExamples_CanBeSavedAsTheyAre(string language)
     {

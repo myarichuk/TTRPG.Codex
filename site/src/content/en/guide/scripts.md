@@ -124,4 +124,4 @@ A script can't open files, use the internet, read other characters or see your c
 
 Whoever runs the server can turn all scripts off: untick “[[ui:Admin.Settings.Scripts.Switch]]” in the server settings. The homebrew stays, and its scripts wait.
 
-The [world builder](#build) doesn't write scripts. If it rewrites the abilities of an entry you made, check afterwards that your scripts are still there: it leaves them out.
+The [world builder](#build) doesn't write scripts. When it rewrites the abilities of an entry you made, each script stays with the ability of the same name. If an ability with a script is renamed or dropped, the change waits unticked, and the review tells you and shows the script so you can copy it.

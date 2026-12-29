@@ -271,6 +271,11 @@ public sealed class WorldDraft
     public Dictionary<string, object>? BeforeProperties { get; set; }
     public List<string>? BeforeTags { get; set; }
 
+    /// <summary>The scripts applying this edit would take away, because the ability they are on is renamed or gone (<see cref="Codex.Rules.AbilityScripts.CarryOver"/>).
+    /// The game master is told, and such an edit arrives unticked.</summary>
+    public IReadOnlyList<(string Name, string Source)> LostScripts() =>
+        BeforeProperties == null || Remove ? Array.Empty<(string, string)>() : Codex.Rules.AbilityScripts.CarryOver(BeforeProperties, Properties);
+
     /// <summary>For an edit of a sheet: the new values of the keys it sets, each as JSON text (a number, a string, true or false, an array of
     /// strings), by key. Empty for an edit that changes no sheet. Kept as text so it survives the database exactly.</summary>
     public Dictionary<string, string> SheetSet { get; set; } = new();

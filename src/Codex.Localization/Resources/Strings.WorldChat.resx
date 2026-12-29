@@ -155,6 +155,7 @@
   <data name="WorldChat.Reader.Keep" xml:space="preserve"><value>Include in the proposal</value></data>
   <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>a variant of {0}</value></data>
   <data name="WorldChat.Proposal.Fields" xml:space="preserve"><value>Fields</value></data>
+  <data name="WorldChat.Proposal.LostScripts" xml:space="preserve"><value>Applying this removes the script of: {0}. No ability in the new version has that name. To keep a script, copy it from here and add it again afterwards.</value></data>
   <data name="WorldChat.Proposal.TagsLabel" xml:space="preserve"><value>Tags</value></data>
   <data name="WorldChat.Proposal.NoTags" xml:space="preserve"><value>no tags</value></data>
   <data name="WorldChat.Proposal.Renamed" xml:space="preserve"><value>Renamed to “{0}”</value></data>
