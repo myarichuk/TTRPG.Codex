@@ -103,6 +103,39 @@ public static class AbilityScripts
         return found;
     }
 
+    /// <summary>The abilities of <paramref name="entry"/> that can carry a script, by name: its rows of features and, for a type that is one ability itself (a feat), the entry under an
+    /// empty name. Empty when the system reads no abilities from the type.</summary>
+    public static IReadOnlyList<(string Name, IDictionary<string, object> Data)> Abilities(SystemDefinition system, ContentEntry entry)
+    {
+        var abilities = new List<(string, IDictionary<string, object>)>();
+        if (FeatureGrantVocabulary.For(system)?.CarrierFor(entry.Type) is not { } carrier) return abilities;
+        if (carrier.WholeEntry) abilities.Add((string.Empty, entry.Properties));
+        foreach (var property in carrier.RowProperties)
+        {
+            if (!entry.Properties.TryGetValue(property, out var raw) || raw is not IEnumerable<object> rows) continue;
+            abilities.AddRange(rows.OfType<IDictionary<string, object>>().Select(row => (row.TryGetValue("name", out var name) ? name?.ToString()?.Trim() ?? string.Empty : string.Empty, row)));
+        }
+
+        return abilities;
+    }
+
+    /// <summary>The properties of <paramref name="entry"/>, copied, with <paramref name="script"/> on its ability <paramref name="ability"/> (a name of <see cref="Abilities"/>); null when
+    /// not exactly one ability has that name.</summary>
+    public static Dictionary<string, object>? With(SystemDefinition system, ContentEntry entry, string ability, string script)
+    {
+        var copy = new ContentEntry { Id = entry.Id, Type = entry.Type, Name = entry.Name, Properties = (Dictionary<string, object>)Copy(entry.Properties) };
+        if (Abilities(system, copy).Where(a => a.Name.Equals(ability, StringComparison.OrdinalIgnoreCase)).ToList() is not [var found]) return null;
+        found.Data[Key] = script;
+        return copy.Properties;
+
+        static object Copy(object value) => value switch
+        {
+            IDictionary<string, object> map => map.ToDictionary(p => p.Key, p => p.Value == null ? null! : Copy(p.Value)),
+            IEnumerable<object> list => list.Select(i => i == null ? null! : Copy(i)).ToList(),
+            _ => value
+        };
+    }
+
     /// <summary>Gives the scripts of <paramref name="before"/> to the same abilities in <paramref name="after"/>, the properties somebody who can't write scripts (the world builder)
     /// proposes in their place. An ability is the same when it has the same name, or the same <c>id</c>, in the same list; of several with one name, the one at the same level. A property
     /// <paramref name="after"/> does not name stays as it is, so nothing in it is lost. Returns the scripts no ability was found for. Running it again changes nothing.</summary>

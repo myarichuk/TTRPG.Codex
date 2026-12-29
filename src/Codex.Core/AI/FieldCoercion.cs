@@ -189,7 +189,8 @@ internal static class FieldCoercion
         _ => null
     };
 
-    // A feature's script is code that would run at the table: a model is not asked for one, and one it writes anyway is left out.
+    // A feature's script is code that would run at the table: one a model writes goes in the entry's "scripts" (WorldBuilder.DraftScript),
+    // which a person accepts one by one; in a row it is left out.
     private static bool IsScript(string key) => key.Equals(Codex.Rules.AbilityScripts.Key, StringComparison.OrdinalIgnoreCase);
 
     private static object? Plain(JsonElement value, int depth) => value.ValueKind switch

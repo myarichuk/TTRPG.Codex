@@ -294,7 +294,7 @@ else if (chat != null)
                 <div class="wb-ledger-pane" id="world-ledger-proposal" role="tabpanel" aria-label="@L["WorldChat.Proposal.Title"]" hidden="@partyTab">
                 <WorldProposalPanel @ref="panel" Proposal="proposal" Warnings="chat.ProposalWarnings" Decided="chat.Decided" Missing="missing" PlaceNames="placeNames"
                                     Locked="@(chat.IsBusy || applying)" Applying="applying" ApplyError="@applyError"
-                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync" />
+                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync" Outdated="d => Builder.OutdatedAsync(d, Ctx.Access)" />
                 </div>
                 <div class="wb-ledger-pane" id="world-ledger-party" role="tabpanel" aria-label="@L["Campaign.Party.Title"]" hidden="@(!partyTab)">
                     @if (partyTab)

@@ -151,6 +151,23 @@ public sealed class DraftGear
     public bool Equipped { get; set; }
 }
 
+/// <summary>A script the world builder wrote for one ability of a homebrew entry. It is code, so ticking the entry is not enough: it is saved only once the game master has read it beside
+/// the ability's script as it was and accepted it, and what is saved is <see cref="Accepted"/>, which they may have edited.</summary>
+public sealed class DraftScript
+{
+    public const int MaxPerEntry = 10;
+
+    /// <summary>The ability's name; empty for an entry that is one ability itself (a feat), once checked.</summary>
+    public string Ability { get; set; } = string.Empty;
+    public string Script { get; set; } = string.Empty;
+
+    /// <summary>The ability's script when this was proposed, empty for none; filled in by the check.</summary>
+    public string Before { get; set; } = string.Empty;
+
+    /// <summary>What the game master accepted; null until then, and then nothing of it is saved.</summary>
+    public string? Accepted { get; set; }
+}
+
 /// <summary>
 /// One thing a proposal holds: a homebrew entry, a wiki page, a person, a place or a secret. Nothing is stored until the DM
 /// applies the proposal; <see cref="SavedAs"/> then records what each became.
@@ -270,6 +287,9 @@ public sealed class WorldDraft
     /// <see cref="Tags"/> (the changed fields, and the complete new tags when they change), for the review card.</summary>
     public Dictionary<string, object>? BeforeProperties { get; set; }
     public List<string>? BeforeTags { get; set; }
+
+    /// <summary>For a homebrew entry, or an edit of one: scripts for its abilities, each accepted on its own.</summary>
+    public List<DraftScript> Scripts { get; set; } = new();
 
     /// <summary>The scripts applying this edit would take away, because the ability they are on is renamed or gone (<see cref="Codex.Rules.AbilityScripts.CarryOver"/>).
     /// The game master is told, and such an edit arrives unticked.</summary>
@@ -1228,9 +1248,9 @@ public static class WorldBundleParser
             draft.Type = type;
             // Tags only change when the model names them: an edit of the text alone keeps the entry's tags.
             draft.Retag = element.TryGetProperty("tags", out var tags) && tags.ValueKind == JsonValueKind.Array;
-            if (draft.Body == null && draft.Properties.Count == 0 && draft.Rename == null && !draft.Retag)
+            if (draft.Body == null && draft.Properties.Count == 0 && draft.Rename == null && !draft.Retag && draft.Scripts.Count == 0)
             {
-                errors.Add($"{label}: the edit changes nothing; give a new \"text\" (the complete rules text), the \"properties\" that change, a \"rename\" or the complete new \"tags\", or \"delete\": true.");
+                errors.Add($"{label}: the edit changes nothing; give a new \"text\" (the complete rules text), the \"properties\" that change, the \"scripts\" of its abilities, a \"rename\" or the complete new \"tags\", or \"delete\": true.");
                 return false;
             }
 
@@ -1876,6 +1896,17 @@ public static class WorldBundleParser
 
         draft.Tags = ReadTagList(root, "tags");
         draft.Properties = properties;
+        if (root.TryGetProperty("scripts", out var scripts) && scripts.ValueKind == JsonValueKind.Array)
+        {
+            draft.Scripts = scripts.EnumerateArray().Where(s => s.ValueKind == JsonValueKind.Object)
+                .Select(s => new DraftScript { Ability = FieldCoercion.String(s, "ability")?.Trim() ?? string.Empty, Script = FieldCoercion.String(s, "script")?.ReplaceLineEndings("\n") ?? string.Empty })
+                .Where(s => !string.IsNullOrWhiteSpace(s.Script)).ToList();
+            if (draft.Scripts.Count > DraftScript.MaxPerEntry)
+            {
+                warnings.Add($"{label}: has {draft.Scripts.Count} scripts, and only the first {DraftScript.MaxPerEntry} were kept.");
+                draft.Scripts = draft.Scripts.Take(DraftScript.MaxPerEntry).ToList();
+            }
+        }
     }
 
     /// <summary>

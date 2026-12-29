@@ -1,0 +1,73 @@
+@using Codex.Core.WorldBuilder
+@using Codex.Plugin.Abstractions
+@using Codex.Web.Components.Shared
+
+@* The scripts the world builder wrote for an entry's abilities. Each is read beside the script it would replace and accepted by itself; one that is not accepted is not saved. *@
+<section class="mb-3" aria-labelledby="@id" data-testid="world-scripts">
+    <h4 id="@id" class="label-caps">@L["WorldChat.Scripts.Title"]</h4>
+    <p class="field-hint">@L["WorldChat.Scripts.Hint"]</p>
+    @if (outdated)
+    {
+        <p class="wb-callout" role="status" data-testid="world-scripts-outdated"><LucideIcon IconName="alert-triangle" Size="14" /> <span>@L["WorldChat.Scripts.Outdated"]</span></p>
+    }
+    <ul class="list-unstyled mb-0">
+        @foreach (var script in Draft.Scripts)
+        {
+            var name = script.Ability.Length > 0 ? script.Ability : Draft.Name;
+            <li class="script-copy">
+                <span><bdi>@name</bdi> <span class="chip review-state @(script.Accepted != null ? "review-state-Accepted" : "review-state-Pending")" role="status" data-testid="world-script-state">@State(script)</span></span>
+                <span class="d-flex flex-wrap gap-2">
+                    @if (script.Accepted != null)
+                    {
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="Locked" OnClick="() => LeaveOutAsync(script)" aria-label="@L["WorldChat.Scripts.LeaveOutNamed", name]" data-testid="world-script-leave">@L["WorldChat.Scripts.LeaveOut"]</CodexButton>
+                    }
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(Locked || outdated)" OnClick="() => ReviewAsync(script, name)" aria-label="@L["WorldChat.Scripts.ReviewNamed", name]" data-testid="world-script-review">@L["WorldChat.Scripts.Review"]</CodexButton>
+                </span>
+            </li>
+        }
+    </ul>
+</section>
+<ScriptCompare @ref="compare" System="System" />
+
+@code {
+    private readonly string id = "scripts-" + Guid.NewGuid().ToString("N")[..8];
+    private ScriptCompare? compare;
+    private WorldDraft? looked;
+    private bool outdated;
+
+    [Parameter, EditorRequired] public WorldDraft Draft { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
+    [Parameter] public bool Locked { get; set; }
+
+    /// <summary>Whether what the proposal would change was saved since it was made.</summary>
+    [Parameter] public Func<WorldDraft, Task<bool>>? Outdated { get; set; }
+
+    /// <summary>A script was accepted (true) or left out.</summary>
+    [Parameter] public EventCallback<bool> Changed { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(looked, Draft)) return;
+        looked = Draft;
+        await LookAsync();
+    }
+
+    private async Task LookAsync() => outdated = Outdated != null && Draft.SavedAs.Count == 0 && await Outdated(Draft);
+
+    private string State(DraftScript script) => script.Accepted != null ? L["WorldChat.Scripts.Accepted"] : script.Before.Length > 0 ? L["WorldChat.Scripts.Changed"] : L["WorldChat.Scripts.New"];
+
+    private async Task ReviewAsync(DraftScript script, string name)
+    {
+        await LookAsync();
+        if (outdated) return;
+        if (await compare!.ShowAsync(L["Library.ScriptOf", name], script.Before, script.Accepted ?? script.Script, L["WorldChat.Scripts.Proposed"], L["WorldChat.Scripts.Accept"]) is not { } text) return;
+        script.Accepted = text;
+        await Changed.InvokeAsync(true);
+    }
+
+    private async Task LeaveOutAsync(DraftScript script)
+    {
+        script.Accepted = null;
+        await Changed.InvokeAsync(false);
+    }
+}

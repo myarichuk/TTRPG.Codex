@@ -135,6 +135,11 @@ public sealed partial class WorldChat
                         (change.Shared ? "the players can see it, so they read the change, all but its hidden blocks." : "it is hidden from the players."));
         }
 
+        if (proposal.Drafts.Where(d => d.Selected).SelectMany(d => d.Scripts.Select(s => (Name: s.Ability.Length > 0 ? s.Ability : d.Name, s.Script, s.Accepted))).ToList() is { Count: > 0 } scripts)
+        {
+            note.Append(" Scripts: " + string.Join("; ", scripts.Select(s => $"\"{s.Name}\" " + (s.Accepted == null ? "was not accepted, so nothing of it was saved" : s.Accepted == s.Script ? "was accepted" : "was accepted with changes of the game master's (read the entry before you change it)"))) + ".");
+        }
+
         if (result.Shortlisted.Count > 0) note.Append(" On the Bestiary shortlist (the game master's own): " + string.Join("; ", result.Shortlisted.Select(c => $"\"{c.Name}\"")) + ".");
         if (result.Retagged > 0) note.Append($" Tags changed on {result.Retagged} page(s) or entries.");
         if (result.Recheck is { } recheck) note.Append(recheck.Describe());

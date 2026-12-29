@@ -1,3 +1,4 @@
+using Codex.Persistence;
 using Bunit;
 using Codex.Localization;
 using Codex.Plugin.Abstractions;
@@ -34,6 +35,30 @@ public class AbilityScriptUiTests : ComponentTestBase
         said.Apply(feature);
         Assert.Equal(said.Script, feature["script"]);
 
+    }
+
+    [Fact]
+    public void AnEarlierVersion_IsComparedWithTheScriptNow_AndPutBackWhenAccepted()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.Setup<string>("codexTimeZone").SetResult("UTC");
+        Services.AddSingleton<Codex.Web.Services.ViewerClock>();
+        Services.AddSingleton(Localizer.For("en"));
+        FeatureGrantData? said = null;
+        var feature = new Dictionary<string, object> { ["name"] = "Ward", ["script"] = "export const onUsed = () => [];" };
+        IReadOnlyList<ScriptCopy> earlier = new[] { new ScriptCopy("Ward", AbilityScriptBox.Starter, new DateTime(2026, 12, 29, 12, 0, 0, DateTimeKind.Utc)) };
+        var cut = Render<FeatureGrantEditor>(p => p.Add(x => x.Vocabulary, FeatureGrantVocabulary.For(Srd)!).Add(x => x.Feature, feature)
+            .Add(x => x.Changed, EventCallback.Factory.Create<FeatureGrantData>(this, d => said = d)).AddCascadingValue(earlier));
+
+        cut.Find(Id("grant-script-compare")).Click();
+        cut.WaitForElement(Id("script-compare-text"));
+        Assert.Equal("export const onUsed = () => [];", cut.Find(Id("script-before")).TextContent);
+
+        cut.Find(Id("script-compare-text")).Change("export const onLunch = 1;");
+        Assert.True(cut.Find(Id("script-compare-accept")).HasAttribute("disabled"));
+        cut.Find(Id("script-compare-text")).Change(AbilityScriptBox.Starter);
+        cut.Find(Id("script-compare-accept")).Click();
+        cut.WaitForAssertion(() => Assert.Equal(AbilityScriptBox.Starter, said?.Script));
     }
 
     [Fact]

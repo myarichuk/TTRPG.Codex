@@ -20,6 +20,12 @@ Scripts work in the SRD 5.2.1, Black Flag and Four Degrees systems. Only the GM 
 
 Under the box you can read what the script listens to. In the Library and in requests, an entry with a script is marked “[[ui:Library.HasScript]]”, and the GM can open the script there and read it.
 
+**On a computer the box is a code editor.** Press Ctrl+Space and it offers the names a script can use, in your game system's own terms: its conditions, damage types and rests. A misspelt name is underlined. Start a new line with `on` to add another function. The line `/** @type {OnDamaged} */` above a function is what tells the editor which names fit inside it; the script works without it. Tab indents, so press Ctrl+M first to leave the editor with Tab. On a phone you get a plain text box, and everything else works the same.
+
+## Go back to an earlier version {#script-earlier}
+
+Each time a save changes or removes a script, the old one is kept: up to five for each ability. They are under [[ui:Actor.Script.Title]] in the homebrew form. [[ui:Actor.Script.Earlier.Compare]] opens the old version beside the current one with the differences marked. You can take back a single change with its arrow, edit the text, and press [[ui:Actor.Script.Earlier.Restore]]. Then save the entry as usual.
+
 ## Three examples {#script-examples}
 
 **When fire hurts you, spend a use and heal by your level.** The ability needs a counter of its own.
@@ -124,4 +130,10 @@ A script can't open files, use the internet, read other characters or see your c
 
 Whoever runs the server can turn all scripts off: untick “[[ui:Admin.Settings.Scripts.Switch]]” in the server settings. The homebrew stays, and its scripts wait.
 
-The [world builder](#build) doesn't write scripts. When it rewrites the abilities of an entry you made, each script stays with the ability of the same name. If an ability with a script is renamed or dropped, the change waits unticked, and the review tells you and shows the script so you can copy it.
+## Let the world builder write one {#script-ai}
+
+Ask the [world builder](#build) for the ability you want, or for a change to a script you have. It looks up what scripts can do in your game system and adds the script to its proposal.
+
+A script is code, so ticking the entry is not enough. Open the entry, press [[ui:WorldChat.Scripts.Review]], and read the new script beside the one it would replace. Take back the parts you don't want, edit the rest, and press [[ui:WorldChat.Scripts.Accept]]. A script you don't accept is not saved. If the entry was changed after the proposal was made, the review says so, and you ask for the script again.
+
+When the world builder rewrites the abilities of an entry you made, each script stays with the ability of the same name. If an ability with a script is renamed or dropped, the change waits unticked, and the review tells you and shows the script so you can copy it.

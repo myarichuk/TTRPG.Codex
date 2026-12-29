@@ -1,3 +1,4 @@
+using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
@@ -78,6 +79,24 @@ public class AbilityScriptsTests
         Assert.Contains("\"dawn\"", types);
         Assert.Contains("readonly \"HP_Max\": number;", types);
         Assert.DoesNotContain("System.", types); // nothing printed by its .NET name
+    }
+
+    [Fact]
+    public void EarlierVersions_KeepWhatASaveChangedOrTookOut_NewestFirst_AndNotWhatIsStillThere()
+    {
+        static ContentEntry Class(params (string Name, string Script)[] rows) => new()
+        {
+            Type = "class", Name = "Emberguard", Properties = { ["features"] = rows.Select(r => (object)new Dictionary<string, object> { ["name"] = r.Name, ["script"] = r.Script }).ToList() }
+        };
+        var at = new DateTime(2026, 12, 29, 12, 0, 0, DateTimeKind.Utc);
+
+        Assert.Empty(ScriptCopy.Keep([], Class(("Ward", "a")), Class(("Ward, renamed", "a")), at));
+        var kept = ScriptCopy.Keep([], Class(("Ward", "a"), ("Step", "s")), Class(("Ward", "b")), at);
+        Assert.Equal([("Ward", "a"), ("Step", "s")], kept.Select(c => (c.Name, c.Script)));
+        Assert.Equal([("Ward", "b"), ("Step", "s")], ScriptCopy.Keep(kept, Class(("Ward", "b")), Class(("Ward", "a")), at.AddDays(1)).Select(c => (c.Name, c.Script)));
+
+        var many = Enumerable.Range(0, 9).Aggregate(new List<ScriptCopy>(), (all, i) => ScriptCopy.Keep(all, Class(("Ward", $"{i}")), Class(("Ward", $"{i + 1}")), at.AddHours(i)));
+        Assert.Equal(["8", "7", "6", "5", "4"], many.Select(c => c.Script));
     }
 
     private static Dictionary<string, object> Row(string name, string? script = null, long? level = null, string? id = null, object? options = null)

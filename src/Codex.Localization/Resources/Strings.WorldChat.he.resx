@@ -64,6 +64,7 @@
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>נבדקו המקומות</value></data>
   <data name="WorldChat.Tool.Library" xml:space="preserve"><value>חיפוש בספרייה: ״{0}״</value></data>
   <data name="WorldChat.Tool.Fields" xml:space="preserve"><value>נבדקו השדות של {0}</value></data>
+  <data name="WorldChat.Tool.Scripts" xml:space="preserve"><value>נבדק איך כותבים סקריפטים</value></data>
   <data name="WorldChat.Tool.Parts" xml:space="preserve"><value>נבדקו החלקים שמהם בונים יכולות</value></data>
   <data name="WorldChat.Tool.Propose" xml:space="preserve"><value>הוצעו {0} רשומות</value></data>
   <data name="WorldChat.Proposal.Title" xml:space="preserve"><value>הצעה</value></data>
@@ -155,6 +156,19 @@
   <data name="WorldChat.Reader.Keep" xml:space="preserve"><value>לכלול בהצעה</value></data>
   <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>גרסה של ״{0}״</value></data>
   <data name="WorldChat.Proposal.Fields" xml:space="preserve"><value>שדות</value></data>
+  <data name="WorldChat.Scripts.Title" xml:space="preserve"><value>סקריפטים</value></data>
+  <data name="WorldChat.Scripts.Hint" xml:space="preserve"><value>קוד שירוץ בשולחן שלכם. השוו כל סקריפט לזה שהוא מחליף. סקריפט שלא אישרתם לא יישמר.</value></data>
+  <data name="WorldChat.Scripts.Outdated" xml:space="preserve"><value>הרשומה השתנתה אחרי שההצעה הוכנה. בקשו מבונה העולם להציע את הסקריפט שוב.</value></data>
+  <data name="WorldChat.Scripts.New" xml:space="preserve"><value>סקריפט חדש</value></data>
+  <data name="WorldChat.Scripts.Changed" xml:space="preserve"><value>סקריפט ששונה</value></data>
+  <data name="WorldChat.Scripts.Accepted" xml:space="preserve"><value>אושר</value></data>
+  <data name="WorldChat.Scripts.Waiting" xml:space="preserve"><value>יש סקריפט לבדיקה</value></data>
+  <data name="WorldChat.Scripts.Review" xml:space="preserve"><value>השוואה ואישור</value></data>
+  <data name="WorldChat.Scripts.ReviewNamed" xml:space="preserve"><value>השוואה ואישור של הסקריפט של {0}</value></data>
+  <data name="WorldChat.Scripts.LeaveOut" xml:space="preserve"><value>לא לשמור</value></data>
+  <data name="WorldChat.Scripts.LeaveOutNamed" xml:space="preserve"><value>לא לשמור את הסקריפט של {0}</value></data>
+  <data name="WorldChat.Scripts.Proposed" xml:space="preserve"><value>מוצע</value></data>
+  <data name="WorldChat.Scripts.Accept" xml:space="preserve"><value>שימוש בסקריפט הזה</value></data>
   <data name="WorldChat.Proposal.LostScripts" xml:space="preserve"><value>החלת השינוי תסיר את הסקריפט של: {0}. בגרסה החדשה אין יכולת בשם הזה. כדי לשמור סקריפט, העתיקו אותו מכאן והוסיפו אותו שוב אחר כך.</value></data>
   <data name="WorldChat.Proposal.TagsLabel" xml:space="preserve"><value>תגיות</value></data>
   <data name="WorldChat.Proposal.NoTags" xml:space="preserve"><value>ללא תגיות</value></data>

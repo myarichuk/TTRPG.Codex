@@ -43,6 +43,30 @@ public class WorldProposalRowsTests : ComponentTestBase
         return cut;
     }
 
+    [Theory]
+    [InlineData("en")]
+    [InlineData("he")]
+    [InlineData("ru")]
+    public void AProposedScript_IsReadBesideTheOldOne_AndAcceptingItTicksTheEntry(string culture)
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var draft = Bellwarden();
+        draft.Selected = false;
+        draft.Scripts.Add(new DraftScript { Ability = "Bell Hand", Before = "export const onUsed = () => [];", Script = Codex.Web.Components.Shared.AbilityScriptBox.Starter });
+        var cut = Open(draft, culture);
+
+        cut.Find(Id("world-script-review")).Click();
+        cut.WaitForElement(Id("script-compare-text"));
+        Assert.Equal("export const onUsed = () => [];", cut.Find(Id("script-before")).TextContent);
+        Assert.Null(draft.Scripts[0].Accepted);
+        cut.Find(Id("script-compare-accept")).Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(draft.Scripts[0].Script, draft.Scripts[0].Accepted));
+        Assert.True(draft.Selected);
+        cut.Find(Id("world-script-leave")).Click();
+        Assert.Null(draft.Scripts[0].Accepted);
+    }
+
     private static WorldDraft Bellwarden()
     {
         var bell = Feature("Bell Hand", 1, "Your toll is a **pool** of uses.");

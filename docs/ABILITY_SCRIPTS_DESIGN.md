@@ -31,8 +31,11 @@ second for all the scripts of one event together; those after it are skipped and
 
 - The admin's switch (`Codex:Systems:Scripts`) turns homebrew scripts off with the systems' own. The text is kept.
 - Only a GM saves homebrew, and an entry with a script is marked in the Library and in the review of requests, where its text can be read.
-- The world builder can't propose one: `FieldCoercion` drops the key from a model's rows. When a model
-  rewrites an entry's features, `AbilityScripts.CarryOver` gives each script to the ability of the same name (then the same `id`) in the
+- A script the world builder writes goes in its own list on the entry (`DraftScript`), never in the fields: `FieldCoercion` drops the key from a
+  model's rows. The game master reads each one beside the script it replaces, and only what they accept (`DraftScript.Accepted`, which they may
+  have edited) is saved. A ticked entry whose script was not accepted is saved without it. An edit that is only scripts arrives unticked. An entry
+  saved since the proposal is refused by its stamp, and the review says so (`WorldBuilderService.OutdatedAsync`).
+- When a model rewrites an entry's features, `AbilityScripts.CarryOver` gives each script to the ability of the same name (then the same `id`) in the
   proposal. A script with nowhere to go leaves the edit unticked, and the review names it and shows its text.
 
 ## Where it runs
@@ -44,7 +47,16 @@ second for all the scripts of one event together; those after it are skipped and
 A campaign condition that has an ending of its own, added by a script (or by a system's handler), is a status at the table with that ending,
 as when the GM adds it.
 
+## Writing one
+
+- `ScriptEditor` is a text box that Monaco (`wwwroot/lib/monaco`, vendored) covers on a computer. The box stays the form's field, so phones, which
+  Monaco does not support, and a failed load keep working. `AbilityScriptTypings` gives it the names, from the campaign's own system; the world
+  builder's `script_guide` tool returns the same text.
+- `ScriptCompare` is the same editor with two texts. It is used for a version kept earlier and for one the world builder proposes: the current
+  script on the left, the one that would replace it on the right, where it can be edited.
+- `ScriptCopy.Keep`, in `TrySaveAsync`, keeps the scripts a save changed or took out: five for an ability, twenty for an entry. Players never get them.
+
 ## Not built
 
-Buttons and offers, effects on others that the GM confirms, scripts on conditions, more events, a real code editor (Monaco), and scripts
-written by the AI.
+Buttons and offers, effects on others that the GM confirms, scripts on conditions, more events, merging two versions of a script by
+itself, and a version number for the contract.
