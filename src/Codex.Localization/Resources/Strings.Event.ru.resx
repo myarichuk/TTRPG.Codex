@@ -232,6 +232,11 @@
   <data name="Event.Sheet.AskGm" xml:space="preserve"><value>Мастер выбирает за {0}: {1}.</value></data>
   <data name="Event.Sheet.AskPlayer" xml:space="preserve"><value>За {0} выбирает игрок: {1}.</value></data>
   <data name="Event.Sheet.Log" xml:space="preserve"><value>{0}: {1} {2}</value></data>
+  <data name="Event.Script.Said" xml:space="preserve"><value>{0}, {1}: {2}</value></data>
+  <data name="Event.Script.Rolled" xml:space="preserve"><value>{0}, «{1}»: бросок {2}.</value></data>
+  <data name="Event.Script.Failed" xml:space="preserve"><value>{0}: скрипт «{1}» не сработал и ничего не изменил ({2}).</value></data>
+  <data name="Event.Script.Skipped" xml:space="preserve"><value>{0}: скрипт «{1}» пропущен, потому что скрипты до него работали слишком долго.</value></data>
+  <data name="Event.Script.Used" xml:space="preserve"><value>{0} использует «{1}».</value></data>
   <data name="Event.Sheet.ScriptRolled" xml:space="preserve"><value>{0}: правило «{1}» бросило {2}.</value></data>
   <data name="Event.Sheet.Killed" xml:space="preserve"><value>{0} погибает.</value></data>
   <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0} теряет концентрацию; закончилось эффектов, которые на ней держались: {1}.</value></data>

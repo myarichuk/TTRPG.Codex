@@ -1239,6 +1239,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
     }
 
+    /// <summary>An ability's script is running, so what it does is not told to other abilities (<see cref="TableScripts"/>). The command loop runs one command at a time.</summary>
+    internal bool ScriptsRunning { get; set; }
+
     /// <summary>What a creature's turn starts with, once a round, besides the effects <see cref="BeginTurn"/> ticks: the system's <c>turnStart</c> event (a dying
     /// creature's recovery check) and the conditions that fall then. One change to the creature, which its undo takes back. Every way of handing the turn on
     /// calls it for whoever the turn lands on. Returns what to log.</summary>
@@ -1301,6 +1304,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
         // A system with sheet kinds hears it; valued conditions fall on every system, with or without an events: handler.
         if (TableEvents.Handles(this, boundary)) messages.AddRange(TableEvents.Raise(this, actorId, new SheetEvent(boundary, new Dictionary<string, object?>()), dice).Messages);
         messages.AddRange(DecreaseConditionsUndoably(actorId, boundary));
+        // After the drops, so a value an ability's script sets at this boundary does not fall at once.
+        messages.AddRange(TableScripts.Raise(this, actorId, boundary == "turnStart" ? AbilityScripts.OnTurnStart : AbilityScripts.OnTurnEnd, dice: dice).Messages);
         return messages;
     }
 

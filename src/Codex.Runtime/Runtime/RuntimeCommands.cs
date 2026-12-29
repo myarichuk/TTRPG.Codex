@@ -663,17 +663,19 @@ public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId, 
 public sealed record SetInitiativeCommand(string ActorId, int InitiativeRoll, int TieBreak = 0, string RollerUserId = "") : IRuntimeCommand
 {
     // Initiative order lives on the EncounterDocument, which the runtime persists separately (see
-    // CampaignRuntime.PersistEncountersAsync); only an actor whose counters refilled on entering it has changed state too.
-    public IReadOnlyCollection<string> AffectedActorIds => _refilled.Count > 0 ? new[] { ActorId } : Array.Empty<string>();
+    // CampaignRuntime.PersistEncountersAsync); only an actor whose counters refilled on entering it, or whose ability did something then, has changed state too.
+    public IReadOnlyCollection<string> AffectedActorIds => _refilled.Count > 0 || _told.Touched.Count > 0 ? new[] { ActorId } : Array.Empty<string>();
 
     // Set by Apply and read by Describe on the same instance.
     private List<EventMessage> _refilled = new();
+    private TableEvents.Outcome _told = TableEvents.Outcome.None;
 
     public void Apply(CampaignRuntime runtime)
     {
         // The counters that refill on initiative do so when the actor enters the order, not on a corrected roll. They are refilled before the order is touched, so a refill that
         // throws (a die it cannot roll) leaves the order as it was. The refill itself is not atomic: a counter refilled before the one that threw keeps its new value and its log line.
-        if (runtime.ActiveEncounter?.Participants.Any(p => p.ActorId == ActorId) != true && runtime.GetEntity(ActorId) is { } entity)
+        var entering = runtime.ActiveEncounter?.Participants.Any(p => p.ActorId == ActorId) != true;
+        if (entering && runtime.GetEntity(ActorId) is { } entity)
         {
             _refilled = TableRules.RefillCounters(runtime, ActorId, entity, Codex.Rules.FeatureRecovery.Initiative, RollerUserId);
         }
@@ -696,12 +698,16 @@ public sealed record SetInitiativeCommand(string ActorId, int InitiativeRoll, in
         CampaignRuntime.SortParticipants(encounter);
         encounter.TurnIndex = current != null ? Math.Max(0, encounter.Participants.IndexOf(current)) : 0;
         runtime.MarkEncounterDirty();
+        if (entering)
+        {
+            _told = TableScripts.Raise(runtime, ActorId, Codex.Rules.AbilityScripts.OnMoment, new Dictionary<string, object?> { ["name"] = Codex.Rules.FeatureRecovery.Initiative });
+        }
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) =>
-        SessionEvent.From("Initiative", new[] { (_refilled.Count > 0
+        SessionEvent.From("Initiative", _told.Messages.Prepend(_refilled.Count > 0
             ? EventMessage.Of("Initiative.RolledWith", runtime.ActorTerm(ActorId), InitiativeRoll).With(_refilled)
-            : EventMessage.Of("Initiative.Rolled", runtime.ActorTerm(ActorId), InitiativeRoll)) }, new[] { ActorId });
+            : EventMessage.Of("Initiative.Rolled", runtime.ActorTerm(ActorId), InitiativeRoll)), new[] { ActorId });
 }
 
 /// <summary>Rolls <paramref name="Expression"/> (the initiative die with the actor's bonus) once, logs that roll and puts
@@ -1632,6 +1638,11 @@ public sealed record AdjustResourceCommand(string ActorId, string PoolName, int 
     /// <summary>Once applied: why the spend was refused (not enough left), or null.</summary>
     public string? Failed { get; private set; }
 
+    /// <summary>The ability whose Use button this is, which its script hears (<see cref="Codex.Rules.AbilityScripts.OnUsed"/>); null for a number changed by hand.</summary>
+    public Codex.Rules.AbilityRef? UseOf { get; init; }
+
+    private TableEvents.Outcome _used = TableEvents.Outcome.None;
+
     /// <summary>Applied and not refused: the points were spent or regained.</summary>
     public bool Succeeded => Applied && Failed == null;
 
@@ -1653,12 +1664,29 @@ public sealed record AdjustResourceCommand(string ActorId, string PoolName, int 
         {
             runtime.World.AdjustResource(e, rule.KeyFor(level), now - start, key => TableRules.MaxKeyOf(runtime, key));
         }
+
+        if (UseOf is { } ability) _used = TableScripts.Raise(runtime, ActorId, Codex.Rules.AbilityScripts.OnUsed, only: ability);
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From(
         Delta < 0 ? "ResourceSpent" : "ResourceRegained",
-        new[] { EventMessage.Of(Failed != null ? "Resource.Refused" : Delta < 0 ? "Resource.Used" : "Resource.Regained", runtime.ActorTerm(ActorId), Math.Abs(Delta), EventTerm.Slot(PoolName, Label)) },
+        _used.Messages.Prepend(EventMessage.Of(Failed != null ? "Resource.Refused" : Delta < 0 ? "Resource.Used" : "Resource.Regained", runtime.ActorTerm(ActorId), Math.Abs(Delta), EventTerm.Slot(PoolName, Label))),
         new[] { ActorId });
+}
+
+/// <summary>The Use button of an ability that costs nothing: its script hears it (<see cref="Codex.Rules.AbilityScripts.OnUsed"/>).</summary>
+public sealed record UseAbilityCommand(string ActorId, Codex.Rules.AbilityRef Ability) : IUndoableCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+
+    public string UndoKind => "ResourceSpent";
+
+    private TableEvents.Outcome _used = TableEvents.Outcome.None;
+
+    public void Apply(CampaignRuntime runtime) => _used = TableScripts.Raise(runtime, ActorId, Codex.Rules.AbilityScripts.OnUsed, only: Ability);
+
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("ResourceSpent",
+        _used.Messages.Prepend(EventMessage.Of("Script.Used", runtime.ActorTerm(ActorId), EventTerm.Source(Ability.Name))), new[] { ActorId });
 }
 
 /// <summary>A rest: refills the named slot pools, then applies whatever the system's rest rule of that
@@ -1690,6 +1718,8 @@ public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<
             _said.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("rest",
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = RestName })).Messages);
         }
+
+        _said.AddRange(TableScripts.Raise(runtime, ActorId, Codex.Rules.AbilityScripts.OnMoment, new Dictionary<string, object?> { ["name"] = RestName }).Messages);
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Rest",
@@ -1743,6 +1773,10 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
         {
             _said.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal))).Messages);
         }
+
+        // By the key the system writes, whatever case the caller used, so a script can compare it.
+        _said.AddRange(TableScripts.Raise(runtime, ActorId, Codex.Rules.AbilityScripts.OnMoment,
+            new Dictionary<string, object?> { ["name"] = Codex.Rules.SystemMoments.Find(runtime.System, Moment)?.Key ?? Moment }).Messages);
     }
 
     public SessionEvent Describe(CampaignRuntime runtime)

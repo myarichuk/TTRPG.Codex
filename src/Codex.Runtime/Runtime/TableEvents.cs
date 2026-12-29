@@ -152,10 +152,18 @@ internal static class TableEvents
         Change(runtime, actorId, track, (system, live, _) => SheetIntents.Apply(system, runtime.Resolver, live,
             new[] { new SheetIntent("adjust", null, new Dictionary<string, object?> { ["track"] = track, ["by"] = (double)-by }) }, actorId, linked ?? runtime.LinkedFor(runtime.GetActorDocument(actorId)?.Sheet)), linked);
 
+    /// <summary>One change an ability's script asked for (<see cref="TableScripts"/>), as any intent is applied. <paramref name="pool"/>: the pool it writes, when that is no
+    /// track of the sheet's kind.</summary>
+    public static Outcome Do(CampaignRuntime runtime, string actorId, SheetIntent intent, string? pool)
+    {
+        var linked = runtime.LinkedFor(runtime.GetActorDocument(actorId)?.Sheet);
+        return Change(runtime, actorId, intent.Kind, (system, live, _) => SheetIntents.Apply(system, runtime.Resolver, live, new[] { intent }, actorId, linked, pool), linked, pool);
+    }
+
     /// <summary>Runs <paramref name="act"/> on the actor's live sheet, writes back what changed, and does what is left for the
     /// table. A handler or roll that cannot run is said in the log and changes nothing.</summary>
     private static Outcome Change(CampaignRuntime runtime, string actorId, string what, Func<SystemDefinition, Dictionary<string, object>, List<EventMessage>, SheetIntentResult> act,
-        ILinkedSheets? linked = null)
+        ILinkedSheets? linked = null, string? pool = null)
     {
         if (runtime.System is not { } system || runtime.GetEntity(actorId) is not { } entity || runtime.GetActorDocument(actorId) is not { } doc)
         {
@@ -168,7 +176,7 @@ internal static class TableEvents
         SheetIntentResult result;
         try
         {
-            result = Apply(runtime, system, actorId, entity, doc, live => act(system, live, messages), messages, linked);
+            result = Apply(runtime, system, actorId, entity, doc, live => act(system, live, messages), messages, linked, pool);
         }
         catch (Exception ex) when (ex is SheetEventException or RollException or FormulaException)
         {
@@ -294,7 +302,7 @@ internal static class TableEvents
     /// <summary>Runs <paramref name="act"/> on one actor's live sheet and writes back what changed; the changes are described
     /// into <paramref name="messages"/>.</summary>
     private static SheetIntentResult Apply(CampaignRuntime runtime, SystemDefinition system, string actorId, Entity entity, ActorDocument doc,
-        Func<Dictionary<string, object>, SheetIntentResult> act, List<EventMessage> messages, ILinkedSheets? linked = null)
+        Func<Dictionary<string, object>, SheetIntentResult> act, List<EventMessage> messages, ILinkedSheets? linked = null, string? alsoPool = null)
     {
         if (!entity.Has<ResourcePoolComponent>()) entity.Set(new ResourcePoolComponent());
         var pool = entity.Get<ResourcePoolComponent>();
@@ -304,6 +312,7 @@ internal static class TableEvents
         // A feature's counter of uses (uses_*) is a number the table keeps in the pool too, so a roll that spends one (a ticked opt-in) lowers the table's
         // value and the sheet's together, as the Use button does.
         foreach (var key in doc.Sheet.Keys.Where(SheetRuleEngine.IsUsesKey)) numeric.Add(key);
+        if (alsoPool != null) numeric.Add(alsoPool);
 
         // The sheet as the table has it (SheetConditions.LiveView): the pools win over the cached sheet for numeric tracks, and the table's
         // conditions join the sheet's own. It is what the handler runs on; only what the handler changes is written back to doc.Sheet below.
@@ -378,7 +387,7 @@ internal static class TableEvents
                 continue;
             }
 
-            var label = Term(system, model.TrackOf(key)?.Label ?? (SheetRuleEngine.IsUsesKey(key) ? SheetRuleEngine.UsesLabel(doc.Sheet, key) : key));
+            var label = Term(system, model.TrackOf(key)?.Label ?? (SheetRuleEngine.IsUsesKey(key) ? SheetRuleEngine.UsesLabel(doc.Sheet, key) : PoolLabel(system, key)));
             if (numeric.Contains(key))
             {
                 var was = pool.Pools.TryGetValue(key, out var p) ? p : YamlValues.GetInt(doc.Sheet, key) ?? 0;
@@ -403,6 +412,11 @@ internal static class TableEvents
 
         return result;
     }
+
+    /// <summary>A resource by its label, a level of slots by its pool's ("Spell slots 2"); any other key as it is.</summary>
+    private static string PoolLabel(SystemDefinition system, string key) =>
+        system.Resources.FirstOrDefault(r => r.Key == key)?.Label
+        ?? (system.SheetRules?.SlotPools.FirstOrDefault(p => p.OwnsLevel(key)) is { } slots && slots.TryLevel(key, out var level) ? $"{slots.Label} {level}" : key);
 
     private static List<string> Statuses(Entity entity) =>
         entity.Has<ActiveEffectsComponent>() ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => e.EffectId).Distinct(StringComparer.OrdinalIgnoreCase).ToList() : new List<string>();

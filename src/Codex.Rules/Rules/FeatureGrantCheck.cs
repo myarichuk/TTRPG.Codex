@@ -41,6 +41,12 @@ public static class FeatureGrantCheck
             OptionsProblems(name, data, used);
             ModifierProblems(name, data);
             UseProblems(name, data);
+            if (data.TryGetValue(AbilityScripts.Key, out var script) && script != null)
+            {
+                var problem = script is string source ? AbilityScripts.Check(source).Problem?.Text : "it is not text";
+                if (problem != null) problems.Add($"{(string.IsNullOrWhiteSpace(name) ? entry.Name : name)}: the script can't be used, {problem}.");
+            }
+
             var earlier = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // the choices of this feature written so far, which a later condition may read
             foreach (var add in AddsOf(data))
             {

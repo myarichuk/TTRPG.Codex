@@ -54,11 +54,13 @@ public static class SheetIntents
     /// name no actor apply.</param>
     /// <param name="linked">Resolves the sheets this sheet's links point to, so a track's bounds count what a link brings (a crew's stress box). None: a
     /// track whose maximum reads what a link could bring has no known maximum while the link is unknown, so it is not clamped there.</param>
+    /// <param name="pool">A pool of the sheet that is no track of its kind (temporary hit points, a level of slots), which the caller has checked and keeps
+    /// within its bounds: an intent may name it.</param>
     public static SheetIntentResult Apply(SystemDefinition system, IEntryResolver resolver, Dictionary<string, object> sheet, IEnumerable<SheetIntent> intents, string? self = null,
-        ILinkedSheets? linked = null)
+        ILinkedSheets? linked = null, string? pool = null)
     {
         var result = new SheetIntentResult();
-        var applier = new Applier(system, resolver, sheet, result, linked);
+        var applier = new Applier(system, resolver, sheet, result, linked, pool);
         foreach (var intent in intents)
         {
             if (intent.Actor != null && !string.Equals(intent.Actor, self, StringComparison.Ordinal))
@@ -73,7 +75,7 @@ public static class SheetIntents
         return result;
     }
 
-    private sealed class Applier(SystemDefinition system, IEntryResolver resolver, Dictionary<string, object> sheet, SheetIntentResult result, ILinkedSheets? linked)
+    private sealed class Applier(SystemDefinition system, IEntryResolver resolver, Dictionary<string, object> sheet, SheetIntentResult result, ILinkedSheets? linked, string? pool)
     {
         // A fresh model for each read: the values a track's bounds and start depend on (HP for nonlethal damage, turf for
         // reputation) change as intents apply.
@@ -108,7 +110,7 @@ public static class SheetIntents
 
         /// <summary>Whether the sheet lacks the track: on a system with sheet kinds, a track its kind does not declare (a crew track named by a
         /// handler that also reaches a scoundrel). The intent is left unapplied, so nothing stray is written.</summary>
-        private bool Lacks(SheetTrack? track, string key) => track == null && system.SheetKinds.Count > 0 && !SheetRuleEngine.IsUsesKey(key);
+        private bool Lacks(SheetTrack? track, string key) => track == null && system.SheetKinds.Count > 0 && !SheetRuleEngine.IsUsesKey(key) && key != pool;
 
         private bool Set(string key, double to)
         {
