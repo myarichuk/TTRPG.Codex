@@ -18,6 +18,7 @@ import { Marked } from 'marked';
 import hljs from 'highlight.js/lib/core';
 import hljsYaml from 'highlight.js/lib/languages/yaml';
 import hljsBash from 'highlight.js/lib/languages/bash';
+import hljsJs from 'highlight.js/lib/languages/javascript';
 import { loadRelease } from './tools/release.mjs';
 import { loadStrings } from './tools/resx.mjs';
 
@@ -28,13 +29,14 @@ const REPO = 'https://github.com/myarichuk/TTRPG.Codex';
 const SITE_URL = (process.env.SITE_URL || 'https://myarichuk.github.io/TTRPG.Codex/').replace(/\/?$/, '/');
 const LANGS = ['en', 'ru', 'he'];
 // The guide's pages, in reading order, in the groups that `ui.guideGroups` names. Its front page comes before them.
-const GUIDE_GROUPS = [['first-session', 'join'], ['characters', 'world', 'library', 'encounters'], ['table', 'book'], ['ai', 'settings', 'server']].map((g) => g.map((p) => `guide/${p}`));
+const GUIDE_GROUPS = [['first-session', 'join'], ['characters', 'world', 'library', 'scripts', 'encounters'], ['table', 'book'], ['ai', 'settings', 'server']].map((g) => g.map((p) => `guide/${p}`));
 const GUIDE = ['guide', ...GUIDE_GROUPS.flat()];
 const DOCS = ['install', ...GUIDE, 'make-a-system'];
 const PAGES = [...DOCS, 'privacy']; // long pages; the last is in the footer only, not in the reading order
 // Code is coloured here, at build time (highlight.js, pinned in package.json); the page ships no script for it.
 hljs.registerLanguage('yaml', hljsYaml);
 hljs.registerLanguage('bash', hljsBash);
+hljs.registerLanguage('js', hljsJs);
 hljs.registerAliases(['sh', 'shell', 'zsh'], { languageName: 'bash' });
 const problems = [];
 const fail = (msg) => problems.push(msg);

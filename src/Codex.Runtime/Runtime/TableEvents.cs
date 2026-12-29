@@ -347,8 +347,15 @@ internal static class TableEvents
                 var after = SheetRuleEngine.RawList(live, SheetModel.ConditionsKey);
                 foreach (var added in after.Where(c => !before.Contains(c, StringComparer.OrdinalIgnoreCase)))
                 {
-                    if (!CodexWorld.HasStatus(entity, added)) runtime.World.AddStatus(entity, added, "rules", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, actorId);
-                    if (!own.Contains(added, StringComparer.OrdinalIgnoreCase)) own.Add(added);
+                    // A campaign condition with an ending of its own is a status only, as when the GM adds it: a list entry beside it would outlive its rounds or its rest.
+                    var ends = system.CampaignConditions.FirstOrDefault(c => string.Equals(c.Name, added, StringComparison.OrdinalIgnoreCase))?.Ends;
+                    if (!CodexWorld.HasStatus(entity, added))
+                    {
+                        runtime.World.AddStatus(entity, added, "rules", ends?.Rounds ?? ActiveEffect.Indefinite, ends?.Turn == "start" ? EffectExpiry.StartOfTurn : EffectExpiry.EndOfTurn, actorId,
+                            endsAt: ends?.Moment is { } moment ? new EffectEnd(moment, ends.Times ?? 1) : null);
+                    }
+
+                    if (ends == null && !own.Contains(added, StringComparer.OrdinalIgnoreCase)) own.Add(added);
                     messages.Add(EventMessage.Of("Sheet.ConditionAdded", name, EventTerm.Condition(added)));
                 }
 

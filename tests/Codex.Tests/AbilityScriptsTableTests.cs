@@ -41,9 +41,10 @@ public class AbilityScriptsTableTests : IClassFixture<RavenDbFixture>, IAsyncLif
         public Task DoAsync(IRuntimeCommand command) => Runtime.EnqueueAsync(command);
     }
 
-    private async Task<Table> TableAsync(string systemId, string script, int? uses = null, Action<Dictionary<string, object>>? change = null, params ContentEntry[] more)
+    private async Task<Table> TableAsync(string systemId, string script, int? uses = null, Action<Dictionary<string, object>>? change = null, Func<SystemDefinition, SystemDefinition>? rules = null, params ContentEntry[] more)
     {
         var system = _loader.GetDefinition(systemId)!;
+        if (rules != null) system = rules(system);
         var abilities = more.Prepend(AbilityScriptsTests.Ability(systemId, "ward", script, uses)).ToArray();
         var campaignId = Guid.NewGuid().ToString();
         var hero = new ActorDocument
@@ -118,6 +119,21 @@ public class AbilityScriptsTableTests : IClassFixture<RavenDbFixture>, IAsyncLif
     }
 
     [Fact]
+    public async Task ACampaignConditionFromAScript_EndsWhereItsEntrySays()
+    {
+        var chill = new CampaignConditionDefinition { EntryId = "chill", Name = "Otherworldly chill", Ends = new ConditionEnding { Moment = "Long Rest" } };
+        var table = await TableAsync("srd5e", "export const onUsed = () => [{ condition: { add: 'Otherworldly chill' } }];",
+            rules: system => system.WithCampaignConditions(new[] { (chill, new ConditionEffectDefinition()) }));
+        await using var _ = table.Runtime;
+
+        await table.DoAsync(new UseAbilityCommand(table.Hero.Id, new AbilityRef("ward", "Ward")));
+        Assert.True(table.Has(chill.Name));
+
+        await table.DoAsync(new RestCommand(table.Hero.Id, "Long Rest", Array.Empty<string>()));
+        Assert.False(table.Has(chill.Name));
+    }
+
+    [Fact]
     public async Task AScriptThatFails_LeavesTheDamage_AndNothingOfItsOwn()
     {
         var table = await TableAsync("srd5e", "export const onDamaged = () => [{ damage: { amount: 4 } }, { condition: { add: 'prone' } }, { adjust: { track: 'slots_1', by: -1 } }];");
@@ -133,7 +149,7 @@ public class AbilityScriptsTableTests : IClassFixture<RavenDbFixture>, IAsyncLif
     public async Task WhatAScriptDoes_SetsOffNoOtherScript_NorItself()
     {
         var other = AbilityScriptsTests.Ability("srd5e", "echo", "export const onHealed = () => [{ damage: { amount: 1 } }];");
-        var table = await TableAsync("srd5e", "export const onDamaged = () => [{ damage: { amount: 2 } }, { heal: { amount: 1 } }];", null, null, other);
+        var table = await TableAsync("srd5e", "export const onDamaged = () => [{ damage: { amount: 2 } }, { heal: { amount: 1 } }];", more: other);
         await using var _ = table.Runtime;
 
         await table.DoAsync(new ApplyDamageCommand(table.Hero.Id, "HP", 5, "dm"));

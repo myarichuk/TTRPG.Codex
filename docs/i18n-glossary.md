@@ -138,6 +138,7 @@ name in this one table. The rule names (`rule` entries) follow the same words; o
 | Heritage / Background | Происхождение / Прошлое | מורשת / רקע |
 | Lair / Contact | Логово / Контакт | מאורה / איש קשר |
 | Ritual | Ритуал | טקס |
+| Script | Скрипт | סקריפט |
 | Game Master (GM) | Мастер (GM) | שליט המבוך (שה״מ) |
 
 ## Black Flag Reference Document (bfrd)

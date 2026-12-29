@@ -66,6 +66,16 @@ public class AbilityScriptsTests
 
     // ---- What a script declares ----
 
+    [Theory, InlineData("en"), InlineData("he"), InlineData("ru")]
+    public void TheGuidesExamples_CanBeSavedAsTheyAre(string language)
+    {
+        var page = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "site", "src", "content", language, "guide", "scripts.md")).ReplaceLineEndings("\n");
+        var examples = System.Text.RegularExpressions.Regex.Matches(page, "```js\n(.*?)```", System.Text.RegularExpressions.RegexOptions.Singleline).Select(m => m.Groups[1].Value).ToList();
+
+        Assert.Equal(3, examples.Count);
+        Assert.All(examples, source => Assert.Null(AbilityScripts.Check(source).Problem));
+    }
+
     [Fact]
     public void AScript_ListensToTheFunctionsItExports_InAFixedOrder()
     {

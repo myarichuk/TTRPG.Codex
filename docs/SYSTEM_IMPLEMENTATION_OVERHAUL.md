@@ -299,6 +299,8 @@ in JS or C# is callable from an expression exactly like a built-in.
   thread-safe.
 - ES modules with named exports; a generated `codex.d.ts` describes the views and intents, so authors get completion.
 - Messages are translation keys resolved against `system.<lang>.yaml`, not literal text.
+- Homebrew abilities have scripts of their own, with a smaller vocabulary and a new engine for each call:
+  [ABILITY_SCRIPTS_DESIGN.md](ABILITY_SCRIPTS_DESIGN.md).
 
 ### Compiled supplier (DLL)
 - Same assembly loading as today. The named type is checked against the function's signature at load; a mismatch is a

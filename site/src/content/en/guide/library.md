@@ -36,6 +36,8 @@ An ability you write can count its uses, refill them on a rest and spend the sam
 
 The ability then has a button on the sheet and at the table, and rests refill it like any other. If the sheet has nothing by that name, it says so instead.
 
+**When a counter isn't enough,** such as an ability that answers when its character is hurt or starts a turn, [give it a small script](#script-start).
+
 For a new class that casts spells, fill in the spellcasting table in the form, a row for each level. Each new level starts as a copy of the one before it, so you change only what grows. Slots are written from spell level 1 up: `4/3/2` is four of level 1, three of level 2 and two of level 3. In SRD 5.2.1, also choose the class or classes whose spell lists yours picks from. If a published class already casts the way yours should, [[ui:Campaign.Library.HomebrewCopy]] on it brings its table and its spell list along.
 
 Or ask the [world builder](#build). It can look up which resources and tables your system has, build a class on them, and is warned when an ability spends or changes something that doesn't exist. It also reads which rules the game runs by itself, such as death saves, rests and conditions, so it doesn't write them again. It can't change those rules. Systems that don't describe abilities this way, such as Forged in the Dark, get the text only.

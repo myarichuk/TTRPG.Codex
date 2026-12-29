@@ -150,6 +150,8 @@ Three small declarations, each optional:
   feature is used. `dc` may name any derived or ranked value of the sheet (`classDc`). With no `uses` and no `spends` it is used at will.
 - A feature's `takes: Bonus Action` is what a use costs of a turn, one of `sheetRules.actionCosts`; an action source reads the same from the entry's
   field named by `timeProperty` ("1 bonus action", "Reaction, which you take when..."). It is shown, not counted. Four Degrees shows its own action icons.
+- A homebrew feature's `script` is a small JavaScript module that reacts to damage, healing, turns, rests, moments and Use; see
+  [ABILITY_SCRIPTS_DESIGN.md](ABILITY_SCRIPTS_DESIGN.md).
 - `inventory.kits: [{ field: class, property: startingEquipment }]` offers the lettered packages of a chosen entry's text
   ("(A) ...; or (B) ...") in the guided creation. Lines it cannot match to the Library, coins and "of your choice" stay text.
 - `sheetRules.grantedSpells.warnIfAlsoIn: [cantrips, spells]` warns when a granted entry was also picked in one of those lists.

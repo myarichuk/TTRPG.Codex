@@ -18,7 +18,7 @@ public sealed class ServerSettingsScriptsTests : ComponentTestBase
 
         var box = cut.Find(Id("scripts-on"));
         Assert.Equal("scripts-on-hint", box.GetAttribute("aria-describedby"));
-        Assert.Equal("Let game systems run their scripts", cut.Find("label[for=scripts-on]").TextContent.Trim());
+        Assert.Equal("Let game systems and homebrew run scripts", cut.Find("label[for=scripts-on]").TextContent.Trim());
         var hint = cut.Find(Id("scripts-on-hint")).TextContent;
         Assert.Contains("locked-down sandbox", hint);
         Assert.Contains("can't read your files, reach the internet or see other campaigns", hint);
