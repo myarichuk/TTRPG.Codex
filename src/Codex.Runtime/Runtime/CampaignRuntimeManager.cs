@@ -59,7 +59,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
     private readonly Codex.Localization.ReaderEvent<Action<string>> _runtimeChanged = new();
 
     /// <summary>Loads the campaign's library for the rules a table runs (packs and homebrew), set by the host. The table reads
-    /// it when it starts; an entry added while it runs is seen by the next table. None: the table knows no entries.</summary>
+    /// it when it starts, and again when the campaign's homebrew changes (<see cref="RefreshEntriesAsync"/>). None: the table knows no entries.</summary>
     public Func<CampaignDocument, CampaignAccess, SystemDefinition, Task<Codex.Rules.IEntryResolver>>? EntryResolvers { get; set; }
 
     /// <summary>The system as the campaign reads it: the catalog's definition with the campaign's own conditions merged in (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7), set by the host
@@ -87,12 +87,60 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
     /// what the table works out while they are is the new rules. The runtime reads its resolver afresh for each engine it builds, so work already under way finishes on the old one.</summary>
     public async Task ApplyRulesOffAsync(CampaignDocument campaign, CampaignAccess access)
     {
-        if (TryGet(campaign.Id) is { System: { } system } runtime && runtime.Resolver is not NullEntryResolver && EntryResolvers != null)
+        // Under the start gate, so a homebrew refresh that read the campaign before the change cannot end after this and put the old rules back.
+        var gate = GateFor(campaign.Id);
+        await gate.WaitAsync();
+        try
         {
-            runtime.Resolver = await EntryResolvers(campaign, access, system);
+            if (TryGet(campaign.Id) is { System: { } system } runtime && runtime.Resolver is not NullEntryResolver && EntryResolvers != null)
+            {
+                runtime.Resolver = await EntryResolvers(campaign, access, system);
+            }
+        }
+        finally
+        {
+            gate.Release();
         }
 
         _rulesChanged.Raise(handler => handler(campaign.Id, campaign.RulesOff.ToList()));
+    }
+
+    // Campaigns with a refresh that has not read the library yet: a change that comes meanwhile is read by it.
+    private readonly ConcurrentDictionary<string, byte> _refreshing = new();
+
+    /// <summary>The campaign's homebrew changed: the running table, if any, reads the library again, so an ability's corrected script (or a new counter) works from the next command on
+    /// and not from the next table. Through a <see cref="UseEntriesCommand"/> on the table's loop: not undoable, and nothing is logged. A proposal that saves twenty entries asks twenty
+    /// times and is read once or twice. A failure is logged and the table keeps the library it has.</summary>
+    public async Task RefreshEntriesAsync(string campaignId)
+    {
+        if (EntryResolvers == null || TryGet(campaignId) == null || !_refreshing.TryAdd(campaignId, 0)) return;
+        var waiting = true;
+        try
+        {
+            var gate = GateFor(campaignId);
+            await gate.WaitAsync();
+            try
+            {
+                _refreshing.TryRemove(campaignId, out _);
+                waiting = false;
+                if (TryGet(campaignId) is not { System: { } system } runtime || runtime.Resolver is NullEntryResolver) return;
+                if (await campaignRepository.GetAsync(campaignId) is not { } campaign) return;
+                var entries = await EntryResolvers(campaign, new CampaignAccess(campaign.Id, campaign.OwnerId, CampaignRole.DM), system);
+                await runtime.EnqueueAsync(new UseEntriesCommand(entries));
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+        catch (Exception ex)
+        {
+            loggerFactory.CreateLogger<CampaignRuntimeManager>().LogError(ex, "Campaign {CampaignId}: the table could not take the changed homebrew", campaignId);
+        }
+        finally
+        {
+            if (waiting) _refreshing.TryRemove(campaignId, out _);
+        }
     }
 
     /// <summary>The campaign's own conditions changed (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7): the running table, if any, takes the campaign's conditions as <see cref="CampaignDefinitions"/>

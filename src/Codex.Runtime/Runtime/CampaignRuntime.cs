@@ -132,8 +132,15 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
     }
 
+    /// <summary>Takes the campaign's library as it is now (its homebrew changed), and gives the sheets the counters it now grants. Only <see cref="UseEntriesCommand"/> calls it, on the loop.</summary>
+    internal void UseEntries(Codex.Rules.IEntryResolver entries)
+    {
+        Resolver = entries;
+        foreach (var actor in _actorDocs.Values.ToList()) SeedNewCounters(actor);
+    }
+
     /// <summary>The campaign's library for the rules the table runs (an event handler reading an item, a track's maximum from a
-    /// class): set by the host when the table starts. None knows no entries.</summary>
+    /// class): set by the host when the table starts, and again when the campaign's homebrew changes. None knows no entries.</summary>
     public Codex.Rules.IEntryResolver Resolver { get; set; } = Codex.Rules.NullEntryResolver.Instance;
 
     /// <summary>Where the campaign's clocks and tables are written back; set by the host when the table starts. None: they

@@ -326,6 +326,8 @@ var app = builder.Build();
     var library = app.Services.GetRequiredService<CampaignLibrary>();
     var runtimes = app.Services.GetRequiredService<Codex.Runtime.CampaignRuntimeManager>();
     runtimes.EntryResolvers = async (campaign, access, system) => await CachedEntryResolver.LoadAsync(library, campaign, access, system);
+    // A running table reads the library again when the campaign's homebrew changes, so a corrected ability or script does not wait for the next session.
+    app.Services.GetRequiredService<IHomebrewRepository>().HomebrewChanged += (campaignId, type) => _ = runtimes.RefreshEntriesAsync(campaignId);
     // The rules a table starts with are the campaign's: the system with the campaign's own conditions merged in.
     var conditions = app.Services.GetRequiredService<CampaignConditionsService>();
     runtimes.CampaignDefinitions = (campaign, baseDefinition) => conditions.MergedAsync(campaign, baseDefinition);
