@@ -56,11 +56,60 @@ public partial class ActorSheet
 
         await RaiseOnSheetAsync(moment, new Dictionary<string, object?>(StringComparer.Ordinal));
 
+        RunScripts(AbilityScripts.OnMoment, new Dictionary<string, object?> { ["name"] = SystemMoments.Find(system, moment)?.Key ?? moment });
+
         // Off the table the sheet page lowers the conditions that fall at this moment itself, as the table does after the event (frightened 2 -> 1).
         if (flash == null && SheetConditions.IsDropMoment(system, moment)) SheetConditions.Drop(system, editSheet, moment);
         OfferChoicesAfter(moment);
         if (flash == null) SayMoment(moment, before);
+        SayScripts();
         Reevaluate();
+    }
+
+    // What ability scripts said since the last message, for the one that follows.
+    private readonly List<AbilityScriptNote> scriptNotes = new();
+
+    /// <summary>Tells the sheet's abilities that something happened, away from the table: what their scripts ask is written to the sheet being edited.</summary>
+    private void RunScripts(string function, Dictionary<string, object?> fields, AbilityRef? only = null)
+    {
+        if (system == null || resolver == null) return;
+        var host = new SheetScriptHost(system, resolver, editSheet, actor?.Kind == ActorKind.PlayerCharacter, linkedSheets);
+        AbilityScripts.Raise(system, resolver, function, fields, host, only);
+        scriptNotes.AddRange(host.Notes);
+    }
+
+    /// <summary>Adds what the scripts said to the status message; a script that failed makes it an error.</summary>
+    private void SayScripts()
+    {
+        if (scriptNotes.Count == 0) return;
+        var said = scriptNotes.Select(n => L["Actor.Script." + n.Kind, BonusNames.Source(n.Ability), n.Text].ToString()).ToList();
+        var failed = scriptNotes.Any(n => n.Kind is AbilityScriptNoteKind.Failed or AbilityScriptNoteKind.Skipped);
+        scriptNotes.Clear();
+        if (flash != null) said.Insert(0, flash.Text);
+        flash = failed || flash?.Tone == FlashTone.Error ? Flash.Error(string.Join(" ", said)) : Flash.Info(string.Join(" ", said));
+    }
+
+    /// <summary>A use of an ability whose script hears it: spent and run by the table's own command where there is a table, otherwise on the sheet being edited. False when what it
+    /// costs is not there.</summary>
+    private async Task<bool> UseAbilityAsync(AbilityUse use)
+    {
+        if (actor == null || !CanEdit) return false;
+        flash = null;
+        if (TableOfActor() is { } live)
+        {
+            var spend = use.Cost is { } price ? new AdjustResourceCommand(actor.Id, price.Key, price.Delta, price.Label) { UseOf = use.Ability } : null;
+            var (done, problem) = await SendFromSheetAsync(live, spend ?? (IRuntimeCommand)new UseAbilityCommand(actor.Id, use.Ability));
+            if (problem != null) flash = problem;
+            StateHasChanged();
+            return done && spend?.Succeeded != false;
+        }
+
+        if (use.Cost is { } cost && !await SpendOnSheet(cost)) return false;
+        RunScripts(AbilityScripts.OnUsed, new Dictionary<string, object?>(), use.Ability);
+        SayScripts();
+        Reevaluate();
+        StateHasChanged();
+        return true;
     }
 
     /// <summary>The system's own handler for a moment or a rest, run on the sheet being edited; what goes wrong is said in the status message.</summary>
@@ -244,7 +293,7 @@ public partial class ActorSheet
         healing = true;
         try
         {
-            if (!await SpendOnSheet((counter.Key, -1, counter.Label)))
+            if (!await UseAbilityAsync(new AbilityUse(AbilityRef.Of(counter.Feature), (counter.Key, -1, counter.Label))))
             {
                 flash = Flash.Error(L["Actor.Bonus.CannotPay"]);
                 return;
@@ -312,9 +361,11 @@ public partial class ActorSheet
         SheetRest.Take(system, resolver, editSheet, rest.Name, rest.Keys, actor?.Kind == ActorKind.PlayerCharacter, linkedSheets);
         RefillFeatureCounters(rest.Name);
         await RaiseOnSheetAsync("rest", new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = rest.Name });
+        RunScripts(AbilityScripts.OnMoment, new Dictionary<string, object?> { ["name"] = rest.Name });
         OfferChoicesAfter(rest.Name);
         Reevaluate();
         flash ??= Flash.Info(L["Actor.Sheet.SlotsRefilled", SlotTracker.RestName(system, rest.Name)]);
+        SayScripts();
     }
 
     /// <summary>Refills the feature counters whose refill rules name <paramref name="moment"/> by those rules: all, a part, or

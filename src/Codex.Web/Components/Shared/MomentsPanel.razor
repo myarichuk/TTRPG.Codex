@@ -33,6 +33,9 @@
     [Parameter, EditorRequired] public IReadOnlyDictionary<string, object> Sheet { get; set; } = new Dictionary<string, object>();
     [Parameter] public bool ReadOnly { get; set; }
 
+    /// <summary>An ability's script on this sheet listens to moments (<see cref="AbilityScripts.OnMoment"/>), so each has its button.</summary>
+    [Parameter] public bool Heard { get; set; }
+
     /// <summary>The key of the moment whose button was pressed.</summary>
     [Parameter] public EventCallback<string> OnFire { get; set; }
 
@@ -40,7 +43,7 @@
 
     /// <summary>The declared moments that matter on this sheet. Rests have their own buttons; initiative is fired by the roll and dawn by the GM.</summary>
     private List<SystemMoment> Shown =>
-        SystemMoments.Of(Definition).Where(m => m.Kind == MomentKind.Declared && SystemMoments.Offered(Definition, Sheet, m.Key)).ToList();
+        SystemMoments.Of(Definition).Where(m => m.Kind == MomentKind.Declared && (SystemMoments.Offered(Definition, Sheet, m.Key) || Heard)).ToList();
 
     private string Describe(string moment)
     {

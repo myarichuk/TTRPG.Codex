@@ -25,6 +25,10 @@
                 {
                     <span class="pill pill-accent">@L["Library.Homebrew"]</span>
                 }
+                @if (AbilityScripts.Holds(Item.Entry))
+                {
+                    <span class="pill" data-testid="entry-has-script"><LucideIcon IconName="braces" Size="12" /> @L["Library.HasScript"]</span>
+                }
                 @foreach (var tag in Item.Entry.Tags.Take(8))
                 {
                     <span class="pill">@TagLabel(tag)</span>
@@ -170,6 +174,11 @@
         }
     }
 
+    @if (ForDm)
+    {
+        <EntryScripts Entry="Item.Entry" />
+    }
+
     <footer class="attribution" data-testid="entry-attribution">
         <div><strong>@L["Library.Detail.Source"]</strong> @(IsHomebrew ? L["Library.Homebrew"] : Item.SourceName)@(Item.Entry.Source != null && !IsHomebrew ? $" — {Item.Entry.Source}" : string.Empty)</div>
         @if (Item.License != null)
@@ -303,7 +312,7 @@
             {
                 // Shown as the quote above (flavor), kept for art generation (imagePrompt), or bookkeeping (flavorSource).
                 if (key is "flavor" or "imagePrompt" or ContentEntry.FlavorSourceKey or ContentEntry.TranslationSourceKey) continue;
-                if (IsConditionKey(key)) continue;
+                if (key == AbilityScripts.Key || IsConditionKey(key)) continue;
                 if (!Item.Entry.Properties.TryGetValue(key, out var value) || value == null) continue;
                 var fieldDef = fields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase));
                 if (fieldDef?.Type == FieldType.Collection || IsRows(value) || !RefCard.IsPlain(value)) continue;

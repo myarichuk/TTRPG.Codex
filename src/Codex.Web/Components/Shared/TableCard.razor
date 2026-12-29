@@ -123,6 +123,23 @@
         </ul>
     }
 
+    @* What the abilities' scripts did in the creature's last change, for its owner and the GM: a number that moves by itself would be a mystery. The box is always there, so a screen
+       reader hears what is put in it. *@
+    @if (Full)
+    {
+        <div role="status" data-testid="table-card-scripts">
+            @if (State?.ScriptLines is { Count: > 0 } scriptLines)
+            {
+                <ul class="list-unstyled small mb-1">
+                    @foreach (var line in scriptLines)
+                    {
+                        <li>@line.Render(L, ScriptTerms())</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+
     @* A choice a script offered about the creature's last change (avoiding death by spending hero points): for its owner and the GM, while that change is still its last. *@
     @if (CanAct && State?.Offers is { Count: > 0 } offers)
     {
@@ -237,7 +254,7 @@
                     </ul>
                 }
 
-                <FeatureSpenders Evaluation="Evaluation" Definition="Definition" Names="BonusNames" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Spend="SpendAsync" OnOffer="RollAsync" TestPrefix="table-card" />
+                <FeatureSpenders Evaluation="Evaluation" Definition="Definition" Names="BonusNames" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Spend="SpendAsync" Use="UseAbilityAsync" OnOffer="RollAsync" TestPrefix="table-card" />
 
                 @if (ShowsRollMode)
                 {
@@ -399,6 +416,22 @@
         return command.Succeeded;
     }
 
+    /// <summary>A use of an ability whose script hears it: spent and run in one command, so one Undo takes both back. False when the spend was refused.</summary>
+    private async Task<bool> UseAbilityAsync(AbilityUse use)
+    {
+        if (use.Cost is not { } cost)
+        {
+            await Send(new UseAbilityCommand(Actor.Id, use.Ability));
+            return true;
+        }
+
+        var command = new AdjustResourceCommand(Actor.Id, cost.Key, cost.Delta, cost.Label) { UseOf = use.Ability };
+        await Send(command);
+        return command.Succeeded;
+    }
+
+    private EventTermText ScriptTerms() => Codex.Web.Services.EventTerms.For(Definition, L, new Dictionary<string, string>(), ContentRegistry);
+
     private bool usingCounter;
 
     /// <summary>One use of a feature: spent, and when the feature says what it heals (<see cref="FeatureCounter.Heals"/>), rolled in the open and healed. A refused spend heals nothing.</summary>
@@ -408,7 +441,7 @@
         usingCounter = true;
         try
         {
-            if (!await SpendAsync((counter.Key, -1, counter.Label))) return;
+            if (!await UseAbilityAsync(new AbilityUse(AbilityRef.Of(counter.Feature), (counter.Key, -1, counter.Label)))) return;
             if (ActionRoll.Offering(BonusNames.Source(counter.Feature.Name), EventTerm.Source(counter.Feature.Name), counter.Imposes) is { } offer) await RollAsync(offer);
             if (counter.Heals is not { } heals) return;
             var amount = 0;

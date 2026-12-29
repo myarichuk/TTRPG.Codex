@@ -1056,7 +1056,7 @@ else
 
                         <FeaturesPanel Evaluation="evaluation" Sheet="editSheet" Rules="Rules" Definition="system" Names="BonusNames" ReadOnly="@(!CanEdit)"
                                        EntryName="@((type, id) => resolver?.Resolve(type, id)?.Name ?? id)"
-                                       IsDm="@(access?.IsDm == true)" Spend="SpendOnSheet"
+                                       IsDm="@(access?.IsDm == true)" Spend="SpendOnSheet" Use="UseAbilityAsync"
                                        OnAdjust="AdjustSlot" OnHeal="HealFromAsync" OnRest="RestFeatures" OnOffer="RollActionAsync" />
                     }
 
@@ -1064,7 +1064,7 @@ else
             case "moments":
                     @if (system != null)
                     {
-                        <MomentsPanel Definition="system" Sheet="editSheet" ReadOnly="@(!CanEdit)" OnFire="FireMomentAsync" />
+                        <MomentsPanel Definition="system" Sheet="editSheet" Heard="@(AbilityScripts.Listens(system, evaluation, AbilityScripts.OnMoment))" ReadOnly="@(!CanEdit)" OnFire="FireMomentAsync" />
                     }
 
                 break;

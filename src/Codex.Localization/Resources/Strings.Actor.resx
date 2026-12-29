@@ -858,6 +858,29 @@
   <data name="Actor.Grants.AddSpend" xml:space="preserve"><value>Add a pool this spends from</value></data>
   <data name="Actor.Grants.RemoveSpend" xml:space="preserve"><value>Remove spending</value></data>
   <data name="Actor.Grants.SumSpends" xml:space="preserve"><value>Spends a pool</value></data>
+  <data name="Actor.Script.Title" xml:space="preserve"><value>Script</value></data>
+  <data name="Actor.Script.Label" xml:space="preserve"><value>What it does, in JavaScript</value></data>
+  <data name="Actor.Script.Add" xml:space="preserve"><value>Add a script</value></data>
+  <data name="Actor.Script.Remove" xml:space="preserve"><value>Remove the script</value></data>
+  <data name="Actor.Script.Listens" xml:space="preserve"><value>Listens to: {0}.</value></data>
+  <data name="Actor.Script.Hint" xml:space="preserve"><value>Each function you export is called when that happens to the character, and returns what should change.</value></data>
+  <data name="Actor.Script.Guide" xml:space="preserve"><value>How to write one</value></data>
+  <data name="Actor.Script.Off" xml:space="preserve"><value>Scripts are turned off on this server, so this one is kept but does not run.</value></data>
+  <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>damage taken</value></data>
+  <data name="Actor.Script.On.onHealed" xml:space="preserve"><value>healing received</value></data>
+  <data name="Actor.Script.On.onTurnStart" xml:space="preserve"><value>the start of its turn</value></data>
+  <data name="Actor.Script.On.onTurnEnd" xml:space="preserve"><value>the end of its turn</value></data>
+  <data name="Actor.Script.On.onMoment" xml:space="preserve"><value>rests and other moments</value></data>
+  <data name="Actor.Script.On.onUsed" xml:space="preserve"><value>its Use button</value></data>
+  <data name="Actor.Script.Problem.Syntax" xml:space="preserve"><value>This script can't be read: {0}</value></data>
+  <data name="Actor.Script.Problem.TooLong" xml:space="preserve"><value>This script is longer than {0} characters.</value></data>
+  <data name="Actor.Script.Problem.Import" xml:space="preserve"><value>A script can't import other files.</value></data>
+  <data name="Actor.Script.Problem.NoFunctions" xml:space="preserve"><value>Nothing would call this script. Export at least one of: {0}.</value></data>
+  <data name="Actor.Script.Problem.UnknownFunction" xml:space="preserve"><value>"{0}" is not something a script can listen to. Use one of: {1}.</value></data>
+  <data name="Actor.Script.Said" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="Actor.Script.Rolled" xml:space="preserve"><value>{0} rolled {1}.</value></data>
+  <data name="Actor.Script.Failed" xml:space="preserve"><value>The script of {0} could not run and changed nothing ({1}).</value></data>
+  <data name="Actor.Script.Skipped" xml:space="preserve"><value>The script of {0} was skipped, because the scripts before it took too long.</value></data>
   <data name="Actor.Grants.Title" xml:space="preserve"><value>What it does on the sheet</value></data>
   <data name="Actor.Grants.None" xml:space="preserve"><value>Nothing yet</value></data>
   <data name="Actor.Grants.SumModifiers" xml:space="preserve"><value>Modifiers: {0}</value></data>

@@ -45,7 +45,7 @@ public class AbilityScriptsTests
 
     private static Dictionary<string, object> Sheet(string systemId, params string[] abilities) => new()
     {
-        ["kind"] = "character", ["level"] = 5L, ["HP"] = 20L, ["HP_Max"] = 30L, [Where(systemId).List] = abilities.Cast<object>().ToList()
+        ["kind"] = "character", ["level"] = 5L, ["HP"] = 20L, ["HP_Max"] = 30L, ["dex"] = 14L, [Where(systemId).List] = abilities.Cast<object>().ToList()
     };
 
     private static async Task<(Dictionary<string, object> Sheet, SheetScriptHost Host)> RunAsync(string systemId, string function, ContentEntry[] abilities,
@@ -198,7 +198,7 @@ public class AbilityScriptsTests
         {
             Ability("srd5e", "first", "export function onTurnStart() { return [{ heal: { amount: 3 } }]; }"),
             Ability("srd5e", "broken", "export function onTurnStart() { throw new Error('oops'); }"),
-            Ability("srd5e", "last", "export function onTurnStart(ev, sheet) { return [{ log: `${sheet.values.HP}` }]; }")
+            Ability("srd5e", "last", "export function onTurnStart(ev, sheet) { return [{ log: `${sheet.resources.HP}` }]; }")
         };
 
         var (sheet, host) = await RunAsync("srd5e", AbilityScripts.OnTurnStart, abilities);

@@ -1,0 +1,72 @@
+@using Codex.Rules
+
+@* The script a feature carries (docs/ABILITY_SCRIPTS_DESIGN.md), as plain text. What it listens to is read from the text and said below the box; a mistake is said there too, in the
+   reader's language, as soon as the box is left. The box is left to right in every language, and Tab leaves it as it leaves any box. *@
+<fieldset class="grants-group" aria-labelledby="@(Id)-script-title" data-testid="grant-script">
+    <legend id="@(Id)-script-title" class="label-caps">@L["Actor.Script.Title"]</legend>
+    @if (Script.Length > 0)
+    {
+        var check = AbilityScripts.Check(Script);
+        var error = Message(check.Problem);
+        <label for="@(Id)-script" class="field-label">@L["Actor.Script.Label"]</label>
+        <textarea id="@(Id)-script" class="field-input script-box" dir="ltr" lang="en" rows="@Rows" maxlength="@AbilityScripts.MaxChars" spellcheck="false" autocapitalize="off" autocomplete="off" readonly="@ReadOnly"
+                  aria-invalid="@(error != null ? "true" : null)" aria-describedby="@(Id)-script-hint@(error != null ? $" {Id}-script-error" : $" {Id}-script-listens")"
+                  value="@Script" @onchange="e => Changed.InvokeAsync(e.Value?.ToString() ?? string.Empty)" data-testid="grant-script-text"></textarea>
+        <FieldError Id="@($"{Id}-script-error")" Message="@error" TestId="grant-script-error" />
+        @if (error == null)
+        {
+            <p id="@(Id)-script-listens" class="small mb-1" data-testid="grant-script-listens">@L["Actor.Script.Listens", string.Join(", ", check.Listens.Select(f => L["Actor.Script.On." + f].ToString()))]</p>
+        }
+        @if (Off)
+        {
+            <p class="small mb-1" role="status" data-testid="grant-script-off"><LucideIcon IconName="alert-triangle" Size="14" /> @L["Actor.Script.Off"]</p>
+        }
+        @if (!ReadOnly)
+        {
+            <p id="@(Id)-script-hint" class="field-hint mt-0">@L["Actor.Script.Hint"] <a href="@SiteLinks.Page("guide/scripts")" target="_blank" rel="noopener">@L["Actor.Script.Guide"]</a></p>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-blood" data-testid="grant-script-remove" OnClick="() => Changed.InvokeAsync(string.Empty)">
+                <LucideIcon IconName="x" Size="14" /> @L["Actor.Script.Remove"]
+            </CodexButton>
+        }
+    }
+    else if (!ReadOnly)
+    {
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="grant-script-add" OnClick="() => Changed.InvokeAsync(Starter)">
+            <LucideIcon IconName="plus" Size="14" /> @L["Actor.Script.Add"]
+        </CodexButton>
+    }
+</fieldset>
+
+@code {
+    /// <summary>What a new script starts as: one function that works, to change rather than write from nothing.</summary>
+    public const string Starter = """
+        export function onUsed(ev, sheet, ctx) {
+          return [
+            { heal: { amount: ctx.d(6) } },
+            { log: "Feels better" }
+          ];
+        }
+        """;
+
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Script { get; set; } = string.Empty;
+    [Parameter] public bool ReadOnly { get; set; }
+
+    /// <summary>Scripts are turned off on this server, so this one is kept and does not run.</summary>
+    [Parameter] public bool Off { get; set; }
+
+    /// <summary>The script after an edit; empty when it was taken out.</summary>
+    [Parameter] public EventCallback<string> Changed { get; set; }
+
+    private int Rows => Math.Clamp(Script.Count(c => c == '\n') + 2, 8, 24);
+
+    private string? Message(ScriptProblem? problem) => problem?.Kind switch
+    {
+        null => null,
+        ScriptProblemKind.TooLong => L["Actor.Script.Problem.TooLong", AbilityScripts.MaxChars],
+        ScriptProblemKind.Import => L["Actor.Script.Problem.Import"],
+        ScriptProblemKind.NoFunctions => L["Actor.Script.Problem.NoFunctions", string.Join(", ", AbilityScripts.Functions)],
+        ScriptProblemKind.UnknownFunction => L["Actor.Script.Problem.UnknownFunction", problem.Detail, string.Join(", ", AbilityScripts.Functions)],
+        _ => L["Actor.Script.Problem.Syntax", problem.Detail]
+    };
+}

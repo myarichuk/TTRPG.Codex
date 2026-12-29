@@ -76,6 +76,9 @@
     /// <summary>Spends from a pool: (its key, minus the amount, what it was spent on). False when the owner refused it.</summary>
     [Parameter, EditorRequired] public Func<(string Key, int Delta, string Label), Task<bool>> Spend { get; set; } = _ => Task.FromResult(false);
 
+    /// <summary>A use of an ability whose script hears it: the owner spends what it costs, if anything, and runs the script. Not given: a use only spends.</summary>
+    [Parameter] public Func<AbilityUse, Task<bool>>? Use { get; set; }
+
     /// <summary>Starts the test ids, so the sheet's and the table card's buttons differ.</summary>
     [Parameter] public string TestPrefix { get; set; } = "feature";
 
@@ -88,7 +91,16 @@
 
     private async Task UseAsync(FeatureSpender spender, ActionCost cost)
     {
-        if (cost.Key is { } key && !await Spend((key, -cost.Amount, L["Actor.Features.Spent", Shown.Source(spender.Feature.Name), cost.Amount, PoolName(cost)]))) return;
+        (string, int, string)? change = cost.Key is { } key ? (key, -cost.Amount, L["Actor.Features.Spent", Shown.Source(spender.Feature.Name), cost.Amount, PoolName(cost)].ToString()) : null;
+        if (Use != null && Definition != null && AbilityScripts.Listens(Definition, spender.Feature, AbilityScripts.OnUsed))
+        {
+            if (!await Use(new AbilityUse(AbilityRef.Of(spender.Feature), change))) return;
+        }
+        else if (change is { } spent && !await Spend(spent))
+        {
+            return;
+        }
+
         if (ActionRoll.Offering(Shown.Source(spender.Feature.Name), EventTerm.Source(spender.Feature.Name), spender.Imposes) is { } offer) await OnOffer.InvokeAsync(offer);
     }
 

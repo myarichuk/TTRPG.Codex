@@ -858,6 +858,29 @@
   <data name="Actor.Grants.AddSpend" xml:space="preserve"><value>הוספת הוצאה ממאגר</value></data>
   <data name="Actor.Grants.RemoveSpend" xml:space="preserve"><value>הסרת ההוצאה</value></data>
   <data name="Actor.Grants.SumSpends" xml:space="preserve"><value>מוציא ממאגר</value></data>
+  <data name="Actor.Script.Title" xml:space="preserve"><value>סקריפט</value></data>
+  <data name="Actor.Script.Label" xml:space="preserve"><value>מה הוא עושה, ב־JavaScript</value></data>
+  <data name="Actor.Script.Add" xml:space="preserve"><value>הוספת סקריפט</value></data>
+  <data name="Actor.Script.Remove" xml:space="preserve"><value>הסרת הסקריפט</value></data>
+  <data name="Actor.Script.Listens" xml:space="preserve"><value>מאזין ל: {0}.</value></data>
+  <data name="Actor.Script.Hint" xml:space="preserve"><value>כל פונקציה שמיוצאת מופעלת כשהדבר קורה לדמות, ומחזירה מה צריך להשתנות.</value></data>
+  <data name="Actor.Script.Guide" xml:space="preserve"><value>איך כותבים סקריפט</value></data>
+  <data name="Actor.Script.Off" xml:space="preserve"><value>סקריפטים כבויים בשרת הזה, ולכן הסקריפט נשמר אך לא יפעל.</value></data>
+  <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>נזק שהתקבל</value></data>
+  <data name="Actor.Script.On.onHealed" xml:space="preserve"><value>ריפוי שהתקבל</value></data>
+  <data name="Actor.Script.On.onTurnStart" xml:space="preserve"><value>תחילת התור</value></data>
+  <data name="Actor.Script.On.onTurnEnd" xml:space="preserve"><value>סוף התור</value></data>
+  <data name="Actor.Script.On.onMoment" xml:space="preserve"><value>מנוחות ורגעים אחרים</value></data>
+  <data name="Actor.Script.On.onUsed" xml:space="preserve"><value>כפתור השימוש</value></data>
+  <data name="Actor.Script.Problem.Syntax" xml:space="preserve"><value>לא ניתן לקרוא את הסקריפט: {0}</value></data>
+  <data name="Actor.Script.Problem.TooLong" xml:space="preserve"><value>הסקריפט ארוך מ־{0} תווים.</value></data>
+  <data name="Actor.Script.Problem.Import" xml:space="preserve"><value>סקריפט לא יכול לייבא קבצים אחרים.</value></data>
+  <data name="Actor.Script.Problem.NoFunctions" xml:space="preserve"><value>שום דבר לא יפעיל את הסקריפט. צריך לייצא לפחות אחת מאלה: {0}.</value></data>
+  <data name="Actor.Script.Problem.UnknownFunction" xml:space="preserve"><value>"{0}" אינו אירוע שסקריפט יכול להאזין לו. אפשר להשתמש באחד מאלה: {1}.</value></data>
+  <data name="Actor.Script.Said" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="Actor.Script.Rolled" xml:space="preserve"><value>{0}: הוטל {1}.</value></data>
+  <data name="Actor.Script.Failed" xml:space="preserve"><value>הסקריפט של {0} לא רץ ולא שינה דבר ({1}).</value></data>
+  <data name="Actor.Script.Skipped" xml:space="preserve"><value>הסקריפט של {0} לא הופעל, כי הסקריפטים שלפניו נמשכו זמן רב מדי.</value></data>
   <data name="Actor.Grants.Title" xml:space="preserve"><value>מה זה עושה בדף הדמות</value></data>
   <data name="Actor.Grants.None" xml:space="preserve"><value>עדיין כלום</value></data>
   <data name="Actor.Grants.SumModifiers" xml:space="preserve"><value>מתאמים: {0}</value></data>

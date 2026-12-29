@@ -281,6 +281,21 @@ public class FeatureGrantsTests : IAsyncLifetime
         Assert.Equal("mod(cha)", ((Dictionary<string, object>)row["uses"])["max"]);
     }
 
+    [Fact]
+    public void AModelsRow_NeverCarriesAScript_NorDoItsOptions()
+    {
+        var spec = new FieldSpec("features", "Features", "Collection", null, null, null);
+        using var doc = System.Text.Json.JsonDocument.Parse("""
+            [{"name": "Ward", "script": "export function onUsed() {}", "options": [{"name": "Fire", "Script": "export function onUsed() {}"}]}]
+            """);
+
+        var entry = new ContentEntry { Type = "class", Id = "w", Name = "W", SystemId = "srd5e", PackId = "homebrew", Properties = { ["features"] = FieldCoercion.Coerce(doc.RootElement, spec)! } };
+
+        Assert.Single((List<object>)entry.Properties["features"]);
+        Assert.False(AbilityScripts.Holds(entry));
+        Assert.DoesNotContain("Script", System.Text.Json.JsonSerializer.Serialize(entry.Properties), StringComparison.OrdinalIgnoreCase);
+    }
+
     // ---- Shared pools, spends and refill rules ----
 
     private static ContentEntry Subclass(params Dictionary<string, object>[] rows)

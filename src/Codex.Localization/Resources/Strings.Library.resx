@@ -14,6 +14,8 @@
   <data name="Library.Browser.NothingMatches" xml:space="preserve"><value>Nothing matches</value></data>
   <data name="Library.Browser.EmptyType" xml:space="preserve"><value>No content of this type is loaded for this system.</value></data>
   <data name="Library.Browser.TryDifferent" xml:space="preserve"><value>Try a different word, or clear the type filter.</value></data>
+  <data name="Library.ScriptOf" xml:space="preserve"><value>Script of {0}</value></data>
+  <data name="Library.HasScript" xml:space="preserve"><value>Contains a script</value></data>
   <data name="Library.Homebrew" xml:space="preserve"><value>Homebrew</value></data>
   <data name="Library.ShowMore" xml:space="preserve"><value>Show {0} more</value></data>
   <data name="Library.Browser.CloseDetail" xml:space="preserve"><value>Close detail</value></data>

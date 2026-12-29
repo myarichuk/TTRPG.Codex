@@ -68,6 +68,9 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
     /// that change is still its last. Each is a declared moment of scope <c>offer</c>; its button is on the creature's table card.</summary>
     public IReadOnlyList<string> Offers => OfferedMoments ?? Array.Empty<string>();
 
+    /// <summary>What the creature's ability scripts did in its last change (<see cref="Codex.Rules.AbilityScripts"/>), for its owner and the GM.</summary>
+    public IReadOnlyList<EventMessage> ScriptLines { get; init; } = Array.Empty<EventMessage>();
+
     public int? Pool(string key) => Pools != null && Pools.TryGetValue(key, out var value) ? value : null;
 
     /// <summary>The sheet's own conditions that the table does not also hold as a status, each once: a condition set on the sheet page before the table ran.</summary>

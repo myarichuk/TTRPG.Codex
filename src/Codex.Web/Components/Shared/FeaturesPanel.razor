@@ -6,7 +6,7 @@
    rests that refill them, then a line per number or list a feature changed, each with the feature it came from. The owner
    says where a change goes, as with the slot tracker. *@
 
-@if (Evaluation is { } evaluation && (evaluation.Counters.Count > 0 || evaluation.Spenders.Count > 0 || Lines.Count > 0))
+@if (Evaluation is { } evaluation && (evaluation.Counters.Count > 0 || evaluation.Spenders.Count > 0 || Lines.Count > 0 || Rests.Count > 0))
 {
     <section class="panel" aria-labelledby="@(id)-heading" data-testid="features-panel">
         <div class="panel-title"><h2 id="@(id)-heading" class="h5"><LucideIcon IconName="star" Size="18" Class="title-icon" /> @L["Actor.Features.Title"]</h2></div>
@@ -53,20 +53,17 @@
 
         }
 
-        <FeatureSpenders Evaluation="evaluation" Definition="Definition" Names="Names" Value="key => YamlValues.GetInt(Sheet, key)" ReadOnly="ReadOnly" Spend="SpendAsync" OnOffer="OnOffer" TestPrefix="feature" />
+        <FeatureSpenders Evaluation="evaluation" Definition="Definition" Names="Names" Value="key => YamlValues.GetInt(Sheet, key)" ReadOnly="ReadOnly" Spend="SpendAsync" Use="Use" OnOffer="OnOffer" TestPrefix="feature" />
 
-        @if (evaluation.Counters.Count > 0)
+        @if (!ReadOnly && Rests.Count > 0)
         {
-            @if (!ReadOnly && Rests.Count > 0)
-            {
-                <div class="d-flex flex-wrap gap-2 mt-2">
-                    @foreach (var rest in Rests)
-                    {
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"feature-rest-{rest.Replace(' ', '-').ToLowerInvariant()}")"
-                                     OnClick="() => OnRest.InvokeAsync(rest)">@SlotTracker.RestName(Definition, rest)</CodexButton>
-                    }
-                </div>
-            }
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @foreach (var rest in Rests)
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"feature-rest-{rest.Replace(' ', '-').ToLowerInvariant()}")"
+                                 OnClick="() => OnRest.InvokeAsync(rest)">@SlotTracker.RestName(Definition, rest)</CodexButton>
+                }
+            </div>
         }
 
         @if (Lines.Count > 0)
@@ -116,6 +113,10 @@
     private async Task UseAsync(FeatureCounter counter)
     {
         if (Heals(counter) != null) await OnHeal.InvokeAsync(counter);
+        else if (Use != null && Definition != null && AbilityScripts.Listens(Definition, counter.Feature, AbilityScripts.OnUsed))
+        {
+            if (!await Use(new AbilityUse(AbilityRef.Of(counter.Feature), (counter.Key, -1, counter.Label)))) return;
+        }
         else await OnAdjust.InvokeAsync((counter.Key, -1, counter.Label));
         if (ActionRoll.Offering(Shown.Source(counter.Feature.Name), EventTerm.Source(counter.Feature.Name), counter.Imposes) is { } offer) await OnOffer.InvokeAsync(offer);
     }
@@ -131,6 +132,9 @@
     /// <summary>Spends from a pool for a feature that spends (key, minus the amount, the log label); false when refused.</summary>
     [Parameter] public Func<(string Key, int Delta, string Label), Task<bool>>? Spend { get; set; }
 
+    /// <summary>A use of an ability whose script hears it: the host spends what it costs and runs the script.</summary>
+    [Parameter] public Func<AbilityUse, Task<bool>>? Use { get; set; }
+
     private Task<bool> SpendAsync((string Key, int Delta, string Label) change) => Spend?.Invoke(change) ?? Task.FromResult(false);
 
     /// <summary>The rest taken.</summary>
@@ -140,7 +144,10 @@
 
     private sealed record Line(string Text, string Feature, bool Counted);
 
-    private List<string> Rests => Evaluation?.Counters.SelectMany(c => c.RecoversOn).Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? new List<string>();
+    // The rests that refill something here, and every rest of the system when an ability's script listens to them.
+    private List<string> Rests => (Evaluation?.Counters.SelectMany(c => c.RecoversOn) ?? Enumerable.Empty<string>())
+        .Concat(AbilityScripts.Listens(Definition, Evaluation, AbilityScripts.OnMoment) ? SystemMoments.Of(Definition).Where(m => m.IsRest).Select(m => m.Key) : Enumerable.Empty<string>())
+        .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private List<Line> Lines
     {

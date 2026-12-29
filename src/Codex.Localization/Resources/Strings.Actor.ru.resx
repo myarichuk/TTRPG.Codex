@@ -858,6 +858,29 @@
   <data name="Actor.Grants.AddSpend" xml:space="preserve"><value>Добавить трату из запаса</value></data>
   <data name="Actor.Grants.RemoveSpend" xml:space="preserve"><value>Убрать трату</value></data>
   <data name="Actor.Grants.SumSpends" xml:space="preserve"><value>Тратит запас</value></data>
+  <data name="Actor.Script.Title" xml:space="preserve"><value>Скрипт</value></data>
+  <data name="Actor.Script.Label" xml:space="preserve"><value>Что он делает, на JavaScript</value></data>
+  <data name="Actor.Script.Add" xml:space="preserve"><value>Добавить скрипт</value></data>
+  <data name="Actor.Script.Remove" xml:space="preserve"><value>Убрать скрипт</value></data>
+  <data name="Actor.Script.Listens" xml:space="preserve"><value>Слушает: {0}.</value></data>
+  <data name="Actor.Script.Hint" xml:space="preserve"><value>Каждая экспортируемая функция вызывается, когда это происходит с персонажем, и возвращает то, что нужно изменить.</value></data>
+  <data name="Actor.Script.Guide" xml:space="preserve"><value>Как его написать</value></data>
+  <data name="Actor.Script.Off" xml:space="preserve"><value>Скрипты на этом сервере отключены: этот сохранится, но работать не будет.</value></data>
+  <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>полученный урон</value></data>
+  <data name="Actor.Script.On.onHealed" xml:space="preserve"><value>полученное лечение</value></data>
+  <data name="Actor.Script.On.onTurnStart" xml:space="preserve"><value>начало хода</value></data>
+  <data name="Actor.Script.On.onTurnEnd" xml:space="preserve"><value>конец хода</value></data>
+  <data name="Actor.Script.On.onMoment" xml:space="preserve"><value>отдых и другие моменты</value></data>
+  <data name="Actor.Script.On.onUsed" xml:space="preserve"><value>кнопку «Потратить»</value></data>
+  <data name="Actor.Script.Problem.Syntax" xml:space="preserve"><value>Скрипт не удалось прочитать: {0}</value></data>
+  <data name="Actor.Script.Problem.TooLong" xml:space="preserve"><value>Скрипт длиннее {0} символов.</value></data>
+  <data name="Actor.Script.Problem.Import" xml:space="preserve"><value>Скрипт не может импортировать другие файлы.</value></data>
+  <data name="Actor.Script.Problem.NoFunctions" xml:space="preserve"><value>Этот скрипт никто не вызовет. Экспортируйте хотя бы одну из функций: {0}.</value></data>
+  <data name="Actor.Script.Problem.UnknownFunction" xml:space="preserve"><value>«{0}»: такого события для скрипта нет. Подходят: {1}.</value></data>
+  <data name="Actor.Script.Said" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="Actor.Script.Rolled" xml:space="preserve"><value>«{0}»: бросок {1}.</value></data>
+  <data name="Actor.Script.Failed" xml:space="preserve"><value>Скрипт «{0}» не сработал и ничего не изменил ({1}).</value></data>
+  <data name="Actor.Script.Skipped" xml:space="preserve"><value>Скрипт «{0}» пропущен, потому что скрипты до него работали слишком долго.</value></data>
   <data name="Actor.Grants.Title" xml:space="preserve"><value>Что это даёт в листе</value></data>
   <data name="Actor.Grants.None" xml:space="preserve"><value>Пока ничего</value></data>
   <data name="Actor.Grants.SumModifiers" xml:space="preserve"><value>Модификаторы: {0}</value></data>

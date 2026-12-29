@@ -22,13 +22,19 @@
                 var type = Ctx.System?.FindType(entry.Type);
                 <li class="list-row flex-wrap" @key="proposal.Id" data-testid="own-request">
                     <div class="row-main">
-                        <div class="row-title"><bdi>@entry.Name</bdi> <span class="pill">@(type?.Label ?? entry.Type)</span></div>
+                        <div class="row-title"><bdi>@entry.Name</bdi> <span class="pill">@(type?.Label ?? entry.Type)</span>
+                            @if (AbilityScripts.Holds(entry))
+                            {
+                                <span class="pill" data-testid="own-request-script"><LucideIcon IconName="braces" Size="12" /> @L["Library.HasScript"]</span>
+                            }
+                        </div>
                         <div class="row-sub">@L["Campaign.Own.For"] <a href="@Ctx.BasePath/actors/@actor.Id"><bdi>@actor.Name</bdi></a></div>
                         <p class="mb-1" dir="auto" style="white-space: pre-line">@entry.Description</p>
                         @if (Facts(entry, type) is { Length: > 0 } facts)
                         {
                             <p class="small-muted mb-0">@facts</p>
                         }
+                        <EntryScripts Entry="entry" />
                     </div>
                     @if (refusing == proposal.Id)
                     {

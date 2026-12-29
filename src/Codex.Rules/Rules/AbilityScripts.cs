@@ -88,15 +88,35 @@ public static class AbilityScripts
     public static bool Listens(SystemDefinition? system, IEntryResolver? resolver, IReadOnlyDictionary<string, object> sheet, string function, ILinkedSheets? linked = null) =>
         system != null && resolver != null && Listeners(system, resolver, sheet, function, linked).Count > 0;
 
-    /// <summary>Whether <paramref name="entry"/> brings a script, in any of its features or their options: a GM is told before taking it in.</summary>
-    public static bool Holds(ContentEntry entry) => HoldsIn(entry.Properties);
+    /// <summary>The same for a sheet already worked out.</summary>
+    public static bool Listens(SystemDefinition? system, SheetEvaluation? evaluation, string function) =>
+        system != null && evaluation?.Features.Any(f => Listens(system, f, function)) == true;
 
-    private static bool HoldsIn(object? value) => value switch
+    /// <summary>Whether <paramref name="entry"/> brings a script, in any of its features or their options: a GM is told before taking it in.</summary>
+    public static bool Holds(ContentEntry entry) => In(entry).Count > 0;
+
+    /// <summary>Every script <paramref name="entry"/> brings, with the name of the feature or option it is on, for a person to read.</summary>
+    public static IReadOnlyList<(string Name, string Source)> In(ContentEntry entry)
     {
-        IDictionary<string, object> map => map.Any(p => p.Key == Key ? !string.IsNullOrWhiteSpace(p.Value?.ToString()) : HoldsIn(p.Value)),
-        IEnumerable list and not string => list.Cast<object?>().Any(HoldsIn),
-        _ => false
-    };
+        var found = new List<(string, string)>();
+        Collect(entry.Properties, entry.Name, found);
+        return found;
+    }
+
+    private static void Collect(object? value, string name, List<(string, string)> found)
+    {
+        switch (value)
+        {
+            case IDictionary<string, object> map:
+                if (map.TryGetValue("name", out var own) && own?.ToString() is { Length: > 0 } named) name = named;
+                if (map.TryGetValue(Key, out var script) && script?.ToString() is { } source && !string.IsNullOrWhiteSpace(source)) found.Add((name, source));
+                foreach (var (_, inner) in map.Where(p => p.Key != Key)) Collect(inner, name, found);
+                break;
+            case IEnumerable list and not string:
+                foreach (var item in list) Collect(item, name, found);
+                break;
+        }
+    }
 
     private static List<AbilityRef> Listeners(SystemDefinition system, IEntryResolver resolver, IReadOnlyDictionary<string, object> sheet, string function, ILinkedSheets? linked) =>
         system.AbilityScriptsOff ? new List<AbilityRef>()
@@ -267,7 +287,7 @@ public static class AbilityScripts
             if (evaluation.ArmorClass is { Active: true } armor) values["armorClass"] = (double)armor.Total;
             foreach (var field in system.ActorFields.Where(f => f.Type == FieldType.Number))
             {
-                if (YamlValues.ToNumber(sheet.GetValueOrDefault(field.Key)) is { } number) values.TryAdd(field.Key, number);
+                if ((YamlValues.ToNumber(sheet.GetValueOrDefault(field.Key)) ?? YamlValues.ToNumber(field.DefaultValue)) is { } number) values.TryAdd(field.Key, number);
             }
 
             return facts;

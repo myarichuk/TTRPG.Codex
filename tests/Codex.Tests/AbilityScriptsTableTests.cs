@@ -78,9 +78,11 @@ public class AbilityScriptsTableTests : IClassFixture<RavenDbFixture>, IAsyncLif
 
         Assert.Equal((16, 0), (table.Pool("HP"), table.Pool("uses_ward")));
         Assert.Contains("Vex, Ward: held 6 in undefined", await LogAsync(table));
+        Assert.Contains("held 6", string.Join("\n", table.Runtime.Snapshot.Actor(table.Hero.Id)!.ScriptLines.Select(l => l.Render(Codex.Localization.Localizer.For("en")))));
 
         await table.DoAsync(new UndoLastChangeCommand(table.Hero.Id));
         Assert.Equal((20, 1), (table.Pool("HP"), table.Pool("uses_ward")));
+        Assert.Empty(table.Runtime.Snapshot.Actor(table.Hero.Id)!.ScriptLines);
     }
 
     [Theory, MemberData(nameof(AbilityScriptsTests.Systems), MemberType = typeof(AbilityScriptsTests))]

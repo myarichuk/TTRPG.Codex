@@ -27,6 +27,7 @@ internal static class TableScripts
             runtime.ScriptsRunning = false;
         }
 
+        if (host.Messages.Count > 0) runtime.KeepScriptLines(actorId, host.Messages);
         return new TableEvents.Outcome(host.Messages, host.Touched.ToList());
     }
 
