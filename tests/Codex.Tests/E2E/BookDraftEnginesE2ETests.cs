@@ -164,7 +164,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.Locator(".cm-content")).ToHaveCountAsync(1);
 
         step("typing in a chapter");
-        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await E2EHelpers.OpenChapterAsync(dm, "cast", "Ash Morrow");
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
         await dm.Keyboard.TypeAsync("\nPUBLIC_GM_LINE\n");
