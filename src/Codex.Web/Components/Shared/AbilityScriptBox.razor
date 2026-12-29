@@ -1,7 +1,8 @@
+@using Codex.Plugin.Abstractions
 @using Codex.Rules
 
-@* The script a feature carries (docs/ABILITY_SCRIPTS_DESIGN.md), as plain text. What it listens to is read from the text and said below the box; a mistake is said there too, in the
-   reader's language, as soon as the box is left. The box is left to right in every language, and Tab leaves it as it leaves any box. *@
+@* The script a feature carries (docs/ABILITY_SCRIPTS_DESIGN.md), in a code editor (ScriptEditor). What it listens to is read from the text and said below the box; a mistake is said there too, in the
+   reader's language, as soon as the box is left. *@
 <fieldset class="grants-group" aria-labelledby="@(Id)-script-title" data-testid="grant-script">
     <legend id="@(Id)-script-title" class="label-caps">@L["Actor.Script.Title"]</legend>
     @if (Script.Length > 0)
@@ -9,9 +10,8 @@
         var check = AbilityScripts.Check(Script);
         var error = Message(check.Problem);
         <label for="@(Id)-script" class="field-label">@L["Actor.Script.Label"]</label>
-        <textarea id="@(Id)-script" class="field-input script-box" dir="ltr" lang="en" rows="@Rows" maxlength="@AbilityScripts.MaxChars" spellcheck="false" autocapitalize="off" autocomplete="off" readonly="@ReadOnly"
-                  aria-invalid="@(error != null ? "true" : null)" aria-describedby="@(Id)-script-hint@(error != null ? $" {Id}-script-error" : $" {Id}-script-listens")"
-                  value="@Script" @onchange="e => Changed.InvokeAsync(e.Value?.ToString() ?? string.Empty)" data-testid="grant-script-text"></textarea>
+        <ScriptEditor Id="@($"{Id}-script")" Value="@Script" ValueChanged="Changed" Label="@L["Actor.Script.Label"]" System="System" ReadOnly="ReadOnly" Invalid="@(error != null)"
+                      DescribedBy="@($"{Id}-script-hint" + (error != null ? $" {Id}-script-error" : $" {Id}-script-listens"))" />
         <FieldError Id="@($"{Id}-script-error")" Message="@error" TestId="grant-script-error" />
         @if (error == null)
         {
@@ -40,6 +40,7 @@
 @code {
     /// <summary>What a new script starts as: one function that works, to change rather than write from nothing.</summary>
     public const string Starter = """
+        /** @type {OnUsed} */
         export function onUsed(ev, sheet, ctx) {
           return [
             { heal: { amount: ctx.d(6) } },
@@ -50,6 +51,7 @@
 
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
     [Parameter, EditorRequired] public string Script { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
     [Parameter] public bool ReadOnly { get; set; }
 
     /// <summary>Scripts are turned off on this server, so this one is kept and does not run.</summary>
@@ -57,8 +59,6 @@
 
     /// <summary>The script after an edit; empty when it was taken out.</summary>
     [Parameter] public EventCallback<string> Changed { get; set; }
-
-    private int Rows => Math.Clamp(Script.Count(c => c == '\n') + 2, 8, 24);
 
     private string? Message(ScriptProblem? problem) => problem?.Kind switch
     {

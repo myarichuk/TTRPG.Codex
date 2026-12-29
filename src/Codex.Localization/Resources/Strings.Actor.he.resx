@@ -864,6 +864,7 @@
   <data name="Actor.Script.Remove" xml:space="preserve"><value>הסרת הסקריפט</value></data>
   <data name="Actor.Script.Listens" xml:space="preserve"><value>מאזין ל: {0}.</value></data>
   <data name="Actor.Script.Hint" xml:space="preserve"><value>כל פונקציה שמיוצאת מופעלת כשהדבר קורה לדמות, ומחזירה מה צריך להשתנות.</value></data>
+  <data name="Actor.Script.Keys" xml:space="preserve"><value>הקישו Ctrl+Space להצעות. מקש Tab מזיח את השורה; כדי לצאת מהעורך בעזרת Tab, הקישו קודם Ctrl+M.</value></data>
   <data name="Actor.Script.Guide" xml:space="preserve"><value>איך כותבים סקריפט</value></data>
   <data name="Actor.Script.Off" xml:space="preserve"><value>סקריפטים כבויים בשרת הזה, ולכן הסקריפט נשמר אך לא יפעל.</value></data>
   <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>נזק שהתקבל</value></data>

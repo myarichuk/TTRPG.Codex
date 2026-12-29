@@ -864,6 +864,7 @@
   <data name="Actor.Script.Remove" xml:space="preserve"><value>Remove the script</value></data>
   <data name="Actor.Script.Listens" xml:space="preserve"><value>Listens to: {0}.</value></data>
   <data name="Actor.Script.Hint" xml:space="preserve"><value>Each function you export is called when that happens to the character, and returns what should change.</value></data>
+  <data name="Actor.Script.Keys" xml:space="preserve"><value>Ctrl+Space suggests names. Tab indents; press Ctrl+M first to move on with Tab.</value></data>
   <data name="Actor.Script.Guide" xml:space="preserve"><value>How to write one</value></data>
   <data name="Actor.Script.Off" xml:space="preserve"><value>Scripts are turned off on this server, so this one is kept but does not run.</value></data>
   <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>damage taken</value></data>

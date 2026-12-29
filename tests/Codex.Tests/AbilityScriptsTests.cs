@@ -66,6 +66,20 @@ public class AbilityScriptsTests
 
     // ---- What a script declares ----
 
+    [Theory, MemberData(nameof(Systems))]
+    public async Task TheEditorsTypes_CoverEveryFunction_AndNameWhatTheSystemHas(string systemId)
+    {
+        var system = (await Shipped.Value).Loader.GetDefinition(systemId)!;
+        var types = AbilityScriptTypings.For(system);
+
+        Assert.All(AbilityScripts.Functions, f => Assert.Contains($"type {AbilityScriptTypings.TypeOf(f)} = (", types));
+        Assert.Contains("\"Prone\"", types);
+        Assert.Contains("\"fire\"", types);
+        Assert.Contains("\"dawn\"", types);
+        Assert.Contains("readonly \"HP_Max\": number;", types);
+        Assert.DoesNotContain("System.", types); // nothing printed by its .NET name
+    }
+
     private static Dictionary<string, object> Row(string name, string? script = null, long? level = null, string? id = null, object? options = null)
     {
         var row = new Dictionary<string, object> { ["name"] = name };

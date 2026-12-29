@@ -864,6 +864,7 @@
   <data name="Actor.Script.Remove" xml:space="preserve"><value>Убрать скрипт</value></data>
   <data name="Actor.Script.Listens" xml:space="preserve"><value>Слушает: {0}.</value></data>
   <data name="Actor.Script.Hint" xml:space="preserve"><value>Каждая экспортируемая функция вызывается, когда это происходит с персонажем, и возвращает то, что нужно изменить.</value></data>
+  <data name="Actor.Script.Keys" xml:space="preserve"><value>Ctrl+Пробел подсказывает имена. Tab делает отступ; чтобы выйти из редактора по Tab, сначала нажмите Ctrl+M.</value></data>
   <data name="Actor.Script.Guide" xml:space="preserve"><value>Как его написать</value></data>
   <data name="Actor.Script.Off" xml:space="preserve"><value>Скрипты на этом сервере отключены: этот сохранится, но работать не будет.</value></data>
   <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>полученный урон</value></data>
