@@ -75,6 +75,15 @@ public static class E2EHelpers
         await page.WaitForLoadStateAsync();
     }
 
+    /// <summary>Opens a chapter in the book's editor and waits until the editor shows it. The server answers the click first, and what is typed
+    /// before that lands in the chapter that was open.</summary>
+    /// <param name="words">Words only that chapter has.</param>
+    public static async Task OpenChapterAsync(IPage page, string section, string words)
+    {
+        await page.Locator($"[data-testid=book-draft-chapter][data-section={section}]").ClickAsync();
+        await Assertions.Expect(page.Locator(".cm-content")).ToContainTextAsync(words, new() { Timeout = 30_000 });
+    }
+
     /// <summary>Picks a file as SetInputFilesAsync does, once Blazor listens to the input. It starts to only after the input is on the page, and a file picked
     /// before that is never uploaded.</summary>
     public static async Task PickFileAsync(this ILocator input, FilePayload file)

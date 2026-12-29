@@ -34,7 +34,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
     public async Task APastedStain_IsDrawn_AndAPicturesAddressTheServerWillNotFetch_IsAProblem()
     {
         var (dm, _, errors) = await StartAsync("Paste", "party");
-        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await E2EHelpers.OpenChapterAsync(dm, "cast", "Keeps the lighthouse");
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
         await dm.Keyboard.InsertTextAsync("\n\n{{watercolor3,top:100px,left:90px,width:200px}}\n\n![A lost map](https://127.0.0.1/map.png){width:80px}\n");
@@ -55,7 +55,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("book-snippet-secret")).ToBeVisibleAsync();
 
         // A snippet writes its block around nothing at the cursor, as an edit that is saved.
-        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await E2EHelpers.OpenChapterAsync(dm, "cast", "Keeps the lighthouse");
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
         await dm.GetByTestId("book-snippet-note").ClickAsync();
@@ -126,7 +126,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
     public async Task TheOutlineShowsTheHeadingsOfTheLiveText_AndTakesArrowKeys_AndTheGmAddsRenamesMovesAndDeletesAChapter()
     {
         var (dm, _, errors) = await StartAsync("Outline", "party");
-        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await E2EHelpers.OpenChapterAsync(dm, "cast", "Keeps the lighthouse");
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
         await dm.Keyboard.TypeAsync("\n\n## A typed heading\n\ntext\n\n```\n## inside a fence\n```\n");
@@ -179,7 +179,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
     {
         var (dm, _, errors) = await StartAsync("Follow", "party");
         var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
-        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await E2EHelpers.OpenChapterAsync(dm, "cast", "Keeps the lighthouse");
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
         await dm.Keyboard.TypeAsync("\n\n## First marker\n\nalpha\n\n\\page\n\n## Second marker\n\nbeta\n");
@@ -210,7 +210,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         var (dm, _, errors) = await StartAsync("Arrange", "party");
         var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
         var code = dm.Locator(".cm-content");
-        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await E2EHelpers.OpenChapterAsync(dm, "cast", "Keeps the lighthouse");
         await code.ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
         await dm.Keyboard.InsertTextAsync("\n\n\\page\n\n## Marker\n\nalpha words\n\nbeta words\n\n{{watercolor3,top:300px,left:90px,width:200px}}\n");
@@ -254,7 +254,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
     {
         var (dm, _, errors) = await StartAsync("Cursor", "party");
         var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
-        await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
+        await E2EHelpers.OpenChapterAsync(dm, "cast", "Keeps the lighthouse");
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
         await dm.Keyboard.TypeAsync("\n\n## First marker\n\nalpha\n\n\\page\n\n## Second marker\n\nbeta\n\n\\page\n\n## Third marker\n\ngamma\n");
