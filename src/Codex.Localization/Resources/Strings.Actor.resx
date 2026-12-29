@@ -864,6 +864,18 @@
   <data name="Actor.Script.Remove" xml:space="preserve"><value>Remove the script</value></data>
   <data name="Actor.Script.Listens" xml:space="preserve"><value>Listens to: {0}.</value></data>
   <data name="Actor.Script.Hint" xml:space="preserve"><value>Each function you export is called when that happens to the character, and returns what should change.</value></data>
+  <data name="Actor.Script.Keys" xml:space="preserve"><value>Ctrl+Space suggests names. Tab indents; press Ctrl+M first to move on with Tab.</value></data>
+  <data name="Actor.Script.Compare.Hint" xml:space="preserve"><value>Nothing changes until you accept. You can edit the new script here first.</value></data>
+  <data name="Actor.Script.Compare.Arrow" xml:space="preserve"><value>The arrow beside a change takes that change back.</value></data>
+  <data name="Actor.Script.Compare.Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Actor.Script.Earlier" xml:space="preserve"><value>Earlier versions ({0})</value></data>
+  <data name="Actor.Script.Earlier.Hint" xml:space="preserve"><value>Scripts that were changed or removed when this entry was saved.</value></data>
+  <data name="Actor.Script.Earlier.Until" xml:space="preserve"><value>until</value></data>
+  <data name="Actor.Script.Earlier.Compare" xml:space="preserve"><value>Compare</value></data>
+  <data name="Actor.Script.Earlier.CompareNamed" xml:space="preserve"><value>Compare with the earlier version of {0}</value></data>
+  <data name="Actor.Script.Earlier.Title" xml:space="preserve"><value>Earlier script of {0}</value></data>
+  <data name="Actor.Script.Earlier.This" xml:space="preserve"><value>Earlier version</value></data>
+  <data name="Actor.Script.Earlier.Restore" xml:space="preserve"><value>Restore this version</value></data>
   <data name="Actor.Script.Guide" xml:space="preserve"><value>How to write one</value></data>
   <data name="Actor.Script.Off" xml:space="preserve"><value>Scripts are turned off on this server, so this one is kept but does not run.</value></data>
   <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>damage taken</value></data>

@@ -2433,6 +2433,84 @@ public class WorldBuilderTests
         Assert.False(edit.Selected);
     }
 
+    private static readonly SystemDefinition Srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+    private const string NewScript = "export function onUsed(ev, sheet, ctx) { return [{ heal: { amount: 2 } }]; }";
+
+    private static string WithScript(string ability, string script = NewScript) =>
+        System.Text.Json.JsonSerializer.Serialize(new { entries = new[] { new { @ref = "e", kind = "edit", target = "existing:homebrew:class/emberguard", scripts = new[] { new { ability, script } } } } });
+
+    private static IDictionary<string, object> Row(HomebrewEntryDocument entry) => ((IEnumerable<object>)entry.Properties["features"]).Cast<IDictionary<string, object>>().Single();
+
+    [Fact]
+    public async Task AProposedScript_ArrivesUnticked_BesideTheOneItReplaces_AndIsSavedOnlyAsAccepted()
+    {
+        var entry = Emberguard();
+        var saving = ServiceFor(Srd, new ContentRegistry(), null, entry);
+
+        var check = await saving.Service.CheckAsync(Campaign, Dm, WithScript("ember ward"));
+
+        Assert.True(check.Ok, string.Join("; ", check.Errors));
+        var draft = check.Bundle.Drafts.Single();
+        var script = Assert.Single(draft.Scripts);
+        Assert.Equal(("Ember Ward", "export const onUsed = () => [];", NewScript, null), (script.Ability, script.Before, script.Script, script.Accepted));
+        Assert.False(draft.Selected);
+
+        draft.Selected = true; // ticked, and its script never read
+        await saving.Service.SaveAsync(Campaign, Dm, check.Bundle);
+        Assert.Equal("export const onUsed = () => [];", Row(entry)["script"]);
+
+        saving = ServiceFor(Srd, new ContentRegistry(), null, entry);
+        var again = await saving.Service.CheckAsync(Campaign, Dm, WithScript("Ember Ward"));
+        again.Bundle.Drafts.Single().Selected = true;
+        again.Bundle.Drafts.Single().Scripts.Single().Accepted = NewScript + " // mine";
+        await saving.Service.SaveAsync(Campaign, Dm, again.Bundle);
+        Assert.Equal((NewScript + " // mine", "Old."), (Row(entry)["script"], Row(entry)["description"]));
+    }
+
+    [Theory]
+    [InlineData("Cinder Ward", NewScript, "no ability is called \"Cinder Ward\"")]
+    [InlineData("Ember Ward", "export function onLunch() {}", "onLunch")]
+    public async Task AProposedScript_ForNoAbility_OrThatCannotRun_IsRefused(string ability, string script, string says)
+    {
+        var check = await ServiceFor(Srd, new ContentRegistry(), null, Emberguard()).Service.CheckAsync(Campaign, Dm, WithScript(ability, script));
+
+        Assert.Contains(check.Errors, e => e.Contains(says));
+    }
+
+    [Fact]
+    public async Task AScriptOnAVariant_LeavesTheEntryItCameFromAlone_AndARevisionKeepsOnlyWhatWasAccepted()
+    {
+        var entry = Emberguard();
+        var saving = ServiceFor(Srd, new ContentRegistry(), null, entry);
+        var check = await saving.Service.CheckAsync(Campaign, Dm, WithScript("Ember Ward"));
+        var same = await saving.Service.CheckAsync(Campaign, Dm, WithScript("Ember Ward"));
+        var other = await saving.Service.CheckAsync(Campaign, Dm, WithScript("Ember Ward", NewScript + " /* more */"));
+        check.Bundle.Drafts.Single().Scripts.Single().Accepted = NewScript;
+
+        WorldChat.CarryOver(check.Bundle, same.Bundle, decisions: true);
+        WorldChat.CarryOver(check.Bundle, other.Bundle, decisions: true);
+
+        Assert.Equal(NewScript, same.Bundle.Drafts.Single().Scripts.Single().Accepted);
+        Assert.Null(other.Bundle.Drafts.Single().Scripts.Single().Accepted);
+
+        var copy = AbilityScripts.With(Srd, entry.ToEntry(), "Ember Ward", NewScript)!;
+        Assert.Equal("export const onUsed = () => [];", Row(entry)["script"]);
+        Assert.Contains(NewScript, AbilityScripts.In(new ContentEntry { Type = "class", Properties = copy }).Select(s => s.Source));
+    }
+
+    [Fact]
+    public async Task AProposal_KnowsWhenItsEntryWasSavedSince()
+    {
+        var entry = Emberguard();
+        var service = ServiceFor(Srd, new ContentRegistry(), null, entry).Service;
+        var draft = (await service.CheckAsync(Campaign, Dm, WithScript("Ember Ward"))).Bundle.Drafts.Single();
+        Assert.False(await service.OutdatedAsync(draft, Dm));
+
+        entry.UpdatedAt = entry.UpdatedAt.AddMinutes(5);
+
+        Assert.True(await service.OutdatedAsync(draft, Dm));
+    }
+
     [Fact]
     public async Task Save_OfAHomebrewEdit_RefusesWhenTheEntryWasSavedSinceTheReview()
     {

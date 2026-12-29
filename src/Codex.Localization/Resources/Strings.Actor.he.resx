@@ -864,6 +864,18 @@
   <data name="Actor.Script.Remove" xml:space="preserve"><value>הסרת הסקריפט</value></data>
   <data name="Actor.Script.Listens" xml:space="preserve"><value>מאזין ל: {0}.</value></data>
   <data name="Actor.Script.Hint" xml:space="preserve"><value>כל פונקציה שמיוצאת מופעלת כשהדבר קורה לדמות, ומחזירה מה צריך להשתנות.</value></data>
+  <data name="Actor.Script.Keys" xml:space="preserve"><value>הקישו Ctrl+Space להצעות. מקש Tab מזיח את השורה; כדי לצאת מהעורך בעזרת Tab, הקישו קודם Ctrl+M.</value></data>
+  <data name="Actor.Script.Compare.Hint" xml:space="preserve"><value>דבר לא משתנה עד שתאשרו. אפשר קודם לערוך כאן את הסקריפט החדש.</value></data>
+  <data name="Actor.Script.Compare.Arrow" xml:space="preserve"><value>החץ שליד שינוי מבטל אותו.</value></data>
+  <data name="Actor.Script.Compare.Now" xml:space="preserve"><value>עכשיו</value></data>
+  <data name="Actor.Script.Earlier" xml:space="preserve"><value>גרסאות קודמות ({0})</value></data>
+  <data name="Actor.Script.Earlier.Hint" xml:space="preserve"><value>סקריפטים ששונו או הוסרו בשמירות של הרשומה.</value></data>
+  <data name="Actor.Script.Earlier.Until" xml:space="preserve"><value>עד</value></data>
+  <data name="Actor.Script.Earlier.Compare" xml:space="preserve"><value>השוואה</value></data>
+  <data name="Actor.Script.Earlier.CompareNamed" xml:space="preserve"><value>השוואה עם הגרסה הקודמת של {0}</value></data>
+  <data name="Actor.Script.Earlier.Title" xml:space="preserve"><value>סקריפט קודם של {0}</value></data>
+  <data name="Actor.Script.Earlier.This" xml:space="preserve"><value>גרסה קודמת</value></data>
+  <data name="Actor.Script.Earlier.Restore" xml:space="preserve"><value>שחזור הגרסה</value></data>
   <data name="Actor.Script.Guide" xml:space="preserve"><value>איך כותבים סקריפט</value></data>
   <data name="Actor.Script.Off" xml:space="preserve"><value>סקריפטים כבויים בשרת הזה, ולכן הסקריפט נשמר אך לא יפעל.</value></data>
   <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>נזק שהתקבל</value></data>

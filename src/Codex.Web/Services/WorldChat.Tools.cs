@@ -98,6 +98,10 @@ public sealed partial class WorldChat
                 "Lists the working parts this game already has for an ability to be built from: the pools abilities spend from and what each is for, the keys of slots, a real example of " +
                 "each kind of effect, the tables the sheet reads by level, and the rules and conditions the table runs by itself. Read it once before you write homebrew that gives a character abilities."),
             AIFunctionFactory.Create(
+                () => Step("script_guide", new { }, null, null, () => builder.ScriptGuideAsync(campaign, access)),
+                "script_guide",
+                "Says how a script on a homebrew ability is written for this game: the functions it may export, what each is handed and what it may ask for. Read it before you write or change one."),
+            AIFunctionFactory.Create(
                 () => Step("list_tags", new { }, null, null, () => builder.TagsAsync(access)),
                 "list_tags",
                 "Lists the tags the campaign's wiki pages and homebrew entries use, with how many of each, so new tags match the old ones."),
@@ -261,6 +265,8 @@ public sealed partial class WorldChat
             {
                 // A revision that would now lose a script stays unticked: the tick was given before that.
                 draft.Selected = old.Selected && (draft.LostScripts().Count == 0 || old.LostScripts().Count > 0);
+                // The same script for the same ability keeps what the game master accepted; a rewritten one is read again.
+                draft.Scripts = draft.Scripts.Select(s => old.Scripts.FirstOrDefault(o => o.Ability == s.Ability && o.Script == s.Script) ?? s).ToList();
                 draft.Cast = old.Cast;
                 draft.Bestiary = old.Bestiary;
                 draft.PageTitle = old.PageTitle;
@@ -297,6 +303,7 @@ public sealed partial class WorldChat
                 && old.Rename == draft.Rename && old.MoveTo == draft.MoveTo && old.Parent == draft.Parent && old.PlaceKind == draft.PlaceKind
                 && old.RegionKind == draft.RegionKind && old.SuggestedStats == draft.SuggestedStats
                 && old.Place == draft.Place && old.PlaceGiven == draft.PlaceGiven && old.LineupGiven == draft.LineupGiven && old.Status == draft.Status && old.Retag == draft.Retag
+                && old.Scripts.Select(s => (s.Ability, s.Script)).SequenceEqual(draft.Scripts.Select(s => (s.Ability, s.Script)))
                 && old.Tags.SequenceEqual(draft.Tags, StringComparer.Ordinal) && SameLineup(old.Lineup, draft.Lineup)
                 && old.HazardsLeftOutGiven == draft.HazardsLeftOutGiven && old.HazardsLeftOut.SequenceEqual(draft.HazardsLeftOut, StringComparer.Ordinal)
                 && old.SheetSet.OrderBy(p => p.Key, StringComparer.Ordinal).SequenceEqual(draft.SheetSet.OrderBy(p => p.Key, StringComparer.Ordinal)) && old.SheetClear.SequenceEqual(draft.SheetClear)

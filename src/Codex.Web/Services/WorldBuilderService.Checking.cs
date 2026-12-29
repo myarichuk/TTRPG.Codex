@@ -70,6 +70,7 @@ public sealed partial class WorldBuilderService
         var (sheetErrors, sheetWarnings) = await SheetsAsync(campaign, access, system, check.Bundle);
         editErrors.AddRange(sheetErrors);
         editErrors.AddRange(await VariantsAsync(campaign, access, check.Bundle));
+        editErrors.AddRange(Scripts(system, check.Bundle));
         var (hazardErrors, hazardWarnings) = await HazardsAsync(campaign, access, system, check.Bundle);
         editErrors.AddRange(hazardErrors);
         editErrors.AddRange(await ConditionsAsync(campaign, access, system, check.Bundle));
@@ -91,6 +92,54 @@ public sealed partial class WorldBuilderService
         }
 
         return check with { Warnings = warnings, Errors = check.Errors.Concat(editErrors).ToList() };
+    }
+
+    /// <summary>Finds the ability each proposed script is for and the script it has now, for the review to show beside it. One that names no ability, or can't be read, is an error; one that
+    /// changes nothing is dropped. An edit that is only scripts arrives unticked, and accepting a script ticks it.</summary>
+    private static List<string> Scripts(SystemDefinition? system, WorldBundle bundle)
+    {
+        var errors = new List<string>();
+        foreach (var draft in bundle.Drafts.Where(d => d.Scripts.Count > 0))
+        {
+            var label = $"{draft.Ref} ({draft.Kind} '{draft.Name}')";
+            var entry = new ContentEntry { Id = draft.Ref, Type = draft.Type ?? string.Empty, Name = draft.Name, Properties = new Dictionary<string, object>(draft.BeforeProperties ?? new()) };
+            foreach (var (key, value) in draft.Properties) entry.Properties[key] = value;
+            var abilities = system == null ? Array.Empty<(string Name, IDictionary<string, object> Data)>() : AbilityScripts.Abilities(system.Canonical, entry);
+            if (abilities.Count == 0 || system!.AbilityScriptsOff)
+            {
+                errors.Add($"{label}: {(system?.AbilityScriptsOff == true ? "scripts are turned off on this server" : "it has no abilities that can carry a script")}; leave out \"scripts\".");
+                continue;
+            }
+
+            foreach (var script in draft.Scripts)
+            {
+                var named = abilities.Where(a => a.Name.Length > 0 && a.Name.Equals(script.Ability, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (named.Count == 0 && (script.Ability.Length == 0 || new[] { draft.Name, draft.Rename }.Contains(script.Ability, StringComparer.OrdinalIgnoreCase))) named = abilities.Where(a => a.Name.Length == 0).ToList();
+                if (named.Count != 1)
+                {
+                    errors.Add($"{label}: {(named.Count == 0 ? "no ability" : "more than one ability")} is called \"{script.Ability}\", so its script has nowhere to go; it has {string.Join(", ", abilities.Select(a => $"\"{(a.Name.Length > 0 ? a.Name : draft.Name)}\""))}.");
+                    continue;
+                }
+
+                script.Ability = named[0].Name;
+                script.Before = named[0].Data.TryGetValue(AbilityScripts.Key, out var now) ? now?.ToString()?.ReplaceLineEndings("\n") ?? string.Empty : string.Empty;
+                if (AbilityScripts.Check(script.Script).Problem is { } problem) errors.Add($"{label}: the script of \"{(script.Ability.Length > 0 ? script.Ability : draft.Name)}\" can't be used, {problem.Text}.");
+            }
+
+            errors.AddRange(draft.Scripts.GroupBy(s => s.Ability, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => $"{label}: \"{(g.Key.Length > 0 ? g.Key : draft.Name)}\" has more than one script; give one."));
+            draft.Scripts.RemoveAll(s => s.Script.Trim() == s.Before.Trim());
+            if (draft.Kind == DraftKinds.Edit && draft is { Properties.Count: 0, Rename: null, Retag: false } && (draft.Body ?? string.Empty) == (draft.Before ?? string.Empty)) draft.Selected = false;
+        }
+
+        return errors;
+    }
+
+    /// <summary>The entry of an edit was saved, or deleted, since the proposal was checked, so applying it would be refused.</summary>
+    public async Task<bool> OutdatedAsync(WorldDraft draft, CampaignAccess access)
+    {
+        if (draft.BeforeStamp == null || WorldBundle.ParseTarget(draft.Target ?? string.Empty, out var id) != EditTarget.Homebrew) return false;
+        var entry = (await homebrew.GetVisibleForCampaignAsync(access)).FirstOrDefault(h => string.Equals($"{h.Type}/{h.EntryId}", id, StringComparison.OrdinalIgnoreCase));
+        return entry == null || HomebrewStamp(entry) != draft.BeforeStamp;
     }
 
     /// <summary>What the campaign says of itself now, beside what an edit of it sets.</summary>

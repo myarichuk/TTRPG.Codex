@@ -64,6 +64,7 @@
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>Looked at the places</value></data>
   <data name="WorldChat.Tool.Library" xml:space="preserve"><value>Searched the Library for “{0}”</value></data>
   <data name="WorldChat.Tool.Fields" xml:space="preserve"><value>Looked up the fields of {0}</value></data>
+  <data name="WorldChat.Tool.Scripts" xml:space="preserve"><value>Looked up how scripts are written</value></data>
   <data name="WorldChat.Tool.Parts" xml:space="preserve"><value>Looked up the parts abilities are built from</value></data>
   <data name="WorldChat.Tool.Propose" xml:space="preserve"><value>Proposed {0} entries</value></data>
   <data name="WorldChat.Proposal.Title" xml:space="preserve"><value>Proposal</value></data>
@@ -155,6 +156,19 @@
   <data name="WorldChat.Reader.Keep" xml:space="preserve"><value>Include in the proposal</value></data>
   <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>a variant of {0}</value></data>
   <data name="WorldChat.Proposal.Fields" xml:space="preserve"><value>Fields</value></data>
+  <data name="WorldChat.Scripts.Title" xml:space="preserve"><value>Scripts</value></data>
+  <data name="WorldChat.Scripts.Hint" xml:space="preserve"><value>Code that would run at your table. Compare each script with the one it replaces. A script you don't accept is not saved.</value></data>
+  <data name="WorldChat.Scripts.Outdated" xml:space="preserve"><value>This entry was changed after the proposal was made. Ask the world builder to propose the script again.</value></data>
+  <data name="WorldChat.Scripts.New" xml:space="preserve"><value>New script</value></data>
+  <data name="WorldChat.Scripts.Changed" xml:space="preserve"><value>Changed script</value></data>
+  <data name="WorldChat.Scripts.Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="WorldChat.Scripts.Waiting" xml:space="preserve"><value>Has a script to review</value></data>
+  <data name="WorldChat.Scripts.Review" xml:space="preserve"><value>Compare and accept</value></data>
+  <data name="WorldChat.Scripts.ReviewNamed" xml:space="preserve"><value>Compare and accept the script of {0}</value></data>
+  <data name="WorldChat.Scripts.LeaveOut" xml:space="preserve"><value>Leave out</value></data>
+  <data name="WorldChat.Scripts.LeaveOutNamed" xml:space="preserve"><value>Leave out the script of {0}</value></data>
+  <data name="WorldChat.Scripts.Proposed" xml:space="preserve"><value>Proposed</value></data>
+  <data name="WorldChat.Scripts.Accept" xml:space="preserve"><value>Use this script</value></data>
   <data name="WorldChat.Proposal.LostScripts" xml:space="preserve"><value>Applying this removes the script of: {0}. No ability in the new version has that name. To keep a script, copy it from here and add it again afterwards.</value></data>
   <data name="WorldChat.Proposal.TagsLabel" xml:space="preserve"><value>Tags</value></data>
   <data name="WorldChat.Proposal.NoTags" xml:space="preserve"><value>no tags</value></data>

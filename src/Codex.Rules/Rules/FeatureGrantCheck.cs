@@ -18,21 +18,10 @@ public static class FeatureGrantCheck
     public static IReadOnlyList<string> Problems(SystemDefinition system, ContentEntry entry, bool requireId = true)
     {
         var problems = new List<string>();
-        if (FeatureGrantVocabulary.For(system) is not { } vocabulary || vocabulary.CarrierFor(entry.Type) is not { } carrier) return problems;
-
-        var features = new List<(string Name, IDictionary<string, object> Data)>();
-        if (carrier.WholeEntry) features.Add((entry.Name, entry.Properties));
-        foreach (var property in carrier.RowProperties)
-        {
-            if (!entry.Properties.TryGetValue(property, out var raw) || raw is not IEnumerable<object> rows) continue;
-            foreach (var row in rows.OfType<IDictionary<string, object>>())
-            {
-                features.Add((row.TryGetValue("name", out var name) ? name?.ToString() ?? string.Empty : string.Empty, row));
-            }
-        }
+        if (FeatureGrantVocabulary.For(system) is not { } vocabulary || vocabulary.CarrierFor(entry.Type) == null) return problems;
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (name, data) in features) Feature(name, data, ids);
+        foreach (var (name, data) in AbilityScripts.Abilities(system, entry)) Feature(name.Length > 0 ? name : entry.Name, data, ids);
         return problems;
 
         // One feature row: its adds, and its options (each an inner row with its own namespace of choice ids, as the sheet stores them).

@@ -466,6 +466,31 @@ public sealed partial class WorldBuilderService
         return system != null && SystemRuleText.Describe(system) is { } rules ? $"{parts}\n\n{rules}" : parts;
     }
 
+    /// <summary>How a script on an ability is written, with the names of the campaign's system (<see cref="AbilityScriptTypings"/>).</summary>
+    public async Task<string> ScriptGuideAsync(CampaignDocument campaign, CampaignAccess access)
+    {
+        DmOnly(access);
+        var system = await SystemOfAsync(campaign);
+        if (system == null || SystemParts.CarrierTypes(system.Canonical).Count == 0) return "This system runs no scripts on homebrew abilities: write what an ability does as text.";
+        if (system.AbilityScriptsOff) return "Scripts are turned off on this server: use the working parts list_parts gives, or write what the ability does as text.";
+        return $$"""
+            A script is a JavaScript module on one ability. It exports one or more of {{string.Join(", ", AbilityScripts.Functions)}}. Each is called as (ev, sheet, ctx) after that happened to the character who
+            has the ability, and returns a list of requests, which the app checks and carries out; a request it cannot carry out cancels them all. It changes only its own character, remembers nothing
+            between calls, and has no import, network, timers or page. An ability with uses that acts on its own must check ctx.me.uses and ask for { uses: { by: -1 } } itself; its Use button spends one already.
+            Keep it short, with a comment only where a rule is not plain. Example:
+
+            /** @type {OnDamaged} */
+            export function onDamaged(ev, sheet, ctx) {
+              if (!ev.wentDown || ev.died || ctx.me.uses < 1) return [];
+              return [{ uses: { by: -1 } }, { heal: { amount: 1 } }, { log: "Refuses to fall" }];
+            }
+
+            What it is handed and what it may ask for, as TypeScript:
+
+            {{AbilityScriptTypings.For(system.Canonical)}}
+            """;
+    }
+
     private async Task<List<ContentEntry>> FeatureEntriesAsync(CampaignDocument campaign, CampaignAccess access, SystemDefinition system)
     {
         var entries = new List<ContentEntry>();

@@ -864,6 +864,18 @@
   <data name="Actor.Script.Remove" xml:space="preserve"><value>Убрать скрипт</value></data>
   <data name="Actor.Script.Listens" xml:space="preserve"><value>Слушает: {0}.</value></data>
   <data name="Actor.Script.Hint" xml:space="preserve"><value>Каждая экспортируемая функция вызывается, когда это происходит с персонажем, и возвращает то, что нужно изменить.</value></data>
+  <data name="Actor.Script.Keys" xml:space="preserve"><value>Ctrl+Пробел подсказывает имена. Tab делает отступ; чтобы выйти из редактора по Tab, сначала нажмите Ctrl+M.</value></data>
+  <data name="Actor.Script.Compare.Hint" xml:space="preserve"><value>Ничего не изменится, пока вы не примете. Новый скрипт можно сначала отредактировать прямо здесь.</value></data>
+  <data name="Actor.Script.Compare.Arrow" xml:space="preserve"><value>Стрелка у правки отменяет её.</value></data>
+  <data name="Actor.Script.Compare.Now" xml:space="preserve"><value>Сейчас</value></data>
+  <data name="Actor.Script.Earlier" xml:space="preserve"><value>Прежние версии ({0})</value></data>
+  <data name="Actor.Script.Earlier.Hint" xml:space="preserve"><value>Скрипты, изменённые или убранные при сохранении этой записи.</value></data>
+  <data name="Actor.Script.Earlier.Until" xml:space="preserve"><value>до</value></data>
+  <data name="Actor.Script.Earlier.Compare" xml:space="preserve"><value>Сравнить</value></data>
+  <data name="Actor.Script.Earlier.CompareNamed" xml:space="preserve"><value>Сравнить с прежней версией: {0}</value></data>
+  <data name="Actor.Script.Earlier.Title" xml:space="preserve"><value>Прежний скрипт: {0}</value></data>
+  <data name="Actor.Script.Earlier.This" xml:space="preserve"><value>Прежняя версия</value></data>
+  <data name="Actor.Script.Earlier.Restore" xml:space="preserve"><value>Вернуть эту версию</value></data>
   <data name="Actor.Script.Guide" xml:space="preserve"><value>Как его написать</value></data>
   <data name="Actor.Script.Off" xml:space="preserve"><value>Скрипты на этом сервере отключены: этот сохранится, но работать не будет.</value></data>
   <data name="Actor.Script.On.onDamaged" xml:space="preserve"><value>полученный урон</value></data>

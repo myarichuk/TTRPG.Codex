@@ -126,6 +126,19 @@ public sealed class ProposalEntry
 
     [JsonPropertyName("properties"), Description("For a homebrew entry: its fields, by the keys homebrew_fields lists. For an edit of one: only the fields that change.")]
     public Dictionary<string, JsonElement>? Properties { get; set; }
+
+    [JsonPropertyName("scripts"), Description("For a homebrew entry, or an edit of one: scripts for its abilities, written as script_guide says. Only the abilities whose script is new or changes.")]
+    public List<ProposalScript>? Scripts { get; set; }
+}
+
+/// <summary>A script for one ability of a homebrew entry.</summary>
+public sealed class ProposalScript
+{
+    [JsonPropertyName("ability"), Description("The name of the feature that carries it; for an entry that is one ability itself (a feat), the entry's name.")]
+    public string? Ability { get; set; }
+
+    [JsonPropertyName("script"), Description("The COMPLETE script, a JavaScript module.")]
+    public string? Script { get; set; }
 }
 
 

@@ -33,6 +33,15 @@ public sealed partial class WorldBuilderService
         _ => draft.PageKind is "faction" or "quest" ? draft.PageKind : null
     };
 
+    // Only what the game master accepted, as they accepted it. The check found each ability, and an entry that changed since is refused before this.
+    private static void PutScripts(SystemDefinition? system, HomebrewEntryDocument entry, WorldDraft draft)
+    {
+        foreach (var script in draft.Scripts.Where(s => !string.IsNullOrWhiteSpace(s.Accepted)))
+        {
+            entry.Properties = (system == null ? null : AbilityScripts.With(system.Canonical, entry.ToEntry(), script.Ability, script.Accepted!)) ?? throw new LocalizedException("WorldBuilder.Error.EditChanged", draft.Name);
+        }
+    }
+
     /// <summary>Picks what each person of the proposal would carry into the cast, for those not picked for yet (an earlier check
     /// picked for the rest), so the DM sees it while reviewing and applying needs no model. Nothing is picked when the system has
     /// no inventory or no model is set up; a pick that fails leaves that person without gear.</summary>
@@ -133,6 +142,7 @@ public sealed partial class WorldBuilderService
                 AuthorUserId = access.UserId,
                 ImportedFrom = draft.ImportedFrom
             };
+            PutScripts(system, entry, draft);
             await CheckConditionAsync(campaign, system, entry, editing: false);
             if (!await homebrew.TrySaveAsync(entry, access))
             {
@@ -441,6 +451,8 @@ public sealed partial class WorldBuilderService
                     {
                         entry.Properties[name] = value;
                     }
+
+                    PutScripts(await SystemOfAsync(campaign), entry, draft);
 
                     // Gaining or losing a value changes what a holder stores of it, so it is guarded as a rename is (the stored entry's own properties are the "before").
                     if (Conditions != null && await Conditions.HeldAgainstChangeAsync(campaign, entry.Id, entry.Type, entry.EntryId, entry.Name, CampaignConditionsService.IsValued(entry.ToEntry())) is { Count: > 0 } valueHolders)

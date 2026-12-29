@@ -86,6 +86,10 @@
                                             }
                                         </span>
                                         <span class="wb-entry-flags">
+                                            @if (d.Scripts.Any(s => s.Accepted == null))
+                                            {
+                                                <span title="@L["WorldChat.Scripts.Waiting"]" data-testid="world-script-waiting"><LucideIcon IconName="braces" Size="14" Label="@L["WorldChat.Scripts.Waiting"]" /></span>
+                                            }
                                             @if (d.SharedWithPlayers && d.Kind != DraftKinds.Bestiary)
                                             {
                                                 <span title="@L["WorldChat.Proposal.Shared"]"><LucideIcon IconName="eye" Size="14" Label="@L["WorldChat.Proposal.Shared"]" /></span>
@@ -227,6 +231,10 @@
                             }
                             break;
                     }
+                    @if (current.Scripts.Count > 0 && Ctx.System is { } scripted)
+                    {
+                        <ProposedScripts Draft="current" System="scripted" Locked="Locked" Outdated="Outdated" Changed="on => ScriptDecidedAsync(proposal, current, on)" />
+                    }
                     @* The conditions a place or an encounter lists, for the game master alone: told on the card so it is reviewed, like the feature's notes. *@
                     @if (WorldBundle.ListsConditions(current) && (current.Conditions.Count > 0 || current.ConditionsGiven))
                     {
@@ -329,6 +337,15 @@
     [Parameter] public EventCallback<IReadOnlyList<MissingMention>> OnFill { get; set; }
     /// <summary>The DM ticked or unticked something or decided on an entry: the chat stores it and the missing mentions change.</summary>
     [Parameter] public EventCallback<string?> OnDecided { get; set; }
+
+    /// <summary>Whether what an entry changes was saved since the proposal was made; asked when its scripts are read.</summary>
+    [Parameter] public Func<WorldDraft, Task<bool>>? Outdated { get; set; }
+
+    private async Task ScriptDecidedAsync(WorldBundle proposal, WorldDraft d, bool accepted)
+    {
+        if (accepted) proposal.Select(d);
+        await OnDecided.InvokeAsync(null);
+    }
 
     // Pin and fold away, in the header; they only show where the panel sits beside the conversation.
     // The entry the reader shows; null shows the list.

@@ -1,0 +1,67 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@implements IDisposable
+@inject IJSRuntime JS
+
+@* A script as it is now beside the one that would take its place, before anything is taken in: an earlier version, or one the world builder wrote. The new one can be edited, or a change
+   in it taken back, and what is accepted is what the right side then says. *@
+<dialog id="@id" class="codex-dialog script-compare" aria-labelledby="@(id)-title" data-testid="script-compare" @onclose="() => Finish(null)">
+    @if (pending != null)
+    {
+        var problem = AbilityScripts.Check(text).Problem;
+        <div class="dialog-body">
+            <h2 id="@(id)-title">@title</h2>
+            <p id="@(id)-hint" class="small-muted">@L["Actor.Script.Compare.Hint"]</p>
+            <div class="script-sides label-caps" aria-hidden="true"><span>@L["Actor.Script.Compare.Now"]</span><span>@newLabel</span></div>
+            <ScriptEditor @key="pending" Id="@($"{id}-text")" Value="@text" ValueChanged="t => text = t" Label="@newLabel" System="System" Before="@before" BeforeLabel="@L["Actor.Script.Compare.Now"]"
+                          Invalid="@(problem != null)" DescribedBy="@($"{id}-hint {id}-error")" TestId="script-compare-text" />
+            <FieldError Id="@($"{id}-error")" Message="@AbilityScriptBox.Message(L, problem)" TestId="script-compare-error" />
+        </div>
+        <div class="dialog-actions">
+            <CodexButton OnClick="() => CloseAsync(null)" data-testid="script-compare-cancel">@L["Common.Cancel"]</CodexButton>
+            <CodexButton Variant="CodexButtonVariant.Plaque" Icon="check" Disabled="@(problem != null)" OnClick="() => CloseAsync(text)" data-testid="script-compare-accept">@accept</CodexButton>
+        </div>
+    }
+</dialog>
+
+@code {
+    private readonly string id = "script-compare-" + Guid.NewGuid().ToString("N")[..8];
+    private string title = "", before = "", text = "", newLabel = "", accept = "";
+    private TaskCompletionSource<string?>? pending;
+    private bool showRequested;
+
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
+
+    /// <summary>Shows <paramref name="now"/> beside <paramref name="proposed"/>. The text accepted, or null when it was closed without.</summary>
+    public async Task<string?> ShowAsync(string heading, string now, string proposed, string proposedLabel, string acceptLabel)
+    {
+        pending?.TrySetResult(null);
+        (title, before, text, newLabel, accept) = (heading, now, proposed, proposedLabel, acceptLabel);
+        pending = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        showRequested = true;
+        StateHasChanged();
+        return await pending.Task;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!showRequested) return;
+        showRequested = false;
+        await JS.InvokeVoidAsync("codex.showModal", id);
+    }
+
+    private async Task CloseAsync(string? result)
+    {
+        Finish(result);
+        await JS.InvokeVoidAsync("codex.closeModal", id);
+    }
+
+    private void Finish(string? result)
+    {
+        var completion = pending;
+        pending = null;
+        completion?.TrySetResult(result);
+    }
+
+    public void Dispose() => Finish(null);
+}

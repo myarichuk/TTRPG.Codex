@@ -64,6 +64,7 @@
   <data name="WorldChat.Tool.Places" xml:space="preserve"><value>Просмотрены места</value></data>
   <data name="WorldChat.Tool.Library" xml:space="preserve"><value>Поиск в библиотеке: «{0}»</value></data>
   <data name="WorldChat.Tool.Fields" xml:space="preserve"><value>Просмотрены поля типа {0}</value></data>
+  <data name="WorldChat.Tool.Scripts" xml:space="preserve"><value>Просмотрено, как пишутся скрипты</value></data>
   <data name="WorldChat.Tool.Parts" xml:space="preserve"><value>Просмотрено, из чего собираются способности</value></data>
   <data name="WorldChat.Tool.Propose" xml:space="preserve"><value>Предложено записей: {0}</value></data>
   <data name="WorldChat.Proposal.Title" xml:space="preserve"><value>Предложение</value></data>
@@ -155,6 +156,19 @@
   <data name="WorldChat.Reader.Keep" xml:space="preserve"><value>Включить в предложение</value></data>
   <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>вариант «{0}»</value></data>
   <data name="WorldChat.Proposal.Fields" xml:space="preserve"><value>Поля</value></data>
+  <data name="WorldChat.Scripts.Title" xml:space="preserve"><value>Скрипты</value></data>
+  <data name="WorldChat.Scripts.Hint" xml:space="preserve"><value>Код, который будет выполняться за вашим столом. Сравните каждый скрипт с тем, который он заменит. Непринятый скрипт не сохранится.</value></data>
+  <data name="WorldChat.Scripts.Outdated" xml:space="preserve"><value>Запись изменилась уже после этого предложения. Попросите строителя мира предложить скрипт заново.</value></data>
+  <data name="WorldChat.Scripts.New" xml:space="preserve"><value>Новый скрипт</value></data>
+  <data name="WorldChat.Scripts.Changed" xml:space="preserve"><value>Изменённый скрипт</value></data>
+  <data name="WorldChat.Scripts.Accepted" xml:space="preserve"><value>Принят</value></data>
+  <data name="WorldChat.Scripts.Waiting" xml:space="preserve"><value>Есть скрипт на проверку</value></data>
+  <data name="WorldChat.Scripts.Review" xml:space="preserve"><value>Сравнить и принять</value></data>
+  <data name="WorldChat.Scripts.ReviewNamed" xml:space="preserve"><value>Сравнить и принять скрипт: {0}</value></data>
+  <data name="WorldChat.Scripts.LeaveOut" xml:space="preserve"><value>Не сохранять</value></data>
+  <data name="WorldChat.Scripts.LeaveOutNamed" xml:space="preserve"><value>Не сохранять скрипт: {0}</value></data>
+  <data name="WorldChat.Scripts.Proposed" xml:space="preserve"><value>Предложено</value></data>
+  <data name="WorldChat.Scripts.Accept" xml:space="preserve"><value>Использовать этот скрипт</value></data>
   <data name="WorldChat.Proposal.LostScripts" xml:space="preserve"><value>Если применить это изменение, пропадёт скрипт умения: {0}. В новой версии нет умения с таким названием. Чтобы сохранить скрипт, скопируйте его отсюда и добавьте снова после применения.</value></data>
   <data name="WorldChat.Proposal.TagsLabel" xml:space="preserve"><value>Метки</value></data>
   <data name="WorldChat.Proposal.NoTags" xml:space="preserve"><value>без меток</value></data>
