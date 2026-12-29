@@ -75,7 +75,15 @@ Name: "{autodesktop}\TTRPG.Codex"; Filename: "{app}\launcher\ttrpg-codex-tray.ex
 
 [Run]
 Filename: "{app}\launcher\ttrpg-codex-tray.exe"; Description: "{cm:StartNow}"; Flags: postinstall nowait skipifsilent
+; The launcher's own update (AppUpdate.cs) runs this silently with /RESTARTAPP=1 and quits: open the new one as the same user.
+Filename: "{app}\launcher\ttrpg-codex-tray.exe"; Flags: nowait runasoriginaluser; Check: RestartApp
 
 [UninstallRun]
 ; Stop the tray launcher (and with it the server) so its files can be removed.
 Filename: "{sys}\taskkill.exe"; Parameters: "/IM ttrpg-codex-tray.exe /F"; Flags: runhidden; RunOnceId: "StopLauncher"
+
+[Code]
+function RestartApp: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RESTARTAPP|0}') = '1');
+end;

@@ -96,6 +96,21 @@ public sealed class BackupService(JsonBackups backups, BackupStatus status, ILog
         }
     }
 
+    /// <summary>As <see cref="RunNowAsync"/>, but waits for a backup already being written, and an empty server is fine: the launcher asks this before it
+    /// updates the app, and stops when the answer is false.</summary>
+    public async Task<bool> RunBeforeUpdateAsync(DateTime utcNow, CancellationToken ct = default)
+    {
+        await _one.WaitAsync(ct);
+        try
+        {
+            return await WriteAsync(utcNow, ct) || await backups.NothingToKeepAsync();
+        }
+        finally
+        {
+            _one.Release();
+        }
+    }
+
     private async Task<bool> WriteAsync(DateTime utcNow, CancellationToken ct)
     {
         try

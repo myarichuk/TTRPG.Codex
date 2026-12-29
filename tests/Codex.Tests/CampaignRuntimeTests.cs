@@ -104,9 +104,11 @@ public class CampaignRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
 
         Assert.Empty(await manager.EvictIdleAsync(TimeSpan.FromHours(2), DateTime.UtcNow));
         Assert.NotNull(manager.TryGet(campaignId));
+        Assert.Equal(1, manager.LiveTables);
 
         Assert.Equal(new[] { campaignId }, await manager.EvictIdleAsync(TimeSpan.FromHours(2), runtime.LastActivityUtc.AddHours(3)));
         Assert.Null(manager.TryGet(campaignId));
+        Assert.Equal(0, manager.LiveTables);
 
         // A quiet table is not a finished evening: the session stays Live and the next start picks it up.
         var session = Assert.Single(await _sessionRepository.GetAllForCampaignAsync(campaignId));

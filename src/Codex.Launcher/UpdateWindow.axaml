@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Codex.Launcher.UpdateWindow"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#17120c">
+  <!-- All visible text is set from UpdateWindow.axaml.cs (Localize). -->
+  <Grid RowDefinitions="Auto,Auto">
+    <StackPanel Grid.Row="0" Margin="26,22,26,16" Spacing="12">
+      <TextBlock x:Name="Heading" FontSize="22" FontWeight="Bold" Foreground="#e3bf63" TextWrapping="Wrap" />
+      <TextBlock x:Name="Intro" Foreground="#d4c8ae" FontSize="14" TextWrapping="Wrap" />
+      <TextBlock x:Name="Warning" Foreground="#e8c27a" FontSize="14" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+      <TextBlock x:Name="Status" Foreground="#cbbfa5" FontSize="13" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <ProgressBar x:Name="Bar" Foreground="#e3bf63" />
+    </StackPanel>
+    <Border Grid.Row="1" Background="#EC17120c" BorderBrush="#9a7c36" BorderThickness="0,1,0,0" Padding="22,12">
+      <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="DownloadButton" Classes="etched" Margin="0,0,8,0" Click="OnDownload" />
+        <Button x:Name="CancelButton" Classes="etched" Margin="0,0,8,0" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="GoButton" Classes="plaque" Click="OnGo" />
+      </WrapPanel>
+    </Border>
+  </Grid>
+</Window>

@@ -156,4 +156,19 @@
   <data name="Launcher.Update.New" xml:space="preserve"><value>TTRPG.Codex {0} is out.</value></data>
   <data name="Launcher.Update.Notes" xml:space="preserve"><value>What's new</value></data>
   <data name="Launcher.Update.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Launcher.Update.Now" xml:space="preserve"><value>Update now</value></data>
+  <data name="Launcher.Update.Title" xml:space="preserve"><value>Update to version {0}</value></data>
+  <data name="Launcher.Update.Intro" xml:space="preserve"><value>The new version is downloaded and checked, and your campaigns are backed up. Then TTRPG.Codex closes, updates and opens again by itself. If it does not open, start it as usual.</value></data>
+  <data name="Launcher.Update.IntroMac" xml:space="preserve"><value>Your Mac asks for its password once.</value></data>
+  <data name="Launcher.Update.Password" xml:space="preserve"><value>Enter this Mac's password to install TTRPG.Codex {0}.</value></data>
+  <data name="Launcher.Update.Live" xml:space="preserve"><value>A table is running now. Updating disconnects everyone at it.</value></data>
+  <data name="Launcher.Update.Anyway" xml:space="preserve"><value>Update anyway</value></data>
+  <data name="Launcher.Update.NotNow" xml:space="preserve"><value>Not now</value></data>
+  <data name="Launcher.Update.Again" xml:space="preserve"><value>Try again</value></data>
+  <data name="Launcher.Update.Downloading" xml:space="preserve"><value>Downloading: {0}%</value></data>
+  <data name="Launcher.Update.BackingUp" xml:space="preserve"><value>Backing up your campaigns…</value></data>
+  <data name="Launcher.Update.Installing" xml:space="preserve"><value>Closing to install…</value></data>
+  <data name="Launcher.Update.DownloadFailed" xml:space="preserve"><value>The new version could not be downloaded, or the file was damaged on the way. Nothing was changed.</value></data>
+  <data name="Launcher.Update.BackupFailed" xml:space="preserve"><value>Your campaigns could not be backed up, so the update stopped. Nothing was changed; the log says more.</value></data>
+  <data name="Launcher.Update.InstallFailed" xml:space="preserve"><value>The installer did not start. Nothing was changed; the log says more.</value></data>
 </root>

@@ -350,19 +350,8 @@ if (app.Configuration.GetValue<bool>("Codex:StopOnStdinClose"))
     {
         try
         {
-            while (await Console.In.ReadLineAsync() is { } line)
-            {
-                try
-                {
-                    var answer = await Codex.Web.LauncherCommands.AnswerAsync(line, app.Services.GetRequiredService<IUserRepository>(), app.Configuration);
-                    if (answer != null) Console.Out.WriteLine(answer);
-                }
-                catch (Exception ex)
-                {
-                    // Reading must go on whatever a request does: the end of stdin is what stops the server.
-                    logger.LogError(ex, "The launcher's request failed.");
-                }
-            }
+            // Reading goes on whatever a request does, and while a backup is written: the end of stdin is what stops the server.
+            while (await Console.In.ReadLineAsync() is { } line) _ = AnswerLauncherAsync(line);
         }
         catch (IOException)
         {
@@ -371,6 +360,20 @@ if (app.Configuration.GetValue<bool>("Codex:StopOnStdinClose"))
         logger.LogInformation("Stdin closed: stopping.");
         app.Lifetime.StopApplication();
     });
+
+    async Task AnswerLauncherAsync(string line)
+    {
+        try
+        {
+            var answer = await Codex.Web.LauncherCommands.AnswerAsync(line, app.Services.GetRequiredService<IUserRepository>(), app.Configuration,
+                app.Services.GetRequiredService<CampaignRuntimeManager>(), app.Services.GetRequiredService<BackupService>());
+            if (answer != null) Console.Out.WriteLine(answer);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "The launcher's request failed.");
+        }
+    }
 }
 
 // The database is the app: without it nothing works, and a half-alive server that answers every request

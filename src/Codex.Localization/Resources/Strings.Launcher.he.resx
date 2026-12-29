@@ -156,4 +156,19 @@
   <data name="Launcher.Update.New" xml:space="preserve"><value>יצאה גרסה {0} של TTRPG.Codex.</value></data>
   <data name="Launcher.Update.Notes" xml:space="preserve"><value>מה חדש</value></data>
   <data name="Launcher.Update.Download" xml:space="preserve"><value>להורדה</value></data>
+  <data name="Launcher.Update.Now" xml:space="preserve"><value>עדכון עכשיו</value></data>
+  <data name="Launcher.Update.Title" xml:space="preserve"><value>עדכון לגרסה {0}</value></data>
+  <data name="Launcher.Update.Intro" xml:space="preserve"><value>הגרסה החדשה יורדת ונבדקת, והקמפיינים שלכם מגובים. אחר כך TTRPG.Codex נסגר, מתעדכן ונפתח שוב לבד. אם הוא לא נפתח, הפעילו אותו כרגיל.</value></data>
+  <data name="Launcher.Update.IntroMac" xml:space="preserve"><value>ה-Mac יבקש פעם אחת את הסיסמה שלו.</value></data>
+  <data name="Launcher.Update.Password" xml:space="preserve"><value>הזינו את הסיסמה של ה-Mac כדי להתקין את TTRPG.Codex {0}.</value></data>
+  <data name="Launcher.Update.Live" xml:space="preserve"><value>יש עכשיו שולחן פעיל. העדכון ינתק את כל מי שמשחק בו.</value></data>
+  <data name="Launcher.Update.Anyway" xml:space="preserve"><value>לעדכן בכל זאת</value></data>
+  <data name="Launcher.Update.NotNow" xml:space="preserve"><value>לא עכשיו</value></data>
+  <data name="Launcher.Update.Again" xml:space="preserve"><value>ניסיון נוסף</value></data>
+  <data name="Launcher.Update.Downloading" xml:space="preserve"><value>מורידים: {0}%</value></data>
+  <data name="Launcher.Update.BackingUp" xml:space="preserve"><value>מגבים את הקמפיינים שלכם…</value></data>
+  <data name="Launcher.Update.Installing" xml:space="preserve"><value>נסגרים כדי להתקין…</value></data>
+  <data name="Launcher.Update.DownloadFailed" xml:space="preserve"><value>לא הצלחנו להוריד את הגרסה החדשה, או שהקובץ נפגם בדרך. שום דבר לא השתנה.</value></data>
+  <data name="Launcher.Update.BackupFailed" xml:space="preserve"><value>לא הצלחנו לגבות את הקמפיינים, ולכן העדכון נעצר. שום דבר לא השתנה; פרטים בלוג.</value></data>
+  <data name="Launcher.Update.InstallFailed" xml:space="preserve"><value>תוכנית ההתקנה לא נפתחה. שום דבר לא השתנה; פרטים בלוג.</value></data>
 </root>

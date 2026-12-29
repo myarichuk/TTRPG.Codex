@@ -166,7 +166,7 @@ public partial class App : Application
 
     private async Task RenderAndExitAsync(IClassicDesktopStyleApplicationLifetime desktop, string path)
     {
-        // Renders each window to <path>, <path>-help, -welcome, -reset and -qr so the design can be reviewed without a screen grab.
+        // Renders each window to <path>, <path>-help, -welcome, -reset, -update and -qr so the design can be reviewed without a screen grab.
         async Task Shot(Window w, string file)
         {
             w.Show();
@@ -198,6 +198,9 @@ public partial class App : Application
         var reset = new ResetWindow();
         reset.Show([new("1", "Gandalf", true, false), new("2", "Pippin", false, false)], "Launcher.Reset.Unchanged");
         await Shot(reset, stem + "-reset.png");
+        var update = new UpdateWindow();
+        update.Show("9.9.9", tables: 1);
+        await Shot(update, stem + "-update.png");
         await Shot(new QrWindow(LinkKind.Network, "http://192.168.1.20:5080"), stem + "-qr.png");
         model!.Quit();
     }

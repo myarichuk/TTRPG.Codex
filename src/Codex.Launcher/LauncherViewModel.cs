@@ -8,10 +8,15 @@ namespace Codex.Launcher;
 internal sealed class LauncherViewModel
 {
     private readonly string dataHome;
+    private readonly string serverDir;
+    private readonly AppUpdate appUpdate;
 
     public LauncherViewModel(string serverDir, string dataHome)
     {
         this.dataHome = dataHome;
+        this.serverDir = serverDir;
+        appUpdate = new AppUpdate(dataHome);
+        appUpdate.CleanUp();
         Settings = LauncherSettings.Load(LauncherPaths.SettingsFile(dataHome));
         Controller = new ServerController(serverDir, dataHome);
         Controller.Changed += () =>
@@ -351,6 +356,57 @@ internal sealed class LauncherViewModel
         if (Controller.NewVersion is { } version) Shell.Open(SiteLinks.ReleaseNotes(version));
     }
 
+    /// <summary>Whether the newer release can be installed from here (<see cref="AppUpdate"/>); if not, there is only the download page.</summary>
+    public bool CanUpdate => Controller.NewVersion is { } version && AppUpdate.PackageFor(version, serverDir) != null;
+
+    /// <summary>Downloads the newer release, backs up, stops the server, starts the installer and quits. Until the server is stopped, a problem or
+    /// a cancel leaves everything as it was.</summary>
+    /// <param name="tablesAccepted">How many running tables whoever pressed the button was told about.</param>
+    public async Task<UpdateResult> UpdateAsync(int tablesAccepted, Action<UpdateStep, int> progress, CancellationToken ct)
+    {
+        if (Controller.NewVersion is not { } version || AppUpdate.PackageFor(version, serverDir) is not { } package) return UpdateResult.DownloadFailed;
+        try
+        {
+            // One downloaded before a table's warning stopped the update is used again.
+            if (downloaded == null || Path.GetFileName(downloaded) != package || !File.Exists(downloaded))
+            {
+                progress(UpdateStep.Downloading, 0);
+                downloaded = await appUpdate.DownloadAsync(version, package, percent => progress(UpdateStep.Downloading, percent), ct);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            Controller.Note("the update could not be downloaded: " + ex.Message);
+            return UpdateResult.DownloadFailed;
+        }
+
+        // A table may have started during the download.
+        if (await Controller.LiveTablesAsync() is not { } tables) return UpdateResult.BackupFailed;
+        if (tables > tablesAccepted) return UpdateResult.TableRunning;
+
+        progress(UpdateStep.BackingUp, 0);
+        if (!await Controller.BackUpAsync()) return UpdateResult.BackupFailed;
+        ct.ThrowIfCancellationRequested();
+
+        progress(UpdateStep.Installing, 0);
+        await Controller.StopAsync();
+        try
+        {
+            appUpdate.Install(downloaded, L["Launcher.Update.Password", version]);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            Controller.Note("the installer could not be started: " + ex.Message);
+            StartServer(openBrowser: false);
+            return UpdateResult.InstallFailed;
+        }
+
+        Quit();
+        return UpdateResult.Installing;
+    }
+
+    private string? downloaded;
+
     public void OpenDownloadPage() => Shell.Open(SiteLinks.Page("install"));
 
     public void OpenFunnelApproval()
@@ -439,6 +495,10 @@ internal sealed class LauncherViewModel
         QuitRequested?.Invoke();
     }
 }
+
+internal enum UpdateStep { Downloading, BackingUp, Installing }
+
+internal enum UpdateResult { Installing, TableRunning, DownloadFailed, BackupFailed, InstallFailed }
 
 internal static class Shell
 {

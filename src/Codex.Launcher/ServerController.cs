@@ -47,7 +47,10 @@ internal sealed class ServerController : IDisposable
     internal const string AnswerPrefix = "CODEX_ANSWER: ";
     internal const string ListAccountsCommand = "list-accounts";
     internal const string ResetPasswordCommand = "reset-password";
+    internal const string LiveTablesCommand = "live-tables";
+    internal const string BackUpCommand = "back-up";
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan BackUpTimeout = TimeSpan.FromMinutes(30); // every campaign with its pictures
     private readonly ConcurrentDictionary<int, TaskCompletionSource<string>> asked = new();
     private int lastRequest;
 
@@ -229,7 +232,13 @@ internal sealed class ServerController : IDisposable
     public async Task<string?> RequestPasswordResetAsync(string accountId) =>
         await AskAsync($"{ResetPasswordCommand} {accountId}") is { } path && path.StartsWith("/reset-password?", StringComparison.Ordinal) ? path : null;
 
-    private async Task<string?> AskAsync(string request)
+    /// <summary>How many tables are running, or null when the server did not answer.</summary>
+    public async Task<int?> LiveTablesAsync() => int.TryParse(await AskAsync(LiveTablesCommand), out var tables) ? tables : null;
+
+    /// <summary>Has the server write a backup now. False when it did not write a whole one, or did not answer.</summary>
+    public async Task<bool> BackUpAsync() => await AskAsync(BackUpCommand, BackUpTimeout) == "done";
+
+    private async Task<string?> AskAsync(string request, TimeSpan? timeout = null)
     {
         // The number matches an answer to its request, so one that comes after its time is up is not taken for the next.
         var number = Interlocked.Increment(ref lastRequest);
@@ -243,7 +252,7 @@ internal sealed class ServerController : IDisposable
                 process.StandardInput.Flush();
             }
 
-            return await answer.Task.WaitAsync(AnswerTimeout);
+            return await answer.Task.WaitAsync(timeout ?? AnswerTimeout);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException)
         {
