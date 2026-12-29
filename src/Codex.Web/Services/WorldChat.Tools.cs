@@ -245,7 +245,7 @@ public sealed partial class WorldChat
     /// DM decided (ticks, the cast box, a new name), a person's gear and, for an edit, the text it was proposed against: an edit
     /// whose target changed since stays refused. For a proposal made afresh, only an entry that is plainly the same one keeps what it
     /// became (and a person what was picked for them to carry): the same name, or for an edit the same target and text (one with a new text should be applied, and is checked against the stamp).</summary>
-    internal static void CarryOver(WorldBundle before, WorldBundle after, bool decisions)
+    public static void CarryOver(WorldBundle before, WorldBundle after, bool decisions)
     {
         foreach (var draft in after.Drafts)
         {
@@ -259,7 +259,8 @@ public sealed partial class WorldChat
 
             if (decisions)
             {
-                draft.Selected = old.Selected;
+                // A revision that would now lose a script stays unticked: the tick was given before that.
+                draft.Selected = old.Selected && (draft.LostScripts().Count == 0 || old.LostScripts().Count > 0);
                 draft.Cast = old.Cast;
                 draft.Bestiary = old.Bestiary;
                 draft.PageTitle = old.PageTitle;

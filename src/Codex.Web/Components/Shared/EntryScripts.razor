@@ -1,0 +1,15 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* The scripts an entry brings, folded, for the GM to read before (and after) taking it in. *@
+@foreach (var (name, source) in AbilityScripts.In(Entry))
+{
+    <details class="mt-2" data-testid="entry-script">
+        <summary class="small">@L["Library.ScriptOf", name]</summary>
+        <pre class="script-text" dir="ltr" lang="en" tabindex="0" aria-label="@L["Library.ScriptOf", name]"><code>@source</code></pre>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public ContentEntry Entry { get; set; } = null!;
+}

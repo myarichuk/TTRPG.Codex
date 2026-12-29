@@ -155,6 +155,7 @@
   <data name="WorldChat.Reader.Keep" xml:space="preserve"><value>לכלול בהצעה</value></data>
   <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>גרסה של ״{0}״</value></data>
   <data name="WorldChat.Proposal.Fields" xml:space="preserve"><value>שדות</value></data>
+  <data name="WorldChat.Proposal.LostScripts" xml:space="preserve"><value>החלת השינוי תסיר את הסקריפט של: {0}. בגרסה החדשה אין יכולת בשם הזה. כדי לשמור סקריפט, העתיקו אותו מכאן והוסיפו אותו שוב אחר כך.</value></data>
   <data name="WorldChat.Proposal.TagsLabel" xml:space="preserve"><value>תגיות</value></data>
   <data name="WorldChat.Proposal.NoTags" xml:space="preserve"><value>ללא תגיות</value></data>
   <data name="WorldChat.Proposal.Renamed" xml:space="preserve"><value>שם חדש: ״{0}״</value></data>

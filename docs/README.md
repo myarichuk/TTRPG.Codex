@@ -31,6 +31,9 @@ The Codex is designed to be **invisible but omnipresent**. It provides the GM wi
 10. [**Long campaigns**](LONG_CAMPAIGNS.md)
    - Speed, memory and cold start after two years of play, how to measure them again, and what keeps the pages fast.
 
+11. [**Scripts on homebrew abilities**](ABILITY_SCRIPTS_DESIGN.md)
+   - What a script may hear, read and change, the sandbox, and the rules the table keeps around it.
+
 ## Getting Started for Developers
 - The UI is Blazor (Interactive Server) with a small token-based stylesheet (light and dark themes) over a vendored Bootstrap.
 - Persistence is an embedded RavenDB.

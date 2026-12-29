@@ -6,7 +6,7 @@
    offers only what the system's vocabulary holds, and checks formulas with the engine's parser. Changes are reported as a
    FeatureGrantData for the owner to put into the feature's dictionary. *@
 
-@if (!ReadOnly || data.Modifiers.Count > 0 || data.Adds.Count > 0 || data.Uses != null || data.Spends != null || data.Imposes != null || data.Takes.Length > 0 || data.Options.Count > 0)
+@if (!ReadOnly || data.Modifiers.Count > 0 || data.Adds.Count > 0 || data.Uses != null || data.Spends != null || data.Imposes != null || data.Takes.Length > 0 || data.Script.Length > 0 || data.Options.Count > 0)
 {
 <details class="grants" data-testid="feature-grants">
     <summary class="grants-summary">
@@ -513,6 +513,10 @@
                 <span id="@(id)-takes-hint" class="field-hint mt-0">@L["Actor.Grants.TakesHint"]</span>
             </div>
         }
+        @if (data.Script.Length > 0 || !ReadOnly)
+        {
+            <AbilityScriptBox Id="@id" Script="@data.Script" ReadOnly="ReadOnly" Off="Vocabulary.System.AbilityScriptsOff" Changed="@(script => ChangeAsync(() => data.Script = script))" />
+        }
         @if (!Nested && (data.Options.Count > 0 || !ReadOnly))
         {
             <fieldset class="grants-group" aria-labelledby="@(id)-options">
@@ -722,6 +726,7 @@
         if (counters > 0) parts.Add(L["Actor.Grants.SumCounter"]);
         if (data.HasSpend) parts.Add(L["Actor.Grants.SumSpends"]);
         if (data.Imposes != null) parts.Add(L["Actor.Grants.SumImposes"]);
+        if (data.Script.Length > 0) parts.Add(L["Actor.Script.Title"]);
         if (data.Options.Count > 0) parts.Add(L["Actor.Grants.SumOptions", data.Options.Count]);
         return parts.Count == 0 ? L["Actor.Grants.None"] : string.Join(", ", parts);
     }

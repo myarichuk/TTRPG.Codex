@@ -2298,6 +2298,9 @@ dialog.wizard-dialog { width: min(1200px, 96vw); max-height: 92vh; overflow: hid
 .grants-wide { flex: 1 1 12rem; }
 .grants-narrow { min-width: 5rem; max-width: 7rem; }
 /* A counter's refills: one line per rest or moment (name, how much, only when empty), wrapping on a phone. */
+/* A script is code: monospace, never wrapped, and as wide as the form. */
+.script-box { font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 1.5; white-space: pre; overflow-x: auto; tab-size: 2; }
+.script-text { font-family: var(--font-mono); font-size: var(--fs-sm); margin: var(--space-2) 0 0; padding: var(--space-3); border: 1px solid var(--border); overflow-x: auto; }
 .grants-refills { border: 0; padding: 0; margin: 0 0 var(--space-3); min-width: 0; }
 .grants-refills > legend { padding: 0; margin-bottom: var(--space-1); }
 .grants-refill { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; }
@@ -3080,6 +3083,7 @@ dialog.wb-raw-dialog { width: min(880px, 96vw); }
 .wb-reader-pitch { font-style: italic; color: var(--text-2); overflow-wrap: anywhere; }
 .wb-reader-body { font-size: var(--fs-base); line-height: 1.62; overflow-wrap: anywhere; }
 .wb-callout { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--fs-md); color: var(--text-2); }
+.wb-callout > svg { flex: none; }
 .wb-callout-warning { background: var(--warning-soft); color: var(--warning); }
 /* A campaign whose game system is missing: read-only, said once at the top of the workspace. */
 .ws-readonly { margin: 0 0 var(--space-6); padding: var(--space-5) var(--space-6); background: var(--warning-soft); color: var(--text); border: 1px solid var(--warning); border-radius: var(--radius-md); }

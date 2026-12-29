@@ -232,6 +232,11 @@
   <data name="Event.Sheet.AskGm" xml:space="preserve"><value>The GM chooses for {0}: {1}.</value></data>
   <data name="Event.Sheet.AskPlayer" xml:space="preserve"><value>The player of {0} chooses: {1}.</value></data>
   <data name="Event.Sheet.Log" xml:space="preserve"><value>{0}: {1} {2}</value></data>
+  <data name="Event.Script.Said" xml:space="preserve"><value>{0}, {1}: {2}</value></data>
+  <data name="Event.Script.Rolled" xml:space="preserve"><value>{0}, {1} rolled {2}.</value></data>
+  <data name="Event.Script.Failed" xml:space="preserve"><value>{0}: the script of {1} could not run and changed nothing ({2}).</value></data>
+  <data name="Event.Script.Skipped" xml:space="preserve"><value>{0}: the script of {1} was skipped, because the scripts before it took too long.</value></data>
+  <data name="Event.Script.Used" xml:space="preserve"><value>{0} used {1}.</value></data>
   <data name="Event.Sheet.ScriptRolled" xml:space="preserve"><value>{0}: the {1} rule rolled {2}.</value></data>
   <data name="Event.Sheet.Killed" xml:space="preserve"><value>{0} dies.</value></data>
   <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0} stops concentrating; {1} held effects end.</value></data>

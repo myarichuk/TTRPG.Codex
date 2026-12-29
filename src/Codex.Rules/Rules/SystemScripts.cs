@@ -69,18 +69,48 @@ public sealed class SystemScripts
         {
             try
             {
-                // Jint compiles a literal as it prepares the module, before there is an engine whose limit it could read.
-                var prepared = Engine.PrepareModule(source, file, new ModulePreparationOptions { ParsingOptions = new ModuleParsingOptions { RegexTimeout = RegexTimeout } });
-                LimitConstructedRegex(prepared.ParserOptions);
-                _prepared[file] = prepared;
+                _prepared[file] = Prepare(source, file);
             }
             catch (Exception ex)
             {
-                _parseProblems[file] = ex.InnerException is Acornima.ParseErrorException parse
-                    ? $"line {parse.LineNumber}: {parse.Message}"
-                    : Located(ex) is { } line ? $"line {line}: {ex.Message}" : ex.Message;
+                _parseProblems[file] = ParseProblem(ex);
             }
         }
+    }
+
+    /// <summary>A module parsed once, for any number of engines. Throws what the parser threw (<see cref="ParseProblem"/>).</summary>
+    internal static Prepared<Module> Prepare(string source, string file)
+    {
+        // Jint compiles a literal as it prepares the module, before there is an engine whose limit it could read.
+        var prepared = Engine.PrepareModule(source, file, new ModulePreparationOptions { ParsingOptions = new ModuleParsingOptions { RegexTimeout = RegexTimeout } });
+        LimitConstructedRegex(prepared.ParserOptions);
+        return prepared;
+    }
+
+    /// <summary>What <see cref="Prepare"/> threw, in words, with the line when it is known.</summary>
+    internal static string ParseProblem(Exception ex) => ex.InnerException is Acornima.ParseErrorException parse
+        ? $"line {parse.LineNumber}: {parse.Message}"
+        : Located(ex) is { } line ? $"line {line}: {ex.Message}" : ex.Message;
+
+    /// <summary>An engine with every limit of the sandbox and nothing loaded: no .NET, no files, no modules, no <c>Math.random</c>.</summary>
+    /// <param name="timeout">Less than <see cref="Timeout"/>, when the caller has less time left to give.</param>
+    internal static Engine CreateEngine(TimeSpan? timeout = null)
+    {
+        var engine = new Engine(options =>
+        {
+            options.Strict();
+            options.TimeoutInterval(timeout is { } less && less < Timeout ? less : Timeout);
+            options.MaxStatements(MaxStatements);
+            options.LimitMemory(MaxMemoryBytes);
+            options.LimitRecursion(MaxRecursion);
+            options.Constraints.MaxArraySize = MaxArraySize;
+            options.Constraints.RegexTimeout = RegexTimeout;
+        });
+        LimitConstructedRegex((EngineParser?.GetValue(engine) as Acornima.Parser)?.Options);
+        engine.Execute("""
+            Object.defineProperty(Math, "random", { value: function () { throw new Error("Math.random is not for rules: return a roll intent, or roll with ctx.d(sides)"); } });
+            """);
+        return engine;
     }
 
     /// <summary>
@@ -296,7 +326,7 @@ public sealed class SystemScripts
             return FromJs(result, ref budget);
         });
 
-    private static JsValue Context(Engine engine, HandlerContext context)
+    internal static JsObject Context(Engine engine, HandlerContext context)
     {
         var ctx = new JsObject(engine);
         ctx.FastSetDataProperty("call", new Jint.Runtime.Interop.ClrFunction(engine, "call", (_, args) =>
@@ -318,7 +348,7 @@ public sealed class SystemScripts
     // ---- Calls ----
 
     /// <summary>Thrown by the host while reading what a script gave it; becomes a <see cref="ScriptException"/>.</summary>
-    private sealed class ResultException(string message) : Exception(message);
+    internal sealed class ResultException(string message) : Exception(message);
 
     private T Call<T>(string what, string reference, Func<Engine, JsValue[]> arguments, Func<Engine, JsValue, T> read)
     {
@@ -369,20 +399,7 @@ public sealed class SystemScripts
         public Lease(SystemScripts owner)
         {
             _owner = owner;
-            Engine = new Engine(options =>
-            {
-                options.Strict();
-                options.TimeoutInterval(Timeout);
-                options.MaxStatements(MaxStatements);
-                options.LimitMemory(MaxMemoryBytes);
-                options.LimitRecursion(MaxRecursion);
-                options.Constraints.MaxArraySize = MaxArraySize;
-                options.Constraints.RegexTimeout = RegexTimeout;
-            });
-            LimitConstructedRegex((EngineParser?.GetValue(Engine) as Acornima.Parser)?.Options);
-            Engine.Execute("""
-                Object.defineProperty(Math, "random", { value: function () { throw new Error("Math.random is not for rules: return a roll intent, or roll with ctx.d(sides)"); } });
-                """);
+            Engine = CreateEngine();
             foreach (var (file, prepared) in owner._prepared)
             {
                 var module = prepared;
@@ -403,10 +420,10 @@ public sealed class SystemScripts
         }
     }
 
-    private static int? Located(Exception ex) =>
+    internal static int? Located(Exception ex) =>
         JintException.TryGetJavaScriptLocation(ex, out var location) && location.Start.Line > 0 ? location.Start.Line : null;
 
-    private static string Describe(Exception ex) => ex switch
+    internal static string Describe(Exception ex) => ex switch
     {
         System.Text.RegularExpressions.RegexMatchTimeoutException => $"a regular expression ran longer than {RegexTimeout.TotalMilliseconds.ToString(CultureInfo.InvariantCulture)} ms",
         TimeoutException => $"it ran longer than {Timeout.TotalMilliseconds.ToString(CultureInfo.InvariantCulture)} ms",

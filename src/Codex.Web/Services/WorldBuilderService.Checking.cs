@@ -82,6 +82,8 @@ public sealed partial class WorldBuilderService
         warnings.AddRange(hazardWarnings);
         warnings.AddRange(sheetWarnings);
         warnings.AddRange(encounterWarnings);
+        warnings.AddRange(check.Bundle.Drafts.SelectMany(d => d.LostScripts().Select(s =>
+            $"{d.Ref} (edit '{d.Name}'): the ability \"{s.Name}\" has a script the game master wrote, and the edit has no ability by that name, so the script would be lost; keep the ability and its name, unless the game master asked to change them.")));
         warnings.AddRange(await FeaturesAsync(campaign, access, system, check.Bundle));
         foreach (var draft in check.Bundle.Drafts.Where(d => d is { Kind: DraftKinds.Npc, Stats: null } && d.SuggestedStats != null && ProposedCreature(check.Bundle, d, system) == null))
         {
@@ -491,6 +493,8 @@ public sealed partial class WorldBuilderService
                         draft.Name = brew.Name;
                         draft.Before = brew.Description;
                         draft.BeforeProperties = new Dictionary<string, object>(brew.Properties);
+                        // The proposal can't hold scripts, so they come over from the entry. One with nowhere to go is the GM's to accept, like a delete.
+                        if (draft.LostScripts().Count > 0) draft.Selected = false;
                         draft.BeforeTags = new List<string>(brew.Tags);
                         draft.BeforeStamp = HomebrewStamp(brew);
                         draft.SharedWithPlayers = brew.IsPublished;
@@ -721,6 +725,7 @@ public sealed partial class WorldBuilderService
             }
 
             var properties = item.Entry.Properties.ToDictionary(p => p.Key, p => p.Value);
+            AbilityScripts.CarryOver(item.Entry.Properties, draft.Properties);
             foreach (var (name, value) in draft.Properties) properties[name] = value;
             draft.Properties = properties;
             draft.Body ??= item.Entry.Description;

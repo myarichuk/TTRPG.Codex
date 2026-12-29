@@ -232,6 +232,11 @@
   <data name="Event.Sheet.AskGm" xml:space="preserve"><value>שליט המבוך בוחר עבור {0}: {1}.</value></data>
   <data name="Event.Sheet.AskPlayer" xml:space="preserve"><value>השחקן של {0} בוחר: {1}.</value></data>
   <data name="Event.Sheet.Log" xml:space="preserve"><value>{0}: {1} {2}</value></data>
+  <data name="Event.Script.Said" xml:space="preserve"><value>{0}, {1}: {2}</value></data>
+  <data name="Event.Script.Rolled" xml:space="preserve"><value>{0}, {1}: הוטל {2}.</value></data>
+  <data name="Event.Script.Failed" xml:space="preserve"><value>{0}: הסקריפט של {1} לא רץ ולא שינה דבר ({2}).</value></data>
+  <data name="Event.Script.Skipped" xml:space="preserve"><value>{0}: הסקריפט של {1} לא הופעל, כי הסקריפטים שלפניו נמשכו זמן רב מדי.</value></data>
+  <data name="Event.Script.Used" xml:space="preserve"><value>{0}: שימוש — {1}.</value></data>
   <data name="Event.Sheet.ScriptRolled" xml:space="preserve"><value>{0}: הכלל {1} הטיל {2}.</value></data>
   <data name="Event.Sheet.Killed" xml:space="preserve"><value>{0}: מוות.</value></data>
   <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0}: הריכוז נגמר; השפעות שהסתיימו איתו: {1}.</value></data>

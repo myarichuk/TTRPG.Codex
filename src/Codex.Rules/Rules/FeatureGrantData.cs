@@ -131,6 +131,9 @@ public sealed class FeatureGrantData
     /// <summary>What a use costs of a turn (<see cref="Codex.Plugin.Abstractions.SheetRules.ActionCosts"/>); empty when it does not say.</summary>
     public string Takes { get; set; } = string.Empty;
 
+    /// <summary>The feature's own script (<see cref="AbilityScripts"/>), as it was typed; empty for none.</summary>
+    public string Script { get; set; } = string.Empty;
+
     /// <summary>"Choose one of the following": the rows to choose between, and how (<see cref="Choose"/>). Each option may carry its own grants.</summary>
     public List<GrantOption> Options { get; } = new();
 
@@ -139,7 +142,7 @@ public sealed class FeatureGrantData
 
     /// <summary>The property keys of an entry (or a feature row) that carry grants. They are data the engine reads, not fields an entity type
     /// declares: the editor would show them as text boxes.</summary>
-    public static readonly IReadOnlyList<string> GrantKeys = new[] { "modifiers", "adds", "uses", "spends", "imposes", "takes", "options", "choose" };
+    public static readonly IReadOnlyList<string> GrantKeys = new[] { "modifiers", "adds", "uses", "spends", "imposes", "takes", "options", "choose", AbilityScripts.Key };
 
     /// <summary>The grants held in <paramref name="feature"/>; empty when it holds none.</summary>
     public static FeatureGrantData Read(IReadOnlyDictionary<string, object>? feature)
@@ -208,6 +211,8 @@ public sealed class FeatureGrantData
 
         data.Takes = Convert.ToString(feature.GetValueOrDefault("takes"), CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
 
+        data.Script = feature.GetValueOrDefault(AbilityScripts.Key) as string ?? string.Empty;
+
         foreach (var map in Maps(feature.GetValueOrDefault("options")))
         {
             var option = new GrantOption { Name = Text(map, "name"), Description = Text(map, "description"), Grants = Read(new Dictionary<string, object>(map)) };
@@ -245,6 +250,7 @@ public sealed class FeatureGrantData
         Set(feature, "spends", Spends == null ? null : SpendsMap(Spends));
         Set(feature, "imposes", Imposes == null ? null : ImposesMap(Imposes));
         Set(feature, "takes", Takes.Length == 0 ? null : Takes);
+        Set(feature, AbilityScripts.Key, string.IsNullOrWhiteSpace(Script) ? null : Script);
         Set(feature, "options", Options.Count == 0 ? null : Options.Select(o => (object)o.ToFeature()).ToList());
         Set(feature, "choose", Options.Count == 0 || Choose == null ? null : ChooseMap(Choose));
     }

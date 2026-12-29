@@ -630,6 +630,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             return null;
         }
 
+        _scriptLines.Remove(actorId);
         point.Before.Restore(entity);
         if (_actorDocs.TryGetValue(actorId, out var doc))
         {
@@ -917,6 +918,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         _undoInFlight.Clear();
         _lenderInFlight = null;
         _pendingOffers.Remove(actorId);
+        _scriptLines.Remove(actorId);
         changes();
         var also = _undoInFlight.ToArray();
         _undoInFlight.Clear();
@@ -1239,6 +1241,19 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
     }
 
+    /// <summary>An ability's script is running, so what it does is not told to other abilities (<see cref="TableScripts"/>). The command loop runs one command at a time.</summary>
+    internal bool ScriptsRunning { get; set; }
+
+    /// <summary>What each creature's ability scripts did in its last change, for its table card: the session's log is read after the game, and nobody would see it at the table. Gone
+    /// with the creature's next change, and when that change is taken back.</summary>
+    private readonly Dictionary<string, List<EventMessage>> _scriptLines = new(StringComparer.Ordinal);
+
+    internal void KeepScriptLines(string actorId, IReadOnlyList<EventMessage> lines)
+    {
+        if (_scriptLines.TryGetValue(actorId, out var held)) held.AddRange(lines);
+        else _scriptLines[actorId] = lines.ToList();
+    }
+
     /// <summary>What a creature's turn starts with, once a round, besides the effects <see cref="BeginTurn"/> ticks: the system's <c>turnStart</c> event (a dying
     /// creature's recovery check) and the conditions that fall then. One change to the creature, which its undo takes back. Every way of handing the turn on
     /// calls it for whoever the turn lands on. Returns what to log.</summary>
@@ -1301,6 +1316,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
         // A system with sheet kinds hears it; valued conditions fall on every system, with or without an events: handler.
         if (TableEvents.Handles(this, boundary)) messages.AddRange(TableEvents.Raise(this, actorId, new SheetEvent(boundary, new Dictionary<string, object?>()), dice).Messages);
         messages.AddRange(DecreaseConditionsUndoably(actorId, boundary));
+        // After the drops, so a value an ability's script sets at this boundary does not fall at once.
+        messages.AddRange(TableScripts.Raise(this, actorId, boundary == "turnStart" ? AbilityScripts.OnTurnStart : AbilityScripts.OnTurnEnd, dice: dice).Messages);
         return messages;
     }
 
@@ -1881,7 +1898,10 @@ public sealed class CampaignRuntime : IAsyncDisposable
             var waived = doc == null ? null : new Dictionary<string, string>(Codex.Rules.SheetConditions.Waived(doc.Sheet), StringComparer.OrdinalIgnoreCase);
             var reasons = doc == null ? null : new Dictionary<string, string>(Codex.Rules.SheetConditions.Reasons(doc.Sheet), StringComparer.OrdinalIgnoreCase);
             actors[actorId] = new ActorStateSnapshot(pools, effects, UndoableKind(actorId, entity), TableRules.IsDead(this, entity), TableRules.IsDown(this, entity), sheetConditions,
-                OffersOf(actorId, entity), waived, reasons, doc != null && System?.SheetRules?.Inventory is { } inventory ? SheetRuleEngine.RawList(doc.Sheet, inventory.Key).ToArray() : null);
+                OffersOf(actorId, entity), waived, reasons, doc != null && System?.SheetRules?.Inventory is { } inventory ? SheetRuleEngine.RawList(doc.Sheet, inventory.Key).ToArray() : null)
+            {
+                ScriptLines = _scriptLines.TryGetValue(actorId, out var lines) ? lines.ToArray() : Array.Empty<EventMessage>()
+            };
         }
 
         _snapshot = new RuntimeSnapshot(

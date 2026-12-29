@@ -14,6 +14,8 @@
   <data name="Library.Browser.NothingMatches" xml:space="preserve"><value>Ничего не найдено</value></data>
   <data name="Library.Browser.EmptyType" xml:space="preserve"><value>Для этой системы не загружено материалов этого типа.</value></data>
   <data name="Library.Browser.TryDifferent" xml:space="preserve"><value>Попробуйте другое слово или сбросьте фильтр по типу.</value></data>
+  <data name="Library.ScriptOf" xml:space="preserve"><value>Скрипт «{0}»</value></data>
+  <data name="Library.HasScript" xml:space="preserve"><value>Содержит скрипт</value></data>
   <data name="Library.Homebrew" xml:space="preserve"><value>Собственный</value></data>
   <data name="Library.ShowMore" xml:space="preserve"><value>Показать ещё {0}</value></data>
   <data name="Library.Browser.CloseDetail" xml:space="preserve"><value>Закрыть описание</value></data>

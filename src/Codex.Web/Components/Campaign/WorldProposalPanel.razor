@@ -169,6 +169,7 @@
                             {
                                 <p><strong>@L["WorldChat.Proposal.Renamed", current.Rename]</strong></p>
                             }
+                            @LostScripts(current)
                             @Concerns(current.Concerns)
                             @Fields(current, onlyChanged: true)
                             @if (IsCondition(current) && (current.Properties.Count > 0))
@@ -608,7 +609,7 @@
 
     private RenderFragment FieldRow(Dictionary<string, object> row, List<FieldDefinition>? columns, bool named) => __builder =>
     {
-        var others = row.Where(c => c.Key is not ("level" or "name" or "description") && RefCard.IsPlain(c.Value))
+        var others = row.Where(c => c.Key is not ("level" or "name" or "description" or AbilityScripts.Key) && RefCard.IsPlain(c.Value))
             .Select(c => $"{columns?.FirstOrDefault(f => string.Equals(f.Key, c.Key, StringComparison.OrdinalIgnoreCase))?.Label ?? CampaignLibrary.Humanize(c.Key)}: {Show(c.Value)}").ToList();
         @if (!named)
         {
@@ -630,6 +631,10 @@
         @if (others.Count > 0)
         {
             <span class="small-muted d-block">@string.Join(", ", others)</span>
+        }
+        @if (row.ContainsKey(AbilityScripts.Key))
+        {
+            <span class="small-muted d-block">@L["Library.HasScript"]</span>
         }
     };
 
@@ -944,6 +949,23 @@
                 <li>@note</li>
             }
         </ul>
+    };
+
+    // The scripts an edit would take away with an ability it renames or drops, with their text: applying can't be undone from here, so the GM can copy them first.
+    private RenderFragment LostScripts(WorldDraft d) => __builder =>
+    {
+        if (d.LostScripts() is not { Count: > 0 } lost) return;
+        <div class="mb-3" role="note" data-testid="world-proposal-lost-scripts">
+            <p class="wb-callout mb-1"><LucideIcon IconName="alert-triangle" Size="14" /> <span>@L["WorldChat.Proposal.LostScripts", string.Join(", ", lost.Select(s => s.Name.Length > 0 ? s.Name : d.Name))]</span></p>
+            @foreach (var (name, source) in lost)
+            {
+                var title = L["Library.ScriptOf", name.Length > 0 ? name : d.Name];
+                <details>
+                    <summary class="small">@title</summary>
+                    <pre class="script-text" dir="ltr" lang="en" tabindex="0" aria-label="@title"><code>@source</code></pre>
+                </details>
+            }
+        </div>
     };
 
     // What an edit does to a text: the changes marked word by word, the new text as it will read, or the text as it is now.

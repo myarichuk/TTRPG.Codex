@@ -973,6 +973,14 @@ public class SystemDefinition
     /// <summary>Records what the loader left out (<see cref="ScriptsLeftOut"/>).</summary>
     public void SetScriptsLeftOut(IReadOnlyList<string> references) => ScriptsLeftOut = references;
 
+    /// <summary>Whether the scripts abilities carry (<c>script</c> on a feature of a homebrew entry) run: false when the server has scripts turned off.
+    /// Not part of system.yaml; a localized copy shares it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool AbilityScriptsOff { get; private set; }
+
+    /// <summary>Turns the scripts abilities carry off (<see cref="AbilityScriptsOff"/>): the loader's, on a server with scripts turned off.</summary>
+    public void TurnAbilityScriptsOff() => AbilityScriptsOff = true;
+
     private readonly Dictionary<string, CompiledSupplier> _compiled = new(System.StringComparer.Ordinal);
 
     /// <summary>The compiled types the system names (overhaul step 9), by the name system.yaml gives (<c>"Acme.Street.HitPoints,

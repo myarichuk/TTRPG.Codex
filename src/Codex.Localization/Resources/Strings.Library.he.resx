@@ -14,6 +14,8 @@
   <data name="Library.Browser.NothingMatches" xml:space="preserve"><value>אין התאמות</value></data>
   <data name="Library.Browser.EmptyType" xml:space="preserve"><value>לא נטענו תכנים מסוג זה עבור המערכת הזו.</value></data>
   <data name="Library.Browser.TryDifferent" xml:space="preserve"><value>נסו מילה אחרת, או נקו את מסנן הסוג.</value></data>
+  <data name="Library.ScriptOf" xml:space="preserve"><value>הסקריפט של {0}</value></data>
+  <data name="Library.HasScript" xml:space="preserve"><value>מכיל סקריפט</value></data>
   <data name="Library.Homebrew" xml:space="preserve"><value>תוכן ביתי</value></data>
   <data name="Library.ShowMore" xml:space="preserve"><value>הצגת עוד {0}</value></data>
   <data name="Library.Browser.CloseDetail" xml:space="preserve"><value>סגירת הפרטים</value></data>

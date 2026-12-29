@@ -1,0 +1,127 @@
+---
+title: Scripts for homebrew abilities
+lead: Let an ability react by itself when its character is hurt, healed, rests or takes a turn.
+description: Writing scripts for homebrew abilities in TTRPG.Codex: what a script can listen to, what it can read, what it can change, and examples to copy.
+---
+
+## What a script is for {#script-start}
+
+Most abilities need no script. Uses, refills, spending and bonuses are all [fields in the homebrew form](#homebrew-abilities). A script is for the rest: "when you take fire damage", "at the start of your turn", "roll a d6, and on a 1 you fall over".
+
+A script is a few lines of JavaScript that belong to one ability. When something happens to the character who has the ability, the app calls the script, and the script answers with what should change.
+
+Scripts work in the SRD 5.2.1, Black Flag and Four Degrees systems. Only the GM can write or approve homebrew, so only the GM decides which scripts run.
+
+## Add one {#script-add}
+
+1. In the homebrew form, find the ability and open “[[ui:Actor.Grants.Title]]”.
+2. Under [[ui:Actor.Script.Title]], press [[ui:Actor.Script.Add]]. It starts with a small script that works, so you can change it instead of writing from nothing.
+3. Save. If something is wrong, the message under the box says what, and nothing is saved until it is fixed.
+
+Under the box you can read what the script listens to. In the Library and in requests, an entry with a script is marked “[[ui:Library.HasScript]]”, and the GM can open the script there and read it.
+
+## Three examples {#script-examples}
+
+**When fire hurts you, spend a use and heal by your level.** The ability needs a counter of its own.
+
+```js
+export function onDamaged(ev, sheet, ctx) {
+  if (ctx.me.uses < 1 || ev.damageType !== "fire") return [];
+  return [
+    { uses: { by: -1 } },
+    { heal: { amount: sheet.values.level } },
+    { log: `Drank the flames, ${ctx.me.uses - 1} left` }
+  ];
+}
+```
+
+**At the start of your turn, heal 3 if you are at half your hit points or less.**
+
+```js
+export function onTurnStart(ev, sheet, ctx) {
+  const hp = sheet.resources.HP;
+  if (hp < 1 || hp > sheet.resources.HP_Max / 2) return [];
+  return [{ heal: { amount: 3 } }];
+}
+```
+
+**A button with a risk, and a gift after a long rest.** One script can listen to more than one thing.
+
+```js
+export function onUsed(ev, sheet, ctx) {
+  const roll = ctx.d(6);
+  if (roll === 1) return [{ condition: { add: "Prone" } }, { log: "The spirits laugh" }];
+  return [{ heal: { amount: roll + 2 } }];
+}
+
+export function onMoment(ev, sheet, ctx) {
+  if (ev.name !== "Long Rest") return [];
+  return [{ set: { track: "TempHP", to: 5 } }];
+}
+```
+
+## What it can listen to {#script-events}
+
+The name of each function you export says when it is called:
+
+| Function | When |
+| --- | --- |
+| `onDamaged` | The character took damage |
+| `onHealed` | The character was healed |
+| `onTurnStart`, `onTurnEnd` | The character's turn in initiative starts or ends |
+| `onMoment` | A rest, or another moment of the game |
+| `onUsed` | Someone pressed the button of this ability |
+
+A script hears only what happens to its own character, always after it happened. It can't stop damage or change a roll.
+
+The first thing the function gets, `ev`, says what happened:
+
+- **Damage:** `dealt` is what the character really lost, `damageType` is the type in English, and `wentDown` and `died` are true or false. `critical` and `absorbed` are there too.
+- **Healing:** `healed`, and `revived` when it brought the character back from 0.
+- **A moment:** `name`. Rests go by their English name, `Short Rest` and `Long Rest`. `dawn` and `initiative` exist in every system. Four Degrees also has `dailyPrep`, `catchBreath` and `sessionStart`.
+
+## What it can read {#script-reads}
+
+The second thing, `sheet`, is the character as it is now:
+
+- `sheet.resources`: hit points, as `HP`, `HP_Max` and `TempHP`.
+- `sheet.values`: worked-out numbers, such as `level` and `armorClass`.
+- `sheet.attributes`, `sheet.tracks`, `sheet.conditions` and `sheet.features`.
+
+The third, `ctx`, is everything around it:
+
+- `ctx.me.uses` and `ctx.me.usesMax`: this ability's own counter.
+- `ctx.encounter`: empty outside a fight. In a fight it has `round` and `myTurn`.
+- `ctx.d(6)`: rolls a die with the table's dice. The roll shows in the log.
+
+## What it can change {#script-changes}
+
+The script returns a list. An empty list means nothing changes.
+
+| Write | What it does |
+| --- | --- |
+| `{ uses: { by: -1 } }` | Spends a use of this ability; `by: 1` gives one back |
+| `{ heal: { amount: 5 } }` | Heals the character |
+| `{ damage: { amount: 3, type: "cold" } }` | Hurts the character, by the usual damage rules |
+| `{ condition: { add: "Prone" } }` | Adds a condition; `remove` takes it off |
+| `{ adjust: { track: "slots_1", by: -1 } }` | Moves another counter up or down |
+| `{ set: { track: "TempHP", to: 5 } }` | Sets a counter to a number |
+| `{ log: "Text" }` | Writes a line for the table to read |
+
+Numbers are whole. Hit points change only through `heal` and `damage`. A script changes its own character and nobody else.
+
+## At the table {#script-table}
+
+- **It says what it did.** The character's card and the session log name the ability and what changed.
+- **One Undo takes it all back:** the damage, and everything the scripts did because of it.
+- **One script never sets off another.** If a script heals the character, no other ability hears about that healing.
+- **All or nothing.** If a script makes a mistake or spends more than there is, it changes nothing. The log says which ability and why, and the game goes on.
+- **Outside a live session,** rests, moments and the ability's button still run scripts from the character sheet. Damage and turns need the live table.
+
+## Is it safe? {#script-safety}
+
+A script can't open files, use the internet, read other characters or see your campaign's notes. It gets a copy of one character and gives back a list, and the app checks each line of that list before it changes anything. A script that runs too long is stopped.
+
+Whoever runs the server can turn all scripts off: untick “[[ui:Admin.Settings.Scripts.Switch]]” in the server settings. The homebrew stays, and its scripts wait.
+
+The [world builder](#build) doesn't write scripts. When it rewrites the abilities of an entry you made, each script stays with the ability of the same name. If an ability with a script is renamed or dropped, the change waits unticked, and the review tells you and shows the script so you can copy it.

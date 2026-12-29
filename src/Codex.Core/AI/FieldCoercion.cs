@@ -154,7 +154,7 @@ internal static class FieldCoercion
             {
                 // A cell may be structured: what a feature grants (its modifiers, the entries it adds, its uses) is a small
                 // map or a list of them beside the row's name and description.
-                if (Plain(prop.Value, NestedDepth) is { } cell and not "")
+                if (!IsScript(prop.Name) && Plain(prop.Value, NestedDepth) is { } cell and not "")
                 {
                     row[prop.Name] = cell;
                 }
@@ -189,6 +189,9 @@ internal static class FieldCoercion
         _ => null
     };
 
+    // A feature's script is code that would run at the table: a model is not asked for one, and one it writes anyway is left out.
+    private static bool IsScript(string key) => key.Equals(Codex.Rules.AbilityScripts.Key, StringComparison.OrdinalIgnoreCase);
+
     private static object? Plain(JsonElement value, int depth) => value.ValueKind switch
     {
         JsonValueKind.String => value.GetString()!.Trim(),
@@ -196,7 +199,7 @@ internal static class FieldCoercion
         JsonValueKind.True => true,
         JsonValueKind.False => false,
         JsonValueKind.Array when depth > 0 => value.EnumerateArray().Take(NestedSize).Select(e => Plain(e, depth - 1)).Where(e => e is not (null or "")).Select(e => e!).ToList() is { Count: > 0 } list ? list : null,
-        JsonValueKind.Object when depth > 0 => value.EnumerateObject().Take(NestedSize).Select(p => (p.Name, Value: Plain(p.Value, depth - 1))).Where(p => p.Value is not (null or ""))
+        JsonValueKind.Object when depth > 0 => value.EnumerateObject().Where(p => !IsScript(p.Name)).Take(NestedSize).Select(p => (p.Name, Value: Plain(p.Value, depth - 1))).Where(p => p.Value is not (null or ""))
             .ToDictionary(p => p.Name, p => p.Value!) is { Count: > 0 } map ? map : null,
         _ => null
     };

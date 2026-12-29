@@ -155,6 +155,7 @@
   <data name="WorldChat.Reader.Keep" xml:space="preserve"><value>Включить в предложение</value></data>
   <data name="WorldChat.Proposal.BasedOn" xml:space="preserve"><value>вариант «{0}»</value></data>
   <data name="WorldChat.Proposal.Fields" xml:space="preserve"><value>Поля</value></data>
+  <data name="WorldChat.Proposal.LostScripts" xml:space="preserve"><value>Если применить это изменение, пропадёт скрипт умения: {0}. В новой версии нет умения с таким названием. Чтобы сохранить скрипт, скопируйте его отсюда и добавьте снова после применения.</value></data>
   <data name="WorldChat.Proposal.TagsLabel" xml:space="preserve"><value>Метки</value></data>
   <data name="WorldChat.Proposal.NoTags" xml:space="preserve"><value>без меток</value></data>
   <data name="WorldChat.Proposal.Renamed" xml:space="preserve"><value>Новое название: «{0}»</value></data>

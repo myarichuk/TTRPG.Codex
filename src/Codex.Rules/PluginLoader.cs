@@ -305,6 +305,8 @@ public class PluginLoader(
                     }
 
                     // Scripts turned off: the system still loads, without them (its events do nothing and its script functions give 0), and says so.
+                    // The scripts of homebrew abilities are off with them, whether the system names any of its own or not.
+                    if (!ScriptsAllowed) definition.TurnAbilityScriptsOff();
                     if (!ScriptsAllowed && Rules.SystemScripts.LeaveOut(definition) is { Count: > 0 } left)
                     {
                         Warn(new LoadProblem(LoadProblemSource.System, definition.Name, ScriptsLeftOutMessage(left), definition.Id, systemFile));

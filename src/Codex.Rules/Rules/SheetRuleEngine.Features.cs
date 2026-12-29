@@ -78,6 +78,9 @@ public sealed record ActiveFeature(string Name, string? Description, ContentEntr
     /// <summary>What a use costs of a turn (<c>takes</c>, one of <see cref="SheetRules.ActionCosts"/>); null when the feature does not say.</summary>
     public string? Takes { get; init; }
 
+    /// <summary>The feature's own script (<c>script</c>, <see cref="AbilityScripts"/>); null for none.</summary>
+    public string? Script { get; init; }
+
     /// <summary>The id a choice of this feature's own has on the sheet, under the row choices it came through: a feature picked as the row
     /// <c>lineage</c> that has a choice <c>skill</c> stores it as <c>lineage__skill</c>, so ids of different rows never clash.</summary>
     public string ScopedChoiceId(string id) => Scope == null ? id : Scope + "__" + id;
@@ -638,7 +641,8 @@ public sealed partial class SheetRuleEngine
         {
             Imposes = data.GetValueOrDefault("imposes") is IDictionary<string, object> imposes && Cell(imposes, "conditions") is { } conditions
                 ? new FeatureImposes(Text(imposes, "save"), Text(imposes, "dc"), conditions) : null,
-            Takes = data.GetValueOrDefault("takes")?.ToString()?.Trim() is { Length: > 0 } takes ? takes : null
+            Takes = data.GetValueOrDefault("takes")?.ToString()?.Trim() is { Length: > 0 } takes ? takes : null,
+            Script = data.GetValueOrDefault(AbilityScripts.Key) is string script && !string.IsNullOrWhiteSpace(script) ? script : null
         };
     }
 
@@ -911,7 +915,7 @@ public sealed partial class SheetRuleEngine
         foreach (var feature in features.Where(f => f.Uses != null))
         {
             if (Amount(feature, feature.Uses!.Max, null, derived, Warn) is not { } max || max <= 0) continue;
-            owners.Add((feature, UsesPrefix + Slug(feature.Uses.Key ?? $"{feature.Source.Id}_{feature.Name}"), max));
+            owners.Add((feature, UsesKeyOf(feature), max));
         }
 
         // A spell a feature lets the character cast without a slot (adds[].free): one counter per spell, "free-<spell id>", unless the add names a
@@ -1014,7 +1018,8 @@ public sealed partial class SheetRuleEngine
             result.Spenders.Add(new FeatureSpender(feature, cost, spend.Ask));
         }
 
-        foreach (var feature in features.Where(f => f is { Imposes: { } imposes, Uses: null, Spends: null } && ImposedCondition.Read(system, imposes.Conditions).Count > 0))
+        foreach (var feature in features.Where(f => f is { Uses: null, Spends: null }
+                     && ((f.Imposes is { } imposes && ImposedCondition.Read(system, imposes.Conditions).Count > 0) || AbilityScripts.Listens(system, f, AbilityScripts.OnUsed))))
         {
             result.Spenders.Add(new FeatureSpender(feature, ActionCost.Nothing(ActionCost.AtWillLabel, null), false));
         }
@@ -1066,6 +1071,8 @@ public sealed partial class SheetRuleEngine
 
         return rules;
     }
+
+    internal static string UsesKeyOf(ActiveFeature feature) => UsesPrefix + Slug(feature.Uses?.Key ?? $"{feature.Source.Id}_{feature.Name}");
 
     internal static string Slug(string text)
     {
