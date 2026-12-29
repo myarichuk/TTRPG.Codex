@@ -4,11 +4,20 @@
 @inject IJSRuntime JS
 
 @* The text of a script. A text box that a code editor covers where the browser can carry one (lib/script-editor/script-editor.js); on a phone, or when the editor does not load, the
-   box is what there is. The box is left to right in every language. *@
+   box is what there is. The box is left to right in every language. With Before, the editor shows the two texts side by side and what differs, each change with an arrow that takes it
+   back; the box alone shows the first text above it. *@
+<div data-plain>
+@if (Before != null)
+{
+    <p class="field-label mb-1">@BeforeLabel</p>
+    <pre class="script-text mt-0 mb-3" dir="ltr" lang="en" tabindex="0" aria-label="@BeforeLabel" data-testid="script-before">@Before</pre>
+    <label for="@Id" class="field-label">@Label</label>
+}
 <textarea @ref="box" id="@Id" class="field-input script-box" dir="ltr" lang="en" rows="@Rows" maxlength="@AbilityScripts.MaxChars" spellcheck="false" autocapitalize="off" autocomplete="off" readonly="@ReadOnly"
-          aria-invalid="@(Invalid ? "true" : null)" aria-describedby="@DescribedBy" value="@Value" @onchange="OnChangeAsync" data-testid="grant-script-text"></textarea>
+          aria-invalid="@(Invalid ? "true" : null)" aria-describedby="@DescribedBy" value="@Value" @onchange="OnChangeAsync" data-testid="@TestId"></textarea>
+</div>
 <div @ref="host" class="script-editor" dir="ltr" lang="en" hidden data-testid="script-editor"></div>
-<p @ref="keys" class="field-hint mt-0 mb-1" hidden>@L["Actor.Script.Keys"]</p>
+<p @ref="keys" class="field-hint mt-0 mb-1" hidden>@KeysText</p>
 
 @code {
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
@@ -19,11 +28,18 @@
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public bool Invalid { get; set; }
     [Parameter] public string? DescribedBy { get; set; }
+    [Parameter] public string TestId { get; set; } = "grant-script-text";
+
+    /// <summary>The text to compare with, which is never edited. Set once: the editor is made for it.</summary>
+    [Parameter] public string? Before { get; set; }
+    [Parameter] public string? BeforeLabel { get; set; }
 
     private ElementReference box, host, keys;
     private IJSObjectReference? module, editor;
     private string known = string.Empty; // what the browser holds
     private bool disposed;
+
+    private string KeysText => Before == null ? L["Actor.Script.Keys"] : $"{L["Actor.Script.Compare.Arrow"]} {L["Actor.Script.Keys"]}";
 
     private int Rows => Math.Clamp(Value.Count(c => c == '\n') + 2, 8, 24);
 
@@ -45,7 +61,7 @@
                 if (disposed) return;
                 editor = await module.InvokeAsync<IJSObjectReference?>("attach", box, host, keys, new
                 {
-                    typings = AbilityScriptTypings.For(System.Canonical), readOnly = ReadOnly, label = $"{Label}. {L["Actor.Script.Keys"]}",
+                    typings = AbilityScriptTypings.For(System.Canonical), readOnly = ReadOnly, before = Before, beforeLabel = BeforeLabel, label = $"{Label}. {KeysText}",
                     functions = AbilityScripts.Functions.Select(f => new { name = f, type = AbilityScriptTypings.TypeOf(f), about = L["Actor.Script.On." + f].ToString() })
                 });
                 if (disposed) await LetGoAsync();

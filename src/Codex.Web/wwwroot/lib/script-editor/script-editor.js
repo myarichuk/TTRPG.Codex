@@ -80,9 +80,20 @@ export async function attach(box, host, keys, settings) {
     // The right-click menu is drawn beside the editor, not in it: this class gives it the theme's colours too.
     host.classList.add('monaco-component');
     host.hidden = keys.hidden = false;
-    box.hidden = true;
-    const editor = monaco.editor.create(host, { ...options, model, readOnly: settings.readOnly, ariaLabel: settings.label });
-    const fit = () => { host.style.height = `${Math.min(Math.max(editor.getContentHeight(), 160), 480)}px`; };
+    const plain = box.closest('[data-plain]');
+    plain.hidden = true;
+    const own = { ...options, readOnly: settings.readOnly, ariaLabel: settings.label };
+    let editor, diff, before;
+    if (settings.before == null) {
+        editor = monaco.editor.create(host, { ...own, model });
+    } else {
+        before = monaco.editor.createModel(settings.before, 'javascript', monaco.Uri.parse(`file:///ability-${serial}-before.js`));
+        before.setEOL(monaco.editor.EndOfLineSequence.LF);
+        diff = monaco.editor.createDiffEditor(host, { ...own, originalAriaLabel: settings.beforeLabel, modifiedAriaLabel: settings.label, renderSideBySideInlineBreakpoint: 700, ignoreTrimWhitespace: false });
+        diff.setModel({ original: before, modified: model });
+        editor = diff.getModifiedEditor();
+    }
+    const fit = () => { host.style.height = `${Math.min(Math.max(editor.getContentHeight(), diff?.getOriginalEditor().getContentHeight() ?? 0, 160), 480)}px`; };
     editor.onDidContentSizeChange(fit);
     fit();
     let timer;
@@ -103,8 +114,10 @@ export async function attach(box, host, keys, settings) {
         dispose() {
             clearTimeout(timer);
             label?.removeEventListener('click', focus);
-            editor.dispose();
+            diff?.setModel(null);
+            (diff ?? editor).dispose();
             model.dispose();
+            before?.dispose();
         }
     };
 }

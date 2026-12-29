@@ -24,6 +24,7 @@
 <dialog id="@dialogId" class="codex-dialog wizard-dialog" aria-labelledby="@(dialogId)-title" @oncancel="CancelAsync" data-testid="homebrew-editor">
     @if (draft != null)
     {
+        <CascadingValue Value="(IReadOnlyList<ScriptCopy>)draft.EarlierScripts">
         <form class="wizard" @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
             <header class="wizard-head">
                 <div>
@@ -280,6 +281,7 @@
                 </div>
             </footer>
         </form>
+        </CascadingValue>
     }
 </dialog>
 
@@ -930,6 +932,7 @@
         IsPublished = entry.IsPublished,
         AuthorUserId = entry.AuthorUserId,
         ImportedFrom = entry.ImportedFrom,
+        EarlierScripts = new List<ScriptCopy>(entry.EarlierScripts),
         HasArt = entry.HasArt,
         ArtVersion = entry.ArtVersion,
         CreatedAt = entry.CreatedAt,

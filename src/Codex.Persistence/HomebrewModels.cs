@@ -1,4 +1,5 @@
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Codex.Runtime;
 
 namespace Codex.Persistence;
@@ -42,6 +43,9 @@ public class HomebrewEntryDocument
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
+    /// <summary>The scripts that saves of this entry changed or took out, newest first, so one can be put back. Written only by <see cref="IHomebrewRepository.TrySaveAsync"/>, for the GM alone.</summary>
+    public List<ScriptCopy> EarlierScripts { get; set; } = new();
+
     public const string PackIdPrefix = "homebrew:";
 
     public ContentEntry ToEntry() => new()
@@ -56,6 +60,21 @@ public class HomebrewEntryDocument
         Properties = new Dictionary<string, object>(Properties),
         Source = "Homebrew"
     };
+}
+
+/// <summary>An ability's script as it was until <see cref="ReplacedAt"/>.</summary>
+public sealed record ScriptCopy(string Name, string Script, DateTime ReplacedAt)
+{
+    private const int PerAbility = 5;
+    private const int PerEntry = 20;
+
+    /// <summary><paramref name="earlier"/> with the scripts that are in <paramref name="before"/> and no longer in <paramref name="after"/>. The oldest go when there are many.</summary>
+    public static List<ScriptCopy> Keep(IReadOnlyList<ScriptCopy> earlier, ContentEntry before, ContentEntry after, DateTime now)
+    {
+        var still = AbilityScripts.In(after).Select(s => s.Source).ToHashSet(StringComparer.Ordinal);
+        var gone = AbilityScripts.In(before).Where(s => !still.Contains(s.Source)).Select(s => new ScriptCopy(s.Name, s.Source, now));
+        return gone.Concat(earlier.Where(c => !still.Contains(c.Script))).DistinctBy(c => (c.Name, c.Script)).GroupBy(c => c.Name).SelectMany(g => g.Take(PerAbility)).OrderByDescending(c => c.ReplacedAt).Take(PerEntry).ToList();
+    }
 }
 
 public interface IHomebrewRepository

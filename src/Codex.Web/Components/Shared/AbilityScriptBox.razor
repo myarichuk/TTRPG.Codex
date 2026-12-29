@@ -1,3 +1,4 @@
+@using Codex.Persistence
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 
@@ -8,7 +9,7 @@
     @if (Script.Length > 0)
     {
         var check = AbilityScripts.Check(Script);
-        var error = Message(check.Problem);
+        var error = Message(L, check.Problem);
         <label for="@(Id)-script" class="field-label">@L["Actor.Script.Label"]</label>
         <ScriptEditor Id="@($"{Id}-script")" Value="@Script" ValueChanged="Changed" Label="@L["Actor.Script.Label"]" System="System" ReadOnly="ReadOnly" Invalid="@(error != null)"
                       DescribedBy="@($"{Id}-script-hint" + (error != null ? $" {Id}-script-error" : $" {Id}-script-listens"))" />
@@ -35,6 +36,23 @@
             <LucideIcon IconName="plus" Size="14" /> @L["Actor.Script.Add"]
         </CodexButton>
     }
+    @if (!ReadOnly && Earlier is { Count: > 0 } && (Script.Length > 0 || Name == null || Earlier.Any(c => Same(c.Name, Name))))
+    {
+        <details class="mt-2" data-testid="grant-script-earlier">
+            <summary>@L["Actor.Script.Earlier", Earlier.Count]</summary>
+            <p class="field-hint">@L["Actor.Script.Earlier.Hint"]</p>
+            <ul class="list-unstyled mb-0">
+                @foreach (var copy in Earlier.OrderByDescending(c => Name != null && Same(c.Name, Name)))
+                {
+                    <li class="script-copy">
+                        <span><bdi>@copy.Name</bdi> <span class="small-muted">@L["Actor.Script.Earlier.Until"] <LocalTime Value="copy.ReplacedAt" Format="d MMM yyyy, HH:mm" /></span></span>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => CompareAsync(copy)" aria-label="@L["Actor.Script.Earlier.CompareNamed", copy.Name]" data-testid="grant-script-compare">@L["Actor.Script.Earlier.Compare"]</CodexButton>
+                    </li>
+                }
+            </ul>
+        </details>
+        <ScriptCompare @ref="compare" System="System" />
+    }
 </fieldset>
 
 @code {
@@ -57,10 +75,25 @@
     /// <summary>Scripts are turned off on this server, so this one is kept and does not run.</summary>
     [Parameter] public bool Off { get; set; }
 
+    /// <summary>The ability's name, which its earlier versions are kept under; null when it is the whole entry.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    /// <summary>The scripts that saves of this entry replaced, newest first (<see cref="ScriptCopy"/>).</summary>
+    [CascadingParameter] public IReadOnlyList<ScriptCopy>? Earlier { get; set; }
+
+    private ScriptCompare? compare;
+
+    private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private async Task CompareAsync(ScriptCopy copy)
+    {
+        if (await compare!.ShowAsync(L["Actor.Script.Earlier.Title", copy.Name], Script, copy.Script, L["Actor.Script.Earlier.This"], L["Actor.Script.Earlier.Restore"]) is { } text) await Changed.InvokeAsync(text);
+    }
+
     /// <summary>The script after an edit; empty when it was taken out.</summary>
     [Parameter] public EventCallback<string> Changed { get; set; }
 
-    private string? Message(ScriptProblem? problem) => problem?.Kind switch
+    internal static string? Message(Localizer L, ScriptProblem? problem) => problem?.Kind switch
     {
         null => null,
         ScriptProblemKind.TooLong => L["Actor.Script.Problem.TooLong", AbilityScripts.MaxChars],

@@ -92,6 +92,7 @@ public class RavenHomebrewRepository(RavenDbService dbService, ISystemCatalog? c
         }
         else
         {
+            existing.EarlierScripts = ScriptCopy.Keep(existing.EarlierScripts, existing.ToEntry(), entry.ToEntry(), entry.UpdatedAt);
             existing.Type = entry.Type;
             existing.EntryId = entry.EntryId;
             existing.Name = entry.Name;
@@ -218,6 +219,7 @@ public class RavenHomebrewRepository(RavenDbService dbService, ISystemCatalog? c
     {
         entry.Description = SecretText.ForPlayers(entry.Description);
         entry.Properties = (Dictionary<string, object>)Redacted(entry.Properties)!;
+        entry.EarlierScripts = new();
         return entry;
     }
 
