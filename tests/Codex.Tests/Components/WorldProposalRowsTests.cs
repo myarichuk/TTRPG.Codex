@@ -16,7 +16,7 @@ public class WorldProposalRowsTests : ComponentTestBase
 
     private static Dictionary<string, object> Feature(string name, long level, string description) => new() { ["name"] = name, ["level"] = level, ["description"] = description };
 
-    private IRenderedComponent<WorldProposalPanel> Open(WorldDraft draft, string culture = "en")
+    private IRenderedComponent<WorldProposalPanel> Open(WorldDraft draft, string culture = "en", Func<WorldDraft, Task<bool>>? outdated = null)
     {
         Services.AddSingleton(Localizer.For(culture));
         var context = new CampaignContext
@@ -36,6 +36,7 @@ public class WorldProposalRowsTests : ComponentTestBase
         var cut = Render<WorldProposalPanel>(p =>
         {
             p.Add(x => x.Proposal, bundle);
+            p.Add(x => x.Outdated, outdated);
             p.AddCascadingValue(context);
         });
         cut.Find(Id("world-proposal-open")).Click();
@@ -65,6 +66,24 @@ public class WorldProposalRowsTests : ComponentTestBase
         Assert.True(draft.Selected);
         cut.Find(Id("world-script-leave")).Click();
         Assert.Null(draft.Scripts[0].Accepted);
+    }
+
+    [Fact]
+    public void AnEntryChangedSinceTheProposal_SaysSo_AndItsScriptCannotBeAccepted()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var draft = Bellwarden();
+        draft.Scripts.Add(new DraftScript { Ability = "Bell Hand", Script = Codex.Web.Components.Shared.AbilityScriptBox.Starter });
+        var changed = false;
+        var cut = Open(draft, outdated: _ => Task.FromResult(changed));
+        Assert.False(cut.Find(Id("world-script-review")).HasAttribute("disabled"));
+
+        changed = true; // saved in the Library while the proposal was open: asked again when the script is opened
+        cut.Find(Id("world-script-review")).Click();
+
+        cut.WaitForElement(Id("world-scripts-outdated"));
+        Assert.Empty(cut.FindAll(Id("script-compare-text")));
+        Assert.True(cut.Find(Id("world-script-review")).HasAttribute("disabled"));
     }
 
     private static WorldDraft Bellwarden()

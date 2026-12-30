@@ -16,7 +16,7 @@ Scripts work in the SRD 5.2.1, Black Flag and Four Degrees systems. Only the GM 
 
 1. In the homebrew form, find the ability and open “[[ui:Actor.Grants.Title]]”.
 2. Under [[ui:Actor.Script.Title]], press [[ui:Actor.Script.Add]]. It starts with a small script that works, so you can change it instead of writing from nothing.
-3. Save. If something is wrong, the message under the box says what, and nothing is saved until it is fixed.
+3. Save. If something is wrong, the message under the box says what, and nothing is saved until it is fixed. If the table is open, the saved script works from the next thing that happens, so you can correct one in the middle of a session.
 
 Under the box you can read what the script listens to. In the Library and in requests, an entry with a script is marked “[[ui:Library.HasScript]]”, and the GM can open the script there and read it.
 

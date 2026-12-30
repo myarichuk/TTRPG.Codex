@@ -473,11 +473,21 @@ else
         runtime.StateChanged += OnStateChanged;
         snapshot = runtime.Snapshot;
         rosterSeen = snapshot.RosterVersion;
+        entriesSeen = runtime.Resolver;
         // The GM's initiative bonuses and hit dice need the rules, and so does a player's own card: its counters, slots and actions.
         if (Definition != null && rulesLoading == null)
         {
             rulesLoading = LoadRulesAsync();
         }
+    }
+
+    // The table's library this page last loaded its own for; another one means the homebrew changed.
+    private IEntryResolver? entriesSeen;
+
+    private async Task ReloadRulesAsync(Task loading)
+    {
+        await loading;
+        await LoadRulesAsync();
     }
 
     // The definition the engine and the resolver were built for: the page hands over another when the campaign's own conditions change, and they are built again for it.
@@ -533,6 +543,12 @@ else
         // The fight ended (or was emptied): an add picker left open goes with it, and does not come back with the next fight.
         if (snapshot.Encounter is not { Participants.Count: > 0 }) choosingAdd = false;
         if (snapshot.Story == null) changingId = null;
+        // The table read the campaign's library again (its homebrew changed): so does this page, as its viewer may see it.
+        if (runtime != null && !ReferenceEquals(entriesSeen, runtime.Resolver))
+        {
+            entriesSeen = runtime.Resolver;
+            if (rulesLoading != null) rulesLoading = ReloadRulesAsync(rulesLoading);
+        }
         // The runtime names the actors whose sheets link to a changed actor too: their cards are worked out again.
         foreach (var id in changed)
         {

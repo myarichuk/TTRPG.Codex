@@ -41,7 +41,8 @@ second for all the scripts of one event together; those after it are skipped and
 ## Where it runs
 
 - `TableScripts` at a live table, for damage, healing, turns, rests, moments and Use. What the scripts said is in the session log and on the
-  creature's card (`ActorStateSnapshot.ScriptLines`) until its next change.
+  creature's card (`ActorStateSnapshot.ScriptLines`) until its next change. The table reads the library again when the campaign's homebrew
+  changes (`CampaignRuntimeManager.RefreshEntriesAsync`), so a corrected script or a new counter works from the next command on.
 - `SheetScriptHost` on the sheet with no live table: rests, moments and Use only.
 
 A campaign condition that has an ending of its own, added by a script (or by a system's handler), is a status at the table with that ending,

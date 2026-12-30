@@ -1912,6 +1912,17 @@ public sealed record UseDefinitionCommand(SystemDefinition Definition) : IRuntim
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Campaign", new[] { EventMessage.Of("Campaign.Unchanged") });
 }
 
+/// <summary>The table takes the campaign's library again: its homebrew changed. Like <see cref="UseDefinitionCommand"/>, through the loop, not undoable and not logged.</summary>
+public sealed record UseEntriesCommand(Codex.Rules.IEntryResolver Entries) : IRuntimeCommand, ISilentCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
+
+    public void Apply(CampaignRuntime runtime) => runtime.UseEntries(Entries);
+
+    // Never called (see ISilentCommand).
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Campaign", new[] { EventMessage.Of("Campaign.Unchanged") });
+}
+
 /// <summary>The GM changing the campaign's objects themselves (a clock added, renamed or resized; a faction added): the edit
 /// runs on the table's copy and returns false to change nothing. <see cref="Said"/> is what the log says; a message about
 /// something kept for the GM names it with <see cref="EventTerm.GmOnly"/>.</summary>
