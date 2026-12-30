@@ -145,9 +145,10 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
         {
             // Where the text the transcription got wrong, and the class-table numbers, came from.
             manifest.License!.Notices.Insert(2, "Eleven spell descriptions that the transcription ran together or spliced (augury, confusion, control water, control weather, creation, divine word, prismatic spray, prismatic wall, reincarnate, scrying, teleport) were replaced with the wording of the SRD 5.2.1 itself (tools/Codex.ContentImport/SpellTextFixes.cs).");
-            manifest.License.Notices.Insert(3, "The class feature tables' numbers were read from the Markdown transcription at https://github.com/downfallx/dnd-5e-srd-markdown (CC-BY-4.0): numbers only, no rules text.");
+            manifest.License.Notices.Insert(3, "Three stat blocks were put right by the SRD 5.2.1: a bonus action the transcription lacked (Pirate Captain, Unicorn) and a legendary action it had split in two (Ancient Copper Dragon) (tools/Codex.ContentImport/MonsterFixes.cs).");
+            manifest.License.Notices.Insert(4, "The class feature tables' numbers were read from the Markdown transcription at https://github.com/downfallx/dnd-5e-srd-markdown (CC-BY-4.0): numbers only, no rules text.");
             // That file is import_glossary.py's; this importer only keeps it.
-            manifest.License.Notices.Insert(4, "The rule entries in rules/glossary.yaml (the rules glossary and parts of Playing the Game) were read from the Markdown transcription by OmnisGM (© 2026 Petr Radilov, CC BY 4.0, https://github.com/OmnisGM-App/OmnisGM-Rules) by tools/omnisgm-import/import_glossary.py; references to other chapters were left out.");
+            manifest.License.Notices.Insert(5, "The rule entries in rules/glossary.yaml (the rules glossary and parts of Playing the Game) were read from the Markdown transcription by OmnisGM (© 2026 Petr Radilov, CC BY 4.0, https://github.com/OmnisGM-App/OmnisGM-Rules) by tools/omnisgm-import/import_glossary.py; references to other chapters were left out.");
         }
 
         return manifest;
@@ -794,8 +795,10 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
             var traits = ActionRows(monster, "special_abilities");
             var actions = ActionRows(monster, "actions");
             var bonusActions = ActionRows(monster, "bonus_actions");
+            MonsterFixes.BonusActions(entry.Id, bonusActions);
             var reactions = ActionRows(monster, "reactions");
             var legendary = ActionRows(monster, "legendary_actions");
+            MonsterFixes.LegendaryActions(entry.Id, legendary);
             if (traits.Count > 0) entry.Properties["traits"] = FeatureRows(traits);
             if (actions.Count > 0) entry.Properties["actions"] = FeatureRows(actions);
             if (bonusActions.Count > 0) entry.Properties["bonusActions"] = FeatureRows(bonusActions);
