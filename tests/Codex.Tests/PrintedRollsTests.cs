@@ -19,6 +19,9 @@ public class PrintedRollsTests
     // Printed minus signs, and an attack below zero.
     [InlineData("Bite", "Melee Attack Roll: −1, reach 5 ft. Hit: 1 (1d4 − 1) Piercing damage.", "Attack -1|Damage 1d4-1 piercing")]
     [InlineData("Vampiric Touch", "The target regains 10 (3d6) Hit Points.", "Damage 3d6")]
+    // As the Hebrew and Russian packs write it: the damage type is still the one the rules know.
+    [InlineData("נשיפת חומצה (טעינה מחדש 5-6)", "התקפה בקרב פנים אל פנים: +4, הישג 5 רגל. פגיעה: 5 (1d6 + 2) נזק חותך, ועוד 2 (1d4) נזק קורן.", "Attack +4|Damage 1d6+2 slashing|Damage 1d4 radiant|Recharge 1d6 5-6")]
+    [InlineData("Огненное дыхание (перезарядка 5–6)", "*Рукопашная или дальнобойная атака:* +4, досягаемость 5 футов. 5 (1d6 + 2) Рубящего урона плюс 2 (1d4) урона Ядом.", "Attack +4|Damage 1d6+2 slashing|Damage 1d4 poison|Recharge 1d6 5–6")]
     // A grapple's escape DC, a flat damage and a range are not rolls.
     [InlineData("Grab", "The target has the Grappled condition (escape DC 14) and takes 1 Piercing damage. Range 80/320 ft.", "")]
     [InlineData("Multiattack", "", "")]

@@ -79,21 +79,26 @@ public static class EntryChanges
     }
 
     /// <summary>
-    /// What a changed entry starts from: <paramref name="shown"/> (the book's entry in the reader's language) with the rows a translation left out put back. A creature's text that
+    /// What a changed entry starts from: <paramref name="shown"/> (the book's entry in the reader's language) with the rows a translation left out put back, in the reader's language where its text has them. A creature's text that
     /// writes its whole stat block out again is left off, because it would go on saying the old numbers: the creature is drawn from its fields.
     /// </summary>
     public static ContentEntry Ground(ContentEntry book, ContentEntry shown, bool creature)
     {
         var ground = shown.Clone();
-        var repeats = false;
+        var repeated = new Dictionary<string, List<IDictionary<string, object>>>();
         foreach (var (key, value) in book.Properties)
         {
             if (Rows(value) is not { Count: > 0 } rows) continue;
-            ground.Properties.TryAdd(key, value);
-            repeats |= book.Description != null && rows.All(r => NameOf(r) is { } name && book.Description.Contains(name, StringComparison.Ordinal));
+            if (book.Description != null && rows.All(r => NameOf(r) is { } name && book.Description.Contains(name, StringComparison.Ordinal))) repeated[key] = rows;
         }
 
-        if (creature && repeats) ground.Description = null;
+        var translated = creature && repeated.Count > 0 ? TranslatedRows.Read(book, shown.Description, repeated) : [];
+        foreach (var (key, value) in book.Properties)
+        {
+            if (Rows(value) is { Count: > 0 }) ground.Properties.TryAdd(key, translated.TryGetValue(key, out var rows) ? rows : value);
+        }
+
+        if (creature && repeated.Count > 0) ground.Description = null;
         return ground;
     }
 

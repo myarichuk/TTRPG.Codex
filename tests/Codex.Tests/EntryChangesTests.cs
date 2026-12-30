@@ -274,6 +274,62 @@ public class EntryChangesTests
         Assert.NotEqual("Fireball", registry.Localize(english, culture).Name);
     }
 
+    /// <summary>A changed creature keeps its translated traits and actions, and each rolls what the book's rolls: an action the GM edits in this language still has its buttons.</summary>
+    [Theory]
+    [InlineData("he", 0, 0)]
+    // Two creatures whose Russian text has a group the book lacks stay in English; five have a list the translation splits differently, and show it as it is.
+    [InlineData("ru", 2, 6)]
+    public async Task EveryCreature_KeepsItsTranslatedTraitsAndActions(string culture, int english, int split)
+    {
+        var (_, _, registry, _) = await ShippedAsync();
+        List<string> inEnglish = [], otherwiseSplit = [], rolls = [];
+        var rows = 0;
+        foreach (var book in registry.GetEntries("srd5e", "monster").Where(e => e.PackId == "srd-5.2.1"))
+        {
+            var ground = EntryChanges.Ground(book, registry.Localize(book, culture), true);
+            Assert.Null(ground.Description);
+            foreach (var key in new[] { "traits", "actions", "bonusActions", "reactions", "legendaryActions" })
+            {
+                var (from, to) = (RowsOf(book, key), RowsOf(ground, key));
+                if (from.Count == 0) continue;
+                rows += to.Count;
+                if (to.Any(r => $"{r["name"]}".Any(char.IsAsciiLetter))) inEnglish.Add($"{book.Id} {key}");
+                else if (from.Count != to.Count) otherwiseSplit.Add($"{book.Id} {key}");
+                else rolls.AddRange(from.Zip(to).Where(p => Rolls(p.First) != Rolls(p.Second)).Select(p => $"{book.Id}: {p.First["name"]} {Rolls(p.First)} / {p.Second["name"]} {Rolls(p.Second)}"));
+            }
+        }
+
+        Assert.True(rows > 1300, $"{rows} rows");
+        Assert.True(inEnglish.Select(e => e.Split(' ')[0]).Distinct().Count() == english, string.Join("\n", inEnglish));
+        Assert.True(otherwiseSplit.Count == split, string.Join("\n", otherwiseSplit));
+        Assert.True(rolls.Count == 0, string.Join("\n", rolls));
+
+        static List<IDictionary<string, object>> RowsOf(ContentEntry entry, string key) =>
+            entry.Properties.GetValueOrDefault(key) is IEnumerable<object> list ? list.Cast<IDictionary<string, object>>().ToList() : [];
+        static string Rolls(IDictionary<string, object> row) =>
+            string.Join(", ", Codex.Rules.Systems.PrintedRolls.Read($"{row["name"]}", $"{row["description"]}").Select(r => $"{r.Kind} {r.Bonus}{r.Dice} {r.Detail?.Replace('–', '-')}").Order());
+    }
+
+    [Fact]
+    public async Task AnActionEditedInHebrew_IsOneChangeOfThatAction()
+    {
+        var (library, store, _, _) = await ShippedAsync();
+        await ChangeAsync(library, "monster", "goblin-warrior", e =>
+        {
+            var actions = ((IEnumerable<object>)e.Properties["actions"]).ToList();
+            actions[0] = new Dictionary<string, object>((IDictionary<string, object>)actions[0]) { ["description"] = "התקפה בקרב פנים אל פנים: +9" };
+            e.Properties["actions"] = actions;
+        }, "he");
+
+        var change = Assert.Single(Assert.Single(store.Document.Entries).Changes);
+        Assert.Equal(("actions", "Scimitar"), (change.Field, change.Row));
+        Assert.Contains("Melee Attack Roll: +4", change.Was);
+
+        var names = Names((await library.GetAsync(Campaign, Gm, "monster", "goblin-warrior", "he"))!.Entry);
+        Assert.Equal(2, names.Length);
+        Assert.DoesNotContain(names, n => n.Any(char.IsAsciiLetter));
+    }
+
     [Fact]
     public async Task Undo_TakesOneChangeBack_OrAllOfThem()
     {

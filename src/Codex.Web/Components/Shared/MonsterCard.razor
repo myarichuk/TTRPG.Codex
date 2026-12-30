@@ -155,11 +155,18 @@
     {
         get
         {
+            // Another language orders and inflects these words in its own way, so they are listed and not made into a phrase.
+            if (!L.IsEnglish) return string.Join(" · ", new[] { "size", "creatureType", "alignment" }.Select(k => RefCard.Text(Entry, k)).OfType<string>().Select(Word));
             var parts = new[] { RefCard.Text(Entry, "size"), RefCard.Text(Entry, "creatureType") is { } t ? CampaignLibrary.Humanize(t) : null }.Where(p => p != null);
             var line = string.Join(" ", parts);
             return RefCard.Text(Entry, "alignment") is { } alignment ? $"{line}, {alignment}" : line;
         }
     }
+
+    /// <summary>One of the system's own words (a size, a damage type, a condition) in the reader's language; anything else as it is.</summary>
+    private string Word(string value) => Definition == null ? value : Definition.DisplayValue(value) is var shown && shown != value ? shown : Definition.DisplayCondition(value);
+
+    private string? Fact(string key) => RefCard.Text(Entry, key) ?? RefCard.Joined(Entry, key, Word);
 
     private IEnumerable<(string Label, string Value)> Facts
     {
@@ -167,14 +174,13 @@
         {
             foreach (var key in FactKeys)
             {
-                if ((RefCard.Text(Entry, key) ?? RefCard.Joined(Entry, key)) is { Length: > 0 } text) yield return (FactLabel(key), text);
+                if (Fact(key) is { Length: > 0 } text) yield return (FactLabel(key), text);
             }
 
             // Whatever else the system's stat blocks hold, under the system's own labels.
             foreach (var extra in Definition?.FindType(Entry.Type)?.Fields.Where(f => !ShownElsewhere.Contains(f.Key)) ?? [])
             {
-                var value = RefCard.Text(Entry, extra.Key) ?? RefCard.Joined(Entry, extra.Key);
-                if (value.Length > 0) yield return (extra.Label, value);
+                if (Fact(extra.Key) is { Length: > 0 } value) yield return (extra.Label, value);
             }
 
             if (RefCard.Text(Entry, "challengeRating") is { } cr)

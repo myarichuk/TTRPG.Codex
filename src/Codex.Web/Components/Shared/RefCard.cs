@@ -37,9 +37,10 @@ public static class RefCard
             : new List<string>();
 
     /// <summary>The list as a line: "acid, fire; bludgeoning, piercing, and slashing from nonmagical attacks". An item with a comma in it stands between semicolons.</summary>
-    public static string Joined(ContentEntry entry, string key)
+    /// <param name="shown">How one item is shown; null: as it is.</param>
+    public static string Joined(ContentEntry entry, string key, Func<string, string>? shown = null)
     {
-        var items = List(entry, key);
+        var items = List(entry, key).Select(i => shown?.Invoke(i) ?? i).ToList();
         return string.Concat(items.Select((item, i) => i == 0 ? item : (item.Contains(',') || items[i - 1].Contains(',') ? "; " : ", ") + item));
     }
 
