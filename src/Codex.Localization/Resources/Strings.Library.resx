@@ -85,4 +85,33 @@
   <data name="Library.Lookup.ReadHint" xml:space="preserve"><value>The AI can be wrong. The entry has the exact rule.</value></data>
   <data name="Library.Lookup.NotRead" xml:space="preserve"><value>The AI opened no Library entry for this answer. Check it before you rely on it.</value></data>
   <data name="Library.Lookup.BackToAnswer" xml:space="preserve"><value>Back to the answer</value></data>
+  <data name="Library.Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Library.Changed.ByGm" xml:space="preserve"><value>Changed by your GM</value></data>
+  <data name="Library.Changed.BookMoved" xml:space="preserve"><value>Book updated</value></data>
+  <data name="Library.Changed.Note" xml:space="preserve"><value>Changed in this campaign: some of this differs from the book.</value></data>
+  <data name="Library.Changes.Title" xml:space="preserve"><value>Changed in this campaign</value></data>
+  <data name="Library.Changes.Change" xml:space="preserve"><value>Change in this campaign</value></data>
+  <data name="Library.Changes.ChangeTitle" xml:space="preserve"><value>Change this entry for this campaign only. You can undo it at any time.</value></data>
+  <data name="Library.Changes.Saved" xml:space="preserve"><value>Saved your changes to {0}.</value></data>
+  <data name="Library.Changes.InBook" xml:space="preserve"><value>In the book</value></data>
+  <data name="Library.Changes.InCampaign" xml:space="preserve"><value>In your campaign</value></data>
+  <data name="Library.Changes.OldAndNew" xml:space="preserve"><value>The book's text with your changes marked</value></data>
+  <data name="Library.Changes.NotThere" xml:space="preserve"><value>Not in the book</value></data>
+  <data name="Library.Changes.TakenOut" xml:space="preserve"><value>Taken out</value></data>
+  <data name="Library.Changes.By" xml:space="preserve"><value>Changed by {0}</value></data>
+  <data name="Library.Changes.SomeoneGone" xml:space="preserve"><value>someone who left</value></data>
+  <data name="Library.Changes.UndoOne" xml:space="preserve"><value>Undo the change to {0}</value></data>
+  <data name="Library.Changes.UndoAll" xml:space="preserve"><value>Undo all changes</value></data>
+  <data name="Library.Changes.UndoAllTitle" xml:space="preserve"><value>Undo all changes to {0}?</value></data>
+  <data name="Library.Changes.UndoOneTitle" xml:space="preserve"><value>Undo this change?</value></data>
+  <data name="Library.Changes.UndoBody" xml:space="preserve"><value>The book's version comes back for everyone in this campaign. What you wrote is not kept.</value></data>
+  <data name="Library.Changes.UndoBody.Creature" xml:space="preserve"><value>New creatures will follow the book again. Creatures already in play keep their numbers. What you wrote is not kept.</value></data>
+  <data name="Library.Changes.Moved" xml:space="preserve"><value>The book was updated after you changed this. It said {0} then, and says {1} now. Yours still applies.</value></data>
+  <data name="Library.Changes.Keep" xml:space="preserve"><value>Keep mine</value></data>
+  <data name="Library.Changes.TakeBook" xml:space="preserve"><value>Use the book's</value></data>
+  <data name="Library.Changes.Gone" xml:space="preserve"><value>Changes whose book is missing</value></data>
+  <data name="Library.Changes.GoneHint" xml:space="preserve"><value>These entries are in no installed content pack. Your changes are kept, and apply again when the pack is back.</value></data>
+  <data name="Library.Changes.Remove" xml:space="preserve"><value>Remove changes</value></data>
+  <data name="Library.Changes.RemoveFrom" xml:space="preserve"><value>Remove the changes to {0}</value></data>
+  <data name="Library.Changes.RemoveBody" xml:space="preserve"><value>They cannot be brought back.</value></data>
 </root>

@@ -1726,6 +1726,7 @@ else
         {
             RuntimeManager.RulesChanged -= OnRulesChanged;
             ActorRepo.RequestsChanged -= OnRequestsChanged;
+            Library.Changed -= OnLibraryChanged;
         }
 
         aiCall.Dispose();

@@ -85,4 +85,33 @@
   <data name="Library.Lookup.ReadHint" xml:space="preserve"><value>ИИ может ошибаться. Точное правило — в записи.</value></data>
   <data name="Library.Lookup.NotRead" xml:space="preserve"><value>Для этого ответа ИИ не открывал записей Библиотеки. Проверьте его, прежде чем на него полагаться.</value></data>
   <data name="Library.Lookup.BackToAnswer" xml:space="preserve"><value>Назад к ответу</value></data>
+  <data name="Library.Changed" xml:space="preserve"><value>Изменено</value></data>
+  <data name="Library.Changed.ByGm" xml:space="preserve"><value>Изменено мастером</value></data>
+  <data name="Library.Changed.BookMoved" xml:space="preserve"><value>Книга обновлена</value></data>
+  <data name="Library.Changed.Note" xml:space="preserve"><value>Изменено в этой кампании: кое-что здесь отличается от книги.</value></data>
+  <data name="Library.Changes.Title" xml:space="preserve"><value>Изменено в этой кампании</value></data>
+  <data name="Library.Changes.Change" xml:space="preserve"><value>Изменить в этой кампании</value></data>
+  <data name="Library.Changes.ChangeTitle" xml:space="preserve"><value>Изменить запись только в этой кампании. Изменение можно отменить в любой момент.</value></data>
+  <data name="Library.Changes.Saved" xml:space="preserve"><value>Изменения сохранены: {0}.</value></data>
+  <data name="Library.Changes.InBook" xml:space="preserve"><value>В книге</value></data>
+  <data name="Library.Changes.InCampaign" xml:space="preserve"><value>В вашей кампании</value></data>
+  <data name="Library.Changes.OldAndNew" xml:space="preserve"><value>Текст книги с отмеченными изменениями</value></data>
+  <data name="Library.Changes.NotThere" xml:space="preserve"><value>Нет в книге</value></data>
+  <data name="Library.Changes.TakenOut" xml:space="preserve"><value>Убрано</value></data>
+  <data name="Library.Changes.By" xml:space="preserve"><value>Изменения внёс пользователь {0}</value></data>
+  <data name="Library.Changes.SomeoneGone" xml:space="preserve"><value>которого здесь уже нет</value></data>
+  <data name="Library.Changes.UndoOne" xml:space="preserve"><value>Отменить изменение: {0}</value></data>
+  <data name="Library.Changes.UndoAll" xml:space="preserve"><value>Отменить все изменения</value></data>
+  <data name="Library.Changes.UndoAllTitle" xml:space="preserve"><value>Отменить все изменения: {0}?</value></data>
+  <data name="Library.Changes.UndoOneTitle" xml:space="preserve"><value>Отменить это изменение?</value></data>
+  <data name="Library.Changes.UndoBody" xml:space="preserve"><value>Для всей кампании вернётся версия из книги. То, что вы написали, не сохранится.</value></data>
+  <data name="Library.Changes.UndoBody.Creature" xml:space="preserve"><value>Новые существа снова будут как в книге. Существа, которые уже в игре, сохранят свои числа. То, что вы написали, не сохранится.</value></data>
+  <data name="Library.Changes.Moved" xml:space="preserve"><value>Книга обновилась после вашего изменения. Тогда в ней было {0}, теперь {1}. Пока действует ваша версия.</value></data>
+  <data name="Library.Changes.Keep" xml:space="preserve"><value>Оставить моё</value></data>
+  <data name="Library.Changes.TakeBook" xml:space="preserve"><value>Взять из книги</value></data>
+  <data name="Library.Changes.Gone" xml:space="preserve"><value>Изменения без книги</value></data>
+  <data name="Library.Changes.GoneHint" xml:space="preserve"><value>Этих записей нет ни в одном установленном наборе материалов. Ваши изменения сохранены и снова подействуют, когда набор вернётся.</value></data>
+  <data name="Library.Changes.Remove" xml:space="preserve"><value>Удалить изменения</value></data>
+  <data name="Library.Changes.RemoveFrom" xml:space="preserve"><value>Удалить изменения: {0}</value></data>
+  <data name="Library.Changes.RemoveBody" xml:space="preserve"><value>Вернуть их будет нельзя.</value></data>
 </root>

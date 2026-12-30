@@ -145,6 +145,11 @@ public class BackupRestoreTests : IClassFixture<RavenDbFixture>, IDisposable
             State = { ["clocks"] = new List<object> { new Dictionary<string, object> { ["name"] = "The siege", ["filled"] = 3L } } }
         }, CampaignObjectsDocument.IdFor(camp));
         await on.StoreAsync(new ConsistencyDismissalsDocument { Id = ConsistencyDismissalsDocument.IdFor(camp), CampaignId = camp }, ConsistencyDismissalsDocument.IdFor(camp));
+        await on.StoreAsync(new EntryChangesDocument
+        {
+            Id = EntryChangesDocument.IdFor(camp), CampaignId = camp,
+            Entries = { new ChangedEntry { Type = "monster", EntryId = "goblin-warrior", Name = "Goblin Warrior", Changes = { new EntryChange { Field = "hitPoints", Was = "10", Now = "15", By = "gm-id" } } } }
+        }, EntryChangesDocument.IdFor(camp));
         var plan = Id();
         await on.StoreAsync(new PreparedEncounterDocument { Id = plan, CampaignId = camp, Name = "Ambush", RegionId = region, FromChatId = chat }, plan);
         var entry = Id();

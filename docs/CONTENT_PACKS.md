@@ -705,6 +705,9 @@ the system's content types, are searchable alongside pack content, can be hidden
 drafting, travel with the campaign export, and can be exported as a pack (zip) with **Export
 homebrew pack** - drop the zip into a content root to share it with another server.
 
+To adjust a pack's own creature, spell or item for one campaign instead, use **Change in this campaign**. Only the difference is
+stored, so it can be compared and undone: see `ENTRY_CHANGES_DESIGN.md`.
+
 ## Importing the SRD
 
 The SRD pack is generated, not hand-written:

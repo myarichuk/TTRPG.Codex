@@ -327,4 +327,12 @@
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>הקוביות מרפאות במקום לפגוע</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>להוסיף את מתאם התכונה של מטיל הלחש</value></data>
   <data name="Wizard.DeleteUsed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה, ואיתה האיור שלה. הדפים האלה משתמשים בה, והיא תחסר בהם עד שתשנו אותם: {0}.</value></data>
+  <data name="Wizard.Change.Creature" xml:space="preserve"><value>יצורים שכבר במשחק ישמרו על הנתונים שלהם. יצורים חדשים יקבלו את מה שתשמרו כאן.</value></data>
+  <data name="Wizard.Change.Everyone" xml:space="preserve"><value>תקף לכל המשתתפים בקמפיין מרגע השמירה.</value></data>
+  <data name="Wizard.Change.Fight" xml:space="preserve"><value>מתנהל קרב. מה שתשמרו יהיה תקף לכולם מהפעולה הבאה.</value></data>
+  <data name="Wizard.Change.None" xml:space="preserve"><value>עדיין לא שיניתם דבר.</value></data>
+  <data name="Wizard.Change.AllBack" xml:space="preserve"><value>שום דבר כבר לא שונה מהספר. השמירה תסיר את השינויים שלכם.</value></data>
+  <data name="Wizard.Change.TextStill" xml:space="preserve"><value>בתיאור עדיין כתוב {0}. בדקו אם גם זה צריך להשתנות.</value></data>
+  <data name="Wizard.Change.EditText" xml:space="preserve"><value>עריכת התיאור</value></data>
+  <data name="Wizard.Change.Refused" xml:space="preserve"><value>לא נשמר. אתם כבר לא שליטי המבוך כאן, או שמישהו אחר שינה את הרשומה בזמן שהטופס היה פתוח. סגרו את הטופס ופתחו אותו שוב.</value></data>
 </root>

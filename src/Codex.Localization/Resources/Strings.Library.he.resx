@@ -85,4 +85,33 @@
   <data name="Library.Lookup.ReadHint" xml:space="preserve"><value>הבינה המלאכותית עלולה לטעות. הכלל המדויק נמצא ברשומה.</value></data>
   <data name="Library.Lookup.NotRead" xml:space="preserve"><value>הבינה המלאכותית לא פתחה אף רשומה בספרייה לצורך התשובה הזאת. בדקו אותה לפני שמסתמכים עליה.</value></data>
   <data name="Library.Lookup.BackToAnswer" xml:space="preserve"><value>חזרה לתשובה</value></data>
+  <data name="Library.Changed" xml:space="preserve"><value>שונה</value></data>
+  <data name="Library.Changed.ByGm" xml:space="preserve"><value>שונה בידי שליט המבוך</value></data>
+  <data name="Library.Changed.BookMoved" xml:space="preserve"><value>הספר עודכן</value></data>
+  <data name="Library.Changed.Note" xml:space="preserve"><value>שונה בקמפיין הזה: חלק מהכתוב כאן שונה ממה שבספר.</value></data>
+  <data name="Library.Changes.Title" xml:space="preserve"><value>שינויים בקמפיין הזה</value></data>
+  <data name="Library.Changes.Change" xml:space="preserve"><value>שינוי בקמפיין הזה</value></data>
+  <data name="Library.Changes.ChangeTitle" xml:space="preserve"><value>שינוי הרשומה בקמפיין הזה בלבד. אפשר לבטל אותו בכל עת.</value></data>
+  <data name="Library.Changes.Saved" xml:space="preserve"><value>השינויים ברשומה {0} נשמרו.</value></data>
+  <data name="Library.Changes.InBook" xml:space="preserve"><value>בספר</value></data>
+  <data name="Library.Changes.InCampaign" xml:space="preserve"><value>בקמפיין שלכם</value></data>
+  <data name="Library.Changes.OldAndNew" xml:space="preserve"><value>הטקסט של הספר עם סימון השינויים שלכם</value></data>
+  <data name="Library.Changes.NotThere" xml:space="preserve"><value>לא מופיע בספר</value></data>
+  <data name="Library.Changes.TakenOut" xml:space="preserve"><value>הוסר</value></data>
+  <data name="Library.Changes.By" xml:space="preserve"><value>שונה בידי {0}</value></data>
+  <data name="Library.Changes.SomeoneGone" xml:space="preserve"><value>מי שכבר עזב</value></data>
+  <data name="Library.Changes.UndoOne" xml:space="preserve"><value>ביטול השינוי: {0}</value></data>
+  <data name="Library.Changes.UndoAll" xml:space="preserve"><value>ביטול כל השינויים</value></data>
+  <data name="Library.Changes.UndoAllTitle" xml:space="preserve"><value>לבטל את כל השינויים ברשומה {0}?</value></data>
+  <data name="Library.Changes.UndoOneTitle" xml:space="preserve"><value>לבטל את השינוי הזה?</value></data>
+  <data name="Library.Changes.UndoBody" xml:space="preserve"><value>הגרסה של הספר תחזור לכל המשתתפים בקמפיין. מה שכתבתם לא יישמר.</value></data>
+  <data name="Library.Changes.UndoBody.Creature" xml:space="preserve"><value>יצורים חדשים ישובו להיות כמו בספר. יצורים שכבר במשחק ישמרו על הנתונים שלהם. מה שכתבתם לא יישמר.</value></data>
+  <data name="Library.Changes.Moved" xml:space="preserve"><value>הספר עודכן אחרי ששיניתם את זה. אז היה כתוב בו {0}, ועכשיו כתוב {1}. הגרסה שלכם עדיין תקפה.</value></data>
+  <data name="Library.Changes.Keep" xml:space="preserve"><value>השארת הגרסה שלי</value></data>
+  <data name="Library.Changes.TakeBook" xml:space="preserve"><value>מעבר לגרסת הספר</value></data>
+  <data name="Library.Changes.Gone" xml:space="preserve"><value>שינויים שהספר שלהם חסר</value></data>
+  <data name="Library.Changes.GoneHint" xml:space="preserve"><value>הרשומות האלה לא נמצאות באף חבילת תוכן מותקנת. השינויים שלכם נשמרים, ויחזרו לפעול כשהחבילה תחזור.</value></data>
+  <data name="Library.Changes.Remove" xml:space="preserve"><value>הסרת השינויים</value></data>
+  <data name="Library.Changes.RemoveFrom" xml:space="preserve"><value>הסרת השינויים ברשומה {0}</value></data>
+  <data name="Library.Changes.RemoveBody" xml:space="preserve"><value>אי אפשר יהיה לשחזר אותם.</value></data>
 </root>

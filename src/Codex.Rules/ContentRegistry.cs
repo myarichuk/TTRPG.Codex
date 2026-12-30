@@ -167,6 +167,7 @@ public class ContentRegistry : IContentRegistry
     {
         var language = LanguageOf(culture);
         if (language.Length == 0) return entry;
+        if (entry.Relaid is { } relaid && GetEntry(entry.SystemId, entry.Type, entry.Id) is { } book) return relaid(Localize(book, culture));
 
         Dictionary<string, object> fields;
         string translationPack;

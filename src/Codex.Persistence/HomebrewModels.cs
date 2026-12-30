@@ -106,6 +106,17 @@ public interface IHomebrewRepository
     Task SaveAsync(HomebrewEntryDocument entry);
 
     Task DeleteAllForCampaignAsync(string campaignId);
+
+    /// <summary>What the campaign changed in its books' entries, as the GM sees it (a player's reading goes through the Library, which takes the GM's blocks out); null when nothing.</summary>
+    Task<EntryChangesDocument?> GetEntryChangesAsync(string campaignId) => Task.FromResult<EntryChangesDocument?>(null);
+
+    /// <summary>Replaces the changes of one entry with what <paramref name="change"/> makes of the stored ones; none left and the entry is as in the book. DM only. False, and
+    /// nothing is saved, when the caller is no DM or <paramref name="change"/> returns null. It may run again when someone else saved in between.
+    /// Raises <see cref="HomebrewChanged"/>, as a changed entry reaches the table the way homebrew does.</summary>
+    Task<bool> TryChangeEntryAsync(CampaignAccess access, string type, string entryId, string name, Func<IReadOnlyList<EntryChange>, IReadOnlyList<EntryChange>?> change) => Task.FromResult(false);
+
+    /// <summary>Stores the document of an import over the campaign's own.</summary>
+    Task SaveEntryChangesAsync(EntryChangesDocument document) => Task.CompletedTask;
 }
 
 /// <summary>Homebrew by tag: the tags a campaign's entries use, and the entries that carry any of a set of them, for exporting

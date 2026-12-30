@@ -379,7 +379,9 @@ public class PreparedEncounterServiceTests
         // One read of each per call (the check, then the view), however many lines there are.
         Assert.Equal(2, _w.RegionRepo.ReceivedCalls().Count());
         Assert.Equal(2, _w.ActorRepo.ReceivedCalls().Count());
-        Assert.Equal(2, _w.HomebrewRepo.ReceivedCalls().Count());
+        await _w.HomebrewRepo.ReceivedWithAnyArgs(2).GetVisibleForCampaignAsync(null!);
+        await _w.HomebrewRepo.ReceivedWithAnyArgs(2).GetEntryChangesAsync(null!);
+        Assert.Equal(4, _w.HomebrewRepo.ReceivedCalls().Count());
     }
 
     [Fact]

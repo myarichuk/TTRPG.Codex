@@ -15,9 +15,17 @@ namespace Codex.Web.Services;
 public sealed class CastService(CampaignRuntimeManager runtimes, IContentRegistry registry, ComponentRegistry components, ISystemCatalog catalog,
     IActorRepository actors, IWikiRepository wiki)
 {
+    public bool IsFightRunning(string campaignId) => runtimes.TryGet(campaignId)?.Snapshot.Encounter != null;
+
     public IActorDefinition? Blueprint(LibraryItem item, CampaignDocument campaign, SystemDefinition? system)
     {
         var type = system?.FindType(item.Entry.Type);
+        if (item.IsChanged && registry.GetEntry(campaign.SystemId, item.Entry.Type, item.Entry.Id) is { } book)
+        {
+            // The campaign's version, from the book's own words: the item may be in the reader's language, and a sheet is not.
+            return type is { ActorBlueprint: true } ? YamlContentPackLoader.ToActorBlueprint(EntryChanges.Apply(book, book, item.Changed, creature: true), type, system?.PrimaryResource) : null;
+        }
+
         if (!item.IsHomebrew)
         {
             // A complex hazard is in the actor registry too (HAZARDS_DESIGN.md 3.3) but is no creature: it reaches the table only through the quick-add panel's

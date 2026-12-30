@@ -230,7 +230,7 @@ public sealed class BookSourceReader(
         var template = own == null ? campaignTemplate : BookTemplates.Resolve(own, chapters);
         // Only the one-shot prints the Library's numbers, and only for the GM, whose encounters they are.
         (IReadOnlyList<BookCreature> creatures, Func<string, IReadOnlyList<string>>? credits) = library != null && audience == BookAudience.Dm && template == BookTemplates.OneShot
-            ? Creatures(library, campaign.SystemId, plans, cast) : ([], null);
+            ? Creatures(library, campaign.SystemId, plans, cast, await homebrew.GetEntryChangesAsync(dm.CampaignId)) : ([], null);
         return new BookSource(
             audience,
             new BookCampaign(campaign.Id, campaign.Name, campaign.SystemId, clean(campaign.Tagline) ?? string.Empty,
@@ -251,7 +251,7 @@ public sealed class BookSourceReader(
 
     // What the prepared encounters take from the Library, and whom to credit for it. A cast member made from a pack's creature has its numbers too.
     private (IReadOnlyList<BookCreature> Creatures, Func<string, IReadOnlyList<string>> Credits) Creatures(Codex.Plugin.Abstractions.IContentRegistry registry, string systemId,
-        IEnumerable<PreparedEncounterDocument> plans, IEnumerable<ActorDocument> cast)
+        IEnumerable<PreparedEncounterDocument> plans, IEnumerable<ActorDocument> cast, EntryChangesDocument? changes)
     {
         var used = plans.SelectMany(p => p.Lines).Where(l => !l.IsHomebrew && string.IsNullOrEmpty(l.ActorId) && l.EntryId.Length > 0)
             .Select(l => registry.GetEntry(systemId, l.EntryType, l.EntryId)).OfType<Codex.Plugin.Abstractions.ContentEntry>().DistinctBy(e => e.FullId).ToList();
@@ -266,7 +266,9 @@ public sealed class BookSourceReader(
                 .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(registry.GetPack).Where(p => p?.License != null)
                 .Select(p => string.Join(' ', new[] { p!.Name + " (" + p.License!.Name + ").", p.License.Attribution }.Concat(p.License.Notices).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t!.Trim())))
         ];
-        return ([.. used.Select(e => new BookCreature(e.Type, e.Id, language => registry.Localize(e, language)))], Credits);
+        // As the campaign has them, changes and all: the encounter is run with these numbers.
+        var system = systems?.GetDefinition(systemId);
+        return ([.. used.Select(e => new BookCreature(e.Type, e.Id, language => EntryChanges.Apply(e, registry.Localize(e, language), changes?.Find(e.Type, e.Id), EntryChanges.IsCreature(system, e.Type))))], Credits);
     }
 
     /// <summary>A player of the campaign who is nobody: no account has this id and no character names it as owner.</summary>

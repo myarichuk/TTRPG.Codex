@@ -214,6 +214,7 @@ public sealed class BackupRestore(RavenDbService db, ICampaignRepository campaig
         Add(await ReadAsync<List<CharacterRequestDocument>>(Path.Combine(path, "character-requests.json"), renumbered, ct), d => d.Id);
         if (bundle.Templates is { } templates) documents.Add(new Kept(CampaignTemplatesDocument.IdFor(campaign.Id), templates));
         if (bundle.Objects is { } objects) documents.Add(new Kept(CampaignObjectsDocument.IdFor(campaign.Id), objects));
+        if (bundle.EntryChanges is { } changes) documents.Add(new Kept(EntryChangesDocument.IdFor(campaign.Id), changes));
         if (bundle.Dismissals is { } dismissals) documents.Add(new Kept(ConsistencyDismissalsDocument.IdFor(campaign.Id), dismissals));
         var book = await ReadAsync<BookDrafts>(Path.Combine(path, "book-drafts.json"), renumbered, ct);
         Add(book.Drafts, d => d.Id);

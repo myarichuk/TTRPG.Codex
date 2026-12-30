@@ -275,10 +275,71 @@ public class RavenHomebrewRepository(RavenDbService dbService, ISystemCatalog? c
             session.Delete(doc.Id);
         }
 
+        session.Delete(EntryChangesDocument.IdFor(campaignId));
         await session.SaveChangesAsync();
         // A campaign with no entries is still told (an empty type: any cache of the campaign goes), so a deleted campaign's merge is not kept.
         var types = toDelete.Select(d => d.Type).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         foreach (var type in types.Count == 0 ? new List<string> { string.Empty } : types) RaiseChanged(campaignId, type);
+    }
+
+    public async Task<EntryChangesDocument?> GetEntryChangesAsync(string campaignId)
+    {
+        if (string.IsNullOrEmpty(campaignId)) return null;
+        using var session = dbService.Store.OpenAsyncSession();
+        return await session.LoadAsync<EntryChangesDocument>(EntryChangesDocument.IdFor(campaignId));
+    }
+
+    public async Task<bool> TryChangeEntryAsync(CampaignAccess access, string type, string entryId, string name, Func<IReadOnlyList<EntryChange>, IReadOnlyList<EntryChange>?> change)
+    {
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true } current) return false;
+        for (var attempt = 1; ; attempt++)
+        {
+            using var session = dbService.Store.OpenAsyncSession();
+            session.Advanced.UseOptimisticConcurrency = true;
+            var id = EntryChangesDocument.IdFor(current.CampaignId);
+            var stored = await session.LoadAsync<EntryChangesDocument>(id);
+            var document = stored ?? new EntryChangesDocument { Id = id, CampaignId = current.CampaignId };
+            var entry = document.Find(type, entryId);
+            if (change(entry?.Changes ?? []) is not { } changes) return false;
+
+            if (entry != null) document.Entries.Remove(entry);
+            if (changes.Count > 0)
+            {
+                foreach (var made in changes.Where(c => c.By.Length == 0)) (made.By, made.At) = (current.UserId, DateTime.UtcNow);
+                document.Entries.Add(new ChangedEntry { Type = type, EntryId = entryId, Name = name, Changes = changes.ToList() });
+            }
+
+            if (stored == null) await session.StoreAsync(document, string.Empty, id);
+            try
+            {
+                await session.SaveChangesAsync();
+                RaiseChanged(current.CampaignId, type);
+                return true;
+            }
+            catch (Raven.Client.Exceptions.ConcurrencyException) when (attempt < 8)
+            {
+                // Saved by someone else between the load and the save: go again.
+            }
+        }
+    }
+
+    public async Task SaveEntryChangesAsync(EntryChangesDocument document)
+    {
+        using var session = dbService.Store.OpenAsyncSession();
+        await session.StoreAsync(document, EntryChangesDocument.IdFor(document.CampaignId));
+        await session.SaveChangesAsync();
+        foreach (var type in document.Entries.Select(e => e.Type).Distinct(StringComparer.OrdinalIgnoreCase)) RaiseChanged(document.CampaignId, type);
+    }
+
+    /// <summary>A changed entry as a player reads it: the GM's blocks are gone from what the GM wrote into it.</summary>
+    public static ContentEntry ForPlayers(ContentEntry entry)
+    {
+        var copy = entry.Clone();
+        copy.Description = SecretText.ForPlayers(entry.Description);
+        copy.Properties = (Dictionary<string, object>)Redacted(entry.Properties)!;
+        // What is shown in another language later is cleaned the same way.
+        if (entry.Relaid is { } relaid) copy.Relaid = shown => ForPlayers(relaid(shown));
+        return copy;
     }
 
     public static string Slugify(string name)

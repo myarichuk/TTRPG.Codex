@@ -48,7 +48,7 @@
                 @foreach (var definition in creatures)
                 {
                     <li class="list-row">
-                        <span>@Shown(definition, homebrew.Contains(definition)) @if (homebrew.Contains(definition)) { <span class="small-muted">@L["Library.Homebrew"]</span> } <span class="small-muted d-block">@Summary(definition)</span></span>
+                        <span>@Shown(definition) @if (own.Contains(definition)) { <span class="small-muted">@(QuickAddNames.IsHomebrew(definition) ? L["Library.Homebrew"] : L["Library.Changed"])</span> } <span class="small-muted d-block">@Summary(definition)</span></span>
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddAsync(definition)" aria-label="@(L["Combat.AddToEncounterFor", Shown(definition)])" title="@L["Combat.AddToEncounter"]">@L["Encounters.Add.Button"]</CodexButton>
                     </li>
                 }
@@ -113,7 +113,7 @@
     // A system whose packs have no creatures may still have the table's own: read them now, so the panel does not say there are none.
     protected override async Task OnInitializedAsync()
     {
-        if (LoadHomebrew != null && !AnyCreature()) homebrew = await LoadHomebrew();
+        if (LoadHomebrew != null && !AnyCreature()) own = await LoadHomebrew();
     }
 
     protected override void OnParametersSet()
@@ -126,7 +126,7 @@
 
     private string Shown(IActorDefinition a, bool homebrew = false)
     {
-        if (L.IsEnglish || homebrew) return a.Name;
+        if (L.IsEnglish || homebrew || QuickAddNames.IsHomebrew(a)) return a.Name;
         var hazard = IsHazard(a);
         if (shownNames.TryGetValue((a.SystemId, a.Id, hazard), out var known)) return known;
         var type = hazard ? HazardType?.Type : CreatureType;
@@ -143,7 +143,7 @@
     private int Closeness(IActorDefinition a)
     {
         var typed = search.Trim();
-        string[] names = [a.Name, Shown(a, homebrew.Contains(a))];
+        string[] names = [a.Name, Shown(a)];
         return names.Any(n => n.Equals(typed, StringComparison.OrdinalIgnoreCase)) ? 0
             : names.Any(n => n.StartsWith(typed, StringComparison.OrdinalIgnoreCase)) ? 1
             : names.Any(n => n.Contains(typed, StringComparison.OrdinalIgnoreCase)) ? 2 : 3;
@@ -167,11 +167,12 @@
 
     private bool Offered(IActorDefinition a) => Campaign == null || ContentRegistry.Active(Campaign) is not { } active || active.Contains(a.PackId);
 
-    private bool AnyCreature() => homebrew.Count > 0 || ContentRegistry.GetActorsBySystem(SystemId).Any(a => !IsHazard(a) && Offered(a));
+    private bool AnyCreature() => own.Count > 0 || ContentRegistry.GetActorsBySystem(SystemId).Any(a => !IsHazard(a) && Offered(a));
 
-    // The table's own creatures first, then every registry actor that is not a hazard, from a pack that is on.
+    // The table's own creatures and the ones it changed first, then every other registry actor that is not a hazard, from a pack that is on.
     private IEnumerable<IActorDefinition> Creatures() =>
-        homebrew.Where(a => Matches(a, homebrew: true)).Concat(ContentRegistry.GetActorsBySystem(SystemId).Where(a => !IsHazard(a) && Offered(a) && Matches(a)));
+        own.Where(a => Matches(a)).Concat(ContentRegistry.GetActorsBySystem(SystemId).Where(a => !IsHazard(a) && Offered(a) && Matches(a)
+            && !own.Any(o => o.Id == a.Id && !QuickAddNames.IsHomebrew(o))));
 
     // The Library's complex hazards that match, but not those already offered from the place.
     private IReadOnlyList<HazardOffer> Hazards()
@@ -186,10 +187,10 @@
     private IReadOnlyList<HazardOffer> OnPlace() =>
         OnAddHazard == null ? Array.Empty<HazardOffer>() : PlaceHazards.Where(o => search.Length == 0 || Matches(o.Definition, o.Link.IsHomebrew)).ToList();
 
-    /// <summary>Reads the campaign's own creatures, which are in no pack; asked for when a search begins, so one written a minute ago is found.</summary>
+    /// <summary>Reads the campaign's own creatures, which are in no pack, and the packs' creatures as it changed them; asked for when a search begins, so one written a minute ago is found.</summary>
     [Parameter] public Func<Task<IReadOnlyList<IActorDefinition>>>? LoadHomebrew { get; set; }
 
-    private IReadOnlyList<IActorDefinition> homebrew = Array.Empty<IActorDefinition>();
+    private IReadOnlyList<IActorDefinition> own = Array.Empty<IActorDefinition>();
     private bool homebrewRead;
 
     private async Task LoadHomebrewAsync()
@@ -197,7 +198,7 @@
         if (search.Length == 0) homebrewRead = false;
         if (search.Length == 0 || homebrewRead || LoadHomebrew == null) return;
         homebrewRead = true;
-        homebrew = await LoadHomebrew();
+        own = await LoadHomebrew();
     }
 
     private static string Bonus(int value) => value >= 0 ? $"+{value}" : value.ToString();

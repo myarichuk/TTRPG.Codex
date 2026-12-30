@@ -1,0 +1,127 @@
+@using System.Globalization
+@using Codex.Persistence
+@using Codex.Rules
+@using Codex.Core
+@using Codex.Plugin.Abstractions
+@using Codex.Web.Services
+
+@* What a campaign changed in a book's entry, one change after another: the book's value beside the campaign's, who changed it, and Undo. With no OnUndo it only shows
+   (the form's review step). A long text is one text with the words marked, not two texts to compare by eye. *@
+<ul class="entry-change-list" data-testid="entry-changes">
+    @foreach (var view in Changes)
+    {
+        var change = view.Change;
+        var (bookValue, nowValue) = change.Row == null ? EntryChanges.Differing(view.Shown, change.New()) : (view.Shown, change.New());
+        var (book, now) = (Text(change.Field, bookValue), Text(change.Field, nowValue));
+        var name = NameOf(change);
+        <li class="entry-change" data-testid="entry-change">
+            <div class="entry-change-head">
+                <h4 class="entry-change-name">@name</h4>
+                @if (OnUndo.HasDelegate)
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="undo-2" OnClick="() => OnUndo.InvokeAsync(view)" Disabled="@Busy" aria-label="@L["Library.Changes.UndoOne", name]" data-testid="undo-change">@L["Common.Undo"]</CodexButton>
+                }
+            </div>
+            @if (book != null && now != null && Math.Max(book.Length, now.Length) > LongText)
+            {
+                <div class="wb-diff" role="group" aria-label="@L["Library.Changes.OldAndNew"]" dir="auto">
+                    @foreach (var piece in TextDiff.Words(book, now))
+                    {
+                        if (piece.Kind == DiffKind.Added) { <ins>@piece.Text</ins> }
+                        else if (piece.Kind == DiffKind.Removed) { <del>@piece.Text</del> }
+                        else { @piece.Text }
+                    }
+                </div>
+            }
+            else
+            {
+                <dl class="entry-change-values">
+                    <div><dt>@L["Library.Changes.InBook"]</dt><dd><bdi>@(book ?? L["Library.Changes.NotThere"])</bdi></dd></div>
+                    <div><dt>@L["Library.Changes.InCampaign"]</dt><dd><strong><bdi>@(now ?? L["Library.Changes.TakenOut"])</bdi></strong></dd></div>
+                </dl>
+            }
+            @if (view.BookMoved)
+            {
+                <div class="entry-change-moved" data-testid="book-moved">
+                    <p class="mb-2"><LucideIcon IconName="alert-triangle" Size="14" /> @L["Library.Changes.Moved", Isolated(change.Field, change.Old()), Isolated(change.Field, view.Book)]</p>
+                    @if (OnKeep.HasDelegate)
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OnKeep.InvokeAsync(view)" Disabled="@Busy" aria-label="@($"{L["Library.Changes.Keep"]}: {name}")" data-testid="keep-change">@L["Library.Changes.Keep"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OnUndo.InvokeAsync(view)" Disabled="@Busy" aria-label="@($"{L["Library.Changes.TakeBook"]}: {name}")" data-testid="take-book">@L["Library.Changes.TakeBook"]</CodexButton>
+                        </div>
+                    }
+                </div>
+            }
+            @if (Members != null && change.By.Length > 0)
+            {
+                <p class="small-muted mb-0">@L["Library.Changes.By", Members.GetValueOrDefault(change.By) ?? L["Library.Changes.SomeoneGone"]] · <LocalTime Value="change.At" /></p>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    private const int LongText = 60;
+
+    [Parameter, EditorRequired] public IReadOnlyList<EntryChangeView> Changes { get; set; } = [];
+
+    /// <summary>The entry's type in the reader's language: what its fields and values are called.</summary>
+    [Parameter] public ContentTypeDefinition? Type { get; set; }
+
+    /// <summary>Usernames by id; null leaves out who made each change.</summary>
+    [Parameter] public IReadOnlyDictionary<string, string>? Members { get; set; }
+
+    [Parameter] public EventCallback<EntryChangeView> OnUndo { get; set; }
+    [Parameter] public EventCallback<EntryChangeView> OnKeep { get; set; }
+    [Parameter] public bool Busy { get; set; }
+
+    private FieldDefinition? Field(string key) => Type?.Fields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase));
+
+    private string NameOf(EntryChange change)
+    {
+        var field = change.Field switch
+        {
+            EntryChanges.Description => L["Wizard.Description"],
+            EntryChanges.Tags => L["Wizard.Tags"],
+            Rolls when Field(Rolls) == null => L["Wizard.Step.Rolls"],
+            _ => Field(change.Field)?.Label ?? CampaignLibrary.Humanize(change.Field)
+        };
+        return change.Row == null ? field : $"{field}: {change.Row}";
+    }
+
+    // Between the Unicode isolates, so a number or an English word does not scramble a Hebrew sentence.
+    private string Isolated(string key, object? value) => "\u2068" + (Text(key, value) is { } text ? TextFormatting.Summary(text, 160) : L["Library.Changes.NotThere"]) + "\u2069";
+
+    /// <summary>A value in words: a field's own names for its values, a row as its cells, a list of rows one to a line. Null when there is none.</summary>
+    private string? Text(string key, object? value) => Text(Field(key), value) is { Length: > 0 } text ? text : null;
+
+    private string Text(FieldDefinition? field, object? value) => value switch
+    {
+        null => string.Empty,
+        bool b => b ? L["Library.Detail.Yes"] : L["Library.Detail.No"],
+        string s => field?.Display(s) ?? s,
+        IDictionary<string, object> row => string.Join(" · ", row.Select(cell => Cell(field, cell.Key, cell.Value)).Where(t => t.Length > 0)),
+        IEnumerable<object> list => string.Join(list.Any(i => i is IDictionary<string, object>) ? "\n" : ", ", list.Select(i => Text(field, i))),
+        IConvertible number => field?.Display(Convert.ToString(number, CultureInfo.InvariantCulture)!) ?? Convert.ToString(number, L.Culture)!,
+        _ => value.ToString() ?? string.Empty
+    };
+
+    // A row's name and text speak for themselves; any other cell needs its label.
+    private string Cell(FieldDefinition? field, string key, object value)
+    {
+        var column = field?.Columns?.FirstOrDefault(c => c.Key == key);
+        var text = Text(column, value);
+        if (text.Length == 0 || key is "name" or "description") return text;
+        if (key == "onSave" && text == SaveDamage.Half) text = L["Library.Detail.Yes"];
+        return $"{column?.Label ?? (RollLabels.TryGetValue(key, out var label) ? L[label].ToString() : CampaignLibrary.Humanize(key))}: {text}";
+    }
+
+    // What an entry rolls (`use`) is no field of its type: its parts are called what the form's step for it (RollStepForm) calls them.
+    private const string Rolls = "use";
+    private static readonly Dictionary<string, string> RollLabels = new()
+    {
+        ["damage"] = "Wizard.Rolls.Dice", ["damageType"] = "Wizard.Rolls.DamageType", ["bonus"] = "Wizard.Rolls.Bonus", ["save"] = "Wizard.Rolls.Save",
+        ["onSave"] = "Wizard.Rolls.Half", ["perSlot"] = "Wizard.Rolls.PerSlot"
+    };
+}

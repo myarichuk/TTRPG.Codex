@@ -81,8 +81,14 @@ public class ContentEntry
         }
     }
 
+    /// <summary>Set on an entry a campaign changed: lays the campaign's changes over another rendering of the same entry. <c>IContentRegistry.Localize</c> calls it, so a
+    /// translation never puts the book's words back over a change. Null on a book's own entry.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Func<ContentEntry, ContentEntry>? Relaid { get; set; }
+
     public ContentEntry Clone() => new()
     {
+        Relaid = Relaid,
         Id = Id,
         Type = Type,
         SystemId = SystemId,
