@@ -447,11 +447,19 @@ public sealed partial class WorldBuilderService
                 : f.Min.HasValue || f.Max.HasValue ? $", {f.Min?.ToString() ?? "?"}-{f.Max?.ToString() ?? "?"}"
                 : "";
             var hint = string.IsNullOrWhiteSpace(f.Hint) ? "" : "; " + f.Hint.Trim();
+            if (f.TargetType != null) hint = $", or the ref of a {f.TargetType} entry in the same proposal{hint}";
             sb.AppendLine($"- {f.Key}: {f.Label}, {f.Type}{detail}{hint}");
         }
 
         // Where the system reads features or rolls off this type, say how an entry states what it does on the sheet.
         if (system != null && Codex.Core.AI.EntryGuide.For(system.Canonical, key) is { } grants) sb.AppendLine().AppendLine(grants);
+
+        if (system != null && EntryOwners.Subclasses(system.Canonical) is { } sub && sub.ClassType == key)
+        {
+            sb.AppendLine().AppendLine($"A character of a class chooses one of its entries of type \"{sub.Type}\" at level {sub.Level}. A class has none until they are written, so propose two with every new {key}, in the same proposal and with \"{sub.Property}\" " +
+                $"set to this entry's ref, unless the game master asks for another number or for the {key} alone. Read homebrew_fields for \"{sub.Type}\" first. What it gives at each level goes in the {sub.Type}'s own features, from level {sub.Level} on; " +
+                $"the {key} has a feature at level {sub.Level} saying that the choice is made, and says at which later levels the choice brings more.");
+        }
 
         return sb.ToString().TrimEnd();
     }

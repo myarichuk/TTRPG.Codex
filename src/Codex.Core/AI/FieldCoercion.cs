@@ -107,7 +107,7 @@ internal static class FieldCoercion
     }
 
     /// <summary>An offered option, or else an id that exists (the options are only the first of a long list, so a model that names another entry of the type is not wrong).</summary>
-    private static string? Reference(string chosen, FieldSpec spec, Func<string, string>? canonical)
+    public static string? Reference(string chosen, FieldSpec spec, Func<string, string>? canonical)
     {
         canonical ??= v => v;
         var matched = spec.Options is { Count: > 0 } options ? MatchOption(chosen, options) ?? MatchOption(canonical(chosen), options) : canonical(chosen);

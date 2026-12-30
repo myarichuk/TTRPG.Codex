@@ -91,6 +91,29 @@ public class HomebrewWizardConditionTests : ComponentTestBase
         return cut;
     }
 
+    /// <summary>Not about conditions: the same real systems and form show what a subclass with no class says, and that it can be saved all the same.</summary>
+    [Theory]
+    [InlineData("en", "no character is offered this entry")]
+    [InlineData("ru", "не предлагается ни одному персонажу")]
+    [InlineData("he", "לא מוצעת לאף דמות")]
+    public void ASubclassWithNoClass_SaysNobodyIsOfferedIt_AndCanBeSaved(string culture, string expected)
+    {
+        var entry = new HomebrewEntryDocument { Id = "s1", CampaignId = "c1", SystemId = "srd5e", Type = "subclass", EntryId = "brine", Name = "Path of Brine" };
+        var cut = Open(entry: entry, culture: culture);
+        cut.WaitForAssertion(() => Assert.Contains(expected, cut.Find("[data-testid=missing-owner]").TextContent), Wait);
+
+        cut.Find("form").Submit();
+        cut.WaitForAssertion(() => Assert.NotNull(_saved), Wait);
+    }
+
+    [Fact]
+    public void ASubclassWithAClass_SaysNothing()
+    {
+        var entry = new HomebrewEntryDocument { Id = "s1", CampaignId = "c1", SystemId = "srd5e", Type = "subclass", EntryId = "brine", Name = "Path of Brine", Properties = { ["class"] = "monk" } };
+        var cut = Open(entry: entry);
+        Assert.Equal(string.Empty, cut.Find("[data-testid=missing-owner]").TextContent.Trim());
+    }
+
     private static HomebrewEntryDocument Fresh(string systemId, string name = "Otherworldly chill") =>
         new() { CampaignId = "c1", SystemId = systemId, Type = "condition", Name = name, Description = "A cold that is not of this world." };
 

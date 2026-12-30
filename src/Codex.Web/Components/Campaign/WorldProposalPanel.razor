@@ -211,6 +211,10 @@
                                 <p class="wb-callout"><LucideIcon IconName="copy" Size="14" /> @L["WorldChat.Proposal.BasedOn", current.BasedOnName]</p>
                             }
                             @Concerns(current.Concerns)
+                            @foreach (var empty in WorldBuilderService.MissingOwners(Ctx.System, current))
+                            {
+                                <p class="small wb-concerns" data-testid="world-proposal-no-owner"><LucideIcon IconName="alert-triangle" Size="12" /> @L["Wizard.Owner.Missing", FieldLabel(current.Type!, empty.Key)]</p>
+                            }
                             @* A condition's own four keys are told as the card; any field its type declares is still listed. *@
                             @Fields(current, onlyChanged: false)
                             @if (IsCondition(current))
@@ -536,10 +540,10 @@
     private string Show(object? value) => value switch
     {
         null => "—",
-        string text => text,
+        string text => Proposal?.Proposed(text)?.Name ?? text,
         bool yes => yes ? L["Library.Detail.Yes"] : L["Library.Detail.No"],
         System.Collections.IEnumerable list when value is not System.Collections.IDictionary && list.Cast<object?>().All(v => v is string or long or int or double) =>
-            string.Join(", ", list.Cast<object?>()),
+            string.Join(", ", list.Cast<object?>().Select(v => Proposal?.Proposed(v)?.Name ?? v)),
         _ => WorldBuilderService.PropertyJson(value)
     };
 

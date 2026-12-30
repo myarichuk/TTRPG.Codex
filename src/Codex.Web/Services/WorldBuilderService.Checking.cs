@@ -86,6 +86,8 @@ public sealed partial class WorldBuilderService
         warnings.AddRange(check.Bundle.Drafts.SelectMany(d => d.LostScripts().Select(s =>
             $"{d.Ref} (edit '{d.Name}'): the ability \"{s.Name}\" has a script the game master wrote, and the edit has no ability by that name, so the script would be lost; keep the ability and its name, unless the game master asked to change them.")));
         warnings.AddRange(await FeaturesAsync(campaign, access, system, check.Bundle));
+        warnings.AddRange(check.Bundle.Drafts.SelectMany(d => MissingOwners(system, d).Select(f =>
+            $"{d.Ref} ({d.Kind} '{d.Name}'): has no {f.Key}, so no character is ever offered it; give the {f.Key} an id homebrew_fields lists, or the ref of a {f.TargetEntityType} entry in this proposal.")));
         foreach (var draft in check.Bundle.Drafts.Where(d => d is { Kind: DraftKinds.Npc, Stats: null } && d.SuggestedStats != null && ProposedCreature(check.Bundle, d, system) == null))
         {
             warnings.Add($"{draft.Ref} (npc '{draft.Name}'): stats '{draft.SuggestedStats}' are not in the Library, so the sheet starts blank; use a name search_library finds.");
@@ -204,6 +206,15 @@ public sealed partial class WorldBuilderService
 
     /// <summary>The system's hazard type (HAZARDS_DESIGN.md 5), or null when it has none: then a place's hazard is ignored and its trap stays text.</summary>
     internal static string? HazardTypeOf(SystemDefinition? system) => system?.Canonical.EntityTypes.FirstOrDefault(t => t.Hazard != null)?.Type;
+
+    /// <summary>The fields a homebrew entry, or an edited one as it will be, leaves empty and without which no character is offered it (<see cref="EntryOwners"/>).</summary>
+    internal static IReadOnlyList<FieldDefinition> MissingOwners(SystemDefinition? system, WorldDraft draft)
+    {
+        if (system == null || draft.Type == null || draft.Remove || draft.Kind is not (DraftKinds.Homebrew or DraftKinds.Edit)) return [];
+        var properties = new Dictionary<string, object>(draft.BeforeProperties ?? new());
+        foreach (var (key, value) in draft.Properties) properties[key] = value;
+        return EntryOwners.Missing(system, draft.Type, properties);
+    }
 
     /// <summary>What the features of a proposal's homebrew would not do on the sheet: spending from a pool nothing has, and grants the homebrew form
     /// would refuse. Warnings, not errors: the text still reads right, and the game master may mean to add the pool next.</summary>
