@@ -22,7 +22,7 @@ Where a Hebrew sentence names a place the player typed, it says «במקום {0}
 ## Hazard names
 
 The names of the hazards the Library shows in Russian and Hebrew: `codex-hazards-ru` and `-he` (our own two, MIT; also their descriptions, triggers, effects, resets, durations and the words of their ways to find, disarm and handle them,
-in `content/systems/srd5e/packs/codex-hazards-<lang>/hazard/hazards.yaml`) and the eight SRD hazards, named only, in `srd-5.2.1-ru` and `-he` (`hazard/hazards.yaml`). Checks, DCs, dice, conditions and ids are the English ones.
+in `content/systems/srd5e/packs/codex-hazards-<lang>/hazard/hazards.yaml`) and the eight SRD hazards, in `srd-5.2.1-ru` and `-he` (`hazard/hazards.yaml`). Checks, DCs, dice, conditions and ids are the English ones.
 
 | Id | English | Russian | Hebrew |
 |---|---|---|---|

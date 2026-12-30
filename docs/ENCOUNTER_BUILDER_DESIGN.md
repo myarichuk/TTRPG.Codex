@@ -858,10 +858,10 @@ B6 is the strings pass (en, ru, he), the hazard names in ru and he, and the acce
 - `codex-hazards-ru` and `codex-hazards-he`, translation packs of `codex-hazards` (MIT, ours): name, description, trigger, duration, effect, reset and the text of the routine, detect, disarm and methods rows. A translation replaces a whole
   property, so those rows are restated with every key they had (`id`, `check`, `dc`, `after`) unchanged; the other fields the loader would accept (`kind`, `severity`, `level`, `saveAttribute`, `damage`, `conditions`,
   `higherLevels`) are not translated, because rules and filters read them.
-- The eight SRD hazards: `hazard/hazards.yaml` in `srd-5.2.1-ru` and `-he`, **names only**. Their text stays English until someone translates it from our data.
+- The eight SRD hazards: `hazard/hazards.yaml` in `srd-5.2.1-ru` and `-he`, names and text (a machine draft of our own data, 2026-12-30).
 - `HazardsTable` shows the translated name (one more read with the reader's culture); the rules, the commands, the log and a hazard actor's stored name keep the entry's own name. The Library page and the editor's lists
   already took the name through `Localize`.
-- Tests: `HazardTranslationPackTests` (the packs load without warnings, every hazard has a name in the language, a restated row keeps every key and number, the SRD hazards are named only, the English entry is untouched), `HazardsTableTests` (two: Russian and English names).
+- Tests: `HazardTranslationPackTests` (the packs load without warnings, every hazard has a name in the language, a restated row keeps every key and number, the English entry is untouched), `HazardsTableTests` (two: Russian and English names).
   A translated `duration` is display text only (the book's stat block prints it; nothing compares it).
 
 **Accessibility, what was checked**
@@ -880,7 +880,7 @@ B6 is the strings pass (en, ru, he), the hazard names in ru and he, and the acce
 - Tests: `EncounterAccessibilityTests` (seven), and two in `EncounterDifficultyUiTests` (the live region read once, the party group and its focus).
 
 **Left**
-- Russian and Hebrew need a native reader (the review list). The long texts of the SRD hazards are not translated; a hazard added from the table's quick-add keeps the English name in its actor.
+- Russian and Hebrew need a native reader (the review list). A hazard added from the table's quick-add keeps the English name in its actor.
 - *Done (leftovers).* The summary line of a plan in the list is now drawn from parts (`PreparedEncounterService.SummaryParts`): each name in its own `<bdi>` inside the outer one, so the outer one reads left to right and «×3» stays after a Hebrew name. No bdi wraps the whole line (an outer one would read left to right and reverse a Hebrew list); the line keeps the page's direction. The string `Summary` is unchanged (search and the AI tools read it). The world builder's one-line lineup and its "Now: ..." line wrap each name in U+2068/U+2069 instead (`PreparedEncounterService.Shown` / `ShownSummary`).
 - *Done (leftovers).* A hazard actor's card names its numbers by the hazard type of its own entry and prints its immunities through the system's word list (`DisplayValue`), so «poison» reads «яд» / «רעל». The labels were already the localized definition's.
 - *Done (leftovers).* The loader keeps the original's ids, numbers and checks when a translation restates rows (`YamlContentPackLoader.KeepRules`), takes only the words, and logs a warning with the pack, entry and property. The row words are `name`, `text`, `description`, `action`, `needs`, `lasts`, `area`, `depth`, `severity`: a collection field has no row schema, so the field definitions cannot say more. A key the translation omits is copied from the original. Known gap: a hazard's `conditions[].name` is a reference but counts as a word.

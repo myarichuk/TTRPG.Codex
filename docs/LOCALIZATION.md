@@ -84,7 +84,11 @@ What is translated today (all machine-drafted; the English text stays authoritat
 | Rules text and names: classes, subclasses, species, backgrounds, feats, conditions, rule entries (`srd-5.2.1-<lang>`) | yes (OmnisGM, CC BY 4.0) | yes (own draft) |
 | Rules text and names: spells | yes | yes |
 | Rules text and names: creatures, magic items, equipment | yes | yes (own draft) |
-| Hazards: names of the eight SRD ones (`srd-5.2.1-<lang>`); names and text of the two homebrew ones (`codex-hazards-<lang>`) | yes | yes |
+| Warlock invocations | yes (own draft) | yes (own draft) |
+| Hazards: the eight SRD ones (`srd-5.2.1-<lang>`) and the two homebrew ones (`codex-hazards-<lang>`) | yes (own draft) | yes (own draft) |
+
+`TranslationGapTests` keeps it so: it runs the checker over every shipped pack, and fails when an SRD entry, a sentence in it or a word on its card stays in English. A single
+word that a card shows ("Finesse", "Slashing", a price's "gp") is translated under `values` in `system.<lang>.yaml`; in "1d8 Slashing (two-handed: 1d10)" each word between the numbers is looked up by itself.
 
 A translation pack cannot change what a restated row says outside its words: for a collection property the loader keeps the original's value for every key of a row but the words (`name`, `text`, `description`, `action`, `needs`, `lasts`, `area`, `depth`, `severity`; nested rows, such as a feature's `options`, are held to the same), drops a property whose number of rows differs, and logs a warning naming the pack, entry and property. A key a translation leaves out is copied from the original without a warning, so a row can be restated with its words only. A hazard's `conditions` rows name a condition in `name`; that stays a word to the guard, so keep it as written.
 

@@ -277,8 +277,8 @@ public class EntryChangesTests
     /// <summary>A changed creature keeps its translated traits and actions, and each rolls what the book's rolls: an action the GM edits in this language still has its buttons.</summary>
     [Theory]
     [InlineData("he", 0, 0)]
-    // Two creatures whose Russian text has a group the book lacks stay in English; five have a list the translation splits differently, and show it as it is.
-    [InlineData("ru", 2, 6)]
+    // Five have a list the translation splits differently, and show it as it is.
+    [InlineData("ru", 0, 5)]
     public async Task EveryCreature_KeepsItsTranslatedTraitsAndActions(string culture, int english, int split)
     {
         var (_, _, registry, _) = await ShippedAsync();

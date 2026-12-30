@@ -195,7 +195,7 @@ entityTypes:
       duration: { label: Длительность }
       saveAttribute: { label: Спасбросок }
       saveDc: { label: Сл спасброска }
-      onSave: { label: При успешном спасброске }
+      onSave: { label: При успешном спасброске, options: { none: урона нет, half: половина урона } }
       damage: { label: Урон }
       conditions: { label: Состояния }
       area: { label: Область }
@@ -295,7 +295,7 @@ entityTypes:
           Transmutation: Преобразование
       castingTime: { label: Время сотворения }
       range: { label: Дистанция }
-      components: { label: Компоненты }
+      components: { label: Компоненты, options: { V: В, S: С, M: М } }
       material: { label: Материалы }
       duration: { label: Длительность }
       concentration: { label: Концентрация }
@@ -615,6 +615,74 @@ values:
   "save DC": "Сл спасброска"
   "damage on a miss": "урон при промахе"
   "spell list": "список заклинаний"
+  # The words of the Library's cards: weapon properties and masteries, skills, weapons a class knows, subclasses. Named as in the translation pack.
+  "STR": "СИЛ"
+  "DEX": "ЛОВ"
+  "CON": "ТЕЛ"
+  "INT": "ИНТ"
+  "WIS": "МДР"
+  "CHA": "ХАР"
+  "Dex modifier": "модификатор Лов"
+  "max": "макс."
+  "Level": "Уровень"
+  "Heavy": "Тяжёлое"
+  "Finesse": "Фехтовальное"
+  "Reach": "Досягаемость"
+  "Versatile": "Универсальное"
+  "Thrown": "Метательное"
+  "Light": "Лёгкое"
+  "Loading": "Перезарядка"
+  "Graze": "Скольжение"
+  "Slow": "Замедление"
+  "Cleave": "Рассечение"
+  "Sap": "Оглушение"
+  "Topple": "Опрокидывание"
+  "Vex": "Досаждение"
+  "Nick": "Порез"
+  "Push": "Толчок"
+  "Acrobatics": "Акробатика"
+  "Animal Handling": "Уход за животными"
+  "Arcana": "Магия"
+  "Athletics": "Атлетика"
+  "Deception": "Обман"
+  "History": "История"
+  "Insight": "Проницательность"
+  "Intimidation": "Запугивание"
+  "Investigation": "Расследование"
+  "Medicine": "Медицина"
+  "Nature": "Природа"
+  "Perception": "Внимательность"
+  "Performance": "Выступление"
+  "Persuasion": "Убеждение"
+  "Religion": "Религия"
+  "Sleight of Hand": "Ловкость рук"
+  "Stealth": "Скрытность"
+  "Survival": "Выживание"
+  "All armor": "Все доспехи"
+  "Scimitars": "Скимитары"
+  "Shortswords": "Короткие мечи"
+  "Longswords": "Длинные мечи"
+  "Rapiers": "Рапиры"
+  "Whips": "Кнуты"
+  "Hand crossbows": "Ручные арбалеты"
+  "Herbalism Kit": "Набор травника"
+  "Tool: Thieves' Tools": "Инструмент: воровские инструменты"
+  "Champion": "Чемпион"
+  "Circle of the Land": "Круг Земли"
+  "College of Lore": "Коллегия знаний"
+  "Draconic Sorcery": "Драконье чародейство"
+  "Evoker": "Воплотитель"
+  "Fiend Patron": "Покровитель: Исчадие"
+  "Hunter": "Охотник"
+  "Life Domain": "Домен жизни"
+  "Oath of Devotion": "Клятва преданности"
+  "Path of the Berserker": "Путь берсерка"
+  "Thief": "Вор"
+  "Warrior of the Open Hand": "Воин открытой ладони"
+  "trap": "ловушка"
+  "Spells": "Заклинания"
+  "damage type chosen for the draconic origin trait below": "тип урона, выбранный для особенности «Драконье происхождение» ниже"
+  "piercing damage from weapons wielded by creatures under the effect of a bless spell": "колющий урон от оружия, которым владеют существа под действием заклинания «Благословение»"
 
 sheetRules:
   choices:

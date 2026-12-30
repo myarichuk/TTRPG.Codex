@@ -1348,11 +1348,12 @@ public class SystemDefinition
         }
     }
 
-    /// <summary>Shared values first, then this field's own options, so a field can word a value differently.</summary>
+    /// <summary>The conditions, then the shared values, then this field's own options, so a field can word a value differently.</summary>
     private static Dictionary<string, string>? OptionLabelsFor(SystemTranslation t, LabelTranslation? field)
     {
-        if (t.Values.Count == 0 && (field == null || field.Options.Count == 0)) return null;
-        var labels = new Dictionary<string, string>(t.Values);
+        if (t.Values.Count == 0 && t.Conditions.Count == 0 && (field == null || field.Options.Count == 0)) return null;
+        var labels = new Dictionary<string, string>(t.Conditions);
+        foreach (var (value, shown) in t.Values) labels[value] = shown;
         if (field != null) foreach (var (value, shown) in field.Options) labels[value] = shown;
         return labels;
     }

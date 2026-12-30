@@ -1,4 +1,5 @@
 using Codex.Plugin.Abstractions;
+using Codex.Web.Services;
 
 namespace Codex.Web.Components.Shared;
 
@@ -8,6 +9,17 @@ public static class RefCard
 {
     public static string? Text(ContentEntry entry, string key) =>
         entry.Properties.TryGetValue(key, out var v) && v is IConvertible && Plain(v) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
+
+    /// <summary>One of the entry's own values ("Evocation", "1d8 Slashing") in the reader's language, by the field of the localized <paramref name="system"/> that holds it.</summary>
+    public static string Word(SystemDefinition? system, ContentEntry entry, string key, string value) =>
+        system?.FindType(entry.Type)?.Fields.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase))?.Display(value) ?? value;
+
+    /// <summary>A stored value as the reader should see it: dropdown and tag values are translated, never replaced. A reference shows the entry's name ("Wizard"),
+    /// not its id ("wizard"), when the system's content has it.</summary>
+    public static string Shown(IContentRegistry registry, string systemId, FieldDefinition? field, string value, string culture) =>
+        field is { Type: FieldType.EntityReference, TargetEntityType: { } target } && registry.GetEntry(systemId, target, value) is { } referenced
+            ? registry.Name(referenced, culture)
+            : field?.Display(value) ?? value;
 
     // The database hands whole numbers back as 5.0.
     private static string? Plain(object value) => value is decimal or double ? ((IFormattable)value).ToString("0.###", null) : value.ToString();

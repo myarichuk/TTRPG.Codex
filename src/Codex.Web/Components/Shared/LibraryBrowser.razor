@@ -447,7 +447,7 @@
             if (item.Entry.Properties.TryGetValue(key, out var value) && value != null)
             {
                 var field = type?.Fields.FirstOrDefault(f => f.Key == key);
-                string? Shown(object? o) => o?.ToString() is { } raw ? field?.Display(raw) ?? raw : null;
+                string? Shown(object? o) => o?.ToString() is { } raw ? RefCard.Shown(Registry, item.Entry.SystemId, field, raw, L.Culture.Name) : null;
                 var text = value is IEnumerable<object> list ? string.Join(", ", list.Select(Shown)) : Shown(value);
                 if (!string.IsNullOrWhiteSpace(text))
                 {

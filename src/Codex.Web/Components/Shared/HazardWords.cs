@@ -32,9 +32,9 @@ public static class HazardWords
     }
 
     /// <summary>"4d10 bludgeoning".</summary>
-    public static string Damage(HazardDamagePart part, Localizer words, Func<string, string> show)
+    public static string Damage(HazardDamagePart part, SystemDefinition system, Localizer words, Func<string, string> show)
     {
-        var text = show(part.Type is { } kind ? part.Dice + " " + kind : part.Dice);
+        var text = show(part.Type is { } kind ? part.Dice + " " + system.DisplayValue(kind) : part.Dice);
         return part.Count is { } count ? words["Campaign.Book.Hazard.Times", text, show(count)] : text;
     }
 

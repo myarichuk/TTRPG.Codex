@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using YamlDotNet.Serialization;
 
 namespace Codex.TranslationCheck;
 
@@ -52,6 +54,64 @@ public sealed class TranslationChecker
         foreach (var s in system.SheetRules?.Skills?.List ?? new List<SkillDefinition>())
             if (t.SheetRules.Skills.TryGetValue(s.Key, out var shown)) glossary[s.Label] = shown;
         return glossary;
+    }
+
+    /// <summary>Checks every item of a translation pack's folder against the entry it translates. The errors of the entries in the pack's known-differences.txt come back as warnings.</summary>
+    public static (int Items, List<Finding> Findings) CheckPack(ContentRegistry registry, SystemDefinition system, string systemId, string language, string translationDir)
+    {
+        var checker = new TranslationChecker(language, GlossaryOf(system, language));
+        var deserializer = new DeserializerBuilder().Build();
+        var findings = new List<Finding>();
+        var checkedItems = 0;
+        var seen = new HashSet<string>();
+
+        foreach (var folder in Directory.GetDirectories(translationDir).Where(d => !Path.GetFileName(d).StartsWith('.')))
+        {
+            var typeFolder = Path.GetFileName(folder);
+            var type = system.FindType(typeFolder);
+            var typeKey = type?.Type ?? typeFolder.ToLowerInvariant();
+            var textFields = new HashSet<string>(ContentEntry.FlavorKeys, StringComparer.OrdinalIgnoreCase);
+            foreach (var f in type?.Fields ?? new List<FieldDefinition>())
+                if (f.Type is FieldType.Text or FieldType.LongText or FieldType.Collection) textFields.Add(f.Key);
+
+            foreach (var file in Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories))
+            {
+                var parsed = deserializer.Deserialize<object>(File.ReadAllText(file));
+                var items = parsed switch
+                {
+                    System.Collections.IList list => list.OfType<System.Collections.IDictionary>().ToList(),
+                    System.Collections.IDictionary one => new List<System.Collections.IDictionary> { one },
+                    _ => new List<System.Collections.IDictionary>()
+                };
+
+                foreach (var raw in items)
+                {
+                    var item = new Dictionary<string, object>();
+                    foreach (System.Collections.DictionaryEntry e in raw)
+                        if (e.Key?.ToString() is { } k && e.Value != null) item[k] = e.Value;
+
+                    var id = item.TryGetValue("id", out var v) ? v.ToString() ?? "" : "";
+                    if (!seen.Add($"{typeKey}:{id}"))
+                        findings.Add(new Finding(Severity.Error, $"{typeKey}:{id}", "duplicate", $"the id appears twice (second time in {Path.GetFileName(file)})"));
+
+                    checkedItems++;
+                    findings.AddRange(checker.Check(registry.GetEntry(systemId, typeKey, id), typeKey, item, textFields));
+                }
+            }
+        }
+
+        // known-differences.txt in the pack: entries (id or type:id, # comments) whose English differs from the text the translation was made
+        // from, so a failed number check there is not the translation's fault. Their errors are reported as warnings.
+        var knownFile = Path.Combine(translationDir, "known-differences.txt");
+        if (File.Exists(knownFile))
+        {
+            var known = File.ReadAllLines(knownFile).Select(l => l.Split('#')[0].Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            findings = findings.Select(f => f.Severity == Severity.Error && known.Any(k => f.Entry.Equals(k, StringComparison.OrdinalIgnoreCase) || f.Entry.EndsWith(":" + k, StringComparison.OrdinalIgnoreCase))
+                ? f with { Severity = Severity.Warning, Code = "known-difference/" + f.Code }
+                : f).ToList();
+        }
+
+        return (checkedItems, findings);
     }
 
     /// <summary>Checks one translated item against the entry it translates.</summary>
