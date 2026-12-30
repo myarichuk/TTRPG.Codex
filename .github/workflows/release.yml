@@ -347,7 +347,7 @@ jobs:
           path: store
 
       - name: Install Microsoft's Store tool
-        uses: microsoft/microsoft-store-apppublisher@v1.1
+        uses: microsoft/microsoft-store-apppublisher@v1.4
 
       # It replaces a submission that is still open. The Store then checks the app, which can take days.
       - name: Submit
