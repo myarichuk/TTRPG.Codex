@@ -301,7 +301,7 @@
 
                 @if (Blueprint != null && MonsterCard.CanShow(Blueprint))
                 {
-                    <MonsterCard Entry="Blueprint" Definition="Definition" OnRoll="@(CanAct ? EventCallback.Factory.Create<ActionRoll>(this, RollAsync) : default)" Result="@(lastRoll is { Printed: true } ? RollResult?.Invoke(lastRoll.EntryId) : null)" />
+                    <MonsterCard Entry="EntryChanges.InLanguage(ContentRegistry, Blueprint, Actor.BlueprintId, L.Culture.Name)" Definition="Definition" OnRoll="@(CanAct ? EventCallback.Factory.Create<ActionRoll>(this, RollAsync) : default)" Result="@(lastRoll is { Printed: true } ? RollResult?.Invoke(lastRoll.EntryId) : null)" />
                 }
                 else if (ShowsCreatureCard)
                 {

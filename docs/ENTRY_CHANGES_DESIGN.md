@@ -42,7 +42,9 @@ The registry itself is never changed. Three details:
   so an old "HP 10" does not stay beside the new value. The Hebrew and Russian
   packs hold a creature's traits and actions only inside that text, so `TranslatedRows` first reads them back out of it, and
   matches each to the book's row by the numbers it prints. The pirate captain and the unicorn stay in English in Russian,
-  because their translation has a section the book hasn't.
+  because their translation has a section the book hasn't. A creature in play is shown the same way
+  (`EntryChanges.InLanguage`): its sheet is a copy of the book's English, and what on it still equals the book is shown translated.
+  The sheet itself, and the form that edits it, stay as they are stored.
 - For a player, the GM's own blocks are taken out of the changed text, as in homebrew.
 
 A search still looks at the book's words, not at the changed text.

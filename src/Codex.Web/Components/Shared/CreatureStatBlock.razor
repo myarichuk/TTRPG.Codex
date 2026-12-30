@@ -1,6 +1,7 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 @using Codex.Rules.Systems
+@inject IContentRegistry ContentRegistry
 
 @* The stat block of one creature on the cast, read off its own sheet, and the form that changes it. An edit here is this creature's alone: the Library's
    entry, and other copies of it, stay as they are. *@
@@ -23,7 +24,7 @@
     {
         @if (MonsterCard.CanShow(entry))
         {
-            <MonsterCard Entry="entry" Definition="Definition" OnRoll="OnRoll" />
+            <MonsterCard Entry="Codex.Persistence.EntryChanges.InLanguage(ContentRegistry, entry, BlueprintId, L.Culture.Name)" Definition="Definition" OnRoll="OnRoll" />
         }
         else if (FactsCard.CanShow(entry, Definition))
         {
@@ -50,6 +51,8 @@
     [Parameter, EditorRequired] public ContentTypeDefinition Type { get; set; } = null!;
     [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
     [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = null!;
+    /// <summary>The entry it was made from, whose translation is shown for whatever on the sheet is still as the book has it.</summary>
+    [Parameter] public string? BlueprintId { get; set; }
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public EventCallback<Dictionary<string, object>> Changed { get; set; }
 

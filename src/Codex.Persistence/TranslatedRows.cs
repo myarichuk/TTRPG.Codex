@@ -43,7 +43,7 @@ internal static partial class TranslatedRows
             if (Heading().IsMatch(line)) sections.Add([]);
             else if (sections.Count == 0) continue;
             else if (RowStart().Match(line) is { Success: true } start && (!italic || start.Groups["open"].Value != "**")) sections[^1].Add((start.Groups["name"].Value.Trim(), start.Groups["text"].Value));
-            else if (sections[^1].Count > 0) sections[^1][^1] = (sections[^1][^1].Name, sections[^1][^1].Text + "\n" + line);
+            else if (sections[^1].Count > 0) sections[^1][^1] = (sections[^1][^1].Name, sections[^1][^1].Text + "\n" + (line.StartsWith("- ", StringComparison.Ordinal) ? line[2..] : line));
         }
 
         return sections.Where(s => s.Count > 0).Select(s => s.Select(r => (r.Name, r.Text.Trim())).ToList()).ToList();

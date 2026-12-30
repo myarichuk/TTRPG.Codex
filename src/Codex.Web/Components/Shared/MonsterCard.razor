@@ -99,7 +99,7 @@
     {
         PrintedRollKind.Attack => L["Actor.Card.RollAttack", roll.Bonus!.Value.ToString("+0;-0;+0", System.Globalization.CultureInfo.InvariantCulture)],
         PrintedRollKind.Recharge => L["Actor.Card.RollRecharge", roll.Detail!],
-        _ => roll.Detail == null ? roll.Dice! : $"{roll.Dice} {roll.Detail}"
+        _ => roll.Detail == null ? roll.Dice! : $"{roll.Dice} {Word(roll.Detail)}"
     };
 
     private ActionRoll Ask(string name, PrintedRoll roll) => roll.Kind switch

@@ -245,7 +245,7 @@ public sealed class BookSourceReader(
             fights)
         {
             OwnedActorIds = owned.Order(StringComparer.Ordinal).ToList(), Prepared = plans, Maps = charts,
-            Creatures = creatures, Credits = credits, Template = template, TemplateOverride = own, CampaignTemplate = campaignTemplate
+            Creatures = creatures, Credits = credits, CreatureIn = library == null ? null : (own, from, language) => EntryChanges.InLanguage(library, own, from, language), Template = template, TemplateOverride = own, CampaignTemplate = campaignTemplate
         };
     }
 

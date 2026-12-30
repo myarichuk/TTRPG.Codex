@@ -293,6 +293,8 @@ public class EntryChangesTests
                 var (from, to) = (RowsOf(book, key), RowsOf(ground, key));
                 if (from.Count == 0) continue;
                 rows += to.Count;
+                // A spell list the translation lost: the text ends where it should begin.
+                Assert.True(to.Count(EndsOpen) <= from.Count(EndsOpen), $"{book.Id} {key}");
                 if (to.Any(r => $"{r["name"]}".Any(char.IsAsciiLetter))) inEnglish.Add($"{book.Id} {key}");
                 else if (from.Count != to.Count) otherwiseSplit.Add($"{book.Id} {key}");
                 else rolls.AddRange(from.Zip(to).Where(p => Rolls(p.First) != Rolls(p.Second)).Select(p => $"{book.Id}: {p.First["name"]} {Rolls(p.First)} / {p.Second["name"]} {Rolls(p.Second)}"));
@@ -306,8 +308,46 @@ public class EntryChangesTests
 
         static List<IDictionary<string, object>> RowsOf(ContentEntry entry, string key) =>
             entry.Properties.GetValueOrDefault(key) is IEnumerable<object> list ? list.Cast<IDictionary<string, object>>().ToList() : [];
+        static bool EndsOpen(IDictionary<string, object> row) => $"{row["description"]}".TrimEnd().EndsWith(':');
         static string Rolls(IDictionary<string, object> row) =>
             string.Join(", ", Codex.Rules.Systems.PrintedRolls.Read($"{row["name"]}", $"{row["description"]}").Select(r => $"{r.Kind} {r.Bonus}{r.Dice} {r.Detail?.Replace('–', '-')}").Order());
+    }
+
+    /// <summary>A creature in play has the book's own words on its sheet: every one of them reads like the Library's, and what the GM changed on it stays.</summary>
+    [Theory]
+    [InlineData("he")]
+    [InlineData("ru")]
+    public async Task EveryCreatureInPlay_IsShownInTheReadersLanguage(string culture)
+    {
+        var (_, _, registry, _) = await ShippedAsync();
+        var system = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+        var type = system.FindType("monster")!;
+        List<string> differs = [];
+        foreach (var book in registry.GetEntries("srd5e", "monster").Where(e => e.PackId == "srd-5.2.1"))
+        {
+            var actor = new ActorDocument { Name = "Snaggletooth", SystemId = "srd5e", BlueprintId = "srd5e:" + book.Id };
+            ActorSheetSync.SeedFromBlueprint(actor, YamlContentPackLoader.ToActorBlueprint(book, type, system.PrimaryResource), system, new ComponentRegistry());
+            var own = CreatureSheets.ToEntry(system, type, actor.Name, actor.Sheet);
+            var shown = EntryChanges.InLanguage(registry, own, actor.BlueprintId, culture);
+            Assert.Equal("Snaggletooth", shown.Name);
+
+            var library = EntryChanges.Ground(book, registry.Localize(book, culture), true);
+            differs.AddRange(type.Fields.Where(f => !EntryChanges.Same(library.Properties.GetValueOrDefault(f.Key), shown.Properties.GetValueOrDefault(f.Key))).Select(f => $"{book.Id} {f.Key}"));
+
+            if (book.Id != "goblin-warrior") continue;
+            var actions = ((IEnumerable<object>)own.Properties["actions"]).ToList();
+            actions[1] = new Dictionary<string, object>((IDictionary<string, object>)actions[1]) { ["description"] = "Ranged Attack Roll: +9" };
+            own.Properties["actions"] = actions;
+            own.Properties["speed"] = "90 ft.";
+            var edited = EntryChanges.InLanguage(registry, own, actor.BlueprintId, culture);
+            Assert.Equal("90 ft.", edited.Properties["speed"]);
+            Assert.Equal("Shortbow", Names(edited)[1]);
+            Assert.DoesNotContain(Names(edited)[0], char.IsAsciiLetter);
+            Assert.Same(own, EntryChanges.InLanguage(registry, own, actor.BlueprintId, "en"));
+            Assert.Same(own, EntryChanges.InLanguage(registry, own, null, culture));
+        }
+
+        Assert.True(differs.Count == 0, string.Join("\n", differs));
     }
 
     [Fact]

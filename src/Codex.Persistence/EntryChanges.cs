@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
+using Codex.Rules.Systems;
 
 namespace Codex.Persistence;
 
@@ -108,6 +109,31 @@ public static class EntryChanges
         var changes = changed == null ? [] : Compare(book, changed, creature).Select(v => v.Change).ToList();
         if (changes.Count == 0) return shown;
 
+        var entry = Laid(book, shown, changes, creature);
+        entry.Relaid = other => Apply(book, other, changed, creature);
+        return entry;
+    }
+
+    /// <summary>
+    /// A creature in play in the reader's language. Its sheet is a copy of the book's own words (<see cref="CreatureSheets.ToEntry"/>, <paramref name="own"/>), so whatever on it
+    /// still says what the book says is shown as the translation has it, and the rest, which this creature has for itself, as it stands. <paramref name="own"/> itself where there is
+    /// no translation, or no entry it was made from.
+    /// </summary>
+    /// <param name="blueprintId">The entry it was made from (<c>ActorDocument.BlueprintId</c>).</param>
+    public static ContentEntry InLanguage(IContentRegistry registry, ContentEntry own, string? blueprintId, string? culture)
+    {
+        if (string.IsNullOrEmpty(blueprintId) || !registry.IsLocalized(culture)
+            || registry.GetEntry(own.SystemId, own.Type, blueprintId[(blueprintId.LastIndexOf(':') + 1)..]) is not { } book) return own;
+        var shown = registry.Localize(book, culture);
+        if (ReferenceEquals(shown, book)) return own;
+
+        var entry = Laid(book, shown, Between(book, book, own, creature: true, []), creature: true);
+        entry.Name = own.Name;
+        return entry;
+    }
+
+    private static ContentEntry Laid(ContentEntry book, ContentEntry shown, IReadOnlyList<EntryChange> changes, bool creature)
+    {
         var plain = Ground(book, book, creature);
         var entry = Ground(book, shown, creature);
         foreach (var field in changes.GroupBy(c => c.Field, StringComparer.Ordinal))
@@ -116,7 +142,6 @@ public static class EntryChanges
             Set(entry, field.Key, whole != null ? whole.New() : ApplyRows(Rows(Get(plain, field.Key)) ?? [], Rows(Get(entry, field.Key)) ?? [], field));
         }
 
-        entry.Relaid = other => Apply(book, other, changed, creature);
         return entry;
     }
 

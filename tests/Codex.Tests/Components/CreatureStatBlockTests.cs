@@ -17,6 +17,7 @@ public class CreatureStatBlockTests : ComponentTestBase
     public CreatureStatBlockTests()
     {
         // The action builder's services; these tests never ask them for anything.
+        Services.AddSingleton(Substitute.For<IContentRegistry>());
         Services.AddSingleton(new AiFeatures(null!, Substitute.For<IContentRegistry>(), Substitute.For<ISystemCatalog>()));
         Services.AddSingleton(new CampaignLibrary(Substitute.For<IContentRegistry>(), Substitute.For<IHomebrewRepository>(), Substitute.For<ISystemCatalog>()));
     }
