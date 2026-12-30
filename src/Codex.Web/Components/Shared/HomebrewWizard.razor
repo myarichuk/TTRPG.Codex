@@ -28,7 +28,7 @@
         <form class="wizard" @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
             <header class="wizard-head">
                 <div>
-                    <div class="label-caps">@(isNew ? L["Wizard.New"] : L["Wizard.Edit"]) @(TypeDef is { } t ? "· " + t.Label : "")</div>
+                    <div class="label-caps">@(changing != null ? L["Library.Changes.Change"] : isNew ? L["Wizard.New"] : L["Wizard.Edit"]) @(TypeDef is { } t ? "· " + t.Label : "")</div>
                     <h2 id="@(dialogId)-title">@(string.IsNullOrWhiteSpace(draft.Name) ? (TypeDef is { } td ? L["Wizard.Unnamed", td.Label.ToLowerInvariant()] : L["Wizard.Untitled"]) : draft.Name)</h2>
                 </div>
                 <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Wizard.CloseWithoutSaving"]" OnClick="CancelAsync" />
@@ -56,6 +56,11 @@
                 @if (CurrentStep.Intro != null)
                 {
                     <p class="small-muted">@CurrentStep.Intro</p>
+                }
+
+                @if (changing != null)
+                {
+                    <p class="field-hint" data-testid="change-note">@(IsCreature ? L["Wizard.Change.Creature"] : fightRunning ? L["Wizard.Change.Fight"] : L["Wizard.Change.Everyone"])</p>
                 }
 
                 @switch (CurrentStep.Key)
@@ -123,6 +128,25 @@
                         @if (!draft.Properties.ContainsKey("imagePrompt"))
                         {
                             <p class="field-hint mt-2">@L["Wizard.TipA"] <strong>@L["Wizard.TipB"]</strong> @L["Wizard.TipC"]</p>
+                        }
+                        break;
+
+                    case "review" when changing != null:
+                        var changes = Library.Preview(Ctx.Campaign, changing, draft.ToEntry(), L.Culture.Name);
+                        @if (changes.Count == 0)
+                        {
+                            <p data-testid="nothing-changed">@(changing.IsChanged ? L["Wizard.Change.AllBack"] : L["Wizard.Change.None"])</p>
+                        }
+                        else
+                        {
+                            <EntryChangeList Changes="changes" Type="TypeDef" />
+                        }
+                        @if (StillSaid(changes) is { Count: > 0 } said)
+                        {
+                            <div class="entry-change-moved" role="status" data-testid="text-still-says">
+                                <p class="mb-2"><LucideIcon IconName="alert-triangle" Size="14" /> @L["Wizard.Change.TextStill", string.Join(", ", said.Select(s => "\u2068" + s + "\u2069"))]</p>
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => GoTo(Steps.FindIndex(s => s.Key == StoryStep))">@L["Wizard.Change.EditText"]</CodexButton>
+                            </div>
                         }
                         break;
 
@@ -276,7 +300,7 @@
                     }
                     else
                     {
-                        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Icon="check" Disabled="@saving" data-testid="homebrew-save">@(saving ? L["Wizard.Saving"] : isNew ? L["Wizard.Create"] : L["Wizard.SaveChanges"])</CodexButton>
+                        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Icon="check" Disabled="@saving" data-testid="homebrew-save">@(saving ? L["Wizard.Saving"] : isNew && changing == null ? L["Wizard.Create"] : L["Wizard.SaveChanges"])</CodexButton>
                     }
                 </div>
             </footer>
@@ -301,6 +325,38 @@
     [Parameter] public EventCallback<HomebrewEntryDocument> OnSaved { get; set; }
     [Parameter] public EventCallback<HomebrewEntryDocument> OnDeleted { get; set; }
 
+    /// <summary>Called with the pack's entry after its changes were saved (<see cref="OpenChangeAsync"/>).</summary>
+    [Parameter] public EventCallback<LibraryItem> OnChangesSaved { get; set; }
+
+    // The pack's entry whose changes for this campaign the form edits; null when it edits homebrew.
+    private LibraryItem? changing;
+    private bool fightRunning;
+
+    /// <summary>Opens the form on a pack's entry as this campaign has it: what is saved is what differs from the book (docs/ENTRY_CHANGES_DESIGN.md). Its name, type and art stay the book's.</summary>
+    public Task OpenChangeAsync(LibraryItem item, bool fightRunning)
+    {
+        this.fightRunning = fightRunning;
+        var entry = Library.ForEditing(Ctx.Campaign, item);
+        return OpenAsync(new HomebrewEntryDocument
+        {
+            CampaignId = Ctx.Campaign.Id, SystemId = Ctx.Campaign.SystemId, Type = entry.Type, EntryId = entry.Id, Name = entry.Name,
+            Description = entry.Description, Tags = entry.Tags, Properties = entry.Properties
+        }, item);
+    }
+
+    /// <summary>The old values that changed and that the entry's own text still says: only the GM can tell whether "10" there is the same ten.</summary>
+    private List<string> StillSaid(IReadOnlyList<EntryChangeView> changes) =>
+        string.IsNullOrWhiteSpace(draft?.Description) ? [] : changes
+            .Where(c => c.Change is { Row: null, Field: not (EntryChanges.Description or EntryChanges.Tags) })
+            .SelectMany(c => EntryChanges.Differing(c.Shown, c.Change.New()).Left is var was && was is IDictionary<string, object> map ? map.Values.Select(v => (c.Change.Field, Value: (object?)v)) : [(c.Change.Field, Value: was)])
+            .Where(c => c.Value is IConvertible and not bool)
+            .Select(c => (Field: TypeDef?.Fields.FirstOrDefault(f => f.Key == c.Field), Value: Convert.ToString(c.Value, System.Globalization.CultureInfo.InvariantCulture)!))
+            .Select(c => c.Field?.Display(c.Value) ?? c.Value)
+            .Where(v => v.Length is > 0 and < 60 && System.Text.RegularExpressions.Regex.IsMatch(draft.Description, $@"(?<!\w){System.Text.RegularExpressions.Regex.Escape(v)}(?!\w)"))
+            .Distinct().ToList();
+
+    private const string StoryStep = "story";
+
     private sealed record Step(string Key, string Label, string Icon, string? Intro, string? Category = null);
 
     private const string LoreCategory = "Lore";
@@ -319,8 +375,11 @@
     private Dictionary<string, IReadOnlyList<(string Id, string Name)>> referenceOptions = new();
 
     /// <summary>Opens the wizard on a copy of <paramref name="entry"/> (a new one when its Id is empty).</summary>
-    public async Task OpenAsync(HomebrewEntryDocument entry, string? startAt = null)
+    public Task OpenAsync(HomebrewEntryDocument entry, string? startAt = null) => OpenAsync(entry, null, startAt);
+
+    private async Task OpenAsync(HomebrewEntryDocument entry, LibraryItem? changed, string? startAt = null)
     {
+        changing = changed;
         types = (await Library.TypesAsync(Ctx.Campaign, Ctx.Access)).ToList();
         draft = Copy(entry);
         isNew = string.IsNullOrEmpty(entry.Id);
@@ -347,7 +406,7 @@
         }
 
         await JS.InvokeVoidAsync("codex.showModal", dialogId);
-        await JS.InvokeVoidAsync("codex.focus", $"{dialogId}-{(string.IsNullOrEmpty(draft.Type) ? "type" : "name")}");
+        if (changing == null) await JS.InvokeVoidAsync("codex.focus", $"{dialogId}-{(string.IsNullOrEmpty(draft.Type) ? "type" : "name")}");
     }
 
     private ContentTypeDefinition? TypeDef => draft == null ? null : types.FirstOrDefault(t => string.Equals(t.Type, draft.Type, StringComparison.OrdinalIgnoreCase));
@@ -410,6 +469,7 @@
             if (rollSources.Count > 0) steps.Add(new Step(RollStep, L["Wizard.Step.Rolls"], "dices", L["Wizard.Intro.Rolls"]));
             steps.Add(new Step("art", IsCreature ? L["Wizard.Portrait"] : L["Wizard.Art"], "image", L["Wizard.Intro.Art"]));
             steps.Add(new Step("review", L["Wizard.Step.Review"], "circle-check", L["Wizard.Intro.Review"]));
+            if (changing != null) steps.RemoveAll(s => s.Key is "basics" or "art");
             return steps;
         }
     }
@@ -632,7 +692,7 @@
         ? L["Wizard.Placeholder.Creature"]
         : L["Wizard.Placeholder.Other"];
 
-    private LibraryItem PreviewItem => new(draft!.ToEntry(), null, draft);
+    private LibraryItem PreviewItem => changing != null ? changing with { Entry = draft!.ToEntry() } : new(draft!.ToEntry(), null, draft);
 
     private string? StoredArtUrl => draft is { HasArt: true } && !isNew ? ArtService.Url(Ctx.Campaign, new LibraryItem(draft.ToEntry(), null, draft)) : null;
 
@@ -748,6 +808,12 @@
             return;
         }
 
+        if (changing != null)
+        {
+            await SaveChangesAsync(changing);
+            return;
+        }
+
         // A hazard the table cannot run is not saved (the same checks the content loader makes); numbers off the system's guide never stop it.
         if (IsHazard)
         {
@@ -834,6 +900,29 @@
             {
                 foreach (var (key, value) in stripped) draft.Properties[key] = value;
             }
+        }
+    }
+
+    private async Task SaveChangesAsync(LibraryItem opened)
+    {
+        saving = true;
+        error = null;
+        try
+        {
+            if (!await Library.SaveChangesAsync(Ctx.Campaign, Ctx.Access, opened, draft!.ToEntry(), L.Culture.Name))
+            {
+                error = L["Wizard.Change.Refused"];
+                return;
+            }
+
+            snapshot = Snapshot();
+            await JS.InvokeVoidAsync("codex.closeModal", dialogId);
+            draft = null;
+            await OnChangesSaved.InvokeAsync(opened);
+        }
+        finally
+        {
+            saving = false;
         }
     }
 

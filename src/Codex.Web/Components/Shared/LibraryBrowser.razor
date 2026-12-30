@@ -1,3 +1,4 @@
+@using Codex.Persistence
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 @using Codex.Runtime
@@ -33,6 +34,10 @@
         <button type="button" class="chip" aria-pressed="@((selectedType == type.Type) ? "true" : "false")" data-testid="library-type-@type.Type" @onclick="() => SelectTypeAsync(type.Type)">
             @type.PluralOrLabel
         </button>
+    }
+    @if (Access is { IsDm: true } && (onlyChanged || anyChanged))
+    {
+        <button type="button" class="chip" aria-pressed="@(onlyChanged ? "true" : "false")" @onclick="ToggleChangedAsync" data-testid="library-changed"><LucideIcon IconName="edit-3" Size="12" /> @L["Library.Changes.Title"]</button>
     }
 </div>
 
@@ -75,6 +80,14 @@
                                 }
                                 <a href="@link" aria-current="@ariaCurrent" data-testid="library-item">@item.Entry.Name</a>
                                 <EntryWordBadge Word="Campaign?.WordOn(item.Entry.Type, item.Entry.Id)" WithReason="false" />
+                                @if (item.IsChanged)
+                                {
+                                    <span class="pill pill-accent ms-2" data-testid="library-item-changed">@L["Library.Changed"]</span>
+                                    @if (Access is { IsDm: true } && Campaign != null && Library.Compare(Campaign, item).Any(c => c.BookMoved))
+                                    {
+                                        <span class="pill pill-warning ms-1" data-testid="library-item-moved"><LucideIcon IconName="alert-triangle" Size="12" /> @L["Library.Changed.BookMoved"]</span>
+                                    }
+                                }
                                 @if (item.IsHomebrew)
                                 {
                                     <span class="pill pill-accent ms-2">@L["Library.Homebrew"]</span>
@@ -96,6 +109,22 @@
                     <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => shown += PageSize" data-testid="library-more">@L["Library.ShowMore", Math.Min(PageSize, results.Count - shown)]</CodexButton>
                 </div>
             }
+        }
+        @if (onlyChanged && gone.Count > 0)
+        {
+            <section class="panel mt-3" aria-labelledby="changes-gone-heading" data-testid="changes-gone">
+                <h3 id="changes-gone-heading" class="h6">@L["Library.Changes.Gone"]</h3>
+                <p class="small-muted">@L["Library.Changes.GoneHint"]</p>
+                <ul class="list-unstyled mb-0">
+                    @foreach (var entry in gone)
+                    {
+                        <li class="list-row">
+                            <div class="row-main"><div class="row-title">@entry.Name</div><div class="row-sub">@TypeLabel(entry.Type)</div></div>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => RemoveGoneAsync(entry)" aria-label="@L["Library.Changes.RemoveFrom", entry.Name]">@L["Library.Changes.Remove"]</CodexButton>
+                        </li>
+                    }
+                </ul>
+            </section>
         }
     </div>
     @if (selected != null)
@@ -133,7 +162,29 @@
     }
 </div>
 
+<ConfirmDialog @ref="confirm" />
+
 @code {
+    private ConfirmDialog confirm = null!;
+
+    // The GM's list of what this campaign changed in its books: the entries, and the changes whose book is no longer installed.
+    private bool onlyChanged;
+    private bool anyChanged;
+    private IReadOnlyList<ChangedEntry> gone = [];
+
+    private async Task ToggleChangedAsync()
+    {
+        onlyChanged = !onlyChanged;
+        await SearchAsync();
+    }
+
+    private async Task RemoveGoneAsync(ChangedEntry entry)
+    {
+        if (!await confirm.ShowAsync(L["Library.Changes.RemoveFrom", entry.Name], L["Library.Changes.RemoveBody"], L["Library.Changes.Remove"], isDestructive: true)) return;
+        await Library.UndoAsync(Access!, entry);
+        await SearchAsync();
+    }
+
     /// <summary>Null for the global library (packs only, no homebrew).</summary>
     [Parameter] public CampaignDocument? Campaign { get; set; }
     [Parameter] public CampaignAccess? Access { get; set; }
@@ -190,7 +241,7 @@
     private bool openedFromList;
     private CancellationTokenSource? debounce;
 
-    private string ListKey => $"{EffectiveSystemId}|{Version}|{selectedType}|{query}";
+    private string ListKey => $"{EffectiveSystemId}|{Version}|{selectedType}|{query}|{onlyChanged}";
 
     private string EffectiveSystemId => Campaign?.SystemId ?? SystemId ?? string.Empty;
 
@@ -290,7 +341,13 @@
         {
             if (Campaign != null && Access != null)
             {
-                results = (await Library.SearchAsync(Campaign, Access, query, selectedType, limit: 5000, culture: L.Culture.Name)).ToList();
+                var changed = Access.IsDm ? await Library.ChangedAsync(Campaign, Access, culture: L.Culture.Name) : [];
+                gone = Access.IsDm ? await Library.ChangedButGoneAsync(Campaign) : [];
+                anyChanged = changed.Count + gone.Count > 0;
+                // The last one was undone: the filter goes with it.
+                onlyChanged &= anyChanged;
+                var found = await Library.SearchAsync(Campaign, Access, query, selectedType, limit: 5000, culture: L.Culture.Name, onlyActivePacks: !onlyChanged);
+                results = (onlyChanged ? found.Where(i => i.IsChanged) : found).ToList();
             }
             else
             {
@@ -390,7 +447,7 @@
             if (item.Entry.Properties.TryGetValue(key, out var value) && value != null)
             {
                 var field = type?.Fields.FirstOrDefault(f => f.Key == key);
-                string? Shown(object? o) => o?.ToString() is { } raw ? field?.Display(raw) ?? raw : null;
+                string? Shown(object? o) => o?.ToString() is { } raw ? RefCard.Shown(Registry, item.Entry.SystemId, field, raw, L.Culture.Name) : null;
                 var text = value is IEnumerable<object> list ? string.Join(", ", list.Select(Shown)) : Shown(value);
                 if (!string.IsNullOrWhiteSpace(text))
                 {

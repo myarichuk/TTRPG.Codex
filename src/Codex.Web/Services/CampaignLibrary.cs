@@ -5,9 +5,11 @@ using Codex.Runtime;
 
 namespace Codex.Web.Services;
 
-/// <summary>One row of the Library: a pack entry or a homebrew entry, plus where it came from.</summary>
-public sealed record LibraryItem(ContentEntry Entry, PackManifest? Pack, HomebrewEntryDocument? Homebrew)
+/// <summary>One row of the Library: a pack entry or a homebrew entry, plus where it came from. <paramref name="Changed"/> is set on a pack's entry this campaign changed;
+/// <paramref name="Entry"/> then has the changes laid over it.</summary>
+public sealed record LibraryItem(ContentEntry Entry, PackManifest? Pack, HomebrewEntryDocument? Homebrew, ChangedEntry? Changed = null)
 {
+    public bool IsChanged => Changed != null;
     public bool IsHomebrew => Homebrew != null;
     public string SourceName => Homebrew != null ? "Homebrew" : Pack?.Name ?? Entry.PackId;
     public LicenseInfo? License => Pack?.License;
@@ -48,6 +50,82 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
         return declared.Concat(extra).ToList();
     }
 
+    /// <summary>Raised with the campaign and the type when homebrew or a changed entry was saved, for an open page that has the entries loaded.</summary>
+    public event Action<string, string>? Changed
+    {
+        add { if (homebrew != null) homebrew.HomebrewChanged += value; }
+        remove { if (homebrew != null) homebrew.HomebrewChanged -= value; }
+    }
+
+    // A vault character's stand-in campaign has no id, and nothing changed.
+    private async Task<EntryChangesDocument?> ChangesOfAsync(CampaignDocument campaign) =>
+        homebrew == null || string.IsNullOrEmpty(campaign.Id) ? null : await homebrew.GetEntryChangesAsync(campaign.Id);
+
+    private bool IsCreature(CampaignDocument campaign, string type) => EntryChanges.IsCreature(Definition(campaign), type);
+
+    /// <summary>A pack's entry as this campaign has it: <paramref name="shown"/> with the campaign's changes over it (docs/ENTRY_CHANGES_DESIGN.md).</summary>
+    private LibraryItem PackItem(CampaignDocument campaign, CampaignAccess access, ContentEntry shown, EntryChangesDocument? changes)
+    {
+        var pack = registry.GetPack(shown.PackId);
+        if (changes?.Find(shown.Type, shown.Id) is not { } changed || registry.GetEntry(campaign.SystemId, shown.Type, shown.Id) is not { } book) return new LibraryItem(shown, pack, null);
+        var entry = EntryChanges.Apply(book, shown, changed, IsCreature(campaign, shown.Type));
+        if (ReferenceEquals(entry, shown)) return new LibraryItem(shown, pack, null);
+        return new LibraryItem(access.IsDm ? entry : RavenHomebrewRepository.ForPlayers(entry), pack, null, changed);
+    }
+
+    /// <summary>The pack entries this campaign changed, of every pack, by name.</summary>
+    public async Task<IReadOnlyList<LibraryItem>> ChangedAsync(CampaignDocument campaign, CampaignAccess access, string? type = null, string? culture = null)
+    {
+        var changes = await ChangesOfAsync(campaign);
+        return (changes?.Entries ?? [])
+            .Where(c => (type == null || string.Equals(c.Type, type, StringComparison.OrdinalIgnoreCase)) && CanRead(campaign, access, c.Type))
+            .Select(c => registry.GetEntry(campaign.SystemId, c.Type, c.EntryId)).OfType<ContentEntry>()
+            .Select(book => PackItem(campaign, access, registry.Localize(book, culture), changes)).Where(i => i.IsChanged)
+            .OrderBy(i => i.Entry.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>The changes whose entry is in no installed pack any more: kept, and they apply again when it comes back.</summary>
+    public async Task<IReadOnlyList<ChangedEntry>> ChangedButGoneAsync(CampaignDocument campaign) =>
+        (await ChangesOfAsync(campaign))?.Entries.Where(c => registry.GetEntry(campaign.SystemId, c.Type, c.EntryId) == null).ToList() ?? [];
+
+    /// <summary>Whether the GM may change this entry in the campaign: a pack's creature, spell or item.</summary>
+    public bool CanChange(CampaignDocument campaign, CampaignAccess access, LibraryItem item) =>
+        access.IsDm && !item.IsHomebrew && EntryChanges.CanChange(Definition(campaign), item.Entry.Type) && PackEntry(campaign.SystemId, item.Entry.Type, item.Entry.Id) != null;
+
+    /// <summary>What the campaign changed in <paramref name="item"/>, each change beside what the book says today.</summary>
+    public IReadOnlyList<EntryChangeView> Compare(CampaignDocument campaign, LibraryItem item, string? culture = null) =>
+        item.Changed == null || PackEntry(campaign.SystemId, item.Entry.Type, item.Entry.Id) is not { } book ? []
+            : EntryChanges.Compare(book, item.Changed, IsCreature(campaign, book.Type), registry.Localize(book, culture));
+
+    /// <summary>The entry the form starts from: the item as shown, with everything a creature's text says written out in its fields.</summary>
+    public ContentEntry ForEditing(CampaignDocument campaign, LibraryItem item) =>
+        item.IsChanged || PackEntry(campaign.SystemId, item.Entry.Type, item.Entry.Id) is not { } book ? item.Entry : EntryChanges.Ground(book, item.Entry, IsCreature(campaign, book.Type));
+
+    /// <summary>What <paramref name="edited"/> changes in the book's entry, as <see cref="SaveChangesAsync"/> would store it.</summary>
+    public IReadOnlyList<EntryChangeView> Preview(CampaignDocument campaign, LibraryItem opened, ContentEntry edited, string? culture = null)
+    {
+        if (PackEntry(campaign.SystemId, opened.Entry.Type, opened.Entry.Id) is not { } book) return [];
+        var (shown, creature) = (registry.Localize(book, culture), IsCreature(campaign, book.Type));
+        return EntryChanges.Compare(book, new ChangedEntry { Changes = EntryChanges.Between(book, shown, edited, creature, opened.Changed?.Changes ?? []) }, creature, shown);
+    }
+
+    /// <summary>Stores what differs between the book's entry and <paramref name="edited"/>. False when the caller is no longer the GM, or when someone else changed the entry
+    /// after <paramref name="opened"/> was read.</summary>
+    public async Task<bool> SaveChangesAsync(CampaignDocument campaign, CampaignAccess access, LibraryItem opened, ContentEntry edited, string? culture = null) =>
+        PackEntry(campaign.SystemId, opened.Entry.Type, opened.Entry.Id) is { } book
+        && await homebrew.TryChangeEntryAsync(access, book.Type, book.Id, book.Name, stored =>
+            EntryChanges.SameChanges(stored, opened.Changed?.Changes ?? []) ? EntryChanges.Between(book, registry.Localize(book, culture), edited, IsCreature(campaign, book.Type), stored) : null);
+
+    /// <summary>Puts the book's value back for one change, or for all of them when <paramref name="one"/> is null.</summary>
+    public Task<bool> UndoAsync(CampaignAccess access, ChangedEntry changed, EntryChange? one = null) =>
+        homebrew.TryChangeEntryAsync(access, changed.Type, changed.EntryId, changed.Name, stored =>
+            one == null ? [] : stored.Where(c => c.Field != one.Field || c.Row != one.Row).ToList());
+
+    /// <summary>Keeps a change the book has moved under: from here on it stands against the book's value of today.</summary>
+    public Task<bool> KeepAsync(CampaignAccess access, ChangedEntry changed, EntryChangeView view) =>
+        homebrew.TryChangeEntryAsync(access, changed.Type, changed.EntryId, changed.Name, stored =>
+            stored.Select(c => c.Field == view.Change.Field && c.Row == view.Change.Row && c.Now == view.Change.Now ? EntryChanges.OnBookOfToday(view) : c).ToList());
+
     /// <summary>A pack's entry by type and id, whether or not the campaign has its pack on; null when no loaded pack has it. In memory.</summary>
     public ContentEntry? PackEntry(string systemId, string type, string id) => registry.GetEntry(systemId, type, id);
 
@@ -74,12 +152,14 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
     /// False returns every pack's entries: for resolving something the campaign already holds.</param>
     public async Task<IReadOnlyList<LibraryItem>> SearchAsync(CampaignDocument campaign, CampaignAccess access, string query, string? type, int limit = 200, string? culture = null, bool onlyActivePacks = true)
     {
+        var changes = await ChangesOfAsync(campaign);
         // A player never gets an entry of a type they may not open (CanRead). Left out before the limit is applied, so hidden entries do not take
         // the places of ones the player can see.
         var packItems = registry.Search(campaign.SystemId, query, type, onlyActivePacks ? ActivePacks(campaign) : null, access.IsDm ? limit : int.MaxValue, culture)
             .Where(e => CanRead(campaign, access, e.Type))
             .Take(limit)
-            .Select(e => new LibraryItem(e, registry.GetPack(e.PackId), null));
+            .Select(e => PackItem(campaign, access, e, changes))
+            .ToList();
 
         var brews = (await homebrew.GetVisibleForCampaignAsync(access))
             .Where(h => type == null || string.Equals(h.Type, type, StringComparison.OrdinalIgnoreCase))
@@ -137,7 +217,7 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
         // its pack has been switched off. Only SearchAsync (pickers, the Library list) narrows to the active packs.
         if (entry != null)
         {
-            return new LibraryItem(registry.Localize(entry, culture), registry.GetPack(entry.PackId), null);
+            return PackItem(campaign, access, registry.Localize(entry, culture), await ChangesOfAsync(campaign));
         }
 
         var brew = (await homebrew.GetVisibleForCampaignAsync(access))
@@ -165,18 +245,19 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
         return brew == null ? null : new LibraryItem(ToEntry(brew), null, brew);
     }
 
-    /// <summary>A lookup that reads the homebrew once, for a caller that resolves many entries (a plan's lines): the same answers as
+    /// <summary>A lookup that reads the homebrew and the changes once, for a caller that resolves many entries (a plan's lines): the same answers as
     /// <see cref="GetAsync(CampaignDocument, CampaignAccess, string, string, bool, string?)"/>, one entry at a time, with no further read of the store.</summary>
     public async Task<Func<string, string, bool, LibraryItem?>> LookupAsync(CampaignDocument campaign, CampaignAccess access, string? culture = null)
     {
         var brews = (await homebrew.GetVisibleForCampaignAsync(access)).ToList();
+        var changes = await ChangesOfAsync(campaign);
         return (type, id, isHomebrew) =>
         {
             if (!CanRead(campaign, access, type)) return null;
             if (!isHomebrew)
             {
                 var entry = registry.GetEntry(campaign.SystemId, type, id);
-                return entry == null ? null : new LibraryItem(registry.Localize(entry, culture), registry.GetPack(entry.PackId), null);
+                return entry == null ? null : PackItem(campaign, access, registry.Localize(entry, culture), changes);
             }
 
             var brew = brews.FirstOrDefault(h => string.Equals(h.Type, type, StringComparison.OrdinalIgnoreCase) && h.EntryId == id);

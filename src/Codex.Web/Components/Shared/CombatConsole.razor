@@ -1038,20 +1038,20 @@ else
 
     // ---- Quick add ----
 
-    // The campaign's own creatures as the last search read them; one of them has no blueprint a pack could answer for.
-    private IReadOnlyList<IActorDefinition> homebrewCreatures = Array.Empty<IActorDefinition>();
-
+    // The campaign's own creatures, and the books' creatures it changed, which stand in for the books' own.
     private async Task<IReadOnlyList<IActorDefinition>> HomebrewCreaturesAsync()
     {
-        if (Definition is not { } system || system.EntityTypes.FirstOrDefault(t => t.ActorBlueprint) is not { } type) return homebrewCreatures;
-        return homebrewCreatures = (await Library.OptionsAsync(Campaign, Access, type.Type)).Where(i => i.IsHomebrew)
+        if (Definition is not { } system || system.EntityTypes.FirstOrDefault(t => t.ActorBlueprint) is not { } type) return Array.Empty<IActorDefinition>();
+        return (await Library.OptionsAsync(Campaign, Access, type.Type)).Where(i => i.IsHomebrew)
+            .Concat((await Library.ChangedAsync(Campaign, Access, type.Type)).Where(i => Library.IsOffered(Campaign, i)))
             .Select(i => (IActorDefinition)YamlContentPackLoader.ToActorBlueprint(i.Entry, type, system.PrimaryResource)).ToList();
     }
 
     private async Task<bool> QuickAddMonsterAsync(IActorDefinition definition)
     {
         // The actor is stored under the name the list shows, in the GM's language (as CastService.CopyName does for every other way in).
-        var homebrew = homebrewCreatures.Contains(definition);
+        // A homebrew creature has no blueprint a pack could answer for.
+        var homebrew = QuickAddNames.IsHomebrew(definition);
         var creatureType = Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster";
         var shown = QuickAddNames.Shown(ContentRegistry, L, definition, creatureType, homebrew);
         // A second goblin at the table is "Goblin 2", so the order and the log say which one is meant.

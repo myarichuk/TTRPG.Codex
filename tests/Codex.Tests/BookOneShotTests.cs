@@ -9,6 +9,7 @@ using Codex.Rules;
 using Codex.Rules.Systems;
 using Codex.Runtime;
 using Codex.Web.Book;
+using NSubstitute;
 using Xunit;
 
 namespace Codex.Tests;
@@ -142,6 +143,25 @@ public class BookOneShotTests
 
         InOrder(Hob(BookTemplates.OneShot), "### Hob", "Pours the ale.", "{{monster,frame,#sb-" + Key("actor:a1") + "\n## Hob\n", "**Armor Class** 17", "***Ladle.*** Hit: 2.", "### Cellar");
         Assert.DoesNotContain("Ladle", Hob(BookTemplates.World));
+    }
+
+    [Fact]
+    public void ACastMemberFromTheLibrary_HasItsStatBlockInTheBooksLanguage()
+    {
+        var goblin = Goblin();
+        goblin.Description = "**Armor Class** 15\n\n### Actions\n\n**Scimitar.** Hit: 5.";
+        var registry = Substitute.For<IContentRegistry>();
+        registry.IsLocalized("ru").Returns(true);
+        registry.GetEntry("srd5e", "monster", "goblin").Returns(goblin);
+        registry.Localize(goblin, "ru").Returns(Goblin(translated: true));
+        var inn = Inn();
+        var source = new BookSource(inn.Audience, inn.Campaign, inn.Actors, [], [], inn.Regions, [], [], [], [])
+            { Template = BookTemplates.OneShot, CreatureIn = (own, from, language) => EntryChanges.InLanguage(registry, own, from, language) };
+        var hob = source.Actors.Single(a => a.Id == "a1");
+        hob.BlueprintId = "srd5e:goblin";
+        hob.Sheet = new(goblin.Properties) { [SheetRuleEngine.MethodKey] = SheetRuleEngine.PrintedMethod };
+
+        InOrder(Chapter(BookDraftWriter.Generate(source, "ru", null, Srd), BookSlots.RegionSection("r1")), "## Hob\n", "***Скимитар.***");
     }
 
     [Fact]

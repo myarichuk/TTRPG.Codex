@@ -327,4 +327,12 @@
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>The dice heal instead of harm</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>Add the caster’s ability modifier</value></data>
   <data name="Wizard.DeleteUsed" xml:space="preserve"><value>It disappears from the Library, and its art with it. These sheets use it, and will miss it until you change them: {0}.</value></data>
+  <data name="Wizard.Change.Creature" xml:space="preserve"><value>Creatures already in play keep their numbers. New ones get what you save here.</value></data>
+  <data name="Wizard.Change.Everyone" xml:space="preserve"><value>Counts for everyone in this campaign as soon as you save.</value></data>
+  <data name="Wizard.Change.Fight" xml:space="preserve"><value>A fight is running. What you save counts for everyone from the next action.</value></data>
+  <data name="Wizard.Change.None" xml:space="preserve"><value>Nothing is changed yet.</value></data>
+  <data name="Wizard.Change.AllBack" xml:space="preserve"><value>Nothing differs from the book any more. Saving removes your changes.</value></data>
+  <data name="Wizard.Change.TextStill" xml:space="preserve"><value>The description still says {0}. Check whether it should change too.</value></data>
+  <data name="Wizard.Change.EditText" xml:space="preserve"><value>Edit the description</value></data>
+  <data name="Wizard.Change.Refused" xml:space="preserve"><value>Not saved. You are no longer the GM here, or someone else changed this entry while the form was open. Close the form and open it again.</value></data>
 </root>

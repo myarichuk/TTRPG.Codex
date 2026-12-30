@@ -10,7 +10,7 @@
         @Category
         @if (RefCard.Text(Entry, "rarity") is { } rarity)
         {
-            <span class="ref-rarity" data-testid="item-rarity">@rarity</span>
+            <span class="ref-rarity" data-testid="item-rarity">@Word("rarity", rarity)</span>
         }
         @if (RefCard.Flag(Entry, "attunement"))
         {
@@ -40,6 +40,11 @@
 
     [Parameter, EditorRequired] public ContentEntry Entry { get; set; } = null!;
 
+    /// <summary>The entry's system in the reader's language, for its own words (a school, a damage type); null shows them as the pack has them.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    private string Word(string key, string value) => RefCard.Word(Definition, Entry, key, value);
+
     public static bool CanShow(ContentEntry entry) =>
         (entry.Type.Equals("equipment", StringComparison.OrdinalIgnoreCase) || entry.Type.Equals("magic-item", StringComparison.OrdinalIgnoreCase))
         && RefCard.Text(entry, "category") != null;
@@ -63,7 +68,7 @@
         BodyText = body;
     }
 
-    private string Category => RefCard.Text(Entry, "category") ?? string.Empty;
+    private string Category => RefCard.Text(Entry, "category") is { } category ? Word("category", category) : string.Empty;
     private string ItemKey => DomainIconMap.ItemKey(Category);
     private string RarityClass => (RefCard.Text(Entry, "rarity") ?? "none").Split(' ', '(', ',')[0].ToLowerInvariant().Replace(' ', '-');
 
@@ -85,11 +90,11 @@
         get
         {
             var facts = new List<(string, string)>();
-            if (RefCard.Text(Entry, "cost") is { } cost) facts.Add((L["Actor.Card.Cost"], cost));
+            if (RefCard.Text(Entry, "cost") is { } cost) facts.Add((L["Actor.Card.Cost"], Word("cost", cost)));
             if (RefCard.Text(Entry, "weight") is { } weight) facts.Add((L["Actor.Card.Weight"], L["Actor.Card.WeightLb", weight]));
             foreach (var key in new[] { "damage", "damageType", "mastery", "properties", "armorClass", "strength", "stealth" })
             {
-                var text = RefCard.Text(Entry, key) ?? (RefCard.List(Entry, key) is { Count: > 0 } list ? string.Join(", ", list) : null);
+                var text = RefCard.Text(Entry, key) is { } one ? Word(key, one) : RefCard.List(Entry, key) is { Count: > 0 } list ? string.Join(", ", list.Select(v => Word(key, v))) : null;
                 if (text != null) facts.Add((FactLabel(key), text));
             }
 

@@ -34,6 +34,9 @@ The Codex is designed to be **invisible but omnipresent**. It provides the GM wi
 11. [**Scripts on homebrew abilities**](ABILITY_SCRIPTS_DESIGN.md)
    - What a script may hear, read and change, the sandbox, and the rules the table keeps around it.
 
+12. [**Changes to book entries**](ENTRY_CHANGES_DESIGN.md)
+   - How a campaign changes a creature, spell or item of a pack, what is stored, and what happens when the pack is updated.
+
 ## Getting Started for Developers
 - The UI is Blazor (Interactive Server) with a small token-based stylesheet (light and dark themes) over a vendored Bootstrap.
 - Persistence is an embedded RavenDB.

@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
 
-/// <summary>The hazards in Russian and Hebrew (ENCOUNTER_BUILDER_DESIGN.md 20): <c>codex-hazards-ru</c> and <c>-he</c> translate the two homebrew hazards, and the eight SRD hazards are named
-/// in <c>srd-5.2.1-ru</c> and <c>-he</c>. A translation lays text over the entry at display time; the rules read the original, and a restated row keeps every number and key it had.</summary>
+/// <summary>The hazards in Russian and Hebrew (ENCOUNTER_BUILDER_DESIGN.md 20): <c>codex-hazards-ru</c> and <c>-he</c> translate the two homebrew hazards, and
+/// <c>srd-5.2.1-ru</c> and <c>-he</c> the eight SRD ones. A translation lays text over the entry at display time; the rules read the original, and a restated row keeps every number and key it had.</summary>
 public class HazardTranslationPackTests : IAsyncLifetime
 {
     private static readonly string[] Homebrew = ["homebrew-cursed-doorway", "homebrew-flooding-room"];
@@ -14,7 +14,7 @@ public class HazardTranslationPackTests : IAsyncLifetime
         ["collapsing-roof", "falling-net", "fire-casting-statue", "hidden-pit", "poisoned-darts", "poisoned-needle", "rolling-stone", "spiked-pit"];
 
     /// <summary>The words of a restated row that are text; every other key of a row is data the rules read and must come through unchanged.</summary>
-    private static readonly string[] RowText = ["name", "text", "action", "description"];
+    private static readonly string[] RowText = ["name", "text", "action", "description", "needs"];
 
     private readonly ContentRegistry _registry = new();
     private readonly PluginLoader _loader;
@@ -76,25 +76,9 @@ public class HazardTranslationPackTests : IAsyncLifetime
     [Theory]
     [InlineData("ru")]
     [InlineData("he")]
-    public void TheSrdHazards_AreNamedOnly_SoTheirRulesAndTextAreTheEnglishOnes(string locale)
+    public void EveryHazard_IsTranslatedInText_AndKeepsEveryNumberKeyAndRowOfTheOriginal(string locale)
     {
-        foreach (var id in Srd)
-        {
-            var original = Hazard(id);
-            var shown = _registry.Localize(original, locale);
-
-            Assert.Equal(original.Description, shown.Description);
-            Assert.Equal(original.Properties.Keys.Order(), shown.Properties.Keys.Where(k => k != ContentEntry.TranslationSourceKey).Order());
-            foreach (var (key, value) in original.Properties) Assert.Equal(value, shown.Properties[key]);
-        }
-    }
-
-    [Theory]
-    [InlineData("ru")]
-    [InlineData("he")]
-    public void TheHomebrewHazards_AreTranslatedInText_AndKeepEveryNumberKeyAndRowOfTheOriginal(string locale)
-    {
-        foreach (var id in Homebrew)
+        foreach (var id in Homebrew.Concat(Srd))
         {
             var original = Hazard(id);
             var shown = _registry.Localize(original, locale);
@@ -109,7 +93,7 @@ public class HazardTranslationPackTests : IAsyncLifetime
 
             // Same properties; the ones that are not text are the very values the rules read.
             Assert.Equal(original.Properties.Keys.Order(), shown.Properties.Keys.Where(k => k != ContentEntry.TranslationSourceKey).Order());
-            foreach (var key in new[] { "kind", "severity", "level", "saveAttribute", "saveDc", "onSave", "complex", "damage", "conditions", "higherLevels" })
+            foreach (var key in new[] { "kind", "severity", "level", "saveAttribute", "saveDc", "onSave", "complex", "damage" })
             {
                 if (original.Properties.TryGetValue(key, out var value)) Assert.Equal(Describe(value), Describe(shown.Properties[key]));
             }

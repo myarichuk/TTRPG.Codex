@@ -1141,6 +1141,7 @@
     castingTime: פעולה
     range: עצמי
     duration: עד 10 דקות
+    higherLevel: הנזק גדל ב־1d8 על כל דרגה של תא לחשים מעל 4.
 - id: contact-other-plane
   name: יצירת קשר עם מישור אחר
   description: |-

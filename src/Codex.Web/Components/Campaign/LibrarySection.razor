@@ -8,6 +8,8 @@
 @inject ICampaignRepository Campaigns
 @inject IContentRegistry Registry
 @inject CastService Cast
+@inject CampaignLibrary Library
+@inject IUserRepository Users
 @inject HomebrewImportService Importer
 @inject ContentPackExporter Exporter
 @inject ArtService Art
@@ -53,6 +55,17 @@
 <LibraryBrowser Campaign="Ctx.Campaign" Access="Ctx.Access" BasePath="@($"{Ctx.BasePath}/library")"
                 RouteType="@RouteType" RouteId="@RouteId" RouteHomebrew="@(RouteHomebrew == "1")" Version="version" OnNewHomebrew="NewHomebrew">
     <DetailArt Context="item">
+        @if (Ctx.IsDm && item.IsChanged)
+        {
+            <section class="entry-changes" aria-labelledby="entry-changes-heading">
+                <div class="entry-change-head">
+                    <h3 id="entry-changes-heading" class="field-label mb-0" tabindex="-1">@L["Library.Changes.Title"]</h3>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="undo-2" OnClick="() => UndoAsync(item, null)" Disabled="@changeGate.IsBusy" data-testid="undo-all">@L["Library.Changes.UndoAll"]</CodexButton>
+                </div>
+                <EntryChangeList Changes="Library.Compare(Ctx.Campaign, item, L.Culture.Name)" Type="Ctx.System?.FindType(item.Entry.Type)" Members="memberNames" Busy="@changeGate.IsBusy"
+                                 OnUndo="view => UndoAsync(item, view)" OnKeep="view => KeepAsync(item, view)" />
+            </section>
+        }
         @if (GmWords.IsPickedByCharacters(Ctx.System, item.Entry.Type))
         {
             <EntryWordPanel @key="item.Entry" Word="Ctx.Campaign.WordOn(item.Entry.Type, item.Entry.Id)" CanEdit="Ctx.IsDm" OnChange="word => SetWordAsync(item, word)" />
@@ -65,6 +78,10 @@
         @if (Ctx.IsDm && item.IsHomebrew)
         {
             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => wizard.OpenAsync(item.Homebrew!)" data-testid="edit-homebrew"><LucideIcon IconName="edit-3" Size="14" /> @L["Campaign.Library.Edit"]</CodexButton>
+        }
+        @if (Library.CanChange(Ctx.Campaign, Ctx.Access, item))
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => wizard.OpenChangeAsync(item, Cast.IsFightRunning(Ctx.Campaign.Id))" id="change-entry" data-testid="change-entry" title="@L["Library.Changes.ChangeTitle"]"><LucideIcon IconName="edit-3" Size="14" /> @L["Library.Changes.Change"]</CodexButton>
         }
         @if (Ctx.IsDm && !item.IsHomebrew)
         {
@@ -90,7 +107,8 @@
 
 @if (Ctx.IsDm)
 {
-    <HomebrewWizard @ref="wizard" OnSaved="OnSavedAsync" OnDeleted="OnDeletedAsync" />
+    <HomebrewWizard @ref="wizard" OnSaved="OnSavedAsync" OnDeleted="OnDeletedAsync" OnChangesSaved="OnChangesSavedAsync" />
+    <ConfirmDialog @ref="confirm" />
 }
 
 <dialog id="add-named-dialog" class="codex-dialog" aria-labelledby="add-named-title" data-testid="add-named-dialog">
@@ -230,6 +248,7 @@
     {
         (noteSessions, noteWritings, noteMentions) = await MentionSources.NotesAsync(Ctx.Campaign, Ctx.Access, Ctx.AllActors);
         noteActors = Ctx.AllActors.ToDictionary(a => a.Id);
+        if (Ctx.IsDm) memberNames = await MemberNames.LoadAsync(Users, Ctx.Campaign);
         aiReady = Ctx.IsDm && await Ai.IsConfiguredAsync(Ctx.UserId);
     }
 
@@ -286,6 +305,43 @@
         version++;
         Nav.NavigateTo(LibraryLinks.To($"{Ctx.BasePath}/library", saved.Type, saved.EntryId, isHomebrew: true));
         return Task.CompletedTask;
+    }
+
+    // ---- What this campaign changed in the book's entries (docs/ENTRY_CHANGES_DESIGN.md) ----
+
+    private ConfirmDialog confirm = null!;
+    private IReadOnlyDictionary<string, string> memberNames = new Dictionary<string, string>();
+    private readonly SaveGate changeGate = new();
+
+    private Task OnChangesSavedAsync(LibraryItem item)
+    {
+        Ctx.Notify(Flash.Success(L["Library.Changes.Saved", item.Entry.Name]));
+        version++;
+        return Task.CompletedTask;
+    }
+
+    private Task UndoAsync(LibraryItem item, EntryChangeView? one) => changeGate.RunAsync(async () =>
+    {
+        var body = Ctx.System?.FindType(item.Entry.Type)?.ActorBlueprint == true ? L["Library.Changes.UndoBody.Creature"] : L["Library.Changes.UndoBody"];
+        if (!await confirm.ShowAsync(one == null ? L["Library.Changes.UndoAllTitle", item.Entry.Name] : L["Library.Changes.UndoOneTitle"], body, one == null ? L["Library.Changes.UndoAll"] : L["Common.Undo"], isDestructive: true)) return;
+        await AfterChangeAsync(await Library.UndoAsync(Ctx.Access, item.Changed!, one?.Change), L["Common.Undone"]);
+    });
+
+    private Task KeepAsync(LibraryItem item, EntryChangeView view) =>
+        changeGate.RunAsync(async () => await AfterChangeAsync(await Library.KeepAsync(Ctx.Access, item.Changed!, view), L["Common.Saved"]));
+
+    private async Task AfterChangeAsync(bool done, string said)
+    {
+        if (!done)
+        {
+            await Ctx.AccessChangedAsync();
+            return;
+        }
+
+        Ctx.Notify(Flash.Success(said));
+        version++;
+        // The button that was pressed goes with its change.
+        await JS.InvokeVoidAsync("codex.focus", "change-entry");
     }
 
     private Task OnDeletedAsync(HomebrewEntryDocument deleted)

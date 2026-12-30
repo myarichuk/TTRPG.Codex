@@ -85,6 +85,9 @@ public sealed class BookSource
     /// prints none.</summary>
     public Func<string, IReadOnlyList<string>>? Credits { get; init; }
 
+    /// <summary>A cast member's stat block in the book's language (<see cref="EntryChanges.InLanguage"/>); null: as its sheet has it.</summary>
+    public Func<Codex.Plugin.Abstractions.ContentEntry, string?, string, Codex.Plugin.Abstractions.ContentEntry>? CreatureIn { get; init; }
+
     /// <summary>How the chapters are laid out (<see cref="BookTemplates"/>): the campaign's choice, or this edition's own.</summary>
     public string Template { get; init; } = BookTemplates.Classic;
 

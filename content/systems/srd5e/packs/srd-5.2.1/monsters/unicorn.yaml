@@ -58,6 +58,12 @@ description: >-
 
 
 
+  ### Bonus Actions
+
+  **Unicorn's Blessing (3/day).** The unicorn touches another creature with its horn and casts Cure Wounds or Lesser Restoration on that creature, using the same spellcasting ability as Spellcasting.
+
+
+
   ### Legendary Actions
 
   **Charging Horn.** The unicorn moves up to half its Speed without provoking Opportunity Attacks, and it makes one Radiant Horn attack.
@@ -113,6 +119,9 @@ properties:
 
 
       1/Day Each: *Calm Emotions*, *Dispel Evil and Good*, *Entangle*, *Pass without Trace*, *Word of Recall*
+  bonusActions:
+  - name: Unicorn's Blessing (3/day)
+    description: The unicorn touches another creature with its horn and casts Cure Wounds or Lesser Restoration on that creature, using the same spellcasting ability as Spellcasting.
   legendaryActions:
   - name: Charging Horn
     description: The unicorn moves up to half its Speed without provoking Opportunity Attacks, and it makes one Radiant Horn attack.

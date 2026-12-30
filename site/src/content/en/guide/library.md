@@ -16,12 +16,26 @@ The GM can extend it:
 
    In Four Degrees a creature's spells are picked rank by rank. Your own creatures can be added straight to a running fight by name, like any other.
 
+- [[ui:Library.Changes.Change]] on a creature, a spell or an item adjusts the book's own entry for this campaign. You can [see what you changed and undo it](#changes).
 - [[ui:Campaign.Library.HomebrewCopy]] on any entry makes your own editable variant of it.
 - [[ui:Campaign.Library.ImportFromCampaign]] brings homebrew over from another campaign you run.
 - [[ui:Campaign.Library.ExportPack]] saves homebrew as a pack file, all of it or only entries carrying a tag you choose, and [[ui:Campaign.Library.ImportPack]] loads one. That is how you share a set of rules with another GM.
 - [[ui:Library.Word.Recommended]] or [[ui:Library.Word.OffLimits]] on the page of a class, a spell, an item or anything else a character picks tells players what fits your campaign, with a line on why. They see what you recommend first, and can't pick what is off limits. A character who already has it keeps it.
 
 To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md). Systems released with the app, such as the four-degrees d20 system with its player book and its monster book, are installed from the app: see [More game systems](/install/#systems).
+
+## Change what the book says {#changes}
+
+Goblins in your world are tougher, or fireball is cold? Open the entry in the Library and press [[ui:Library.Changes.Change]]. It works for creatures, spells and items, and only in this campaign: your other campaigns still follow the book.
+
+- **What counts, and when.** A changed spell or item counts for everyone as soon as you save, even during a fight. Creatures already in play keep their numbers, and new ones get yours.
+- **See what you changed.** The entry gets a “[[ui:Library.Changed]]” mark, and its page shows the book's value beside yours, with who changed it and when. The “[[ui:Library.Changes.Title]]” filter in the Library lists every entry you changed.
+- **Undo it.** Press [[ui:Common.Undo]] beside one change, or [[ui:Library.Changes.UndoAll]], and the book's version is back. Creatures already in play still keep their numbers.
+- **When the book is updated.** Corrections to anything you didn't touch simply arrive. If an update changes the very thing you changed, yours still applies, and the entry asks whether to keep it or use the book's.
+
+Players see the entry as you changed it, with a line saying “[[ui:Library.Changed.ByGm]]”. In a creature's description you may find the text empty: it only repeated the numbers that are now in the form's own fields.
+
+To make a separate variant and keep the original beside it, use [[ui:Campaign.Library.HomebrewCopy]].
 
 ## Give your homebrew working abilities {#homebrew-abilities}
 

@@ -327,4 +327,12 @@
   <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>Кости лечат, а не ранят</value></data>
   <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>Прибавлять модификатор характеристики заклинателя</value></data>
   <data name="Wizard.DeleteUsed" xml:space="preserve"><value>Запись исчезнет из Библиотеки вместе с иллюстрацией. Её используют эти листы, и в них её будет не хватать, пока вы их не измените: {0}.</value></data>
+  <data name="Wizard.Change.Creature" xml:space="preserve"><value>Существа, которые уже в игре, сохранят свои числа. Новые получат то, что вы сохраните здесь.</value></data>
+  <data name="Wizard.Change.Everyone" xml:space="preserve"><value>Действует для всей кампании сразу после сохранения.</value></data>
+  <data name="Wizard.Change.Fight" xml:space="preserve"><value>Идёт бой. Сохранённое начнёт действовать для всех со следующего действия.</value></data>
+  <data name="Wizard.Change.None" xml:space="preserve"><value>Пока ничего не изменено.</value></data>
+  <data name="Wizard.Change.AllBack" xml:space="preserve"><value>Отличий от книги больше нет. При сохранении ваши изменения будут убраны.</value></data>
+  <data name="Wizard.Change.TextStill" xml:space="preserve"><value>В описании всё ещё написано {0}. Проверьте, не нужно ли изменить и это.</value></data>
+  <data name="Wizard.Change.EditText" xml:space="preserve"><value>Изменить описание</value></data>
+  <data name="Wizard.Change.Refused" xml:space="preserve"><value>Не сохранено. Вы больше не мастер этой кампании, или кто-то изменил запись, пока форма была открыта. Закройте форму и откройте её снова.</value></data>
 </root>

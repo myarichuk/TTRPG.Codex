@@ -23,6 +23,9 @@ public class CampaignBundle
     public List<RegionDocument> Regions { get; set; } = new();
     public List<HomebrewEntryDocument> Homebrew { get; set; } = new();
 
+    /// <summary>What the campaign changed in its books' entries; null in bundles from before there were any, and for a campaign that changed nothing.</summary>
+    public EntryChangesDocument? EntryChanges { get; set; }
+
     /// <summary>The maps of places and regions, with their grids and markers (MAPS_DESIGN.md 9.8); empty in bundles from before they were kept.
     /// Their pictures are attachments and stay out, as every other picture does: a restored map has none until the GM uploads it again.</summary>
     public List<MapDocument> Maps { get; set; } = new();
@@ -121,6 +124,7 @@ public class CampaignExportService(
             Notes = (await notes.GetAllForCampaignAsync(access.CampaignId)).ToList(),
             Regions = (await regions.GetVisibleForCampaignAsync(access)).ToList(),
             Homebrew = (await homebrew.GetAllForCampaignAsync(access.CampaignId)).ToList(),
+            EntryChanges = await homebrew.GetEntryChangesAsync(access.CampaignId),
             Maps = maps == null ? new List<MapDocument>() : (await maps.ListForCampaignAsync(access)).ToList(),
             Wiki = wiki == null ? new List<WikiPageDocument>() : (await wiki.GetAllForCampaignAsync(access.CampaignId)).ToList(),
             Templates = templates == null ? null : await templates.GetDocumentAsync(access.CampaignId),
@@ -314,6 +318,12 @@ public class CampaignExportService(
             entry.HasArt = art?.HasArt == true;
             entry.ArtVersion = art?.ArtVersion ?? entry.ArtVersion;
             await homebrew.SaveAsync(entry);
+        }
+
+        // A bundle with none (an older one) leaves the stored changes as they are.
+        if (bundle.EntryChanges is { } changes && changes.CampaignId == campaign.Id)
+        {
+            await homebrew.SaveEntryChangesAsync(EntryChanges.Sanitized(changes, campaign.Id));
         }
 
         if (wiki != null)

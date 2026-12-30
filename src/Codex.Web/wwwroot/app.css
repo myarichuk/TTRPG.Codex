@@ -3556,3 +3556,16 @@ dialog.lookup { width: min(680px, calc(100vw - 2rem)); margin-top: 10vh; overflo
     dialog.lookup { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
     .lookup-frame { height: 100%; max-height: none; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 }
+
+/* What a campaign changed in a book's entry: the comparison on the entry and in the form's last step (EntryChangeList). */
+.entry-changes { margin-bottom: var(--space-8); padding-block: var(--space-6); border-block: 1px solid var(--rule); }
+.entry-change-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.entry-change-list { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-5); }
+.entry-change { padding: var(--space-5) var(--space-6); background: var(--surface-2); border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.entry-change-name { margin: 0; font-size: var(--fs-sm); font-weight: 700; overflow-wrap: anywhere; }
+.entry-change-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-4) var(--space-6); margin: var(--space-3) 0; }
+.entry-change-values dt { font-size: var(--fs-xs); font-weight: 400; color: var(--text-2); }
+.entry-change-values dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.entry-change .wb-diff del + ins { margin-inline-start: .25em; }
+.entry-change .wb-diff { margin-block: var(--space-3); background: var(--surface); }
+.entry-change-moved { margin-block: var(--space-4); padding: var(--space-4) var(--space-5); border-inline-start: 3px solid var(--warning); background: var(--surface); overflow-wrap: anywhere; }

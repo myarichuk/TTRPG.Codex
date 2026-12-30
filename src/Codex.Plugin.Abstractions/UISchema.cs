@@ -146,22 +146,19 @@ public class FieldDefinition
         // A tag that is a choice between two or more ("arcana|nature") is read as one.
         if (Type == FieldType.TagList && value.Contains('|')) return string.Join(" / ", value.Split('|').Select(Display));
         if (OptionLabels == null) return value;
-        if (OptionLabels.TryGetValue(value, out var shown)) return shown;
+        if (Whole(value) is { } shown) return shown;
+
+        // "25 gp", "1d8 Slashing (two-handed: 1d10)", "14 + Dex modifier (max 2)": the numbers stay, and each word or phrase between them is shown by its own translation.
+        return value.Any(char.IsAsciiDigit) ? Phrase.Replace(value, m => Whole(m.Value) ?? m.Value) : value;
+
         // Pack data and the system's own values differ in case ("lawful evil" vs "Lawful Evil").
-        foreach (var (key, label) in OptionLabels)
-        {
-            if (string.Equals(key, value, StringComparison.OrdinalIgnoreCase)) return label;
-        }
-
-        // A price such as "25 gp": the amount stays, the coin is shown by the translation of "gp".
-        var price = Price.Match(value);
-        if (price.Success && OptionLabels.TryGetValue(price.Groups[2].Value, out var coin)) return $"{price.Groups[1].Value} {coin}";
-
-        return value;
+        string? Whole(string word) => OptionLabels.TryGetValue(word, out var exact) ? exact
+            : OptionLabels.FirstOrDefault(l => string.Equals(l.Key, word, StringComparison.OrdinalIgnoreCase)).Value;
     }
 
-    private static readonly System.Text.RegularExpressions.Regex Price =
-        new(@"^([\d,]+) (cp|sp|ep|gp|pp)$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    // Two letters or more, so the "d" of a die is none; and not a part of a key such as "level-3".
+    private static readonly System.Text.RegularExpressions.Regex Phrase =
+        new(@"(?<![\w-])[A-Za-z][A-Za-z' -]*[A-Za-z](?![\w-])", System.Text.RegularExpressions.RegexOptions.Compiled);
 }
 
 /// <summary>A name for one stored value of a field: <c>Label</c> alone ("Cantrip"), and <c>PluralLabel</c> where a count goes with it ("Cantrips").</summary>

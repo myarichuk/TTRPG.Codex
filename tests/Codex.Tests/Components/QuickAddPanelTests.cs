@@ -204,7 +204,7 @@ public class QuickAddPanelTests : ComponentTestBase
         cut.Find("#monster-search").Input("gob");
         Assert.DoesNotContain("Goblin Baker", cut.Markup);
         cut.Find("#monster-search").Input("");
-        brewed.Add(new ActorDefinition { Id = "baker", SystemId = "t", Name = "Goblin Baker", Tags = new List<string>() });
+        brewed.Add(new ActorDefinition { Id = "baker", SystemId = "t", PackId = "homebrew:baker", Name = "Goblin Baker", Tags = new List<string>() });
         cut.Find("#monster-search").Input("gob");
 
         var first = cut.FindAll("ul[aria-labelledby=quick-add-creatures-heading] li")[0];

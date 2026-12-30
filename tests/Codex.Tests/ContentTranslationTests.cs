@@ -209,6 +209,8 @@ public class ContentTranslationTests : IDisposable
         Assert.Equal("Большой", size.Display("Large"));    // this field's own option
         Assert.Equal("Huge", size.Display("Huge"));        // untranslated: unchanged
         Assert.Equal("25 зм", size.Display("25 gp"));      // a price: amount kept, coin translated
+        Assert.Equal("3 Крошечный (Huge: 25 зм)", size.Display("3 Tiny (Huge: 25 gp)"));   // the words between the numbers, each by its own translation
+        Assert.Equal("Отравлен", size.Display("Poisoned"));   // a condition
         Assert.Equal("25 sp", size.Display("25 sp"));      // coin without a translation: unchanged
         Assert.Equal(new[] { "Tiny", "Large" }, size.Options);
         Assert.Equal("Отравлен", ru.DisplayCondition("Poisoned"));

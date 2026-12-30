@@ -165,6 +165,7 @@ public class LegacyTypeNameTests
         ["BookThemeDocument"] = "BookThemeDocuments",
         ["CampaignTemplatesDocument"] = "CampaignTemplatesDocuments",
         ["ConsistencyDismissalsDocument"] = "ConsistencyDismissalsDocuments",
+        ["EntryChangesDocument"] = "EntryChangesDocuments",
         ["FactDocument"] = "FactDocuments",
         ["HomebrewEntryDocument"] = "HomebrewEntryDocuments",
         ["JournalEntryDocument"] = "JournalEntryDocuments",

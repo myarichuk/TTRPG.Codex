@@ -153,7 +153,7 @@ public static class BookStatBlocks
         }
 
         string RouteText(HazardRoute route) => HazardWords.Route(route, HazardNumbers.NoticeRoutes(numbers, hazard), system, words, I);
-        string Dice(HazardDamagePart part) => HazardWords.Damage(part, words, I);
+        string Dice(HazardDamagePart part) => HazardWords.Damage(part, system, words, I);
 
         var sb = new StringBuilder();
         sb.Append("{{").Append(Creature).Append(",frame,#").Append(HazardId).Append('-').Append(key).Append('\n');
@@ -178,8 +178,10 @@ public static class BookStatBlocks
         var save = new List<string>();
         if (Scalar(effect?.Save) is { } attribute) save.Add(attribute);
         if (numbers.TryGetValue(effect?.SaveDc ?? string.Empty, out var dcRaw) && int.TryParse(Convert.ToString(dcRaw, CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out var saveDc)) save.Add(words["Campaign.Book.Hazard.Dc", saveDc]);
-        if (Scalar(effect?.Save) != null && Scalar(effect?.OnSave) is { } onSave)
+        if (Scalar(effect?.Save) != null && Scalar(effect?.OnSave) != null)
         {
+            // The stored value: Scalar words it in the reader's language.
+            var onSave = Convert.ToString(numbers.GetValueOrDefault(effect!.OnSave!), CultureInfo.InvariantCulture);
             save.Add(string.Equals(onSave, "half", StringComparison.OrdinalIgnoreCase) ? words["Campaign.Book.Hazard.HalfOnSave"] : words["Campaign.Book.Hazard.NoneOnSave"]);
         }
 

@@ -20,6 +20,7 @@ public partial class ActorSheet
         {
             RuntimeManager.RulesChanged += OnRulesChanged;
             ActorRepo.RequestsChanged += OnRequestsChanged;
+            Library.Changed += OnLibraryChanged;
             subscribedToRules = true;
         }
 
@@ -39,6 +40,36 @@ public partial class ActorSheet
             actor.WorldIdeas = now.WorldIdeas;
             StateHasChanged();
         });
+    }
+
+    /// <summary>The GM saved homebrew, or changed a book's spell or item, while this page was open: the sheet reads the entries again. What is typed and not yet saved stays.</summary>
+    private void OnLibraryChanged(string campaignId, string type)
+    {
+        if (Vault || campaign?.Id != campaignId) return;
+        InvokeAsync(async () =>
+        {
+            var mine = ++libraryLoads;
+            if (campaign == null || access == null || actor == null || system == null || resolver == null) return;
+            var fresh = await CachedEntryResolver.LoadAsync(Library, campaign, access, system, actor.Carried.Select(c => c.ToEntry(system.Id)));
+            if (mine != libraryLoads || system == null) return;
+            UseEntries(fresh);
+            Reevaluate();
+            StateHasChanged();
+        });
+    }
+
+    private int libraryLoads;
+
+    private void UseEntries(CachedEntryResolver? entries)
+    {
+        resolver = entries;
+        engine = system != null && resolver != null ? new SheetRuleEngine(system, resolver) : null;
+        inventoryOptions = Rules?.Inventory?.Types.ToDictionary(
+            type => type,
+            type => (IReadOnlyList<ContentEntry>)(resolver?.Candidates(type).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList() ?? new List<ContentEntry>()))
+            ?? new Dictionary<string, IReadOnlyList<ContentEntry>>();
+        var subclassType = system?.ActorFields.FirstOrDefault(f => f.Key == Rules?.Multiclass?.SubclassField)?.TargetEntityType;
+        subclassCandidates = subclassType == null || resolver == null ? new List<ContentEntry>() : resolver.Candidates(subclassType).ToList();
     }
 
     /// <summary>The GM switched a house rule while this page was open: the sheet is worked out again under the new set, so a save does not write back what the old one derived.</summary>
@@ -124,15 +155,8 @@ public partial class ActorSheet
 
                 await LoadReferenceOptionsAsync();
                 // A vault character reads its sheet against the packs and the entries it carries itself.
-                resolver = system != null ? await CachedEntryResolver.LoadAsync(Library, campaign, access, system, actor.Carried.Select(c => c.ToEntry(system.Id))) : null;
-                engine = system != null && resolver != null ? new SheetRuleEngine(system, resolver) : null;
+                UseEntries(system != null ? await CachedEntryResolver.LoadAsync(Library, campaign, access, system, actor.Carried.Select(c => c.ToEntry(system.Id))) : null);
                 layout = system != null ? SheetLayout.For(system, editSheet) : SheetLayout.Builtin;
-                inventoryOptions = Rules?.Inventory?.Types.ToDictionary(
-                    type => type,
-                    type => (IReadOnlyList<ContentEntry>)(resolver?.Candidates(type).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList() ?? new List<ContentEntry>()))
-                    ?? new Dictionary<string, IReadOnlyList<ContentEntry>>();
-                var subclassType = system?.ActorFields.FirstOrDefault(f => f.Key == Rules?.Multiclass?.SubclassField)?.TargetEntityType;
-                subclassCandidates = subclassType == null || resolver == null ? new List<ContentEntry>() : resolver.Candidates(subclassType).ToList();
                 await LoadLinkedSheetsAsync();
                 Reevaluate();
                 baselineSheet = new Dictionary<string, object>(editSheet);

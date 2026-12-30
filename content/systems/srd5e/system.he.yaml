@@ -195,7 +195,7 @@ entityTypes:
       duration: { label: משך }
       saveAttribute: { label: זריקת הצלה }
       saveDc: { label: דרגת קושי להצלה }
-      onSave: { label: בהצלה מוצלחת }
+      onSave: { label: בהצלה מוצלחת, options: { none: אין נזק, half: חצי נזק } }
       damage: { label: נזק }
       conditions: { label: מצבים }
       area: { label: שטח }
@@ -295,7 +295,7 @@ entityTypes:
           Transmutation: תהפוכה
       castingTime: { label: זמן הטלה }
       range: { label: טווח }
-      components: { label: רכיבים }
+      components: { label: רכיבים, options: { V: מילולי, S: תנועתי, M: חומרי } }
       material: { label: חומרים }
       duration: { label: משך }
       concentration: { label: ריכוז }
@@ -615,6 +615,74 @@ values:
   "save DC": "דרגת קושי להצלה"
   "damage on a miss": "נזק בהחטאה"
   "spell list": "רשימת לחשים"
+  # The words of the Library's cards: weapon properties and masteries, skills, weapons a class knows, subclasses. Named as in the translation pack.
+  "STR": "כוח"
+  "DEX": "זרז"
+  "CON": "חוס"
+  "INT": "תבנ"
+  "WIS": "חכמ"
+  "CHA": "כרז"
+  "Dex modifier": "מתאם זריזות"
+  "max": "מקסימום"
+  "Level": "דרגה"
+  "Heavy": "כבד"
+  "Finesse": "מעודן"
+  "Reach": "הישג"
+  "Versatile": "רב שימושי"
+  "Thrown": "הטלה"
+  "Light": "קל"
+  "Loading": "טעינה"
+  "Graze": "שריטה"
+  "Slow": "האטה"
+  "Cleave": "ביקוע"
+  "Sap": "החלשה"
+  "Topple": "הפלה"
+  "Vex": "הטרדה"
+  "Nick": "חריץ"
+  "Push": "דחיפה"
+  "Acrobatics": "אקרובטיקה"
+  "Animal Handling": "טיפול בחיות"
+  "Arcana": "מאגיה"
+  "Athletics": "אתלטיקה"
+  "Deception": "הונאה"
+  "History": "היסטוריה"
+  "Insight": "תובנה"
+  "Intimidation": "הפחדה"
+  "Investigation": "חקירה"
+  "Medicine": "רפואה"
+  "Nature": "טבע"
+  "Perception": "הבחנה"
+  "Performance": "הופעה"
+  "Persuasion": "שכנוע"
+  "Religion": "דת"
+  "Sleight of Hand": "זריזות ידיים"
+  "Stealth": "התגנבות"
+  "Survival": "הישרדות"
+  "All armor": "כל סוגי השריון"
+  "Scimitars": "חרבות מעוקלות"
+  "Shortswords": "חרבות קצרות"
+  "Longswords": "חרבות ארוכות"
+  "Rapiers": "חרבות דקירה"
+  "Whips": "שוטים"
+  "Hand crossbows": "קשתות יד"
+  "Herbalism Kit": "ערכת עשבי מרפא"
+  "Tool: Thieves' Tools": "כלי: כלי גנב"
+  "Champion": "אלוף"
+  "Circle of the Land": "מעגל האדמה"
+  "College of Lore": "מועצת הידע"
+  "Draconic Sorcery": "קסם דרקוני"
+  "Evoker": "מטיל כוחות"
+  "Fiend Patron": "פטרון בן-תופת"
+  "Hunter": "צייד"
+  "Life Domain": "תחום החיים"
+  "Oath of Devotion": "שבועת המסירות"
+  "Path of the Berserker": "דרך הברסרקר"
+  "Thief": "גנב"
+  "Warrior of the Open Hand": "לוחם היד הפתוחה"
+  "trap": "מלכודת"
+  "Spells": "לחשים"
+  "damage type chosen for the draconic origin trait below": "סוג הנזק שנבחר עבור מאפיין המוצא הדרקוני להלן"
+  "piercing damage from weapons wielded by creatures under the effect of a bless spell": "נזק דוקר מנשקים שמחזיקים יצורים הנתונים להשפעת הלחש ברכה"
 
 sheetRules:
   choices:

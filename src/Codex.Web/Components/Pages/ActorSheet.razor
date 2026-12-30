@@ -366,7 +366,7 @@ else
 
             @if (ActiveTab == "stat-block" && Creature is { } creatureType)
             {
-                <CreatureStatBlock OnRoll="RollActionAsync" Campaign="campaign" Access="access" UserId="@currentUserId" Definition="system!" Type="creatureType" Name="@editName" Sheet="editSheet" CanEdit="CanEdit" Changed="OnSheetChanged" />
+                <CreatureStatBlock OnRoll="RollActionAsync" Campaign="campaign" Access="access" UserId="@currentUserId" Definition="system!" Type="creatureType" Name="@editName" BlueprintId="@actor.BlueprintId" Sheet="editSheet" CanEdit="CanEdit" Changed="OnSheetChanged" />
             }
 
             @if (ActiveTab == "history")
@@ -1726,6 +1726,7 @@ else
         {
             RuntimeManager.RulesChanged -= OnRulesChanged;
             ActorRepo.RequestsChanged -= OnRequestsChanged;
+            Library.Changed -= OnLibraryChanged;
         }
 
         aiCall.Dispose();

@@ -74,8 +74,9 @@ public static class BookDraftWriter
                 beside && string.IsNullOrWhiteSpace(h.Description) ? Untitled(block) : block,
             BookEntryPosition.Creature when beside && source.Creatures.FirstOrDefault(c => c.Type == entry.Sub && c.Id == entry.Owner) is { } c =>
                 Untitled(BookStatBlocks.For(c.In(language), system, language, entry.SlotKey, mention)),
-            "portrait" when beside && system != null && source.Actors.First(a => a.Id == entry.Owner) is var actor && CreatureSheets.TypeOf(system, actor.Sheet) is { } type =>
-                BookStatBlocks.For(CreatureSheets.ToEntry(system, type, entry.Alt, actor.Sheet), system, language, entry.SlotKey, mention),
+            "portrait" when beside && system != null && source.Actors.First(a => a.Id == entry.Owner) is var actor && CreatureSheets.TypeOf(system, actor.Sheet) is { } type
+                && CreatureSheets.ToEntry(system, type, entry.Alt, actor.Sheet) is var own =>
+                BookStatBlocks.For(source.CreatureIn?.Invoke(own, actor.BlueprintId, language) ?? own, system, language, entry.SlotKey, mention),
             _ => null
         };
 

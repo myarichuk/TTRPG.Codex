@@ -26,7 +26,7 @@
     }
     @if (RefCard.List(Entry, "classes") is { Count: > 0 } classes)
     {
-        <div class="ref-classes"><span class="label-caps">@L["Actor.Card.Classes"]</span> @string.Join(", ", classes)</div>
+        <div class="ref-classes"><span class="label-caps">@L["Actor.Card.Classes"]</span> @string.Join(", ", classes.Select(c => Word("classes", c)))</div>
     }
     <div class="rules-text">@((MarkupString)SecretRender.Html(RefCard.Body(Entry.Description, "Casting Time", "Range", "Components", "Duration"), TextFormatting.ToHtml, Dm))</div>
 </div>
@@ -37,6 +37,11 @@
 
     [Parameter, EditorRequired] public ContentEntry Entry { get; set; } = null!;
 
+    /// <summary>The entry's system in the reader's language, for its own words (a school, a damage type); null shows them as the pack has them.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    private string Word(string key, string value) => RefCard.Word(Definition, Entry, key, value);
+
     public static bool CanShow(ContentEntry entry) =>
         entry.Type.Equals("spell", StringComparison.OrdinalIgnoreCase)
         && RefCard.Int(entry, "level") != null && RefCard.Text(entry, "castingTime") != null && RefCard.Text(entry, "duration") != null;
@@ -45,7 +50,7 @@
     {
         get
         {
-            var school = RefCard.Text(Entry, "school") ?? string.Empty;
+            var school = RefCard.Text(Entry, "school") is { } key ? Word("school", key) : string.Empty;
             return RefCard.Int(Entry, "level") is 0 ? L["Actor.Card.Cantrip", school] : L["Actor.Card.SpellLevel", RefCard.Int(Entry, "level")!, school];
         }
     }
@@ -56,7 +61,7 @@
         {
             yield return (L["Actor.Card.CastingTime"], RefCard.Text(Entry, "castingTime")!);
             if (RefCard.Text(Entry, "range") is { } range) yield return (L["Actor.Card.Range"], range);
-            var components = string.Join(", ", RefCard.List(Entry, "components"));
+            var components = string.Join(", ", RefCard.List(Entry, "components").Select(c => Word("components", c)));
             if (components.Length > 0)
             {
                 yield return (L["Actor.Card.Components"], RefCard.Text(Entry, "material") is { } material ? $"{components} ({material})" : components);
@@ -73,7 +78,7 @@
             var tags = new List<(string, string?)>();
             if (RefCard.Flag(Entry, "concentration")) tags.Add((L["Actor.Card.Concentration"], null));
             if (RefCard.Flag(Entry, "ritual")) tags.Add((L["Actor.Card.Ritual"], null));
-            if (RefCard.Text(Entry, "damageType") is { } damage) tags.Add((L["Actor.Card.DamageTag", damage], damage));
+            if (RefCard.Text(Entry, "damageType") is { } damage) tags.Add((L["Actor.Card.DamageTag", Word("damageType", damage)], damage));
             return tags;
         }
     }
