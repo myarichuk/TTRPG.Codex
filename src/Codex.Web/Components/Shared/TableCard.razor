@@ -323,7 +323,7 @@
                         <summary><LucideIcon IconName="package" Size="14" /> @L["Combat.Card.Pack"]@(Equipped.Count > 0 ? ": " + string.Join(", ", Equipped) : null)</summary>
                         @if (Definition?.SheetRules?.Inventory?.Coins is { } coins)
                         {
-                            <CoinPurse Fields="coins.Fields" Sheet="Actor.Sheet" Definition="Definition" />
+                            <CoinPurse Fields="coins.Fields" Sheet="@Actor.Sheet" Definition="Definition" />
                         }
                         <ul class="list-unstyled mb-0">
                             @foreach (var item in pack.Inventory)
