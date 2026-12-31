@@ -432,6 +432,10 @@ public sealed partial class WorldBuilderService
             : string.Join('\n', tags.Select(t => $"{t.Tag}: {(t.Pages > 0 ? $"{t.Pages} page(s)" : "")}{(t.Pages > 0 && t.Homebrew > 0 ? ", " : "")}{(t.Homebrew > 0 ? $"{t.Homebrew} homebrew" : "")}"));
     }
 
+    // How many subclasses the model writes with a new class. Guidance, not a check: the game master may ask for another number.
+    private const int MinSubclasses = 2;
+    private const int MaxSubclasses = 5;
+
     /// <summary>The fields a homebrew entry of <paramref name="type"/> fills, as "key: label, type, options; help" lines.</summary>
     public async Task<string> HomebrewFieldsAsync(CampaignDocument campaign, CampaignAccess access, string type)
     {
@@ -456,8 +460,11 @@ public sealed partial class WorldBuilderService
 
         if (system != null && EntryOwners.Subclasses(system.Canonical) is { } sub && sub.ClassType == key)
         {
-            sb.AppendLine().AppendLine($"A character of a class chooses one of its entries of type \"{sub.Type}\" at level {sub.Level}. A class has none until they are written, so propose two with every new {key}, in the same proposal and with \"{sub.Property}\" " +
-                $"set to this entry's ref, unless the game master asks for another number or for the {key} alone. Read homebrew_fields for \"{sub.Type}\" first. What it gives at each level goes in the {sub.Type}'s own features, from level {sub.Level} on; " +
+            sb.AppendLine().AppendLine($"A character of a class chooses one of its entries of type \"{sub.Type}\" at level {sub.Level}. A class has none until they are written, so write between {MinSubclasses} and {MaxSubclasses} with every new {key}, in the same proposal and with \"{sub.Property}\" " +
+                $"set to this entry's ref, unless the game master asks for another number or for the {key} alone. If you know the {key} from a published or well-known homebrew, use the subclasses you remember it having, by name and in your own words, " +
+                $"up to {MaxSubclasses}, and tell the game master that they come from memory and may differ from the original; never present one you made up as part of it. Otherwise, or where you remember fewer than {MinSubclasses}, make them up from the lore of the {key} and of this campaign: " +
+                $"one for each really different path, order or source of power it suggests, and no more than that. " +
+                $"More than {MinSubclasses} are too long for one call: propose the {key} with the first {MinSubclasses}, then add the others with \"add\": true, one or two at a time, before you answer. Read homebrew_fields for \"{sub.Type}\" first. What it gives at each level goes in the {sub.Type}'s own features, from level {sub.Level} on; " +
                 $"the {key} has a feature at level {sub.Level} saying that the choice is made, and says at which later levels the choice brings more.");
         }
 

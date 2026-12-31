@@ -4,6 +4,8 @@ using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Runtime;
+using Codex.Web.Services;
+using Microsoft.Extensions.AI;
 
 namespace Codex.Tests;
 
@@ -155,8 +157,30 @@ public class WorldBuilderSubclassTests
     {
         var (saving, _, _) = await ServiceAsync(systemId);
 
-        Assert.Contains($"of type \"subclass\" at level {level}", await saving.Service.HomebrewFieldsAsync(Campaign(systemId), Dm, "class"));
+        var fields = await saving.Service.HomebrewFieldsAsync(Campaign(systemId), Dm, "class");
+        Assert.Contains($"of type \"subclass\" at level {level}", fields);
+        Assert.Contains("write between 2 and 5 with every new class", fields);
         Assert.Contains("or the ref of a class entry in the same proposal", await saving.Service.HomebrewFieldsAsync(Campaign(systemId), Dm, "subclass"));
+    }
+
+    [Fact]
+    public async Task FiveSubclasses_AddedToTheWaitingProposalInParts_AllKeepTheirClass()
+    {
+        static string Call(bool add, params object[] entries) => JsonSerializer.Serialize(new { proposal = new { add, entries } });
+        var (saving, _, _) = await ServiceAsync("srd5e");
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("1", "propose_changes", Call(false, Class(), Subclass("c", "Brine", "s1"), Subclass("c", "Foam", "s2"))),
+            _ => WorldBuilderTests.Calls("2", "propose_changes", Call(true, Subclass("c", "Kelp", "s3"), Subclass("c", "Storm", "s4"))),
+            _ => WorldBuilderTests.Calls("3", "propose_changes", Call(true, Subclass("c", "Abyss", "s5"))),
+            _ => new ChatMessage(ChatRole.Assistant, "Ready."));
+        var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign("srd5e"), Dm);
+
+        await chat.SendAsync("A sea mage class, please.", _ => { }, CancellationToken.None);
+        await saving.Service.SaveAsync(Campaign("srd5e"), Dm, chat.Proposal!);
+
+        var subclasses = saving.Entries.Where(e => e.Type == "subclass").ToList();
+        Assert.Equal(5, subclasses.Count);
+        Assert.All(subclasses, s => Assert.Equal("tidecaller", s.Properties["class"]));
     }
 
     [Fact]
