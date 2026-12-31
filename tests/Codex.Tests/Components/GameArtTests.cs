@@ -1,7 +1,9 @@
 using Bunit;
+using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Runtime;
 using Codex.Web.Components.Shared;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Codex.Tests.Components;
 
@@ -14,7 +16,7 @@ public class GameArtTests : ComponentTestBase
     [Fact]
     public void EveryPicture_HasItsFileAndItsAuthor()
     {
-        var credits = File.ReadAllText(Path.Combine(Folder, "LICENSE")).Split([',', '\n'], StringSplitOptions.TrimEntries).ToHashSet();
+        var credits = File.ReadAllText(Path.Combine(Folder, "LICENSE.txt")).Split([',', '\n'], StringSplitOptions.TrimEntries).ToHashSet();
         var icons = GameArt.Icons.ToList();
         Assert.True(icons.Count > 80);
         Assert.Empty(icons.Where(i => !File.Exists(Path.Combine(Folder, i + ".svg"))));
@@ -31,6 +33,16 @@ public class GameArtTests : ComponentTestBase
     [InlineData("equipment", "cartographer-tools", "Artisan's Tools", "anvil")]
     [InlineData("equipment", "block-and-tackle", "Adventuring Gear", "rope-coil")]
     [InlineData("magic-item", "ring-of-protection", "Rings", "ring")]
+    [InlineData("equipment", "flute", "Musical Instruments", "flute")]
+    [InlineData("equipment", "lute", "Musical Instruments", "lyre")]
+    [InlineData("equipment", "iron-spikes", "Adventuring Gear", "knapsack")]
+    [InlineData("equipment", "rowboat", "Vehicles", "sailboat")]
+    [InlineData("equipment", "quarterstaff", "Simple Melee Weapons", "bo")]
+    [InlineData("magic-item", "wand-of-lightning-bolts", "Wands", "crystal-wand")]
+    [InlineData("magic-item", "staff-of-fire", "Staffs", "wizard-staff")]
+    [InlineData("magic-item", "hammer-of-thunderbolts", "Weapons", "warhammer")]
+    [InlineData("magic-item", "arrow-of-slaying", "Weapons", "arrow-flights")]
+    [InlineData("ancestry", "cliffborn", null, "hooded-figure")]
     [InlineData("magic-item", "flame-tongue", "Weapons", "crossed-swords")]
     [InlineData("class", "wizard", null, "spell-book")]
     [InlineData("class", "wizard-class", null, "spell-book")]
@@ -52,6 +64,20 @@ public class GameArtTests : ComponentTestBase
         Assert.Null(GameArt.For(new ContentEntry { Id = "cover", Type = "rule" }));
     }
 
+    /// <summary>A campaign's own creature may share its id with one in a book: it wears its own type.</summary>
+    [Fact]
+    public void AHomebrewEntry_IsNotDrawnAsTheBooksOfTheSameId()
+    {
+        ContentEntry Goblin(string pack, string type) => new() { Id = "goblin", SystemId = "s", Type = "monster", PackId = pack, Name = "Goblin", Properties = { ["creatureType"] = type } };
+        var registry = NSubstitute.Substitute.For<IContentRegistry>();
+        NSubstitute.SubstituteExtensions.Returns(registry.GetEntry("s", "monster", "goblin"), Goblin("book", "humanoid"));
+        Services.AddSingleton(registry);
+        string? Of(ContentEntry entry) => Render<Emblem>(p => p.Add(e => e.Entry, entry)).Find(".emblem").GetAttribute("data-emblem");
+
+        Assert.Equal("daemon-skull", Of(Goblin("", "fiend")));
+        Assert.Equal("hooded-figure", Of(Goblin("book", "דמוי אדם"))); // shown in Hebrew
+    }
+
     private static string? Shown(IRenderedComponent<ActorAvatar> avatar) => avatar.Find(".avatar").GetAttribute("data-emblem");
 
     [Fact]
@@ -61,8 +87,8 @@ public class GameArtTests : ComponentTestBase
 
         Assert.Equal("spell-book", Of(new() { Name = "Veyra", Kind = ActorKind.PlayerCharacter, Sheet = { ["class"] = "wizard" } }));
         Assert.Equal("shambling-zombie", Of(new() { Name = "Drowned Sailor", Kind = ActorKind.Monster, Sheet = { ["creatureType"] = "undead" } }));
-        // Every innkeeper would wear the same hood; a stranger reaches a player with nothing on the sheet.
-        Assert.Null(Of(new() { Name = "Odessa Vale", Kind = ActorKind.NonPlayerCharacter, Sheet = { ["creatureType"] = "humanoid" } }));
-        Assert.Null(Of(new() { Name = "The hooded stranger", Kind = ActorKind.NonPlayerCharacter, Visibility = ActorVisibility.Unknown }));
+        // A revealed person does not tell whose numbers they have, and a stranger reaches a player with nothing on the sheet.
+        Assert.Null(Of(new() { Name = "Lord Varr", Kind = ActorKind.NonPlayerCharacter, Visibility = ActorVisibility.Known, Sheet = { ["creatureType"] = "undead" } }));
+        Assert.Null(Of(ActorRepository.Mask(new() { Id = "a1", Name = "Ghoul", Kind = ActorKind.Monster, Visibility = ActorVisibility.Unknown, BlueprintId = "s:ghoul", Sheet = { ["creatureType"] = "undead", ["class"] = "wizard" } })));
     }
 }

@@ -51,7 +51,7 @@ public sealed record GameArt(string Icon, string Colour, bool Shield = false)
         ["tiefling"] = new("devil-mask", "#7c2436"),
     };
 
-    public static readonly GameArt Humanoid = new("hooded-figure", "#4d4238");
+    private static readonly GameArt Humanoid = new("hooded-figure", "#4d4238");
 
     // In this order: a creature with several traits (Four Degrees) is drawn as the first of them here.
     private static readonly (string Type, GameArt Art)[] Creatures =
@@ -73,17 +73,23 @@ public sealed record GameArt(string Icon, string Colour, bool Shield = false)
         ("humanoid", Humanoid),
     ];
 
+    /// <summary>A people or a creature no symbol above fits.</summary>
+    private static readonly GameArt AnyPeople = new("hooded-figure", "#5e4a36"), AnyCreature = new("hydra", "#4d4238");
+
     // The first word that ends a word of the entry's id, or else of its category, wins: "bow" is in "longbow" and not in "bowl". The narrow ones come before the wide ones.
     private static readonly (string Word, string Icon)[] Items =
     [
-        ("ammunition", "arrow-flights"), ("arrows", "arrow-flights"), ("bolts", "arrow-flights"), ("quiver", "quiver"), ("bullets", "arrow-flights"),
+        ("ammunition", "arrow-flights"), ("quiver", "quiver"), ("bullets", "arrow-flights"),
+        // What a thing is before what it does: a wand of lightning bolts, a staff of fire, a hammer of thunderbolts.
+        ("quarterstaff", "bo"), ("sling-staff", "sling"), ("wand", "crystal-wand"), ("staff", "wizard-staff"), ("rod", "wizard-staff"), ("hammer", "warhammer"), ("shield", "checked-shield"),
+        ("arrows", "arrow-flights"), ("arrow-of", "arrow-flights"), ("bolts", "arrow-flights"), ("spikes", "knapsack"), ("brazier", "fluffy-flame"),
         ("crossbow", "crossbow"), ("arbalest", "crossbow"), ("bow", "bow-arrow"),
         ("greataxe", "battle-axe"), ("axe", "war-axe"), ("hatchet", "war-axe"), ("halberd", "sharp-halberd"), ("glaive", "sharp-halberd"),
         ("dagger", "plain-dagger"), ("dart", "plain-dagger"), ("javelin", "stone-spear"), ("spear", "stone-spear"), ("pike", "stone-spear"), ("lance", "stone-spear"),
         ("trident", "trident"), ("greatsword", "two-handed-sword"), ("sword", "broadsword"), ("scimitar", "broadsword"), ("rapier", "broadsword"),
-        ("warhammer", "warhammer"), ("maul", "warhammer"), ("light-hammer", "warhammer"), ("mace", "flanged-mace"), ("morningstar", "flanged-mace"), ("flail", "flail"),
-        ("war-pick", "war-pick"), ("whip", "whip"), ("slingshot", "sling"), ("sling", "sling"), ("club", "wood-club"), ("quarterstaff", "bo"),
-        ("shield", "checked-shield"), ("buckler", "round-shield"), ("chain-mail", "chain-mail"), ("chain-shirt", "chain-mail"), ("ring-mail", "chain-mail"),
+        ("maul", "warhammer"), ("mace", "flanged-mace"), ("morningstar", "flanged-mace"), ("flail", "flail"),
+        ("war-pick", "war-pick"), ("whip", "whip"), ("sling", "sling"), ("club", "wood-club"),
+        ("buckler", "round-shield"), ("chain-mail", "chain-mail"), ("chain-shirt", "chain-mail"), ("ring-mail", "chain-mail"),
         ("scale-mail", "scale-mail"), ("leather", "leather-armor"), ("breastplate", "breastplate"), ("plate", "breastplate"),
         ("helm", "visored-helm"), ("gauntlet", "gauntlet"), ("gloves", "gloves"), ("boots", "leather-boot"), ("cloak", "cloak"), ("robe", "robe"),
         ("amulet", "gem-pendant"), ("necklace", "gem-pendant"), ("periapt", "gem-pendant"), ("talisman", "gem-pendant"), ("crown", "crown"),
@@ -92,10 +98,10 @@ public sealed record GameArt(string Icon, string Colour, bool Shield = false)
         ("spellbook", "spell-book"), ("book", "spell-book"), ("tome", "spell-book"), ("manual", "spell-book"), ("scroll", "tied-scroll"), ("map", "treasure-map"), ("paper", "tied-scroll"),
         ("parchment", "tied-scroll"), ("backpack", "backpack"), ("pack", "backpack"), ("bag", "knapsack"), ("sack", "knapsack"), ("pouch", "knapsack"),
         ("torch", "torch"), ("candle", "candle-light"), ("lantern", "lantern-flame"), ("lamp", "lantern-flame"), ("rope", "rope-coil"), ("tent", "camping-tent"), ("bedroll", "camping-tent"),
-        ("thieves", "lockpicks"), ("burglar", "lockpicks"), ("block-and-tackle", "rope-coil"), ("lock", "padlock"), ("manacles", "manacles"), ("chest", "chest"), ("rations", "meat"),
-        ("instrument", "lyre"), ("lute", "lyre"), ("lyre", "lyre"), ("drum", "drum"), ("flute", "flute"), ("healer", "first-aid-kit"),
-        ("horse", "horse-head"), ("mount", "horse-head"), ("vehicle", "old-wagon"), ("cart", "old-wagon"), ("wagon", "old-wagon"),
-        ("wand", "crystal-wand"), ("staff", "wizard-staff"), ("rod", "wizard-staff"), ("foci", "crystal-wand"), ("focus", "crystal-wand"), ("tools", "anvil"), ("supplies", "anvil"), ("toolkit", "anvil"),
+        ("thieves", "lockpicks"), ("block-and-tackle", "rope-coil"), ("lock", "padlock"), ("manacles", "manacles"), ("chest", "chest"), ("rations", "meat"),
+        ("instrument", "lyre"), ("flute", "flute"), ("lute", "lyre"), ("lyre", "lyre"), ("drum", "drum"), ("healer", "first-aid-kit"),
+        ("boat", "sailboat"), ("ship", "sailboat"), ("galley", "sailboat"), ("horse", "horse-head"), ("mount", "horse-head"), ("vehicle", "old-wagon"), ("cart", "old-wagon"), ("wagon", "old-wagon"),
+        ("foci", "crystal-wand"), ("focus", "crystal-wand"), ("tools", "anvil"), ("supplies", "anvil"), ("toolkit", "anvil"),
         ("weapon", "crossed-swords"), ("armor", "breastplate"), ("wondrous", "crystal-ball"),
     ];
 
@@ -105,8 +111,8 @@ public sealed record GameArt(string Icon, string Colour, bool Shield = false)
     {
         "class" => ForClass(entry.Id),
         "subclass" when Text(entry.Properties, "class") is { } of => ForClass(of),
-        "species" or "lineage" or "ancestry" => Peoples.GetValueOrDefault(Slug(entry.Id, "-ancestry")),
-        "monster" or "creature" => ForCreature(entry.Properties),
+        "species" or "lineage" or "ancestry" => Peoples.GetValueOrDefault(Slug(entry.Id, "-ancestry")) ?? AnyPeople,
+        "monster" or "creature" => ForCreature(entry.Properties) ?? AnyCreature,
         "equipment" or "magic-item" or "weapon" or "armor" or "gear" => ForItem(entry),
         _ => null
     };
@@ -126,8 +132,8 @@ public sealed record GameArt(string Icon, string Colour, bool Shield = false)
 
     private static GameArt ForItem(ContentEntry entry)
     {
-        var id = Slug(entry.Id);
-        var category = Slug((Text(entry.Properties, "category") ?? string.Empty) + " " + entry.Type);
+        var id = Slug(entry.Id) + "-";
+        var category = Slug((Text(entry.Properties, "category") ?? string.Empty) + " " + entry.Type) + "-";
         var icon = Items.FirstOrDefault(i => Has(id, i.Word)).Icon
             // "string" and "spring" end with "ring", so it is matched as a whole word.
             ?? (id.Split('-').Contains("ring") || category.StartsWith("ring", StringComparison.Ordinal) ? "ring" : null)
@@ -136,11 +142,21 @@ public sealed record GameArt(string Icon, string Colour, bool Shield = false)
         return new(icon, Things);
     }
 
-    private static bool Has(string slug, string word) => (slug + "-").Contains(word + "-") || (slug + "-").Contains(word + "s-");
+    /// <summary>Whether a word of <paramref name="slug"/>, which ends in a dash, ends in <paramref name="word"/> or its plural.</summary>
+    private static bool Has(string slug, string word)
+    {
+        for (var at = slug.IndexOf(word, StringComparison.Ordinal); at >= 0; at = slug.IndexOf(word, at + 1, StringComparison.Ordinal))
+        {
+            var end = at + word.Length;
+            if (slug[end] == '-' || (slug[end] == 's' && slug[end + 1] == '-')) return true;
+        }
+
+        return false;
+    }
 
     /// <summary>Every picture there is, for the test that each has its file.</summary>
     public static IEnumerable<string> Icons =>
-        Classes.Values.Append(AnyClass).Concat(Peoples.Values).Concat(Creatures.Select(c => c.Art)).Select(a => a.Icon)
+        Classes.Values.Append(AnyClass).Append(AnyPeople).Append(AnyCreature).Concat(Peoples.Values).Concat(Creatures.Select(c => c.Art)).Select(a => a.Icon)
             .Concat(Items.Select(i => i.Icon)).Append("ring").Append("knapsack").Distinct();
 
     private static string? Text(IReadOnlyDictionary<string, object> properties, string key) =>

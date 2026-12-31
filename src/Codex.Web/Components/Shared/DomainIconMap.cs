@@ -2,8 +2,8 @@ using Codex.Plugin.Abstractions;
 
 namespace Codex.Web.Components.Shared;
 
-/// <summary>Picks the second icon for a Library entry: a spell's school, a monster's creature type,
-/// an item's category. Null when the entry has no such concept.</summary>
+/// <summary>Picks the second icon for a Library entry: a spell's school. Null for anything else: creatures and
+/// items have their picture (<see cref="GameArt"/>).</summary>
 public static class DomainIconMap
 {
     public static (string Domain, string Key, string Label)? Subject(ContentEntry entry)
@@ -14,10 +14,6 @@ public static class DomainIconMap
         {
             case "spell" when Text("school") is { Length: > 0 } school:
                 return ("school", school, school);
-            case "monster" when Text("creatureType") is { Length: > 0 } creature:
-                return ("creature", creature, creature);
-            case "equipment" or "magic-item" when Text("category") is { Length: > 0 } category:
-                return ("item", ItemKey(category), category);
             default:
                 return null;
         }

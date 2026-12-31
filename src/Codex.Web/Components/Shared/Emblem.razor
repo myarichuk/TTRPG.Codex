@@ -21,6 +21,14 @@
 
     private GameArt? art;
 
-    // The entry may be shown in the reader's language, its creature type and category too: the pack's own words are what a picture is chosen by.
-    protected override void OnParametersSet() => art = Art ?? (Entry == null ? null : GameArt.For(Registry.GetEntry(Entry.SystemId, Entry.Type, Entry.Id) ?? Entry));
+    private object? drawn;
+
+    // An entry shown in the reader's language may name its creature type and category in it, so a pack's entry is looked up as its pack wrote it. A campaign's
+    // own has no pack, and may share its id with one that has. A list draws all its rows again on every key typed: the same entry keeps its picture.
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(drawn, (object?)Art ?? Entry)) return;
+        drawn = (object?)Art ?? Entry;
+        art = Art ?? (Entry == null ? null : GameArt.For(string.IsNullOrEmpty(Entry.PackId) ? Entry : Registry.GetEntry(Entry.SystemId, Entry.Type, Entry.Id) ?? Entry));
+    }
 }

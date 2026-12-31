@@ -182,8 +182,7 @@ else
         var raw = SheetRuleEngine.RawList(actor.Sheet, Rules.Key);
         return raw.Select(line => SheetRuleEngine.ParsePick(line).Id)
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(id => (Id: id, Entry: EntryOf(id)))
-            .Select(i => new CarriedItem(i.Id, i.Entry == null ? i.Id : Registry.Show(i.Entry, L.Culture.Name).Name, InventoryMoves.Count(raw, Rules, i.Id), i.Entry))
+            .Select(id => new CarriedItem(id, NameOf(id), InventoryMoves.Count(raw, Rules, id), EntryOf(id)))
             .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }

@@ -1,8 +1,6 @@
-@using Codex.Plugin.Abstractions
 @using Codex.Runtime
-@inject IContentRegistry Registry
 
-@* A portrait when one is uploaded; otherwise the symbol of the character's class or the creature's type (GameArt); otherwise initials on a
+@* A portrait when one is uploaded; otherwise the symbol of the character's class or the monster's type (GameArt); otherwise initials on a
    hue derived from the name. So every actor has a stable face in lists, the cast and the live table. *@
 @if (Actor.HasPortrait)
 {
@@ -36,16 +34,13 @@ else
 
     protected override void OnParametersSet() => art = Art();
 
-    // Read off the actor as this reader was given it: a stranger reaches a player without a class or a blueprint (RavenActorRepository.Mask), so
-    // its picture gives nothing away. A named person whose numbers are a humanoid's keeps their initials, or every innkeeper would wear one hood.
-    private GameArt? Art()
-    {
-        if (Actor.HasPortrait) return null;
-        if (Actor.Sheet.GetValueOrDefault("class")?.ToString() is { Length: > 0 } characterClass) return GameArt.ForClass(characterClass);
-        var creature = !string.IsNullOrEmpty(Actor.BlueprintId) && Registry.GetActor(Actor.BlueprintId) is { } blueprint
-            ? GameArt.ForCreature(blueprint.Properties) : GameArt.ForCreature(Actor.Sheet);
-        return Actor.Kind != ActorKind.Monster && creature == GameArt.Humanoid ? null : creature;
-    }
+    // Read off the actor as this reader was given it: a stranger reaches a player with an empty sheet (ActorRepository.Mask). Only a monster wears its creature
+    // type: a person built on a vampire's numbers would otherwise tell every player so, and every innkeeper would wear one hood.
+    private GameArt? Art() =>
+        Actor.HasPortrait ? null
+        : Actor.Sheet.GetValueOrDefault("class")?.ToString() is { Length: > 0 } characterClass ? GameArt.ForClass(characterClass)
+        : Actor.Kind == ActorKind.Monster ? GameArt.ForCreature(Actor.Sheet)
+        : null;
 
     private string Name => DisplayName ?? Actor.Name;
     private string SizeClass => "avatar-" + Size;

@@ -29,7 +29,7 @@ public sealed record EncounterRow(PreparedEncounterDocument Plan, string? PlaceN
 }
 
 /// <summary>A line of a plan, resolved: the name it has now (its stored name when its entry or actor is gone) and whether it was found.</summary>
-public sealed record EncounterLineView(PreparedLine Line, string Name, bool Found, string? Href);
+public sealed record EncounterLineView(PreparedLine Line, string Name, bool Found, string? Href, ContentEntry? Entry = null);
 
 /// <summary>A hazard placed at the plan's place or under it, read live, with the place it stands on.</summary>
 /// <param name="Entry">The Library entry as <c>type/id</c> (a homebrew one too: see <paramref name="IsHomebrew"/>).</param>
@@ -954,7 +954,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         var item = reads.Lookup(line.EntryType, line.EntryId, line.IsHomebrew);
         return item == null
             ? new EncounterLineView(line, line.Name, false, null)
-            : new EncounterLineView(line, item.Entry.Name, true, LibraryLinks.To($"{basePath}/library", item.Entry.Type, item.Entry.Id, item.IsHomebrew));
+            : new EncounterLineView(line, item.Entry.Name, true, LibraryLinks.To($"{basePath}/library", item.Entry.Type, item.Entry.Id, item.IsHomebrew), item.Entry);
     }
 
     /// <summary>The region and place a plan names, and what to call them. <c>Gone</c> is true when it names a place that no longer exists.</summary>

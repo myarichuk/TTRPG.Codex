@@ -62,7 +62,8 @@ shadows (`--shadow-1/2/3`), type (`--font-display`, `--font-body`), motion (`--e
 `--gutter`) all live on `:root`, which is the dark theme. Parchment overrides them under
 `:root[data-theme="light"]`; the inline script in `App.razor` applies the saved choice before first
 paint and falls back to dark. There are no gradients, blurs or `backdrop-filter` anywhere in the
-stylesheet except the scrims that fade a cover image into its card and the loading-skeleton shimmer.
+stylesheet except the scrims that fade a cover image into its card, the loading-skeleton shimmer, and the
+pictures of things in the game (`.emblem`, `.avatar-emblem`), whose colours are the same in both themes.
 
 ### Type
 

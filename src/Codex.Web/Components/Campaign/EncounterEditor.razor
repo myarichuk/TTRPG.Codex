@@ -2,7 +2,6 @@
 @using System.Text.Json
 @using Codex.Persistence
 @using Codex.Runtime
-@inject Codex.Plugin.Abstractions.IContentRegistry Registry
 @inject PreparedEncounterService Encounters
 @inject CampaignRuntimeManager RuntimeManager
 @inject NavigationManager Nav
@@ -125,7 +124,7 @@ else
                                     {
                                         <ActorAvatar Actor="member" Size="md" />
                                     }
-                                    else if (line.ActorId == null && Registry.GetEntry(Ctx.Campaign.SystemId, line.EntryType, line.EntryId) is { } creature)
+                                    else if (resolved?.Entry is { } creature)
                                     {
                                         <Emblem Entry="creature" />
                                     }

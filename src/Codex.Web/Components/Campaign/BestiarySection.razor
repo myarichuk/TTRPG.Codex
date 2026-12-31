@@ -1,7 +1,6 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 @using Codex.Runtime
-@inject Codex.Plugin.Abstractions.IContentRegistry Registry
 @inject ICampaignRepository CampaignRepo
 @inject CampaignLibrary Library
 @inject CastService Cast
@@ -69,9 +68,9 @@ else
                     @foreach (var entry in Ctx.Campaign.Bestiary.OrderBy(e => e.Name))
                     {
                         <li class="list-row align-items-start" data-testid="bestiary-row">
-                            @if (Registry.GetEntry(Ctx.Campaign.SystemId, entry.EntryType, entry.EntryId) is { } creature && GameArt.For(creature) is { } art)
+                            @if (lookup?.Invoke(entry.EntryType, entry.EntryId, entry.IsHomebrew) is { } creature)
                             {
-                                <Emblem Art="art" />
+                                <Emblem Entry="creature.Entry" />
                             }
                             else
                             {
@@ -199,9 +198,11 @@ else
     {
         if (!Ctx.IsDm) return;
         changed = (await Library.ChangedAsync(Ctx.Campaign, Ctx.Access)).Select(i => (i.Entry.Type, i.Entry.Id)).ToHashSet();
+        lookup = await Library.LookupAsync(Ctx.Campaign, Ctx.Access);
         await SearchAsync();
     }
 
+    private Func<string, string, bool, LibraryItem?>? lookup;
     private HashSet<(string Type, string Id)> changed = [];
 
     private string PublicName(ActorDocument actor) =>
