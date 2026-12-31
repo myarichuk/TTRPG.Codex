@@ -92,7 +92,7 @@ export function onMoment(ev, sheet, ctx) {
 
 הדבר השני, `sheet`, הוא הדמות כפי שהיא עכשיו:
 
-- `sheet.resources`: נקודות החיים, בשמות `HP`, `HP_Max` ו-`TempHP`.
+- `sheet.resources`: נקודות החיים, בשמות `HP`, `HP_Max` ו-`TempHP`. בארבע הדרגות אין `TempHP`, ולכן סקריפט שקובע אותו נכשל שם.
 - `sheet.values`: מספרים מחושבים, כמו `level` ו-`armorClass`.
 - `sheet.attributes`, `sheet.tracks`, `sheet.conditions` ו-`sheet.features`.
 

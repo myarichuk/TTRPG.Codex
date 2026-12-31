@@ -90,7 +90,7 @@ The first thing the function gets, `ev`, says what happened:
 
 The second thing, `sheet`, is the character as it is now:
 
-- `sheet.resources`: hit points, as `HP`, `HP_Max` and `TempHP`.
+- `sheet.resources`: hit points, as `HP`, `HP_Max` and `TempHP`. Four Degrees has no `TempHP`, so a script that sets it fails there.
 - `sheet.values`: worked-out numbers, such as `level` and `armorClass`.
 - `sheet.attributes`, `sheet.tracks`, `sheet.conditions` and `sheet.features`.
 

@@ -92,7 +92,7 @@ export function onMoment(ev, sheet, ctx) {
 
 Второе, `sheet`, — это персонаж, каков он сейчас:
 
-- `sheet.resources`: очки здоровья под именами `HP`, `HP_Max` и `TempHP`.
+- `sheet.resources`: очки здоровья под именами `HP`, `HP_Max` и `TempHP`. В системе с четырьмя степенями успеха `TempHP` нет, и скрипт, который его задаёт, там не сработает.
 - `sheet.values`: вычисленные числа, например `level` и `armorClass`.
 - `sheet.attributes`, `sheet.tracks`, `sheet.conditions` и `sheet.features`.
 
