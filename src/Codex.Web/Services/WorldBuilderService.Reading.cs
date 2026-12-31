@@ -397,11 +397,13 @@ public sealed partial class WorldBuilderService
     }
 
     /// <summary>A field's value as the model reads it: JSON, whatever shape the database or a pack gave it.</summary>
-    internal static string PropertyJson(object? value)
+    internal static string PropertyJson(object? value, bool asStored = false)
     {
-        static System.Text.Json.Nodes.JsonNode? Node(object? v) => v switch
+        System.Text.Json.Nodes.JsonNode? Node(object? v) => v switch
         {
             null => null,
+            // The database gives "2" back as the number 2.
+            string text when asStored && long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number) => System.Text.Json.Nodes.JsonValue.Create(number),
             string text => System.Text.Json.Nodes.JsonValue.Create(text),
             bool b => System.Text.Json.Nodes.JsonValue.Create(b),
             long or int or short or byte => System.Text.Json.Nodes.JsonValue.Create(Convert.ToInt64(v, CultureInfo.InvariantCulture)),

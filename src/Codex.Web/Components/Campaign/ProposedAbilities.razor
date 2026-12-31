@@ -1,0 +1,142 @@
+@using System.Net
+@using System.Text.RegularExpressions
+@using Codex.Core.WorldBuilder
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@using Codex.Web.Services
+@inject IContentRegistry Content
+
+@* What each ability of an entry says, beside what it did when the app tried it (docs/WORLD_BUILDER.md, "Says and does"): on a proposal, where its gaps go back to the model or into the form, and in
+   the homebrew form itself. *@
+<section class="mb-3" aria-labelledby="@id" data-testid="world-abilities">
+    <h4 id="@id" class="label-caps mt-2">@L["WorldChat.Tryout.Title"]</h4>
+    @if (Tried.Rows is not { } rows)
+    {
+        <p class="wb-callout wb-callout-warning" data-testid="world-abilities-failed"><LucideIcon IconName="alert-triangle" Size="14" /> <span>@L["WorldChat.Tryout.Failed"]</span></p>
+        @Fixes
+    }
+    else
+    {
+        <p class="mb-1" data-testid="world-abilities-summary"><strong>@L["WorldChat.Tryout.Summary", Count(TryoutMark.Works), Count(TryoutMark.Partly), Count(TryoutMark.TextOnly)]@(Count(TryoutMark.Broken) is > 0 and var broken ? " · " + L["WorldChat.Tryout.SummaryBroken", broken] : "")</strong></p>
+        <p class="field-hint">@L["WorldChat.Tryout.Hint"]</p>
+        @Fixes
+        <ul class="list-unstyled mb-0 tryout-list">
+            @foreach (var row in rows)
+            {
+                <li class="tryout-row" data-testid="world-ability">
+                    <div class="tryout-head">
+                        <h5 class="tryout-name">
+                            <bdi>@row.Name</bdi>
+                            @if (row.Level is { } level)
+                            {
+                                <span class="feature-level">@L["WorldChat.Tryout.Level", level]</span>
+                            }
+                        </h5>
+                        <span class="chip tryout-mark tryout-mark-@row.Mark" data-testid="world-ability-mark"><LucideIcon IconName="@Icon(row.Mark)" Size="12" /> @L[$"WorldChat.Tryout.Mark.{row.Mark}"]</span>
+                    </div>
+                    <dl class="tryout-sides">
+                        <div>
+                            <dt class="label-caps">@L["WorldChat.Tryout.Says"]</dt>
+                            <dd class="rules-text" data-testid="world-ability-says">
+                                @if (row.Text.Length > 0)
+                                {
+                                    @((MarkupString)Marked(SecretRender.Html(row.Text, TextFormatting.ToHtml, DmView.From(L)), row.Unbacked))
+                                }
+                                else
+                                {
+                                    <span class="small-muted">@L["WorldChat.Tryout.NoText"]</span>
+                                }
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="label-caps">@L["WorldChat.Tryout.Does"]</dt>
+                            <dd data-testid="world-ability-does">
+                                @if (row.Does.Count == 0 && row.Problems.Count == 0)
+                                {
+                                    <span class="small-muted">@L["WorldChat.Tryout.ByHand"]</span>
+                                }
+                                <ul class="list-unstyled mb-0">
+                                    @foreach (var line in row.Does)
+                                    {
+                                        <li>@line.Render(L, terms)</li>
+                                    }
+                                    @foreach (var line in row.Problems)
+                                    {
+                                        <li class="tryout-problem" data-testid="world-ability-problem"><LucideIcon IconName="alert-triangle" Size="12" /> <span>@line.Render(L, terms)</span></li>
+                                    }
+                                    @if (row.Unbacked.Count > 0)
+                                    {
+                                        <li class="tryout-problem" data-testid="world-ability-unbacked"><LucideIcon IconName="alert-triangle" Size="12" /> <span>@L["WorldChat.Tryout.Unbacked", string.Join(", ", row.Unbacked)]</span></li>
+                                    }
+                                    @if (Waiting.Contains(row.Name, StringComparer.OrdinalIgnoreCase))
+                                    {
+                                        <li class="tryout-problem" data-testid="world-ability-script"><LucideIcon IconName="braces" Size="12" /> <span>@L["WorldChat.Tryout.ScriptWaiting"]</span></li>
+                                    }
+                                </ul>
+                            </dd>
+                        </div>
+                    </dl>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private readonly string id = "abilities-" + Guid.NewGuid().ToString("N")[..8];
+    private EventTermText? terms;
+
+    [Parameter, EditorRequired] public string EntryName { get; set; } = string.Empty;
+
+    /// <summary>The abilities whose proposed script is not accepted yet.</summary>
+    [Parameter] public IReadOnlyCollection<string> Waiting { get; set; } = [];
+
+    /// <summary>Sends the model a request to fill the gaps; without a listener there is no button.</summary>
+    [Parameter] public EventCallback<string> OnAsk { get; set; }
+
+    /// <summary>Opens the entry in the homebrew form; without a listener there is no button.</summary>
+    [Parameter] public EventCallback OnByHand { get; set; }
+
+    [Parameter] public bool Locked { get; set; }
+    [Parameter, EditorRequired] public EntryTryout Tried { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
+
+    protected override void OnInitialized() => terms = EventTerms.For(System.Canonical, L, new Dictionary<string, string>(), Content);
+
+    private int Count(TryoutMark mark) => Tried.Rows!.Count(r => r.Mark == mark);
+
+    private static string Icon(TryoutMark mark) => mark switch { TryoutMark.Works => "check", TryoutMark.Partly => "alert-triangle", TryoutMark.Broken => "x", _ => "book-open" };
+
+    private RenderFragment Fixes => __builder =>
+    {
+        if (!OnAsk.HasDelegate && !OnByHand.HasDelegate) return;
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @if (OnAsk.HasDelegate && Tried.Rows?.Any(r => r.Mark != TryoutMark.Works) != false)
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="sparkles" OnClick="() => OnAsk.InvokeAsync(Request())" Disabled="@Locked" data-testid="world-abilities-ask">@L["WorldChat.Tryout.Ask"]</CodexButton>
+            }
+            @if (OnByHand.HasDelegate)
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="edit-3" OnClick="OnByHand" Disabled="@Locked" data-testid="world-abilities-by-hand">@L["WorldChat.Tryout.ByHandButton"]</CodexButton>
+            }
+        </div>
+    };
+
+    // The gaps in the game master's own language, as they read them on the screen: the message stands in the conversation under their name.
+    private string Request()
+    {
+        if (Tried.Rows is not { } rows) return L["WorldChat.Tryout.Ask.Untried", EntryName];
+        var gaps = rows.Where(r => r.Mark != TryoutMark.Works).Select(r => $"{L["Common.Quoted", r.Name]}: " + (r.Problems.Select(p => p.Render(L, terms))
+            .Concat(r.Unbacked.Count > 0 ? [L["WorldChat.Tryout.Unbacked", string.Join(", ", r.Unbacked)]] : Array.Empty<string>()).ToList() is { Count: > 0 } said ? string.Join(" ", said) : L["WorldChat.Tryout.ByHand"]));
+        return L["WorldChat.Tryout.Ask.Message", EntryName] + "\n" + string.Join("\n", gaps.Select(g => "- " + g));
+    }
+
+    // The words nothing does, marked where the text says them. Only what stands between tags is touched.
+    private static string Marked(string html, IReadOnlyList<string> words)
+    {
+        if (words.Count == 0) return html;
+        var any = new Regex($@"(?<![\p{{L}}\d])(?:{string.Join('|', words.OrderByDescending(w => w.Length).Select(w => Regex.Escape(WebUtility.HtmlEncode(w))))})(?![\p{{L}}\d])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return Regex.Replace(html, "(?<=^|>)[^<]+", text => any.Replace(text.Value, "<mark>$0</mark>"));
+    }
+}

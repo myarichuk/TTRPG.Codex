@@ -3040,6 +3040,7 @@ button.wb-chat-item:hover { background: var(--surface-2); color: var(--text); }
 }
 .wb-note { align-self: center; max-width: 40rem; padding: var(--space-3) var(--space-8); text-align: center; font-size: var(--fs-sm); color: var(--text-3); border-block: 1px solid var(--rule); }
 .wb-note > div { display: inline-flex; align-items: center; gap: var(--space-3); }
+.wb-note > div > svg { flex: none; }
 .wb-note .wb-links { justify-content: center; margin-top: var(--space-3); }
 .wb-usage { margin-top: var(--space-3); font-size: var(--fs-xs); color: var(--text-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .wb-aside { margin-top: var(--space-3); font-style: italic; color: var(--text-2); overflow-wrap: anywhere; }
@@ -3187,6 +3188,20 @@ dialog.wb-raw-dialog { width: min(880px, 96vw); }
 /* A campaign whose game system is missing: read-only, said once at the top of the workspace. */
 .ws-readonly { margin: 0 0 var(--space-6); padding: var(--space-5) var(--space-6); background: var(--warning-soft); color: var(--text); border: 1px solid var(--warning); border-radius: var(--radius-md); }
 .ws-readonly h2 { color: var(--warning); display: flex; align-items: center; gap: var(--space-2); }
+/* What a proposed ability says beside what it did when tried; one under the other where the panel is narrow. */
+.tryout-row { padding: var(--space-4) 0; border-top: 1px solid var(--border); }
+.tryout-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-2); }
+.tryout-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: 1rem; }
+.tryout-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-3) var(--space-7); margin: 0; font-size: var(--fs-md); }
+.tryout-sides dd { margin: 0; overflow-wrap: anywhere; }
+.tryout-sides dd > p:last-child { margin-bottom: 0; }
+.tryout-sides mark { padding: 0; color: inherit; background: var(--warning-soft); text-decoration: underline dotted var(--warning); text-underline-offset: 3px; }
+.tryout-problem { display: flex; align-items: baseline; gap: var(--space-2); color: var(--warning); }
+.tryout-problem > svg { flex: none; }
+.tryout-mark-Works { color: var(--success); background: var(--success-soft); }
+.tryout-mark-Broken { color: var(--danger); background: var(--danger-soft); }
+.tryout-mark-Partly { color: var(--warning); background: var(--warning-soft); }
+
 .wb-fields { display: grid; grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr); gap: var(--space-2) var(--space-7); margin: 0 0 var(--space-6); font-size: var(--fs-md); }
 .wb-fields dt { font-weight: 500; color: var(--text-3); }
 .wb-fields dd { margin: 0; overflow-wrap: anywhere; }

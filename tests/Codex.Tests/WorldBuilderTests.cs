@@ -416,6 +416,9 @@ public class WorldBuilderTests
         public List<(string RegionId, LocationDocument Place)> AddedPlaces { get; } = new();
 
         /// <summary>While true, saving a homebrew entry fails, as a save that breaks half-way would.</summary>
+        /// <summary>What the database does to a homebrew entry it stores, for a save that loses something.</summary>
+        public Action<HomebrewEntryDocument>? OnHomebrewStored { get; set; }
+
         public bool FailHomebrew { get; set; }
 
         /// <summary>When set, storing a place fails once this many have been stored, as a save that breaks half-way would.</summary>
@@ -571,6 +574,7 @@ public class WorldBuilderTests
             var entry = ci.Arg<HomebrewEntryDocument>();
             entry.Id = $"entry-{entries.Count + 1}"; // as the repository does
             entries.Add(entry);
+            saving.OnHomebrewStored?.Invoke(entry);
             conditionsService?.Drop(entry.CampaignId); // the repository's HomebrewChanged
             return true;
         });

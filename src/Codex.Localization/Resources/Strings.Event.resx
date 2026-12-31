@@ -370,4 +370,72 @@
   <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0} takes {1} and is destroyed.</value></data>
   <data name="Event.Roll.Name.Use" xml:space="preserve"><value>{0}</value></data>
   <data name="Event.Roll.Offered" xml:space="preserve"><value>{0} uses {1}.</value></data>
+  <data name="Event.Tryout.NotReached" xml:space="preserve"><value>The sheet never reads it: it has no level a character reaches, or no name.</value></data>
+  <data name="Event.Tryout.Unreadable" xml:space="preserve"><value>Part of its data can't be worked out, so the sheet leaves it out.</value></data>
+  <data name="Event.Tryout.Uses" xml:space="preserve"><value>Has a button with {0, plural, one{# use} other{# uses}}. Used once: {1} left.</value></data>
+  <data name="Event.Tryout.UseFailed" xml:space="preserve"><value>Pressing its button spent nothing.</value></data>
+  <data name="Event.Tryout.NoUses" xml:space="preserve"><value>Its number of uses ({0}) comes to nothing, so it has no button.</value></data>
+  <data name="Event.Tryout.Shares" xml:space="preserve"><value>Shares the uses of {0}.</value></data>
+  <data name="Event.Tryout.Refills" xml:space="preserve"><value>{0} brings it from 0 back to {1} of {2}.</value></data>
+  <data name="Event.Tryout.RefillFailed" xml:space="preserve"><value>{0} should refill it and did not.</value></data>
+  <data name="Event.Tryout.RefillsByHand" xml:space="preserve"><value>Uses are given back by hand.</value></data>
+  <data name="Event.Tryout.NeverRefills" xml:space="preserve"><value>Nothing ever gives its uses back.</value></data>
+  <data name="Event.Tryout.Spends" xml:space="preserve"><value>Costs {0} from {1}. Used once: {2} became {3}.</value></data>
+  <data name="Event.Tryout.SpendsAsk" xml:space="preserve"><value>Costs as much from {1} as the player picks. Tried with {0}: {2} became {3}.</value></data>
+  <data name="Event.Tryout.SpendsElsewhere" xml:space="preserve"><value>Costs {0} from "{1}", which the sample character does not have. Not tried.</value></data>
+  <data name="Event.Tryout.NoPool" xml:space="preserve"><value>Asks for {0} from "{1}", which nothing in the campaign has, so it gets no button.</value></data>
+  <data name="Event.Tryout.Slots" xml:space="preserve"><value>{0} from the class table: {1}.</value></data>
+  <data name="Event.Tryout.TwoButtons" xml:space="preserve"><value>Two separate buttons: one counts a use, the other pays. Pressing one does not press the other.</value></data>
+  <data name="Event.Tryout.AtWill" xml:space="preserve"><value>Has a button that can be used at any time.</value></data>
+  <data name="Event.Tryout.Takes" xml:space="preserve"><value>The button says what it takes: {0}.</value></data>
+  <data name="Event.Tryout.Heals" xml:space="preserve"><value>Heals {0}.</value></data>
+  <data name="Event.Tryout.HealsAtZero" xml:space="preserve"><value>Heals {0}, at 0 hit points only.</value></data>
+  <data name="Event.Tryout.HealsTemporary" xml:space="preserve"><value>Gives {0} temporary hit points.</value></data>
+  <data name="Event.Tryout.Imposes" xml:space="preserve"><value>Offers to put this on a target: {0}.</value></data>
+  <data name="Event.Tryout.ImposesSave" xml:space="preserve"><value>Offers to put this on a target: {0}. The save is {1}, against {2}.</value></data>
+  <data name="Event.Tryout.ImposesNothing" xml:space="preserve"><value>Should put a condition on a target, and this system has none by that name.</value></data>
+  <data name="Event.Tryout.Modifier" xml:space="preserve"><value>{0} {1} on the sheet.</value></data>
+  <data name="Event.Tryout.ModifierNothing" xml:space="preserve"><value>{0}: {1} came to nothing on the sample character.</value></data>
+  <data name="Event.Tryout.ModifierWhen" xml:space="preserve"><value>{0} {1}, when it applies.</value></data>
+  <data name="Event.Tryout.OptIn" xml:space="preserve"><value>Offered as a box to tick at the roll: {0}.</value></data>
+  <data name="Event.Tryout.AtLeast" xml:space="preserve"><value>{0} is at least {1} on the sheet.</value></data>
+  <data name="Event.Tryout.AtMost" xml:space="preserve"><value>{0} is at most {1} on the sheet.</value></data>
+  <data name="Event.Tryout.Roll.Kind.weapon" xml:space="preserve"><value>weapon</value></data>
+  <data name="Event.Tryout.Roll.Kind.spell" xml:space="preserve"><value>spell</value></data>
+  <data name="Event.Tryout.Roll.Kind.melee" xml:space="preserve"><value>melee</value></data>
+  <data name="Event.Tryout.Roll.Kind.ranged" xml:space="preserve"><value>ranged</value></data>
+  <data name="Event.Tryout.Roll.attack" xml:space="preserve"><value>{0} to attack rolls, added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.attack.only" xml:space="preserve"><value>{0} to attack rolls ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.attack.of" xml:space="preserve"><value>{0} to attack rolls ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.damage" xml:space="preserve"><value>{0} to damage rolls, added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.damage.only" xml:space="preserve"><value>{0} to damage rolls ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.damage.of" xml:space="preserve"><value>{0} to damage rolls ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.save" xml:space="preserve"><value>{0} to saving throws, added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.save.only" xml:space="preserve"><value>{0} to saving throws ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.save.of" xml:space="preserve"><value>{0} to saving throws ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.check" xml:space="preserve"><value>{0} to checks, added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.check.only" xml:space="preserve"><value>{0} to checks ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.Roll.check.of" xml:space="preserve"><value>{0} to checks ({1}), added at the roll.</value></data>
+  <data name="Event.Tryout.NoBetter" xml:space="preserve"><value>Sets {0} to {1}. The sample character already had as much.</value></data>
+  <data name="Event.Tryout.NoTarget" xml:space="preserve"><value>Changes "{0}", which no rule here reads.</value></data>
+  <data name="Event.Tryout.Adds" xml:space="preserve"><value>On the sheet: {0} ({1}).</value></data>
+  <data name="Event.Tryout.AddsFree" xml:space="preserve"><value>On the sheet, to cast without a slot: {0} ({1}).</value></data>
+  <data name="Event.Tryout.AddsChoice" xml:space="preserve"><value>The player picks {0} for {1}.</value></data>
+  <data name="Event.Tryout.Choice" xml:space="preserve"><value>The player makes a choice of {0}.</value></data>
+  <data name="Event.Tryout.NoList" xml:space="preserve"><value>Adds to "{0}", which is no list of this system.</value></data>
+  <data name="Event.Tryout.AddFailed" xml:space="preserve"><value>"{0}" did not reach the sheet ({1}).</value></data>
+  <data name="Event.Tryout.Options" xml:space="preserve"><value>The player picks {0} of: {1}.</value></data>
+  <data name="Event.Tryout.ScriptUnreadable" xml:space="preserve"><value>Its script can't be read ({0}).</value></data>
+  <data name="Event.Tryout.On.onUsed" xml:space="preserve"><value>When used, its script did this: {0}</value></data>
+  <data name="Event.Tryout.On.onDamaged" xml:space="preserve"><value>On damage, its script did this: {0}</value></data>
+  <data name="Event.Tryout.On.onHealed" xml:space="preserve"><value>On healing, its script did this: {0}</value></data>
+  <data name="Event.Tryout.On.onTurnStart" xml:space="preserve"><value>At the start of the turn, its script did this: {0}</value></data>
+  <data name="Event.Tryout.On.onTurnEnd" xml:space="preserve"><value>At the end of the turn, its script did this: {0}</value></data>
+  <data name="Event.Tryout.On.onMoment" xml:space="preserve"><value>At a rest or another moment, its script did this: {0}</value></data>
+  <data name="Event.Tryout.Quiet.onUsed" xml:space="preserve"><value>Its script did nothing when it was used.</value></data>
+  <data name="Event.Tryout.Quiet.onDamaged" xml:space="preserve"><value>Its script did nothing when damage was taken.</value></data>
+  <data name="Event.Tryout.Quiet.onHealed" xml:space="preserve"><value>Its script did nothing on healing.</value></data>
+  <data name="Event.Tryout.Quiet.onTurnStart" xml:space="preserve"><value>Its script did nothing at the start of the turn.</value></data>
+  <data name="Event.Tryout.Quiet.onTurnEnd" xml:space="preserve"><value>Its script did nothing at the end of the turn.</value></data>
+  <data name="Event.Tryout.Quiet.onMoment" xml:space="preserve"><value>Its script did nothing at any rest or other moment.</value></data>
 </root>

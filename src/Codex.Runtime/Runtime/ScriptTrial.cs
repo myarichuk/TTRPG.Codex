@@ -91,7 +91,7 @@ public static class ScriptTrial
 
     private static bool Is(string? a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    private static IRuntimeCommand Moment(SystemDefinition system, CampaignRuntime table, string actorId, string moment) => SystemMoments.Find(system, moment)?.Kind switch
+    internal static IRuntimeCommand Moment(SystemDefinition system, CampaignRuntime table, string actorId, string moment) => SystemMoments.Find(system, moment)?.Kind switch
     {
         MomentKind.Rest => new RestCommand(actorId, moment, SystemMoments.SlotKeysRecoveredAt(system, table.GetEntity(actorId)!.Value.Get<ResourcePoolComponent>().Pools.Keys, moment)),
         MomentKind.Initiative => new SetInitiativeCommand(actorId, 10),

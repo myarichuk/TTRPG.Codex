@@ -14,6 +14,7 @@
 @inject AiFeatures Ai
 @inject ArtService Art
 @inject IJSRuntime JS
+@inject IServiceProvider Services
 
 @* The DM's homebrew editor as a step-by-step modal, after the character creators of CRPGs: the
    steps down the left (the system's field categories become steps), the current step in the
@@ -29,7 +30,7 @@
         <form class="wizard" @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
             <header class="wizard-head">
                 <div>
-                    <div class="label-caps">@(changing != null ? L["Library.Changes.Change"] : isNew ? L["Wizard.New"] : L["Wizard.Edit"]) @(TypeDef is { } t ? "· " + t.Label : "")</div>
+                    <div class="label-caps">@(changing != null ? L["Library.Changes.Change"] : proposed != null ? L["Wizard.Proposed"] : isNew ? L["Wizard.New"] : L["Wizard.Edit"]) @(TypeDef is { } t ? "· " + t.Label : "")</div>
                     <h2 id="@(dialogId)-title">@(string.IsNullOrWhiteSpace(draft.Name) ? (TypeDef is { } td ? L["Wizard.Unnamed", td.Label.ToLowerInvariant()] : L["Wizard.Untitled"]) : draft.Name)</h2>
                 </div>
                 <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Wizard.CloseWithoutSaving"]" OnClick="CancelAsync" />
@@ -70,7 +71,7 @@
                         <div class="field-grid mb-3">
                             <div>
                                 <label for="@(dialogId)-type" class="field-label">@L["Wizard.Type"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Wizard.Required"]</span></label>
-                                <select id="@(dialogId)-type" class="field-select" value="@draft.Type" @onchange="OnTypeChangedAsync" required data-testid="homebrew-type">
+                                <select id="@(dialogId)-type" class="field-select" value="@draft.Type" @onchange="OnTypeChangedAsync" disabled="@(proposed != null)" required data-testid="homebrew-type">
                                     <option value="">@L["Wizard.ChooseType"]</option>
                                     @foreach (var type in types)
                                     {
@@ -96,7 +97,7 @@
                                 <input id="@(dialogId)-tags" class="field-input" placeholder="@L["Wizard.TagsPlaceholder"]" value="@string.Join(", ", draft.Tags)"
                                        @onchange="e => draft.Tags = (e.Value?.ToString() ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList()" />
                             </div>
-                            <div class="field-wide">
+                            <div class="field-wide" hidden="@(proposed != null)">
                                 <div class="field-check">
                                     <input id="@(dialogId)-published" type="checkbox" class="field-box" @bind="draft.IsPublished" />
                                     <label for="@(dialogId)-published">@L["Wizard.Visible"]</label>
@@ -163,7 +164,23 @@
                                     </li>
                                 }
                             </ul>
-                            <p class="small-muted mb-0">@L["Wizard.ReviewNote"]</p>
+                            <p class="small-muted mb-0">@L[proposed != null ? "Wizard.ProposedNote" : "Wizard.ReviewNote"]</p>
+                        </div>
+                        @if (StaleTexts() is { Count: > 0 } stale)
+                        {
+                            <div class="entry-change-moved mt-3" role="status" data-testid="text-may-be-stale">
+                                <p class="mb-0"><LucideIcon IconName="alert-triangle" Size="14" /> @L["Wizard.TextStale", string.Join(", ", stale.Select(s => "\u2068" + s + "\u2069"))]</p>
+                            </div>
+                        }
+                        <div class="mt-3" data-testid="wizard-tryout">
+                            @if (trying)
+                            {
+                                <p class="small-muted" role="status">@L["WorldChat.Tryout.Trying"]</p>
+                            }
+                            else if (tried != null && Ctx.System is { } played)
+                            {
+                                <Codex.Web.Components.Campaign.ProposedAbilities @key="tried" EntryName="@draft.Name" Tried="tried" System="played" />
+                            }
                         </div>
                         break;
 
@@ -312,7 +329,7 @@
                     }
                     else
                     {
-                        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Icon="check" Disabled="@saving" data-testid="homebrew-save">@(saving ? L["Wizard.Saving"] : isNew && changing == null ? L["Wizard.Create"] : L["Wizard.SaveChanges"])</CodexButton>
+                        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Icon="check" Disabled="@saving" data-testid="homebrew-save">@(saving ? L["Wizard.Saving"] : proposed != null ? L["Wizard.ProposedSave"] : isNew && changing == null ? L["Wizard.Create"] : L["Wizard.SaveChanges"])</CodexButton>
                     }
                 </div>
             </footer>
@@ -388,12 +405,78 @@
     private List<ContentTypeDefinition> types = new();
     private Dictionary<string, IReadOnlyList<(string Id, string Name)>> referenceOptions = new();
 
+    // A waiting entry of the world builder's: the proposal it is in, and where the edited one goes instead of the Library (false: the proposal is gone).
+    private Codex.Core.WorldBuilder.WorldBundle? proposed;
+    private Func<HomebrewEntryDocument, Task<bool>>? handBack;
+
+    /// <summary>Opens the form on an entry the world builder proposed, at its abilities. Nothing is stored: <paramref name="done"/> gets what the game master made of it.</summary>
+    public async Task OpenProposedAsync(HomebrewEntryDocument entry, Codex.Core.WorldBuilder.WorldBundle proposal, Func<HomebrewEntryDocument, Task<bool>> done)
+    {
+        await OpenAsync(entry, null, AbilitiesStep, proposal);
+        handBack = done;
+    }
+
+    private const string AbilitiesStep = "abilities";
+
+    // What the abilities do as they stand, tried when the last step opens (docs/WORLD_BUILDER.md, "Says and does").
+    private EntryTryout? tried;
+    private bool trying;
+    private bool warnedOfText;
+    private Dictionary<string, (string Text, string Data)> openedAbilities = new();
+
+    private async Task TryAbilitiesAsync()
+    {
+        tried = null;
+        // Not every page with this form has the world builder beside it (its tests don't).
+        if (changing != null || draft == null || grants == null || !Ctx.IsDm || Services.GetService<WorldBuilderService>() is not { } builder) return;
+        trying = true;
+        var now = Copy(draft);
+        EntryTryout? saw;
+        try
+        {
+            saw = await builder.TryOutAsync(Ctx.Campaign, Ctx.Access, now, L.Culture.Name, proposed);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "The abilities of {Name} could not be tried", now.Name);
+            saw = new EntryTryout((IReadOnlyList<Codex.Runtime.AbilityTryoutRow>?)null);
+        }
+
+        trying = false;
+        tried = saw;
+        StateHasChanged();
+    }
+
+    /// <summary>Each ability of the entry: its text, and all else it holds.</summary>
+    private Dictionary<string, (string Text, string Data)> AbilityTexts()
+    {
+        var all = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase);
+        if (draft == null || Ctx.System?.Canonical is not { } system) return all;
+        // Of an entry that is an ability itself, not its own fields (a class's hit die, its list of features): only what it does.
+        var fields = (TypeDef?.Fields ?? []).Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, data) in AbilityScripts.Abilities(system, draft.ToEntry()))
+        {
+            all[name.Length > 0 ? name : draft.Name] = (name.Length > 0 ? data.TryGetValue("description", out var said) ? said?.ToString() ?? string.Empty : string.Empty : draft.Description ?? string.Empty,
+                JsonSerializer.Serialize(data.Where(p => p.Key is not ("name" or "description" or "level") && (name.Length > 0 || !fields.Contains(p.Key))).OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value)));
+        }
+
+        return all;
+    }
+
+    /// <summary>The abilities that do something else than when the form opened, under the same text. Only a person can tell whether it still fits.</summary>
+    private List<string> StaleTexts() => changing != null ? [] : AbilityTexts()
+        .Where(a => a.Value.Text.Trim().Length > 0 && openedAbilities.TryGetValue(a.Key, out var was) && was.Text == a.Value.Text && was.Data != a.Value.Data).Select(a => a.Key).ToList();
+
     /// <summary>Opens the wizard on a copy of <paramref name="entry"/> (a new one when its Id is empty).</summary>
     public Task OpenAsync(HomebrewEntryDocument entry, string? startAt = null) => OpenAsync(entry, null, startAt);
 
-    private async Task OpenAsync(HomebrewEntryDocument entry, LibraryItem? changed, string? startAt = null)
+    private async Task OpenAsync(HomebrewEntryDocument entry, LibraryItem? changed, string? startAt = null, Codex.Core.WorldBuilder.WorldBundle? inProposal = null)
     {
         changing = changed;
+        proposed = inProposal;
+        handBack = null;
+        tried = null;
+        warnedOfText = false;
         types = (await Library.TypesAsync(Ctx.Campaign, Ctx.Access)).ToList();
         draft = Copy(entry);
         subject = Ctx.IsDm ? new ScriptSubject(Ctx, () => draft?.ToEntry()) : null;
@@ -403,13 +486,15 @@
         error = null;
         saving = false;
         snapshot = Snapshot();
+        openedAbilities = AbilityTexts();
         await LoadReferencesAsync();
         openedAsCondition = IsCondition;
         stashedKeys = null;
         nameTouched = false;
         conditionProblems = Array.Empty<CampaignConditionProblem>();
         await RefreshProblemsAsync();
-        current = startAt != null ? Math.Max(0, Steps.FindIndex(s => s.Key == startAt)) : 0;
+        current = startAt == AbilitiesStep ? Math.Max(0, Steps.FindIndex(s => grantWhole ? IsGrantStep(s) : StepFields(s).Any(f => grantRows?.Contains(f.Key) == true)))
+            : startAt != null ? Math.Max(0, Steps.FindIndex(s => s.Key == startAt)) : 0;
         StateHasChanged();
         try
         {
@@ -485,6 +570,7 @@
             steps.Add(new Step("art", IsCreature ? L["Wizard.Portrait"] : L["Wizard.Art"], "image", L["Wizard.Intro.Art"]));
             steps.Add(new Step("review", L["Wizard.Step.Review"], "circle-check", L["Wizard.Intro.Review"]));
             if (changing != null) steps.RemoveAll(s => s.Key is "basics" or "art");
+            if (proposed != null) steps.RemoveAll(s => s.Key is "art");
             return steps;
         }
     }
@@ -744,7 +830,8 @@
         static IEnumerable<FieldDefinition> WithColumns(IEnumerable<FieldDefinition> fields) => fields.SelectMany(f => WithColumns(f.Columns ?? new()).Prepend(f));
         foreach (var target in WithColumns(TypeDef?.EditorFields() ?? new List<FieldDefinition>()).Where(f => f.Type == FieldType.EntityReference && f.TargetEntityType != null).Select(f => f.TargetEntityType!).Distinct())
         {
-            referenceOptions[target] = (await Library.OptionsAsync(Ctx.Campaign, Ctx.Access, target, L.Culture.Name)).Select(i => (i.Entry.Id, i.Entry.Name)).ToList();
+            referenceOptions[target] = (await Library.OptionsAsync(Ctx.Campaign, Ctx.Access, target, L.Culture.Name)).Select(i => (i.Entry.Id, i.Entry.Name))
+                .Concat((proposed?.Drafts ?? []).Where(d => d.Kind == Codex.Core.WorldBuilder.DraftKinds.Homebrew && target.Equals(d.Type, StringComparison.OrdinalIgnoreCase)).Select(d => (Codex.Core.WorldBuilder.WorldBundle.NewPrefix + d.Ref, d.Name))).ToList();
         }
     }
 
@@ -765,6 +852,7 @@
         if (index < 0 || index >= Steps.Count || (index > 0 && !BasicsValid)) return;
         error = null;
         current = index;
+        if (Steps[index].Key == "review") _ = TryAbilitiesAsync();
     }
 
     private async Task NextAsync()
@@ -852,6 +940,36 @@
                 error = L["Wizard.Condition.Blocked", string.Join(" ", found.Select(DescribeProblem))];
                 current = StepOf(found[0]);
                 return;
+            }
+        }
+
+        // Said once, on the last step, where the text stands beside what it does; the next press saves.
+        if (!warnedOfText && StaleTexts().Count > 0 && current != Steps.Count - 1)
+        {
+            warnedOfText = true;
+            GoTo(Steps.Count - 1);
+            return;
+        }
+
+        if (handBack != null)
+        {
+            saving = true;
+            try
+            {
+                if (!await handBack(Copy(draft)))
+                {
+                    error = L["Wizard.ProposedGone"];
+                    return;
+                }
+
+                snapshot = Snapshot();
+                await JS.InvokeVoidAsync("codex.closeModal", dialogId);
+                draft = null;
+                return;
+            }
+            finally
+            {
+                saving = false;
             }
         }
 

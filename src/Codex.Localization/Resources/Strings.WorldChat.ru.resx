@@ -251,4 +251,32 @@
   <data name="WorldChat.SeeAlso" xml:space="preserve"><value>См. также: {0}</value></data>
   <data name="WorldChat.Tool.Issues" xml:space="preserve"><value>Просмотрены открытые проблемы</value></data>
   <data name="WorldChat.Review.PendingCount" xml:space="preserve"><value>Ещё не просмотрено: {0}. Применение сохранит все отмеченные записи.</value></data>
+  <data name="WorldChat.Tryout.Title" xml:space="preserve"><value>Что написано и что происходит</value></data>
+  <data name="WorldChat.Tryout.Hint" xml:space="preserve"><value>Каждое умение проверено на персонаже для примера, которого уже нет. Сверьте, что описанное действительно происходит. Отмеченные слова остались без соответствия: это подсказка, а не доказательство.</value></data>
+  <data name="WorldChat.Tryout.Summary" xml:space="preserve"><value>Работают: {0} · Частично: {1} · Только текст: {2}</value></data>
+  <data name="WorldChat.Tryout.Says" xml:space="preserve"><value>Написано</value></data>
+  <data name="WorldChat.Tryout.Does" xml:space="preserve"><value>Происходит</value></data>
+  <data name="WorldChat.Tryout.Mark.Works" xml:space="preserve"><value>Работает</value></data>
+  <data name="WorldChat.Tryout.Mark.Partly" xml:space="preserve"><value>Частично</value></data>
+  <data name="WorldChat.Tryout.Mark.TextOnly" xml:space="preserve"><value>Только текст</value></data>
+  <data name="WorldChat.Tryout.NoText" xml:space="preserve"><value>В записи о ней ничего не сказано.</value></data>
+  <data name="WorldChat.Tryout.ByHand" xml:space="preserve"><value>В приложении ничего. Играется вручную.</value></data>
+  <data name="WorldChat.Tryout.Unbacked" xml:space="preserve"><value>Текст упоминает это, но здесь этого ничто не делает: {0}.</value></data>
+  <data name="WorldChat.Tryout.ScriptWaiting" xml:space="preserve"><value>Проверено со скриптом ниже, который вы ещё не приняли. Без него умение делает меньше.</value></data>
+  <data name="WorldChat.Tryout.Failed" xml:space="preserve"><value>Эту запись не удалось проверить. Просмотрите её умения сами, прежде чем оставить.</value></data>
+  <data name="WorldChat.Tryout.Trying" xml:space="preserve"><value>Проверка умений...</value></data>
+  <data name="WorldChat.Tryout.Flag" xml:space="preserve"><value>Не всё, что в ней написано, приложение выполняет</value></data>
+  <data name="WorldChat.Tryout.Level" xml:space="preserve"><value>Уровень {0}</value></data>
+  <data name="WorldChat.Tryout.Kept" xml:space="preserve"><value>Перечитано после сохранения. Записей, сохранённых в точности как вы приняли: {0}.</value></data>
+  <data name="WorldChat.Tryout.NotKept" xml:space="preserve"><value>«{0}» сохранена не так, как вы приняли. Отличается: {1}.</value></data>
+  <data name="WorldChat.Tryout.Gone" xml:space="preserve"><value>Не удалось перечитать «{0}» после сохранения. Откройте запись в Библиотеке и проверьте.</value></data>
+  <data name="WorldChat.Tryout.PartName" xml:space="preserve"><value>название</value></data>
+  <data name="WorldChat.Tryout.PartText" xml:space="preserve"><value>текст</value></data>
+  <data name="WorldChat.Tryout.Mark.Broken" xml:space="preserve"><value>Сломано</value></data>
+  <data name="WorldChat.Tryout.SummaryBroken" xml:space="preserve"><value>Сломано: {0}</value></data>
+  <data name="WorldChat.Tryout.Ask" xml:space="preserve"><value>Попросить ИИ восполнить пробелы</value></data>
+  <data name="WorldChat.Tryout.ByHandButton" xml:space="preserve"><value>Исправить вручную</value></data>
+  <data name="WorldChat.Tryout.Ask.Message" xml:space="preserve"><value>Сделай так, чтобы эти умения в «{0}» делали то, что написано в их тексте. Если приложение чего-то не умеет, скажи мне. Остальное в предложении оставь как есть.</value></data>
+  <data name="WorldChat.Tryout.Ask.Untried" xml:space="preserve"><value>«{0}» не удалось проверить: его данные нарушают правила. Найди ошибку и предложи запись заново. Остальное в предложении оставь как есть.</value></data>
+  <data name="WorldChat.ByHand.Done" xml:space="preserve"><value>Вы изменили «{0}» вручную. Запись всё ещё ждёт применения.</value></data>
 </root>

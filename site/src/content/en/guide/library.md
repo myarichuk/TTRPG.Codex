@@ -58,6 +58,8 @@ For a new class that casts spells, fill in the spellcasting table in the form, a
 
 Or ask the [world builder](#build). It can look up which resources and tables your system has, build a class on them, and is warned when an ability spends or changes something that doesn't exist. It also reads which rules the game runs by itself, such as death saves, rests and conditions, so it doesn't write them again. It can't change those rules. Systems that don't describe abilities this way, such as Forged in the Dark, get the text only.
 
+**The text and what the ability does are separate.** The app plays the fields and the script; the text is for people. The form's last step tries the abilities and shows both, as it does for [a proposal](#ai-check). If you change what an ability does and leave its text alone, the form points it out once before it saves.
+
 ## Look something up without leaving the page {#lookup}
 
 In a campaign, press [[ui:Library.Lookup.Title]] at the top of the menu (on a phone, the magnifying glass beside the campaign's name) or Ctrl+K (Cmd+K on a Mac), and type a word or two. The box searches the same Library over whatever page you are on, so your notes and the table stay where you left them. Press Enter for the first result, or choose another. Escape closes the box, and the next time you open it, your last search is still there.

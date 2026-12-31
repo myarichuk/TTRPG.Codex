@@ -251,4 +251,32 @@
   <data name="WorldChat.SeeAlso" xml:space="preserve"><value>ראו גם: {0}</value></data>
   <data name="WorldChat.Tool.Issues" xml:space="preserve"><value>נבדקו הבעיות הפתוחות</value></data>
   <data name="WorldChat.Review.PendingCount" xml:space="preserve"><value>עדיין לא נבדקו: {0}. ההחלה שומרת כל רשומה מסומנת.</value></data>
+  <data name="WorldChat.Tryout.Title" xml:space="preserve"><value>מה כתוב ומה קורה</value></data>
+  <data name="WorldChat.Tryout.Hint" xml:space="preserve"><value>כל יכולת נוסתה על דמות לדוגמה שכבר לא קיימת. בדקו שמה שהיא עושה מכסה את מה שכתוב בה. מילים מסומנות הן מילים שלא נמצאה להן התאמה: רמז, לא הוכחה.</value></data>
+  <data name="WorldChat.Tryout.Summary" xml:space="preserve"><value>פועלות: {0} · חלקית: {1} · טקסט בלבד: {2}</value></data>
+  <data name="WorldChat.Tryout.Says" xml:space="preserve"><value>מה כתוב</value></data>
+  <data name="WorldChat.Tryout.Does" xml:space="preserve"><value>מה קורה</value></data>
+  <data name="WorldChat.Tryout.Mark.Works" xml:space="preserve"><value>פועלת</value></data>
+  <data name="WorldChat.Tryout.Mark.Partly" xml:space="preserve"><value>חלקית</value></data>
+  <data name="WorldChat.Tryout.Mark.TextOnly" xml:space="preserve"><value>טקסט בלבד</value></data>
+  <data name="WorldChat.Tryout.NoText" xml:space="preserve"><value>הרשומה לא אומרת עליה דבר.</value></data>
+  <data name="WorldChat.Tryout.ByHand" xml:space="preserve"><value>שום דבר באפליקציה. משחקים אותה ידנית.</value></data>
+  <data name="WorldChat.Tryout.Unbacked" xml:space="preserve"><value>הטקסט מזכיר את זה, ושום דבר כאן לא עושה את זה: {0}.</value></data>
+  <data name="WorldChat.Tryout.ScriptWaiting" xml:space="preserve"><value>נוסתה עם הסקריפט שלמטה, שעוד לא אישרתם. בלעדיו היא עושה פחות.</value></data>
+  <data name="WorldChat.Tryout.Failed" xml:space="preserve"><value>אי אפשר היה לנסות את הרשומה הזו. בדקו את היכולות שלה בעצמכם לפני שתשמרו.</value></data>
+  <data name="WorldChat.Tryout.Trying" xml:space="preserve"><value>מנסה את היכולות...</value></data>
+  <data name="WorldChat.Tryout.Flag" xml:space="preserve"><value>לא כל מה שכתוב בה פועל באפליקציה</value></data>
+  <data name="WorldChat.Tryout.Level" xml:space="preserve"><value>דרגה {0}</value></data>
+  <data name="WorldChat.Tryout.Kept" xml:space="preserve"><value>נקרא שוב אחרי השמירה. רשומות שנשמרו בדיוק כפי שאישרתם: {0}.</value></data>
+  <data name="WorldChat.Tryout.NotKept" xml:space="preserve"><value>{0} לא נשמרה כפי שאישרתם. מה שונה: {1}.</value></data>
+  <data name="WorldChat.Tryout.Gone" xml:space="preserve"><value>לא ניתן היה לקרוא שוב את {0} אחרי השמירה. פתחו אותה בספרייה כדי לבדוק.</value></data>
+  <data name="WorldChat.Tryout.PartName" xml:space="preserve"><value>שם</value></data>
+  <data name="WorldChat.Tryout.PartText" xml:space="preserve"><value>טקסט</value></data>
+  <data name="WorldChat.Tryout.Mark.Broken" xml:space="preserve"><value>תקולה</value></data>
+  <data name="WorldChat.Tryout.SummaryBroken" xml:space="preserve"><value>תקולות: {0}</value></data>
+  <data name="WorldChat.Tryout.Ask" xml:space="preserve"><value>לבקש מהבינה להשלים את החסר</value></data>
+  <data name="WorldChat.Tryout.ByHandButton" xml:space="preserve"><value>תיקון ידני</value></data>
+  <data name="WorldChat.Tryout.Ask.Message" xml:space="preserve"><value>ב״{0}״, גרום ליכולות האלה לעשות את מה שכתוב בטקסט שלהן. אם לאפליקציה אין דרך לעשות משהו, אמור לי. השאר את שאר ההצעה כמו שהיא.</value></data>
+  <data name="WorldChat.Tryout.Ask.Untried" xml:space="preserve"><value>לא היה אפשר לנסות את ״{0}״: הנתונים שלו שוברים את הכללים. מצא מה לא תקין והצע אותו שוב. השאר את שאר ההצעה כמו שהיא.</value></data>
+  <data name="WorldChat.ByHand.Done" xml:space="preserve"><value>שיניתם את {0} ידנית. הרשומה עדיין ממתינה להחלה.</value></data>
 </root>

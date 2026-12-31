@@ -141,6 +141,7 @@ public sealed partial class WorldBuilderService
         var id = draft.Target is { } target && WorldBundle.ParseTarget(target, out var known) == EditTarget.Homebrew ? known[(known.IndexOf('/') + 1)..] : draft.Ref;
         var entry = new ContentEntry { Id = id, Type = draft.Type ?? string.Empty, Name = draft.Name, Properties = new Dictionary<string, object>(draft.BeforeProperties ?? new()) };
         foreach (var (key, value) in draft.Properties) entry.Properties[key] = value;
+        foreach (var key in draft.Cleared) entry.Properties.Remove(key);
         return entry;
     }
 

@@ -90,6 +90,10 @@
                                             {
                                                 <span title="@L["WorldChat.Scripts.Waiting"]" data-testid="world-script-waiting"><LucideIcon IconName="braces" Size="14" Label="@L["WorldChat.Scripts.Waiting"]" /></span>
                                             }
+                                            @if (TriedOf(d) is { Doubtful: true })
+                                            {
+                                                <span title="@L["WorldChat.Tryout.Flag"]" data-testid="world-ability-flag"><LucideIcon IconName="alert-triangle" Size="14" Label="@L["WorldChat.Tryout.Flag"]" /></span>
+                                            }
                                             @if (d.SharedWithPlayers && d.Kind != DraftKinds.Bestiary)
                                             {
                                                 <span title="@L["WorldChat.Proposal.Shared"]"><LucideIcon IconName="eye" Size="14" Label="@L["WorldChat.Proposal.Shared"]" /></span>
@@ -176,6 +180,7 @@
                             @LostScripts(current)
                             @Concerns(current.Concerns)
                             @Fields(current, onlyChanged: true)
+                            @Abilities(current)
                             @if (IsCondition(current) && (current.Properties.Count > 0))
                             {
                                 @ConditionCard(current)
@@ -216,20 +221,21 @@
                                 <p class="small wb-concerns" data-testid="world-proposal-no-owner"><LucideIcon IconName="alert-triangle" Size="12" /> @L["Wizard.Owner.Missing", FieldLabel(current.Type!, empty.Key)]</p>
                             }
                             @* A condition's own four keys are told as the card; any field its type declares is still listed. *@
+                            @Abilities(current)
                             @Fields(current, onlyChanged: false)
                             @if (IsCondition(current))
                             {
                                 @ConditionCard(current)
                             }
                             @Tags(current.Tags)
-                            @if (!string.IsNullOrWhiteSpace(current.Body))
+                            @if (!string.IsNullOrWhiteSpace(current.Body) && !SaidByAbility(current))
                             {
                                 <div class="rules-text wb-reader-body" data-testid="world-review-body">@((MarkupString)SecretRender.Html(WorldBundleParser.ResolveLinks(current.Body, proposal, keepLinks: false), TextFormatting.ToHtml, DmView.From(L)))</div>
                             }
                             break;
                         default:
                             @Tags(current.Tags)
-                            @if (!string.IsNullOrWhiteSpace(current.Body))
+                            @if (!string.IsNullOrWhiteSpace(current.Body) && !SaidByAbility(current))
                             {
                                 <div class="rules-text wb-reader-body" data-testid="world-review-body">@((MarkupString)SecretRender.Html(WorldBundleParser.ResolveLinks(current.Body, proposal, keepLinks: false), TextFormatting.ToHtml, DmView.From(L)))</div>
                             }
@@ -349,7 +355,57 @@
     {
         if (accepted) proposal.Select(d);
         await OnDecided.InvokeAsync(null);
+        await TryAsync(proposal);
     }
+
+    /// <summary>Tries the abilities a proposal brings, by the ref of their entry. Null: they are not tried.</summary>
+    [Parameter] public Func<WorldBundle, Task<IReadOnlyDictionary<string, EntryTryout>>>? TryOut { get; set; }
+
+    /// <summary>A request to the model to fill what the tryout found missing.</summary>
+    [Parameter] public EventCallback<string> OnAsk { get; set; }
+
+    /// <summary>The game master wants to change a proposed homebrew entry in the homebrew form.</summary>
+    [Parameter] public EventCallback<WorldDraft> OnByHand { get; set; }
+
+    /// <summary>An entry of the proposal is not what it was: its abilities are tried again.</summary>
+    public async Task TryAgainAsync()
+    {
+        await TryAsync(Proposal);
+        StateHasChanged();
+    }
+
+    private WorldBundle? triedOf;
+    private IReadOnlyDictionary<string, EntryTryout>? tried;
+
+    private EntryTryout? TriedOf(WorldDraft d) => tried?.GetValueOrDefault(d.Ref);
+
+    // A feat's whole text stands beside what it does, so it is not told twice.
+    private bool SaidByAbility(WorldDraft d) => TriedOf(d)?.Rows?.Any(r => r.Text == d.Body) == true;
+
+    protected override Task OnParametersSetAsync() => ReferenceEquals(triedOf, Proposal) ? Task.CompletedTask : TryAsync(Proposal);
+
+    private async Task TryAsync(WorldBundle? proposal)
+    {
+        // Kept while a script is weighed again: what is there is nearly right, and the page must not jump.
+        if (!ReferenceEquals(triedOf, proposal)) tried = null;
+        triedOf = proposal;
+        if (proposal == null || TryOut == null) return;
+        var now = await TryOut(proposal);
+        if (ReferenceEquals(triedOf, proposal)) tried = now;
+    }
+
+    private RenderFragment Abilities(WorldDraft d) => __builder =>
+    {
+        if (tried == null && TryOut != null && d.Type != null && Ctx.System is { } reads && SystemParts.CarrierTypes(reads).Contains(d.Type, StringComparer.OrdinalIgnoreCase))
+        {
+            <p class="small-muted" role="status" data-testid="world-abilities-trying">@L["WorldChat.Tryout.Trying"]</p>
+        }
+        else if (TriedOf(d) is { } seen && Ctx.System is { } system && seen.Rows is not { Count: 0 })
+        {
+            <ProposedAbilities EntryName="@(d.Rename ?? d.Name)" Waiting="d.Scripts.Where(s => s.Accepted == null).Select(s => s.Ability.Length > 0 ? s.Ability : d.Name).ToList()" Tried="seen" System="system"
+                               Locked="Locked" OnAsk="OnAsk" OnByHand="@(OnByHand.HasDelegate ? EventCallback.Factory.Create(this, () => OnByHand.InvokeAsync(d)) : default)" />
+        }
+    };
 
     // Pin and fold away, in the header; they only show where the panel sits beside the conversation.
     // The entry the reader shows; null shows the list.
@@ -551,11 +607,13 @@
     private RenderFragment Fields(WorldDraft d, bool onlyChanged) => __builder =>
     {
         var card = !onlyChanged && IsCondition(d);
+        // A new entry's abilities are told with what they do (Abilities); here only their raw data is left.
+        var told = !onlyChanged && TriedOf(d)?.Rows is { Count: > 0 } ? FeatureGrantVocabulary.For(Ctx.System)?.CarrierFor(d.Type)?.RowProperties ?? [] : [];
         var rows = d.Properties.Where(p => !(card && CampaignConditions.ReservedKeys.Contains(p.Key)))
             .Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value))
             // The numbers by level (feat slots) are a long list with little to read: after everything else.
             .OrderBy(p => RowsOf(p.Value) is { } table && !table.Any(r => r.ContainsKey("description")) ? 1 : 0).ToList();
-        if (rows.Count == 0) return;
+        if (rows.Count == 0 && d.Cleared.Count == 0) return;
         <h4 class="label-caps mt-2">@L["WorldChat.Proposal.Fields"]</h4>
         <dl class="wb-fields" data-testid="world-reader-fields">
             @foreach (var (key, value) in rows)
@@ -564,7 +622,7 @@
                 if (RowsOf(value) is { } now && (before == null || RowsOf(before) != null) && RowChanges(RowsOf(before) ?? [], now) is { Count: > 0 } changes)
                 {
                     <dt class="wb-field-wide">@FieldLabel(d.Type ?? string.Empty, key)</dt>
-                    <dd class="wb-field-wide">@FieldRows(d.Type ?? string.Empty, key, value, changes, marked: onlyChanged)</dd>
+                    <dd class="wb-field-wide">@(told.Contains(key) ? RawRows(value) : FieldRows(d.Type ?? string.Empty, key, value, changes, marked: onlyChanged))</dd>
                     continue;
                 }
 
@@ -576,6 +634,11 @@
                     }
                     <span class="@(onlyChanged ? "wb-ins" : null)">@Show(value)</span>
                 </dd>
+            }
+            @foreach (var key in d.Cleared)
+            {
+                <dt>@FieldLabel(d.Type ?? string.Empty, key)</dt>
+                <dd><del>@(d.BeforeProperties?.GetValueOrDefault(key) is { } gone ? Show(gone) : null)</del></dd>
             }
         </dl>
     };
@@ -621,12 +684,14 @@
         </ul>
         @if (changes.Any(c => c.Row.Values.Any(v => !RefCard.IsPlain(v))))
         {
-            <details class="wb-field-raw" data-testid="world-reader-rows-raw">
-                <summary>@L["WorldChat.Step.Raw"]</summary>
-                <pre dir="ltr">@WorldBuilderService.PropertyJson(value)</pre>
-            </details>
+            @RawRows(value)
         }
     };
+
+    private RenderFragment RawRows(object value) => @<details class="wb-field-raw" data-testid="world-reader-rows-raw">
+        <summary>@L["WorldChat.Step.Raw"]</summary>
+        <pre dir="ltr">@WorldBuilderService.PropertyJson(value)</pre>
+    </details>;
 
     private RenderFragment FieldRow(Dictionary<string, object> row, List<FieldDefinition>? columns, bool named) => __builder =>
     {

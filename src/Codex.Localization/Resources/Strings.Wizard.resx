@@ -336,4 +336,9 @@
   <data name="Wizard.Change.TextStill" xml:space="preserve"><value>The description still says {0}. Check whether it should change too.</value></data>
   <data name="Wizard.Change.EditText" xml:space="preserve"><value>Edit the description</value></data>
   <data name="Wizard.Change.Refused" xml:space="preserve"><value>Not saved. You are no longer the GM here, or someone else changed this entry while the form was open. Close the form and open it again.</value></data>
+  <data name="Wizard.Proposed" xml:space="preserve"><value>Proposed homebrew</value></data>
+  <data name="Wizard.ProposedNote" xml:space="preserve"><value>Nothing is saved to the Library yet. Your changes go back to the proposal, and Apply saves them.</value></data>
+  <data name="Wizard.ProposedSave" xml:space="preserve"><value>Update the proposal</value></data>
+  <data name="Wizard.ProposedGone" xml:space="preserve"><value>This proposal is no longer waiting, so your changes have nowhere to go. Copy what you need before you close.</value></data>
+  <data name="Wizard.TextStale" xml:space="preserve"><value>{0}: what it does has changed, and its text has not. Check that the text is still true.</value></data>
 </root>

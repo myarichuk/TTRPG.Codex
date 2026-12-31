@@ -291,10 +291,16 @@ public sealed class WorldDraft
     /// <summary>For a homebrew entry, or an edit of one: scripts for its abilities, each accepted on its own.</summary>
     public List<DraftScript> Scripts { get; set; } = new();
 
+    /// <summary>The game master changed the entry in the homebrew form while it waited: it is theirs now, scripts taken out of it included.</summary>
+    public bool ByHand { get; set; }
+
+    /// <summary>For an edit of a homebrew entry the game master changed by hand: the fields they emptied, which go.</summary>
+    public List<string> Cleared { get; set; } = new();
+
     /// <summary>The scripts applying this edit would take away, because the ability they are on is renamed or gone (<see cref="Codex.Rules.AbilityScripts.CarryOver"/>).
     /// The game master is told, and such an edit arrives unticked.</summary>
     public IReadOnlyList<(string Name, string Source)> LostScripts() =>
-        BeforeProperties == null || Remove ? Array.Empty<(string, string)>() : Codex.Rules.AbilityScripts.CarryOver(BeforeProperties, Properties);
+        BeforeProperties == null || Remove || ByHand ? Array.Empty<(string, string)>() : Codex.Rules.AbilityScripts.CarryOver(BeforeProperties, Properties);
 
     /// <summary>For an edit of a sheet: the new values of the keys it sets, each as JSON text (a number, a string, true or false, an array of
     /// strings), by key. Empty for an edit that changes no sheet. Kept as text so it survives the database exactly.</summary>

@@ -10,7 +10,7 @@ namespace Codex.Tests;
 /// <summary>Trying an ability's script on a copy of a character (<see cref="ScriptTrial"/>): the table's own rules run, and the character stays as it was.</summary>
 public class ScriptTrialTests
 {
-    private static readonly ComponentRegistry Registry = Components();
+    internal static readonly ComponentRegistry Registry = Components();
 
     private static ComponentRegistry Components()
     {

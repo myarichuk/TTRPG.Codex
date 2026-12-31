@@ -294,7 +294,7 @@ else if (chat != null)
                 <div class="wb-ledger-pane" id="world-ledger-proposal" role="tabpanel" aria-label="@L["WorldChat.Proposal.Title"]" hidden="@partyTab">
                 <WorldProposalPanel @ref="panel" Proposal="proposal" Warnings="chat.ProposalWarnings" Decided="chat.Decided" Missing="missing" PlaceNames="placeNames"
                                     Locked="@(chat.IsBusy || applying)" Applying="applying" ApplyError="@applyError"
-                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync" Outdated="d => Builder.OutdatedAsync(d, Ctx.Access)" />
+                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync" Outdated="d => Builder.OutdatedAsync(d, Ctx.Access)" TryOut="TryOutAsync" OnAsk="AskAsync" OnByHand="ByHandAsync" />
                 </div>
                 <div class="wb-ledger-pane" id="world-ledger-party" role="tabpanel" aria-label="@L["Campaign.Party.Title"]" hidden="@(!partyTab)">
                     @if (partyTab)
@@ -314,6 +314,8 @@ else if (chat != null)
             </button>
         </div>
     </div>
+
+    <HomebrewWizard @ref="form" />
 
     <dialog id="world-step-dialog" class="codex-dialog codex-dialog-wide wb-raw-dialog" aria-labelledby="world-step-title" data-testid="world-step-dialog">
         <div class="dialog-body">
@@ -340,6 +342,8 @@ else if (chat != null)
 }
 
 @code {
+    private Task<IReadOnlyDictionary<string, EntryTryout>> TryOutAsync(Codex.Core.WorldBuilder.WorldBundle proposal) => Builder.TryOutAsync(Ctx.Campaign, Ctx.Access, proposal, L.Culture.Name);
+
     [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
 
     /// <summary>A starter to put in the message box ("settlement", "homebrew" with ?type=...), from the wiki's and the Library's
@@ -808,6 +812,29 @@ else if (chat != null)
             ? L["WorldChat.Fill.Message", wanted[0].Name, string.Join(", ", wanted[0].By)]
             : L["WorldChat.Fill.All", string.Join("; ", wanted.Select(m => $"{L["Common.Quoted", m.Name]} ({string.Join(", ", m.By)})"))];
         await SendTextAsync(ask, fromBox: false);
+    }
+
+    private async Task AskAsync(string request)
+    {
+        if (chat == null || chat.IsBusy || applying) return;
+        pane = "talk";
+        await SendTextAsync(request, fromBox: false);
+    }
+
+    private HomebrewWizard? form;
+
+    // The homebrew form on an entry nobody saved yet: what it hands back goes into the proposal, and only Apply stores it.
+    private async Task ByHandAsync(Codex.Core.WorldBuilder.WorldDraft entry)
+    {
+        if (form == null || chat is not { Proposal: { } proposal, IsBusy: false } from || applying) return;
+        await form.OpenProposedAsync(await Builder.ForHandAsync(Ctx.Campaign, proposal, entry), proposal, async edited =>
+        {
+            if (chat != from || from.IsBusy || applying || !ReferenceEquals(from.Proposal, proposal)) return false;
+            if (!await KeepsUpAsync(from, () => from.EditByHandAsync(entry, edited))) return false;
+            if (panel != null) await panel.TryAgainAsync();
+            StateHasChanged();
+            return true;
+        });
     }
 
     private async Task DecidedAsync(string? reference)

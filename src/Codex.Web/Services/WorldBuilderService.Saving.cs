@@ -305,7 +305,10 @@ public sealed partial class WorldBuilderService
         edited.InsertRange(0, earlier.Where(e => e.Step == "edit").Select(e => EditOf(e.Draft)));
         retagged += earlier.Where(e => e.Step == "tags").Sum(e => e.Draft.Targets.Count);
         var picked = Kept(bundle).Count(d => d.Kind == DraftKinds.Bestiary && d.SavedAs.ContainsKey("bestiary"));
-        return new WorldBuildResult(entries, pages, actors, saved, places.Select(p => p.Place).ToList(), shortlisted, edited, retagged, picked, Encounters: plans);
+        return new WorldBuildResult(entries, pages, actors, saved, places.Select(p => p.Place).ToList(), shortlisted, edited, retagged, picked, Encounters: plans)
+        {
+            Stored = await ReadBackAsync(campaign, access, bundle, entryIds)
+        };
     }
 
     /// <summary>What an apply that stopped part way already made of <paramref name="bundle"/>, as links the conversation keeps: the
@@ -368,7 +371,7 @@ public sealed partial class WorldBuilderService
     }
 
     /// <summary>True when two field values say the same, however each was stored (a long from the model, a double from the database).</summary>
-    internal static bool Same(object? a, object? b) => PropertyJson(a) == PropertyJson(b);
+    internal static bool Same(object? a, object? b) => PropertyJson(a, asStored: true) == PropertyJson(b, asStored: true);
 
     private static WorldEdit EditOf(WorldDraft draft)
     {
@@ -464,6 +467,7 @@ public sealed partial class WorldBuilderService
                         entry.Properties[name] = value;
                     }
 
+                    foreach (var name in draft.Cleared) entry.Properties.Remove(name);
                     PutScripts(await SystemOfAsync(campaign), entry, draft);
 
                     // Gaining or losing a value changes what a holder stores of it, so it is guarded as a rename is (the stored entry's own properties are the "before").

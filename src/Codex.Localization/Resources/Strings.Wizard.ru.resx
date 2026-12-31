@@ -336,4 +336,9 @@
   <data name="Wizard.Change.TextStill" xml:space="preserve"><value>В описании всё ещё написано {0}. Проверьте, не нужно ли изменить и это.</value></data>
   <data name="Wizard.Change.EditText" xml:space="preserve"><value>Изменить описание</value></data>
   <data name="Wizard.Change.Refused" xml:space="preserve"><value>Не сохранено. Вы больше не мастер этой кампании, или кто-то изменил запись, пока форма была открыта. Закройте форму и откройте её снова.</value></data>
+  <data name="Wizard.Proposed" xml:space="preserve"><value>Предложенный материал</value></data>
+  <data name="Wizard.ProposedNote" xml:space="preserve"><value>В библиотеке пока ничего не сохранено. Ваши изменения вернутся в предложение, а сохранит их применение.</value></data>
+  <data name="Wizard.ProposedSave" xml:space="preserve"><value>Обновить предложение</value></data>
+  <data name="Wizard.ProposedGone" xml:space="preserve"><value>Это предложение больше не ждёт, поэтому изменения некуда вернуть. Скопируйте нужное, прежде чем закрыть.</value></data>
+  <data name="Wizard.TextStale" xml:space="preserve"><value>{0}: действие изменилось, а текст нет. Проверьте, верен ли он по-прежнему.</value></data>
 </root>

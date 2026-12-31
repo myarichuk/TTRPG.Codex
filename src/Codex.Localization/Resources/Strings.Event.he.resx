@@ -370,4 +370,72 @@
   <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0}: {1} נזק, והוא הושמד.</value></data>
   <data name="Event.Roll.Name.Use" xml:space="preserve"><value>{0}</value></data>
   <data name="Event.Roll.Offered" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="Event.Tryout.NotReached" xml:space="preserve"><value>הגיליון לא קורא אותה: אין לה דרגה שדמות מגיעה אליה, או אין לה שם.</value></data>
+  <data name="Event.Tryout.Unreadable" xml:space="preserve"><value>חלק מהנתונים שלה לא ניתן לחישוב, ולכן הגיליון משמיט אותו.</value></data>
+  <data name="Event.Tryout.Uses" xml:space="preserve"><value>יש לה כפתור. מספר השימושים: {0}. אחרי שימוש אחד נותרו {1}.</value></data>
+  <data name="Event.Tryout.UseFailed" xml:space="preserve"><value>לחיצה על הכפתור לא הוציאה דבר.</value></data>
+  <data name="Event.Tryout.NoUses" xml:space="preserve"><value>מספר השימושים שלה ({0}) יוצא אפס, ולכן אין לה כפתור.</value></data>
+  <data name="Event.Tryout.Shares" xml:space="preserve"><value>חולקת את השימושים של {0}.</value></data>
+  <data name="Event.Tryout.Refills" xml:space="preserve"><value>{0}: חזרה מ־0 אל {1} מתוך {2}.</value></data>
+  <data name="Event.Tryout.RefillFailed" xml:space="preserve"><value>{0}: היה אמור למלא אותה ולא מילא.</value></data>
+  <data name="Event.Tryout.RefillsByHand" xml:space="preserve"><value>השימושים מוחזרים ידנית.</value></data>
+  <data name="Event.Tryout.NeverRefills" xml:space="preserve"><value>שום דבר לא מחזיר לה שימושים.</value></data>
+  <data name="Event.Tryout.Spends" xml:space="preserve"><value>עולה {0} מתוך {1}. שימוש אחד: מ־{2} ל־{3}.</value></data>
+  <data name="Event.Tryout.SpendsAsk" xml:space="preserve"><value>עולה כמה שהשחקן יבחר מתוך {1}. נוסה עם {0}: מ־{2} ל־{3}.</value></data>
+  <data name="Event.Tryout.SpendsElsewhere" xml:space="preserve"><value>עולה {0} מתוך "{1}", שאין לדמות לדוגמה. לא נוסה.</value></data>
+  <data name="Event.Tryout.NoPool" xml:space="preserve"><value>דורשת {0} מתוך "{1}", ששום דבר בקמפיין לא נותן, ולכן אין לה כפתור.</value></data>
+  <data name="Event.Tryout.Slots" xml:space="preserve"><value>{0} לפי טבלת המקצוע: {1}.</value></data>
+  <data name="Event.Tryout.TwoButtons" xml:space="preserve"><value>שני כפתורים נפרדים: אחד סופר שימוש והשני משלם. לחיצה על אחד לא מפעילה את השני.</value></data>
+  <data name="Event.Tryout.AtWill" xml:space="preserve"><value>יש לה כפתור לשימוש בכל עת.</value></data>
+  <data name="Event.Tryout.Takes" xml:space="preserve"><value>הכפתור מציין מה זה דורש: {0}.</value></data>
+  <data name="Event.Tryout.Heals" xml:space="preserve"><value>מרפאת {0}.</value></data>
+  <data name="Event.Tryout.HealsAtZero" xml:space="preserve"><value>מרפאת {0}, רק ב־0 נקודות פגיעה.</value></data>
+  <data name="Event.Tryout.HealsTemporary" xml:space="preserve"><value>נותנת {0} נקודות פגיעה זמניות.</value></data>
+  <data name="Event.Tryout.Imposes" xml:space="preserve"><value>מציעה לשים על מטרה: {0}.</value></data>
+  <data name="Event.Tryout.ImposesSave" xml:space="preserve"><value>מציעה לשים על מטרה: {0}. ההצלה היא {1}, מול {2}.</value></data>
+  <data name="Event.Tryout.ImposesNothing" xml:space="preserve"><value>אמורה לשים מצב על מטרה, ובשיטה הזו אין מצב בשם הזה.</value></data>
+  <data name="Event.Tryout.Modifier" xml:space="preserve"><value>{0} {1} בגיליון.</value></data>
+  <data name="Event.Tryout.ModifierNothing" xml:space="preserve"><value>{0}: {1} לא שינה דבר אצל הדמות לדוגמה.</value></data>
+  <data name="Event.Tryout.ModifierWhen" xml:space="preserve"><value>{0} {1}, כשזה חל.</value></data>
+  <data name="Event.Tryout.OptIn" xml:space="preserve"><value>מוצע כתיבה לסימון בזמן ההטלה: {0}.</value></data>
+  <data name="Event.Tryout.AtLeast" xml:space="preserve"><value>{0} בגיליון: לפחות {1}.</value></data>
+  <data name="Event.Tryout.AtMost" xml:space="preserve"><value>{0} בגיליון: לכל היותר {1}.</value></data>
+  <data name="Event.Tryout.Roll.Kind.weapon" xml:space="preserve"><value>נשק</value></data>
+  <data name="Event.Tryout.Roll.Kind.spell" xml:space="preserve"><value>לחש</value></data>
+  <data name="Event.Tryout.Roll.Kind.melee" xml:space="preserve"><value>קרב מגע</value></data>
+  <data name="Event.Tryout.Roll.Kind.ranged" xml:space="preserve"><value>טווח</value></data>
+  <data name="Event.Tryout.Roll.attack" xml:space="preserve"><value>{0} להטלות התקפה, מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.attack.only" xml:space="preserve"><value>{0} להטלות התקפה ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.attack.of" xml:space="preserve"><value>{0} להטלות התקפה ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.damage" xml:space="preserve"><value>{0} להטלות נזק, מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.damage.only" xml:space="preserve"><value>{0} להטלות נזק ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.damage.of" xml:space="preserve"><value>{0} להטלות נזק ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.save" xml:space="preserve"><value>{0} להטלות הצלה, מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.save.only" xml:space="preserve"><value>{0} להטלות הצלה ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.save.of" xml:space="preserve"><value>{0} להטלות הצלה ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.check" xml:space="preserve"><value>{0} לבדיקות, מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.check.only" xml:space="preserve"><value>{0} לבדיקות ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.Roll.check.of" xml:space="preserve"><value>{0} לבדיקות ({1}), מתווסף בהטלה עצמה.</value></data>
+  <data name="Event.Tryout.NoBetter" xml:space="preserve"><value>קובעת {0} ל־{1}. לדמות לדוגמה כבר היה כמו זה.</value></data>
+  <data name="Event.Tryout.NoTarget" xml:space="preserve"><value>משנה את "{0}", ששום כלל כאן לא קורא.</value></data>
+  <data name="Event.Tryout.Adds" xml:space="preserve"><value>בגיליון: {0} ({1}).</value></data>
+  <data name="Event.Tryout.AddsFree" xml:space="preserve"><value>בגיליון, להטלה בלי משבצת: {0} ({1}).</value></data>
+  <data name="Event.Tryout.AddsChoice" xml:space="preserve"><value>השחקן בוחר {0} עבור {1}.</value></data>
+  <data name="Event.Tryout.Choice" xml:space="preserve"><value>השחקן בוחר {0}.</value></data>
+  <data name="Event.Tryout.NoList" xml:space="preserve"><value>מוסיפה אל "{0}", שאינה רשימה בשיטה הזו.</value></data>
+  <data name="Event.Tryout.AddFailed" xml:space="preserve"><value>"{0}" לא הגיע לגיליון ({1}).</value></data>
+  <data name="Event.Tryout.Options" xml:space="preserve"><value>השחקן בוחר {0} מתוך: {1}.</value></data>
+  <data name="Event.Tryout.ScriptUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הסקריפט שלה ({0}).</value></data>
+  <data name="Event.Tryout.On.onUsed" xml:space="preserve"><value>בשימוש, הסקריפט שלה עשה: {0}</value></data>
+  <data name="Event.Tryout.On.onDamaged" xml:space="preserve"><value>בספיגת נזק, הסקריפט שלה עשה: {0}</value></data>
+  <data name="Event.Tryout.On.onHealed" xml:space="preserve"><value>בקבלת ריפוי, הסקריפט שלה עשה: {0}</value></data>
+  <data name="Event.Tryout.On.onTurnStart" xml:space="preserve"><value>בתחילת התור, הסקריפט שלה עשה: {0}</value></data>
+  <data name="Event.Tryout.On.onTurnEnd" xml:space="preserve"><value>בסוף התור, הסקריפט שלה עשה: {0}</value></data>
+  <data name="Event.Tryout.On.onMoment" xml:space="preserve"><value>במנוחה או ברגע אחר, הסקריפט שלה עשה: {0}</value></data>
+  <data name="Event.Tryout.Quiet.onUsed" xml:space="preserve"><value>הסקריפט שלה לא עשה דבר בשימוש.</value></data>
+  <data name="Event.Tryout.Quiet.onDamaged" xml:space="preserve"><value>הסקריפט שלה לא עשה דבר בספיגת נזק.</value></data>
+  <data name="Event.Tryout.Quiet.onHealed" xml:space="preserve"><value>הסקריפט שלה לא עשה דבר בקבלת ריפוי.</value></data>
+  <data name="Event.Tryout.Quiet.onTurnStart" xml:space="preserve"><value>הסקריפט שלה לא עשה דבר בתחילת התור.</value></data>
+  <data name="Event.Tryout.Quiet.onTurnEnd" xml:space="preserve"><value>הסקריפט שלה לא עשה דבר בסוף התור.</value></data>
+  <data name="Event.Tryout.Quiet.onMoment" xml:space="preserve"><value>הסקריפט שלה לא עשה דבר בשום מנוחה או רגע אחר.</value></data>
 </root>

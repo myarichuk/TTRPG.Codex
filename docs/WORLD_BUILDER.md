@@ -199,6 +199,28 @@ the new things, so every place and homebrew creature they name is stored), then 
 refused if what it replaces changed since the review), then tags, then facts related to what they link to. Each entry
 records what it became (`SavedAs`), so applying again after a failure adds only the rest.
 
+### Says and does
+
+A model says "done" whether or not anything went in, so three things hold its words against what happened:
+
+1. **The tryout.** `AbilityTryout` (Codex.Runtime) puts each proposed ability on a sample character made for it and thrown away: it uses and refills counters, spends pools, tries every option
+   of a choice, compares modifiers and granted entries, and runs the script (through `ScriptTrial`, so there is no repository to write to). What it saw is a list of `EventMessage`s (`Tryout.*`), so
+   it reads in every language. `WorldBuilderService.TryOutAsync` runs it over the homebrew of a proposal, for an edit only over the abilities that change.
+2. **The receipt.** `propose_changes` answers with that list in English (`Report`) and tells the model to say only what it shows, and to mend or name the rest. The game master sees the same list
+   on the entry (`ProposedAbilities`): the text with what happened, marked *Works*, *Partly*, *Broken* (something set up that failed) or *Text only*, and a flag in the list of entries. A waiting script counts as accepted there, and the row says so.
+3. **The read-back.** After an apply, `ReadBackAsync` loads each homebrew entry again and compares name, text, fields and accepted scripts with what was accepted. The chat says they are the same or
+   names what differs, to the game master and to the model. A read-back that fails is reported and never undoes the apply.
+
+A gap is closed in one of two ways. *Ask the AI* sends the list as the game master's own message. *Fix by hand* opens the waiting entry in the homebrew form (`HomebrewWizard.OpenProposedAsync`), which hands it
+back instead of storing it: `ForHandAsync` makes the whole entry from the draft, `TakeHandAsync` puts it back. A proposed script the game master leaves alone stays undecided; one they change is accepted as they left it.
+The draft is then `ByHand`: entries the model adds later leave it as it is, and a note tells the model what it holds now.
+
+The form's last step runs the same tryout on any homebrew with abilities. Text and effect are stored apart and nothing can prove that they agree, so the form compares the entry with what it opened: an ability whose
+data changed under the same text is named once, before the save, and never blocks it.
+
+`Unbacked` is a hint, not proof: it looks for conditions, damage types, dice, rests, action costs and resources the text names and the data does not, and for healing, "drops to 1 hit point" and reduced damage that
+nothing gives. A die the script rolls (`ctx.d(4)`), and what an imposed condition or the pool that pays brings, count as data. A sentence that needs none of these words passes, and a word used in passing is marked. Not tried: spells, items, creatures, and rows of a table read by level. The instructions to the model are only that; the list on the entry is the check.
+
 ## 5. The page
 
 `WorldChatSection` is a workbench filling the screen under the header, three framed panes laid out by container queries on
@@ -226,7 +248,7 @@ out a place leaves out what is inside it), and opens one at a time in a reader w
 next entry waiting. An edit shows its changes word by word (`TextDiff`, pure and unit-tested), the new text or the current
 one; a homebrew edit its new name, the fields that change (old → new) and its tags; a variant every field it will have; a
 tags entry what each target has now. A field that is a list of rows (a class's features) reads as in
-the Library, by level, name and text, an edit only with the rows that change; what a row does on the sheet stays under *Raw JSON*.
+the Library, by level, name and text, an edit only with the rows that change; a new entry's abilities stand under *Says and does* (section 4) instead, and the data itself stays under *Raw JSON*.
 What the proposal's texts mention that nothing is called can be asked for in one click.
 The panel has a second tab, *The party* (`PartyPanel`): the cards of the party view, to read while asking and reviewing. A card's
 *Build around ...* puts that request in the message box, after what is typed there. The party shows while nothing waits; a new
