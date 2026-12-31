@@ -96,6 +96,87 @@ public class WorldBuilderScriptTests
         Assert.Contains("\"Hearth Gift\" was accepted with changes of the game master's", after);
     }
 
+    // What a real model sent in the trial of 2026-12-31: the script beside the entry's other properties, with nobody told that it was dropped.
+    [Fact]
+    public async Task AScriptWrittenAmongTheProperties_IsStillOfferedToTheGameMaster()
+    {
+        var saving = await ServiceAsync();
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("c1", "propose_changes", Entries(new
+            {
+                @ref = "h", kind = "homebrew", type = "feat", name = "Hearth Gift", text = "Warmth on demand.", properties = new { category = "general", scripts = new[] { Script("Hearth Gift", Heals) } }
+            })),
+            _ => new ChatMessage(ChatRole.Assistant, "Ready."));
+        var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign("srd5e"), Dm);
+
+        await chat.SendAsync("A gift that heals.", _ => { }, CancellationToken.None);
+
+        var draft = Assert.Single(chat.Proposal!.Drafts);
+        Assert.Equal(Heals, Assert.Single(draft.Scripts).Script);
+        Assert.DoesNotContain("scripts", draft.Properties.Keys);
+    }
+
+    [Theory, InlineData("srd5e", "feat"), InlineData("bfrd", "talent")]
+    public async Task TheActionCostOfAWholeEntry_ReachesTheSheet(string systemId, string type)
+    {
+        var saving = await ServiceAsync(systemId);
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("c1", "propose_changes", Entries(new
+            {
+                @ref = "h", kind = "homebrew", type, name = "Shield Leap", text = "Step in front.", properties = new { uses = new { max = 3, recoversOn = new[] { "Long Rest" } }, takes = "reaction" }
+            })),
+            _ => new ChatMessage(ChatRole.Assistant, "Ready."));
+        var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign(systemId), Dm);
+
+        await chat.SendAsync("A shield-bearer's leap.", _ => { }, CancellationToken.None);
+        await chat.ApplyAsync();
+
+        var (loader, content) = await AbilityScriptsTests.Shipped.Value;
+        var entry = Assert.Single(saving.Entries).ToEntry();
+        var sheet = new Dictionary<string, object> { ["kind"] = "character", ["level"] = 5L, [AbilityScriptsTests.Where(systemId).List] = new List<object> { entry.Id } };
+        var counter = Assert.Single(new SheetRuleEngine(loader.GetDefinition(systemId)!, new AbilityScriptsTests.Library(content, systemId, new[] { entry })).Recompute(sheet).Counters, c => c.Feature.Name == "Shield Leap");
+        Assert.Equal("Reaction", counter.Feature.Takes);
+    }
+
+    [Theory, InlineData("\"takes\": \"a whole minute\"", "the value of 'takes' does not fit and was dropped; it is one of Action, Bonus Action, Reaction"),
+     InlineData("\"takes\": \"\", \"imposes\": null", null)]
+    public async Task AValueThatDoesNotFit_IsToldToTheModel(string properties, string? warning)
+    {
+        var saving = await ServiceAsync();
+        string? result = null;
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("c1", "propose_changes", "{\"entries\": [{\"ref\": \"h\", \"kind\": \"homebrew\", \"type\": \"feat\", \"name\": \"Hearth Gift\", \"text\": \"Warmth.\", \"properties\": {" + properties + "}}]}"),
+            sent =>
+            {
+                result = WorldBuilderTests.ToolResult(sent);
+                return new ChatMessage(ChatRole.Assistant, "Ready.");
+            });
+        await new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign("srd5e"), Dm).SendAsync("A gift.", _ => { }, CancellationToken.None);
+
+        if (warning == null) Assert.DoesNotContain("Warnings", result);
+        else Assert.Contains(warning, result);
+    }
+
+    [Theory, InlineData("sea", true), InlineData("weapons", false)]
+    public async Task AWeaponWithoutTheTagTheSheetAsksFor_IsToldToTheModel(string tag, bool warned)
+    {
+        var saving = await ServiceAsync("four-degrees");
+        string? result = null;
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("c1", "propose_changes", Entries(new
+            {
+                @ref = "w", kind = "homebrew", type = "weapon", name = "Boarding Cutlass", text = "A curved blade.", tags = new[] { tag }, properties = new { use = new { attack = "melee", abilities = new[] { "str" }, damage = "1d8" } }
+            })),
+            sent =>
+            {
+                result = WorldBuilderTests.ToolResult(sent);
+                return new ChatMessage(ChatRole.Assistant, "Ready.");
+            });
+        await new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign("four-degrees"), Dm).SendAsync("A cutlass.", _ => { }, CancellationToken.None);
+
+        Assert.Equal(warned, result!.Contains("has 'use' but not the tag \"weapons\"", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task ATickedEntry_WhoseScriptWasNotAccepted_IsSavedWithoutIt_AndTheModelIsTold()
     {

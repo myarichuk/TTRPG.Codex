@@ -53,4 +53,40 @@ public class FeatureSpendersNamesTests : ComponentTestBase, IAsyncLifetime
         Assert.Contains(pool, logged);
         if (culture != "en") Assert.DoesNotContain("Tactical Mind", logged);
     }
+
+    [Theory]
+    [InlineData("en", "Level 1")]
+    [InlineData("ru", "Уровень 1")]
+    [InlineData("he", "דרגה 1")]
+    public void ASpellSlot_IsNamed_NotShownAsItsKey(string culture, string level)
+    {
+        Services.AddSingleton(Localizer.For(culture));
+        var feat = new ContentEntry
+        {
+            Id = "blinking-ward", Type = "feat", Name = "Blinking Ward", SystemId = "srd5e",
+            Properties = { ["spends"] = new Dictionary<string, object> { ["key"] = "slots_1", ["amount"] = 1L }, ["takes"] = new List<object> { "Reaction" } }
+        };
+        var engine = new SheetRuleEngine(system, new WithFeat(registry, feat));
+        var sheet = new Dictionary<string, object>();
+        engine.InitializeSheet(sheet);
+        sheet["class"] = "wizard";
+        sheet["level"] = 5L;
+        sheet["feats"] = new List<object> { feat.Id };
+        engine.Recompute(sheet);
+        var evaluation = engine.Recompute(sheet);
+        var cut = Render<FeatureSpenders>(p => p.Add(x => x.Evaluation, evaluation).Add(x => x.Value, _ => 3).Add(x => x.Definition, system.Localize(culture))
+            .Add(x => x.Names, RollBonusNames.For(registry, system, culture)).Add(x => x.Spend, _ => Task.FromResult(true)));
+
+        var left = cut.Find(Id("feature-spender-left-0")).TextContent;
+        Assert.Contains(level, left);
+        Assert.DoesNotContain("slots_1", cut.Markup);
+        Assert.DoesNotContain("System.Collections", cut.Markup);
+    }
+
+    private sealed class WithFeat(ContentRegistry registry, ContentEntry feat) : IEntryResolver
+    {
+        private readonly Resolver library = new(registry);
+        public ContentEntry? Resolve(string type, string id) => type == feat.Type && id == feat.Id ? feat : library.Resolve(type, id);
+        public IEnumerable<ContentEntry> Candidates(string type) => type == feat.Type ? library.Candidates(type).Append(feat) : library.Candidates(type);
+    }
 }

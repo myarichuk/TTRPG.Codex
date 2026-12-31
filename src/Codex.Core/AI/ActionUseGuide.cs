@@ -88,13 +88,18 @@ public static class ActionUseGuide
     {
         var specs = new List<FieldSpec>();
         var declared = system.FindType(entityType)?.Fields.Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase) ?? new HashSet<string>();
-        void Add(string key, string label, string hint)
+        void Add(string key, string label, string hint, IReadOnlyList<string>? options = null, string? needsTag = null)
         {
             if (declared.Contains(key) || specs.Any(s => s.Key == key)) return;
-            specs.Add(new FieldSpec(key, label, "Structured", null, null, null, hint));
+            specs.Add(new FieldSpec(key, label, options == null ? "Structured" : "Dropdown", options, null, null, hint, NeedsTag: needsTag));
         }
 
-        foreach (var source in SourcesFor(system, entityType)) Add(source.Property, "Rolls", "what it rolls; see the guide below");
+        var sources = SourcesFor(system, entityType);
+        foreach (var source in sources)
+        {
+            Add(source.Property, "Rolls", "what it rolls; see the guide below", needsTag: sources.Where(s => s.Property == source.Property).All(s => s.Tag != null) ? source.Tag : null);
+        }
+
         if (FeatureGrantVocabulary.For(system)?.CarrierFor(entityType) is { WholeEntry: true })
         {
             Add("modifiers", "Modifiers", "what it changes on the sheet; see the guide below");
@@ -102,7 +107,7 @@ public static class ActionUseGuide
             Add("uses", "Uses", "its counter of uses; see the guide below");
             Add("spends", "Spends", "the pool a use is paid from; see the guide below");
             Add("imposes", "Imposes", "the conditions a use puts on its target; see the guide below");
-            if (system.SheetRules!.ActionCosts.Count > 0) Add("takes", "Takes", "what a use costs of a turn; see the guide below");
+            if (system.SheetRules!.ActionCosts.Count > 0) Add("takes", "Takes", "what a use costs of a turn; see the guide below", system.SheetRules.ActionCosts);
         }
 
         return specs;

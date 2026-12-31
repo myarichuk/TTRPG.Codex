@@ -87,7 +87,10 @@
 
     private IReadOnlyList<FeatureSpender> Spenders => Evaluation?.Spenders ?? (IReadOnlyList<FeatureSpender>)Array.Empty<FeatureSpender>();
 
-    private string PoolName(ActionCost cost) => cost.Label is { } label ? Shown.Source(Definition?.DisplayValue(label) ?? label) : cost.Key ?? string.Empty;
+    // A level of slots has no label of its own: it is the pool's name and the level, as the slot tracker says them.
+    private string PoolName(ActionCost cost) => cost.Key is { } key && Definition?.SheetRules?.SlotPools.FirstOrDefault(p => p.OwnsLevel(key)) is { } slots && slots.TryLevel(key, out var level)
+        ? $"{SlotTracker.PoolName(Definition, slots.Label)}, {SlotTracker.LevelText(L, Definition, slots, level)}"
+        : cost.Label is { } label ? Shown.Source(Definition?.DisplayValue(label) ?? label) : cost.Key ?? string.Empty;
 
     private async Task UseAsync(FeatureSpender spender, ActionCost cost)
     {

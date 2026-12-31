@@ -1937,6 +1937,10 @@ public static class WorldBundleParser
                 {
                     properties[spec.Key] = value;
                 }
+                else if (spec.Type is "Structured" or "Dropdown" && IsSomething(prop.Value))
+                {
+                    warnings.Add($"{label}: the value of '{spec.Key}' does not fit and was dropped{(spec.Options is { Count: > 0 and <= 12 } options ? $"; it is one of {string.Join(", ", options)}" : "")}.");
+                }
 
                 // FieldCoercion drops a row with no "name" (or, where rows have none, nothing in it), so a list of them must not vanish unseen.
                 if (spec.Type == "Collection" && prop.Value.ValueKind == JsonValueKind.Array)
@@ -1950,7 +1954,13 @@ public static class WorldBundleParser
 
         draft.Tags = ReadTagList(root, "tags");
         draft.Properties = properties;
-        if (root.TryGetProperty("scripts", out var scripts) && scripts.ValueKind == JsonValueKind.Array)
+        if (draft.Kind == DraftKinds.Homebrew && specs.Values.FirstOrDefault(s => s.NeedsTag != null && properties.ContainsKey(s.Key)) is { NeedsTag: { } tag } rolls && draft.Tags?.Contains(tag, StringComparer.OrdinalIgnoreCase) != true)
+        {
+            warnings.Add($"{label}: has '{rolls.Key}' but not the tag \"{tag}\", so the sheet will not offer it.");
+        }
+
+        // A model may put the scripts among the properties. They are read from there too: nothing runs before a person accepts it, and dropping them would leave a feature that does nothing.
+        if (HasScripts(root, out var scripts) || HasScripts(values, out scripts))
         {
             draft.Scripts = scripts.EnumerateArray().Where(s => s.ValueKind == JsonValueKind.Object)
                 .Select(s => new DraftScript { Ability = FieldCoercion.String(s, "ability")?.Trim() ?? string.Empty, Script = FieldCoercion.String(s, "script")?.ReplaceLineEndings("\n") ?? string.Empty })
@@ -1962,6 +1972,22 @@ public static class WorldBundleParser
             }
         }
     }
+
+    private static bool HasScripts(JsonElement holder, out JsonElement scripts)
+    {
+        scripts = default;
+        return holder.ValueKind == JsonValueKind.Object && holder.TryGetProperty("scripts", out scripts) && scripts.ValueKind == JsonValueKind.Array && scripts.GetArrayLength() > 0;
+    }
+
+    /// <summary>Whether the model wrote a value at all: null, an empty text, list or map says "none".</summary>
+    private static bool IsSomething(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.Null or JsonValueKind.Undefined => false,
+        JsonValueKind.String => !string.IsNullOrWhiteSpace(value.GetString()),
+        JsonValueKind.Array => value.GetArrayLength() > 0,
+        JsonValueKind.Object => value.EnumerateObject().Any(),
+        _ => true
+    };
 
     /// <summary>
     /// Settles what the reference fields of the proposal's homebrew name (a subclass's class): a new entry of the right type in the same proposal, by its ref, its name or the id its name

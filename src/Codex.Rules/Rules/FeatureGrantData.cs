@@ -131,6 +131,10 @@ public sealed class FeatureGrantData
     /// <summary>What a use costs of a turn (<see cref="Codex.Plugin.Abstractions.SheetRules.ActionCosts"/>); empty when it does not say.</summary>
     public string Takes { get; set; } = string.Empty;
 
+    /// <summary>The words of a <c>takes</c> as it is written: one, or a list a writer made of it. Empty for none.</summary>
+    internal static string TakesOf(object? raw) =>
+        (raw is IEnumerable<object> many ? string.Join(", ", many) : Convert.ToString(raw, CultureInfo.InvariantCulture))?.Trim() ?? string.Empty;
+
     /// <summary>The feature's own script (<see cref="AbilityScripts"/>), as it was typed; empty for none.</summary>
     public string Script { get; set; } = string.Empty;
 
@@ -209,7 +213,7 @@ public sealed class FeatureGrantData
             CopyExtra(imposesMap, data.Imposes.Extra, "save", "dc", "conditions");
         }
 
-        data.Takes = Convert.ToString(feature.GetValueOrDefault("takes"), CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
+        data.Takes = TakesOf(feature.GetValueOrDefault("takes"));
 
         data.Script = feature.GetValueOrDefault(AbilityScripts.Key) as string ?? string.Empty;
 
