@@ -294,7 +294,7 @@ else if (chat != null)
                 <div class="wb-ledger-pane" id="world-ledger-proposal" role="tabpanel" aria-label="@L["WorldChat.Proposal.Title"]" hidden="@partyTab">
                 <WorldProposalPanel @ref="panel" Proposal="proposal" Warnings="chat.ProposalWarnings" Decided="chat.Decided" Missing="missing" PlaceNames="placeNames"
                                     Locked="@(chat.IsBusy || applying)" Applying="applying" ApplyError="@applyError"
-                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync" Outdated="d => Builder.OutdatedAsync(d, Ctx.Access)" />
+                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync" Outdated="d => Builder.OutdatedAsync(d, Ctx.Access)" TryOut="TryOutAsync" />
                 </div>
                 <div class="wb-ledger-pane" id="world-ledger-party" role="tabpanel" aria-label="@L["Campaign.Party.Title"]" hidden="@(!partyTab)">
                     @if (partyTab)
@@ -340,6 +340,8 @@ else if (chat != null)
 }
 
 @code {
+    private Task<IReadOnlyDictionary<string, EntryTryout>> TryOutAsync(Codex.Core.WorldBuilder.WorldBundle proposal) => Builder.TryOutAsync(Ctx.Campaign, Ctx.Access, proposal, L.Culture.Name);
+
     [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
 
     /// <summary>A starter to put in the message box ("settlement", "homebrew" with ?type=...), from the wiki's and the Library's

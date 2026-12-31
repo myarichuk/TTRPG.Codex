@@ -305,7 +305,10 @@ public sealed partial class WorldBuilderService
         edited.InsertRange(0, earlier.Where(e => e.Step == "edit").Select(e => EditOf(e.Draft)));
         retagged += earlier.Where(e => e.Step == "tags").Sum(e => e.Draft.Targets.Count);
         var picked = Kept(bundle).Count(d => d.Kind == DraftKinds.Bestiary && d.SavedAs.ContainsKey("bestiary"));
-        return new WorldBuildResult(entries, pages, actors, saved, places.Select(p => p.Place).ToList(), shortlisted, edited, retagged, picked, Encounters: plans);
+        return new WorldBuildResult(entries, pages, actors, saved, places.Select(p => p.Place).ToList(), shortlisted, edited, retagged, picked, Encounters: plans)
+        {
+            Stored = await ReadBackAsync(campaign, access, bundle, entryIds)
+        };
     }
 
     /// <summary>What an apply that stopped part way already made of <paramref name="bundle"/>, as links the conversation keeps: the

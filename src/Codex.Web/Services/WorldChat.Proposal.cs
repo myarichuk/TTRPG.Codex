@@ -143,8 +143,25 @@ public sealed partial class WorldChat
         if (result.Shortlisted.Count > 0) note.Append(" On the Bestiary shortlist (the game master's own): " + string.Join("; ", result.Shortlisted.Select(c => $"\"{c.Name}\"")) + ".");
         if (result.Retagged > 0) note.Append($" Tags changed on {result.Retagged} page(s) or entries.");
         if (result.Recheck is { } recheck) note.Append(recheck.Describe());
+        if (result.Stored.Count > 0)
+        {
+            note.Append(" The app read the homebrew again after saving: ").Append(result.Stored.All(s => s.Differs is { Count: 0 })
+                ? "every entry is stored exactly as the game master accepted it."
+                : string.Join(" ", result.Stored.Where(s => s.Differs is not { Count: 0 }).Select(s => s.Differs == null ? $"\"{s.Name}\" could not be read." : $"\"{s.Name}\" differs from what was accepted in: {string.Join(", ", s.Differs)}.")) + " Tell the game master, and read those entries before you say anything about them.");
+        }
+
         history.Add(new ChatMessage(ChatRole.User, note.Append(')').ToString()));
         Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)[result.Changes.Any(c => c.Shared) ? "WorldChat.AppliedShared" : "WorldChat.Applied", applied], icon: "circle-check") { Links = Links(result) });
+        if (result.Stored.Count(s => s.Differs is { Count: 0 }) is > 0 and var exact)
+        {
+            Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.Tryout.Kept", exact], icon: "shield-check"));
+        }
+
+        foreach (var wrong in result.Stored.Where(s => s.Differs is not { Count: 0 }))
+        {
+            Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, wrong.Differs == null ? Localizer.For(Lang)["WorldChat.Tryout.Gone", wrong.Name] : Localizer.For(Lang)["WorldChat.Tryout.NotKept", wrong.Name, string.Join(", ", wrong.Differs)], icon: "triangle-alert"));
+        }
+
         foreach (var change in result.Changes.Where(c => c.StillListedBy is { Count: > 0 }))
         {
             Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.DeletedStillListed", CampaignConditionsService.HeldNames(new[] { change.Name }), CampaignConditionsService.HeldNames(change.StillListedBy!)], icon: "triangle-alert"));

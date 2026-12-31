@@ -346,9 +346,14 @@ public sealed partial class WorldChat
         Document.ProposalWarnings = check.Warnings.ToList();
         // The difficulty of an encounter is information for the model to weigh, never a warning: nothing is wrong with a hard fight.
         var readouts = check.Bundle.Drafts.Where(d => d.Readout != null).Select(d => $"{d.Name}: {d.Readout}").ToList();
+        var tried = WorldBuilderService.Report(check.Bundle, await builder.TryOutAsync(campaign, access, check.Bundle, "en"));
         return $"The proposal ({check.Bundle.Drafts.Count} entries) is ready for the game master to review and apply; nothing is saved yet. Tell them in a sentence or two what it adds." +
                (replaced > 0 ? $"\nIt replaced the proposal that was waiting ({replaced} entries, none of them in this one). If you meant to add to that one, call propose_changes again with the entries of both." : "") +
                (check.Warnings.Count > 0 ? "\nWarnings (fix them with a new proposal if they matter):\n" + Fenced("- " + string.Join("\n- ", check.Warnings)) : "") +
+               (tried != null
+                   ? "\nThe app tried each ability on a sample character. This is what they really do; the game master sees the same list beside your text:\n" + Fenced(tried) +
+                     "\nSay of these entries only what the list shows. Where the text promises more, give the ability the data that does it (homebrew_fields and list_parts say how) in a new proposal, " +
+                     "once; what the app has no way to do, tell the game master plainly is played by hand." : "") +
                (readouts.Count > 0 ? "\nDifficulty readout for the party (information, not a problem):\n" + Fenced("- " + string.Join("\n- ", readouts)) : "");
     }
 

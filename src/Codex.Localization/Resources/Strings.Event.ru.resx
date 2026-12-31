@@ -370,4 +370,70 @@
   <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0} получает урон {1} и разрушается.</value></data>
   <data name="Event.Roll.Name.Use" xml:space="preserve"><value>{0}</value></data>
   <data name="Event.Roll.Offered" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="Event.Tryout.NotReached" xml:space="preserve"><value>Лист её не читает: у неё нет уровня, которого достигает персонаж, или нет имени.</value></data>
+  <data name="Event.Tryout.Unreadable" xml:space="preserve"><value>Часть данных нельзя вычислить, и лист её пропускает.</value></data>
+  <data name="Event.Tryout.Uses" xml:space="preserve"><value>Есть кнопка, применений: {0}. После одного применения осталось: {1}.</value></data>
+  <data name="Event.Tryout.UseFailed" xml:space="preserve"><value>Нажатие кнопки ничего не потратило.</value></data>
+  <data name="Event.Tryout.NoUses" xml:space="preserve"><value>Число применений ({0}) получается нулевым, поэтому кнопки нет.</value></data>
+  <data name="Event.Tryout.Shares" xml:space="preserve"><value>Делит применения с «{0}».</value></data>
+  <data name="Event.Tryout.Refills" xml:space="preserve"><value>{0}: с 0 восстанавливается до {1} из {2}.</value></data>
+  <data name="Event.Tryout.RefillFailed" xml:space="preserve"><value>{0}: должно восстановить её, но не восстановило.</value></data>
+  <data name="Event.Tryout.RefillsByHand" xml:space="preserve"><value>Применения возвращаются вручную.</value></data>
+  <data name="Event.Tryout.NeverRefills" xml:space="preserve"><value>Применения ничем не восстанавливаются.</value></data>
+  <data name="Event.Tryout.Spends" xml:space="preserve"><value>Стоит {0} из запаса «{1}». Одно применение: было {2}, стало {3}.</value></data>
+  <data name="Event.Tryout.SpendsAsk" xml:space="preserve"><value>Стоит столько из запаса «{1}», сколько выберет игрок. Проверено с {0}: было {2}, стало {3}.</value></data>
+  <data name="Event.Tryout.SpendsElsewhere" xml:space="preserve"><value>Стоит {0} из запаса «{1}», которого нет у персонажа для примера. Не проверено.</value></data>
+  <data name="Event.Tryout.NoPool" xml:space="preserve"><value>Требует {0} из запаса «{1}», которого нет ни у чего в кампании, поэтому кнопки нет.</value></data>
+  <data name="Event.Tryout.AtWill" xml:space="preserve"><value>Есть кнопка, которую можно нажимать когда угодно.</value></data>
+  <data name="Event.Tryout.Takes" xml:space="preserve"><value>Кнопка говорит, чего это требует: {0}.</value></data>
+  <data name="Event.Tryout.Heals" xml:space="preserve"><value>Лечит {0}.</value></data>
+  <data name="Event.Tryout.HealsAtZero" xml:space="preserve"><value>Лечит {0}, только при 0 хитов.</value></data>
+  <data name="Event.Tryout.HealsTemporary" xml:space="preserve"><value>Даёт {0} временных хитов.</value></data>
+  <data name="Event.Tryout.Imposes" xml:space="preserve"><value>Предлагает наложить на цель: {0}.</value></data>
+  <data name="Event.Tryout.ImposesSave" xml:space="preserve"><value>Предлагает наложить на цель: {0}. Спасбросок: {1}, сложность {2}.</value></data>
+  <data name="Event.Tryout.ImposesNothing" xml:space="preserve"><value>Должна наложить состояние на цель, но в этой системе такого нет.</value></data>
+  <data name="Event.Tryout.Modifier" xml:space="preserve"><value>{0} {1} на листе.</value></data>
+  <data name="Event.Tryout.ModifierNothing" xml:space="preserve"><value>{0}: {1} ничего не изменило у персонажа для примера.</value></data>
+  <data name="Event.Tryout.ModifierWhen" xml:space="preserve"><value>{0} {1}, когда это применимо.</value></data>
+  <data name="Event.Tryout.OptIn" xml:space="preserve"><value>Предлагается как флажок при броске: {0}.</value></data>
+  <data name="Event.Tryout.AtLeast" xml:space="preserve"><value>{0} на листе: не меньше {1}.</value></data>
+  <data name="Event.Tryout.AtMost" xml:space="preserve"><value>{0} на листе: не больше {1}.</value></data>
+  <data name="Event.Tryout.Roll.Kind.weapon" xml:space="preserve"><value>оружие</value></data>
+  <data name="Event.Tryout.Roll.Kind.spell" xml:space="preserve"><value>заклинание</value></data>
+  <data name="Event.Tryout.Roll.Kind.melee" xml:space="preserve"><value>ближний бой</value></data>
+  <data name="Event.Tryout.Roll.Kind.ranged" xml:space="preserve"><value>дальний бой</value></data>
+  <data name="Event.Tryout.Roll.attack" xml:space="preserve"><value>{0} к броскам атаки, прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.attack.only" xml:space="preserve"><value>{0} к броскам атаки ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.attack.of" xml:space="preserve"><value>{0} к броскам атаки ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.damage" xml:space="preserve"><value>{0} к броскам урона, прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.damage.only" xml:space="preserve"><value>{0} к броскам урона ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.damage.of" xml:space="preserve"><value>{0} к броскам урона ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.save" xml:space="preserve"><value>{0} к спасброскам, прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.save.only" xml:space="preserve"><value>{0} к спасброскам ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.save.of" xml:space="preserve"><value>{0} к спасброскам ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.check" xml:space="preserve"><value>{0} к проверкам, прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.check.only" xml:space="preserve"><value>{0} к проверкам ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.Roll.check.of" xml:space="preserve"><value>{0} к проверкам ({1}), прибавляется при броске.</value></data>
+  <data name="Event.Tryout.NoBetter" xml:space="preserve"><value>Делает {0} равным {1}. У персонажа для примера уже было не меньше.</value></data>
+  <data name="Event.Tryout.NoTarget" xml:space="preserve"><value>Меняет «{0}», чего здесь не читает ни одно правило.</value></data>
+  <data name="Event.Tryout.Adds" xml:space="preserve"><value>На листе: {0} ({1}).</value></data>
+  <data name="Event.Tryout.AddsFree" xml:space="preserve"><value>На листе, без траты ячейки: {0} ({1}).</value></data>
+  <data name="Event.Tryout.AddsChoice" xml:space="preserve"><value>Игрок выбирает {0} для списка «{1}».</value></data>
+  <data name="Event.Tryout.Choice" xml:space="preserve"><value>Игрок выбирает: {0}.</value></data>
+  <data name="Event.Tryout.NoList" xml:space="preserve"><value>Добавляет в «{0}», а такого списка в системе нет.</value></data>
+  <data name="Event.Tryout.AddFailed" xml:space="preserve"><value>«{0}» не попало на лист ({1}).</value></data>
+  <data name="Event.Tryout.Options" xml:space="preserve"><value>Игрок выбирает {0} из: {1}.</value></data>
+  <data name="Event.Tryout.ScriptUnreadable" xml:space="preserve"><value>Её скрипт нельзя прочитать ({0}).</value></data>
+  <data name="Event.Tryout.On.onUsed" xml:space="preserve"><value>При применении скрипт сделал: {0}</value></data>
+  <data name="Event.Tryout.On.onDamaged" xml:space="preserve"><value>При уроне скрипт сделал: {0}</value></data>
+  <data name="Event.Tryout.On.onHealed" xml:space="preserve"><value>При лечении скрипт сделал: {0}</value></data>
+  <data name="Event.Tryout.On.onTurnStart" xml:space="preserve"><value>В начале хода скрипт сделал: {0}</value></data>
+  <data name="Event.Tryout.On.onTurnEnd" xml:space="preserve"><value>В конце хода скрипт сделал: {0}</value></data>
+  <data name="Event.Tryout.On.onMoment" xml:space="preserve"><value>На отдыхе или в другой момент скрипт сделал: {0}</value></data>
+  <data name="Event.Tryout.Quiet.onUsed" xml:space="preserve"><value>При применении скрипт ничего не сделал.</value></data>
+  <data name="Event.Tryout.Quiet.onDamaged" xml:space="preserve"><value>При уроне скрипт ничего не сделал.</value></data>
+  <data name="Event.Tryout.Quiet.onHealed" xml:space="preserve"><value>При лечении скрипт ничего не сделал.</value></data>
+  <data name="Event.Tryout.Quiet.onTurnStart" xml:space="preserve"><value>В начале хода скрипт ничего не сделал.</value></data>
+  <data name="Event.Tryout.Quiet.onTurnEnd" xml:space="preserve"><value>В конце хода скрипт ничего не сделал.</value></data>
+  <data name="Event.Tryout.Quiet.onMoment" xml:space="preserve"><value>Ни на отдыхе, ни в другой момент скрипт ничего не сделал.</value></data>
 </root>

@@ -7,6 +7,7 @@ using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Components;
 using Codex.Runtime;
 
 namespace Codex.Web.Services;
@@ -25,6 +26,9 @@ public sealed record WorldBuildResult(
     ApplyRecheck? Recheck = null,
     IReadOnlyList<PreparedEncounterDocument>? Encounters = null)
 {
+    /// <summary>Each homebrew entry made or changed, read again after the save and held against what the game master accepted.</summary>
+    public IReadOnlyList<ReadBack> Stored { get; init; } = Array.Empty<ReadBack>();
+
     /// <summary>The existing entries whose text the proposal replaced.</summary>
     public IReadOnlyList<WorldEdit> Changes => Edits ?? Array.Empty<WorldEdit>();
 
@@ -96,7 +100,8 @@ public sealed record WorldEdit(EditTarget Target, string Id, string Name, bool S
 public sealed partial class WorldBuilderService(ISystemCatalog catalog, CampaignLibrary library, IHomebrewRepository homebrew, IWikiRepository wiki,
     IFactRepository facts, CastService cast, IRegionRepository regions, ICampaignRepository campaigns, IActorRepository actorRepository, AiFeatures ai,
     ITemplateRepository? templates = null, ConsistencyService? consistency = null, TimeProvider? clock = null, PreparedEncounterService? encounters = null,
-    CampaignConditionsService? conditions = null, Microsoft.Extensions.Logging.ILogger<WorldBuilderService>? log = null)
+    CampaignConditionsService? conditions = null, Microsoft.Extensions.Logging.ILogger<WorldBuilderService>? log = null,
+    ComponentRegistry? components = null)
 {
     /// <summary>The conditions service this reads the merged definition from; null: the catalog's. For the wiring check.</summary>
     internal CampaignConditionsService? Conditions => conditions;

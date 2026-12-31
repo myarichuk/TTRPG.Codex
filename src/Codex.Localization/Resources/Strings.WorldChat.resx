@@ -251,4 +251,25 @@
   <data name="WorldChat.SeeAlso" xml:space="preserve"><value>See also: {0}</value></data>
   <data name="WorldChat.Tool.Issues" xml:space="preserve"><value>Checked the open issues</value></data>
   <data name="WorldChat.Review.PendingCount" xml:space="preserve"><value>Not reviewed yet: {0}. Apply saves every ticked entry.</value></data>
+  <data name="WorldChat.Tryout.Title" xml:space="preserve"><value>Says and does</value></data>
+  <data name="WorldChat.Tryout.Hint" xml:space="preserve"><value>Each ability was tried on a sample character, which is gone now. Check that what it does covers what it says. Marked words are ones the app could not match: a hint, not proof.</value></data>
+  <data name="WorldChat.Tryout.Summary" xml:space="preserve"><value>Works: {0} · Partly: {1} · Text only: {2}</value></data>
+  <data name="WorldChat.Tryout.Says" xml:space="preserve"><value>Says</value></data>
+  <data name="WorldChat.Tryout.Does" xml:space="preserve"><value>Does</value></data>
+  <data name="WorldChat.Tryout.Mark.Works" xml:space="preserve"><value>Works</value></data>
+  <data name="WorldChat.Tryout.Mark.Partly" xml:space="preserve"><value>Partly</value></data>
+  <data name="WorldChat.Tryout.Mark.TextOnly" xml:space="preserve"><value>Text only</value></data>
+  <data name="WorldChat.Tryout.NoText" xml:space="preserve"><value>The entry says nothing about it.</value></data>
+  <data name="WorldChat.Tryout.ByHand" xml:space="preserve"><value>Nothing in the app. You play it by hand.</value></data>
+  <data name="WorldChat.Tryout.Unbacked" xml:space="preserve"><value>The text names this, and nothing here does it: {0}.</value></data>
+  <data name="WorldChat.Tryout.ScriptWaiting" xml:space="preserve"><value>Tried with the script below, which you have not accepted. Without it, this does less.</value></data>
+  <data name="WorldChat.Tryout.Failed" xml:space="preserve"><value>This entry could not be tried. Check its abilities by hand before you keep it.</value></data>
+  <data name="WorldChat.Tryout.Trying" xml:space="preserve"><value>Trying the abilities...</value></data>
+  <data name="WorldChat.Tryout.Flag" xml:space="preserve"><value>Not everything it says is played by the app</value></data>
+  <data name="WorldChat.Tryout.Level" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="WorldChat.Tryout.Kept" xml:space="preserve"><value>Read back after saving: {0, plural, one{# homebrew entry is} other{# homebrew entries are}} stored exactly as you accepted.</value></data>
+  <data name="WorldChat.Tryout.NotKept" xml:space="preserve"><value>{0} is not stored as you accepted it. What differs: {1}.</value></data>
+  <data name="WorldChat.Tryout.Gone" xml:space="preserve"><value>{0} could not be read back after saving. Open it in the Library to check it.</value></data>
+  <data name="WorldChat.Tryout.PartName" xml:space="preserve"><value>name</value></data>
+  <data name="WorldChat.Tryout.PartText" xml:space="preserve"><value>text</value></data>
 </root>

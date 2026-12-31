@@ -1075,7 +1075,7 @@ public sealed partial class SheetRuleEngine
         return rules;
     }
 
-    internal static string UsesKeyOf(ActiveFeature feature) => UsesPrefix + Slug(feature.Uses?.Key ?? $"{feature.Source.Id}_{feature.Name}");
+    public static string UsesKeyOf(ActiveFeature feature) => UsesPrefix + Slug(feature.Uses?.Key ?? $"{feature.Source.Id}_{feature.Name}");
 
     internal static string Slug(string text)
     {
