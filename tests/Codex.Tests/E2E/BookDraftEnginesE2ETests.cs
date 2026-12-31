@@ -168,19 +168,20 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         var again = "";
         for (var tries = 0; tries < 50 && (again = await dm.EvaluateAsync<string>(PageStarts)) != first; tries++) await dm.WaitForTimeoutAsync(100);
         Assert.Equal(first, again);
-        // Themes picked in quick succession leave one editor (an opening began while the last was still drawing; Firefox kept both).
-        foreach (var theme in new[] { "ashen-vellum", "plain", "ashen-vellum", "plain" }) await dm.GetByTestId("book-draft-theme").SelectOptionAsync(theme);
+        // Themes picked in quick succession leave one editor (an opening began while the last was still drawing; Firefox kept both). The last one is
+        // none of the others, here and below: seen, it says that every opening is over, and nothing is typed into an editor about to be replaced.
+        foreach (var theme in new[] { "ashen-vellum", Codex.Core.Book.BookDraftThemes.Default.Id, "ashen-vellum", "plain" }) await dm.GetByTestId("book-draft-theme").SelectOptionAsync(theme);
         await PreviewAsync(dm, "d.body?.matches('.theme-plain')");
         // From here on the pictures are slow, so the pages are drawn long after the editor is there: what is typed meanwhile is saved all the same.
         step("changing the theme with slow pictures");
         await dm.RouteAsync("**/draft/*/art", async route => { await Task.Delay(4000); await route.ContinueAsync(); });
         // Two themes picked before the page could turn the list off: the last one counts (it was dropped, and the book kept the first).
         step("picking two themes at once");
-        await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['ashen-vellum', 'plain']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
+        await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['" + Codex.Core.Book.BookDraftThemes.Default.Id + "', 'ashen-vellum']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
         step("waiting a moment");
         await dm.WaitForTimeoutAsync(1500);
-        step("looking for the plain theme with slow pictures");
-        await PreviewAsync(dm, "d.body?.matches('.theme-plain')");
+        step("looking for the last theme with slow pictures");
+        await PreviewAsync(dm, "d.body?.matches('.theme-ashen-vellum')");
         step("counting the editors");
         await Assertions.Expect(dm.Locator(".cm-content")).ToHaveCountAsync(1);
 
@@ -195,8 +196,8 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         step("drawing the book once more");
         await dm.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
 
-        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
-        await PreviewAsync(dm, "d.body?.matches('.theme-ashen-vellum')");
+        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("plain");
+        await PreviewAsync(dm, "d.body?.matches('.theme-plain')");
         await PreviewAsync(dm, OnePageSays("PUBLIC_GM_LINE"));
 
         step("closing the window");
