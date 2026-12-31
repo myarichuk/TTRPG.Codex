@@ -347,8 +347,8 @@
     to { background-position: -200% 0; }
 }
 @keyframes turn-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
-    60% { box-shadow: 0 0 0 10px transparent; }
+    0%, 60%, 100% { opacity: 0; }
+    30%, 80% { opacity: 0.5; }
 }
 @keyframes live-dot {
     0%, 100% { transform: scale(1); opacity: 1; }
@@ -912,7 +912,12 @@ dialog.codex-dialog::backdrop {
     border-color: var(--accent);
     background: var(--surface-2);
     box-shadow: var(--frame), inset 0 0 0 2px var(--accent-soft);
-    animation: rise var(--dur-slow) var(--ease-out) backwards, turn-pulse 2.6s ease-in-out infinite;
+    animation: rise var(--dur-slow) var(--ease-out) backwards;
+}
+/* The turn's glow runs for the whole fight, so only its opacity moves: animating the shadow itself repaints every frame. */
+.participant.current::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 5px var(--accent-glow); opacity: 0; animation: turn-pulse 2.6s ease-in-out infinite;
 }
 .participant .participant-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
 .participant .participant-name { font-weight: 700; }
