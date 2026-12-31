@@ -55,6 +55,22 @@ public partial class ActorSheet
         PlanLevelUp();
     }
 
+    private const string LevelUpFragment = "level-up";
+    private string? levelUpAddress;
+
+    /// <summary>The note that the GM granted a level links to the sheet with the next level open (<c>#level-up</c>).</summary>
+    private void OpenLevelUpFromAddress()
+    {
+        if (levelUpAddress == Nav.Uri || evaluation == null || Nav.ToAbsoluteUri(Nav.Uri).Fragment.TrimStart('#') != LevelUpFragment) return;
+        levelUpAddress = Nav.Uri;
+        if (!CanEdit || !HasLevel || AtMaxLevel) return;
+        if (!Layout.Any(s => s.Widgets.Any(w => Is(w, "level-up")))) return;
+        OpenTabWith(w => Is(w, "level-up"), ActiveTab);
+        OpenLevelUp();
+        pendingRule = LevelUpFragment;
+        StateHasChanged();
+    }
+
     private void OpenLevelUp()
     {
         levelUpDone = null;

@@ -1791,7 +1791,7 @@ public class InventoryRules
     /// at or below it. None: nothing is derived from what is carried.</summary>
     public InventoryEncumbrance? Encumbered { get; set; }
 
-    /// <summary>Coins the sheet keeps as number fields, which weigh something when carried. None (the default): coins weigh nothing.</summary>
+    /// <summary>The money a sheet keeps, as number fields: the inventory shows them as a purse, they can be handed over like items, and they weigh something when carried. None (the default): the system keeps no money.</summary>
     public InventoryCoins? Coins { get; set; }
 
     /// <summary>How the size of the character changes what is carried: the limits are scaled and some items count as lighter. Needs <see cref="Weight"/> (it converts the weights that

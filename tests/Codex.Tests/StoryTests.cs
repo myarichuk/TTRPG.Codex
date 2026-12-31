@@ -22,6 +22,19 @@ public sealed class StoryTests
     private static AddStatusEffectCommand Condition(ActorDocument on, string name) => new(on.Id, name, "", 0, EffectExpiry.EndOfTurn, on.Id);
 
     [Fact]
+    public async Task AnItemIsPutOnAtTheTable_AndUndoPutsItAway()
+    {
+        await using var t = Open();
+        await t.Runtime.EnqueueAsync(new ChangeItemCommand(t.Grog.Id, "equipment", "torch", "Torch", 1));
+        await t.Runtime.EnqueueAsync(new EquipItemCommand(t.Grog.Id, "equipment", "torch", "Torch", true));
+        Assert.Contains("torch|equipped:1", Carried(t, t.Grog));
+        Assert.Equal("Grog equips Torch.", t.Session.Events[^1].Description);
+
+        await t.Runtime.EnqueueAsync(new UndoLastChangeCommand(t.Grog.Id));
+        Assert.Contains("torch", Carried(t, t.Grog));
+    }
+
+    [Fact]
     public async Task WhateverHappens_IsOneStory_AndOneUndoTakesAllOfItBack()
     {
         await using var t = Open();

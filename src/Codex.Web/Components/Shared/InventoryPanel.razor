@@ -8,6 +8,11 @@
 <section class="panel" aria-labelledby="@(id)-heading" data-testid="inventory">
     <div class="panel-title"><h2 id="@(id)-heading" class="h5"><LucideIcon IconName="package" Size="18" Class="title-icon" /> @Rules.Label</h2></div>
 
+    @if (Rules.Coins is { Fields.Count: > 0 } coins)
+    {
+        <CoinPurse Fields="coins.Fields" Sheet="Sheet" Definition="Definition" CanEdit="CanEdit" Changed="Changed" />
+    }
+
     @if (Items.Count == 0)
     {
         <p class="small-muted mb-2">@L["Actor.Inv.Empty"]</p>
@@ -81,6 +86,9 @@
     [Parameter] public GmWords? GmWords { get; set; }
 
     [Parameter, EditorRequired] public InventoryRules Rules { get; set; } = null!;
+
+    /// <summary>The system in the reader's language: it names the coins.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
 
     /// <summary>The system's armor class rules: where shields wear out, each shows its hit points.</summary>
     [Parameter] public ArmorClassRules? Armor { get; set; }

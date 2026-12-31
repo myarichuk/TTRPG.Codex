@@ -54,6 +54,11 @@ actorFields:
   - { key: speed,            label: Speed (feet),       unit: ft, type: Number,  defaultValue: 30, category: Combat, description: "Copied from your lineage when you choose it; change it here for features that alter it." }
   - { key: size,             label: Size,               type: Dropdown, category: Combat, options: [Tiny, Small, Medium, Large, Huge, Gargantuan], description: "Copied from your lineage when you choose it. A lineage that may be Small or Medium starts as Medium; change it here." }
   - { key: darkvision,       label: Darkvision (feet),  type: Number,  defaultValue: 0, category: Combat, description: "Copied from your lineage when you choose it." }
+  # The coins carried (sheetRules.inventory.coins): the inventory shows them as a purse.
+  - { key: cp, label: Copper, type: Number, defaultValue: 0, min: 0, category: General }
+  - { key: sp, label: Silver, type: Number, defaultValue: 0, min: 0, category: General }
+  - { key: gp, label: Gold, type: Number, defaultValue: 0, min: 0, category: General }
+  - { key: pp, label: Platinum, type: Number, defaultValue: 0, min: 0, category: General }
   - { key: notes,            label: Notes,              type: LongText, category: Notes }
 
 # The kind of world the rules assume, for the AI features and for a GM homebrewing. A campaign's own description wins where it differs.
@@ -342,6 +347,7 @@ sheetRules:
     types: [equipment, magic-item]
     weightUnit: lb
     capacity: "str * 15"
+    coins: { fields: [cp, sp, gp, pp], per: 50 }      # 50 coins weigh a pound
 
   actions:
     - key: cast

@@ -433,12 +433,11 @@ public class FourDegreesCoinBulkAndSizeTests : IAsyncLifetime
     }
 
     [Fact]
-    public void CoinsAndSizesWithoutATextWeight_AreRefused()
+    public void SizesWithoutATextWeight_AreRefused_AndCoinsNeedNone()
     {
         var withoutWeight = (string inventory) => Yaml(inventory).Replace("weight: { property: bulk, light: { value: L } }, ", string.Empty);
 
-        var coins = Assert.Throws<InvalidDataException>(() => SystemDefinitionLoader.Parse(withoutWeight("coins: { fields: [gold] }")));
-        Assert.Contains("coins needs sheetRules.inventory.weight", coins.Message);
+        Assert.NotNull(SystemDefinitionLoader.Parse(withoutWeight("coins: { fields: [gold] }")).SheetRules!.Inventory!.Coins);
 
         var sizes = Assert.Throws<InvalidDataException>(() => SystemDefinitionLoader.Parse(withoutWeight("sizes: { field: sz, by: { Large: { limit: 2 } } }")));
         Assert.Contains("sizes needs sheetRules.inventory.weight", sizes.Message);

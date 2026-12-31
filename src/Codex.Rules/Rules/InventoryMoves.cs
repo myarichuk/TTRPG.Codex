@@ -59,6 +59,35 @@ public static class InventoryMoves
         raw.Add(SheetRuleEngine.FormatItem(rules, itemId, quantity, false));
     }
 
+    /// <summary>How many coins the sheet holds under <paramref name="field"/> (<see cref="InventoryRules.Coins"/>); a missing or unreadable count is 0.</summary>
+    public static int Coins(IReadOnlyDictionary<string, object> sheet, string field) => Math.Max(YamlValues.GetInt(sheet, field) ?? 0, 0);
+
+    /// <summary>Puts coins on a sheet, or takes them off it (below zero). False, with the sheet unchanged, when it holds fewer.</summary>
+    public static bool ChangeCoins(Dictionary<string, object> sheet, string field, int count)
+    {
+        var total = (long)Coins(sheet, field) + count;
+        if (total is < 0 or > int.MaxValue) return false;
+        sheet[field] = total;
+        return true;
+    }
+
+    /// <summary>Puts a carried item on, or takes it off. Of a stack, all of it, as the sheet's own box does. Putting on armor or a shield takes off the one worn
+    /// (<paramref name="replaces"/> says which items that is). False when the list holds no such line to change.</summary>
+    public static bool Equip(List<string> raw, InventoryRules rules, string itemId, bool on, Func<string, bool>? replaces = null)
+    {
+        var at = raw.FindIndex(line => SheetRuleEngine.ParsePick(line) is var pick && SameItem(pick.Id, itemId) && pick.Choices.GetValueOrDefault(rules.EquippedChoice) > 0 != on);
+        if (at < 0) return false;
+        for (var i = 0; on && replaces != null && i < raw.Count; i++)
+        {
+            var (id, choices) = SheetRuleEngine.ParsePick(raw[i]);
+            if (choices.GetValueOrDefault(rules.EquippedChoice) > 0 && replaces(id)) raw[i] = SheetRuleEngine.FormatItem(rules, id, QuantityOf(choices, rules), false, raw[i]);
+        }
+
+        var (itself, held) = SheetRuleEngine.ParsePick(raw[at]);
+        raw[at] = SheetRuleEngine.FormatItem(rules, itself, QuantityOf(held, rules), on, raw[at]);
+        return true;
+    }
+
     // Item ids are matched as the inventory panel matches them.
     private static bool SameItem(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase);
 

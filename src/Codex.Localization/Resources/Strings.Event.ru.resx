@@ -364,6 +364,9 @@
   <data name="Event.Story.UndoneUnnamed" xml:space="preserve"><value>Отменено: импровизация.</value></data>
   <data name="Event.Items.Got" xml:space="preserve"><value>{0} получает: {1} × {2}.</value></data>
   <data name="Event.Items.Lost" xml:space="preserve"><value>{0} теряет: {1} × {2}.</value></data>
+  <data name="Event.Items.PutOn" xml:space="preserve"><value>{0} берёт в дело: {1}.</value></data>
+  <data name="Event.Items.PutAway" xml:space="preserve"><value>{0} убирает: {1}.</value></data>
+  <data name="Event.Items.Stashed" xml:space="preserve"><value>В общие вещи: {0} × {1}.</value></data>
   <data name="Event.Damage.Blocked" xml:space="preserve"><value>{0} блокирует {1}.</value></data>
   <data name="Event.Damage.ShieldTook" xml:space="preserve"><value>{0} получает урон {1} (осталось {2} из {3}).</value></data>
   <data name="Event.Damage.ShieldBroken" xml:space="preserve"><value>{0} получает урон {1} и ломается (осталось {2} из {3}).</value></data>

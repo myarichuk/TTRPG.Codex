@@ -1861,7 +1861,7 @@ sheetKinds:
       - section: Gear
         icon: package
         hint: You start with 15 gold pieces to spend. Add what you buy, put on your armor and weapons, and write down the coins you have left.
-        widgets: [{ widget: inventory }, { widget: fields, keys: [gp, sp, cp] }]
+        widgets: [{ widget: inventory }]
       - section: Story
         icon: feather
         hint: Which languages your character speaks, what they believe in, and who they are.

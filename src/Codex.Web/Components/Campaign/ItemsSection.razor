@@ -2,12 +2,13 @@
 @using Codex.Rules
 @using Codex.Runtime
 @using Codex.Persistence
-@inject IActorRepository ActorRepo
 @inject CampaignLibrary Library
 @inject IContentRegistry Registry
+@inject ICampaignObjectsRepository Objects
+@inject CampaignRuntimeManager Tables
 
 @* Handing items over: the DM gives loot from the Library or moves it between any characters; a player passes what their own
-   character carries to another player's character. Only sheets change; an item has no place of its own. *@
+   character carries to another player's character. The party's stash is where loot waits until someone takes it. *@
 
 <div class="page-header mb-3">
     <div>
@@ -32,41 +33,45 @@ else
 {
     <div class="row g-3">
         <div class="@(Ctx.IsDm ? "col-lg-7" : "col-12")">
-            @if (Givers.Count == 0)
+            @if (Holders.Count == 1 && !Ctx.IsDm)
             {
-                <div class="empty">
-                    <div class="empty-icon"><LucideIcon IconName="package" Size="28" /></div>
-                    <h3>@(Ctx.IsDm ? L["Campaign.Items.Empty.Dm"] : L["Campaign.Items.Empty.Player"])</h3>
-                </div>
+                <p class="small-muted">@L["Campaign.Items.Empty.Player"]</p>
             }
-            @foreach (var giver in Givers)
+            @foreach (var holder in Holders)
             {
-                var carried = Carried(giver);
-                <section class="panel" aria-labelledby="carried-@giver.Id" data-testid="items-carrier">
-                    <div class="panel-title"><h3 id="carried-@giver.Id">@giver.Name</h3></div>
+                var carried = Carried(holder.Sheet);
+                var recipients = Recipients(holder.Id);
+                <section class="panel" aria-labelledby="carried-@holder.Id" data-testid="@(holder.Id == ItemMove.Stash ? "items-stash" : "items-carrier")">
+                    <div class="panel-title"><h3 id="carried-@holder.Id">@if (holder.Id == ItemMove.Stash) { <LucideIcon IconName="archive" Size="18" Class="title-icon" /> }&#32;@holder.Name</h3></div>
                     @if (carried.Count == 0)
                     {
-                        <p class="small-muted mb-0">@L["Campaign.Items.CarriesNothing"]</p>
+                        <p class="small-muted mb-0">@(holder.Id == ItemMove.Stash ? L["Campaign.Items.Stash.Empty"] : L["Campaign.Items.CarriesNothing"])</p>
                     }
                     <ul class="list-unstyled mb-0">
                         @foreach (var item in carried)
                         {
-                            var key = $"{giver.Id}/{item.Id}";
-                            var recipients = Recipients(giver);
-                            <li class="list-row align-items-center flex-wrap gap-2" data-testid="items-row">
-                                <Emblem Entry="item.Entry" />
+                            var key = $"{holder.Id}/{item.Id}";
+                            <li class="list-row align-items-center flex-wrap gap-2" data-testid="items-row" @key="key">
+                                @if (item.Coins) { <span class="coin coin-@item.Id"><span class="coin-disc" aria-hidden="true"></span></span> } else { <Emblem Entry="item.Entry" /> }
                                 <span class="row-main">
-                                    <span class="row-title">@item.Name</span>
-                                    <span class="small-muted">× @item.Quantity</span>
+                                    @if (item.Entry is { } entry)
+                                    {
+                                        <a class="row-title text-reset" href="@Ctx.BasePath/library/@entry.Type/@Uri.EscapeDataString(entry.Id)">@item.Name</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="row-title">@item.Name</span>
+                                    }
+                                    &#32;<span class="small-muted">× @item.Quantity</span>
                                 </span>
                                 @if (recipients.Count > 0)
                                 {
-                                    <form class="d-flex flex-wrap gap-2 align-items-center" @onsubmit="() => PassAsync(giver, item)" @onsubmit:preventDefault="true">
+                                    <form class="d-flex flex-wrap gap-2 align-items-center" @onsubmit="() => PassAsync(holder, item)" @onsubmit:preventDefault="true">
                                         @if (item.Quantity > 1)
                                         {
                                             <label for="qty-@key" class="visually-hidden">@L["Campaign.Items.HowMany", item.Name]</label>
-                                            <input id="qty-@key" type="number" min="1" max="@item.Quantity" class="field-input field-sm" style="width:4.5rem"
-                                                   value="@PassQuantity(key)" @onchange="e => passQuantities[key] = ParseQuantity(e.Value?.ToString())" data-testid="items-qty" />
+                                            <input id="qty-@key" type="number" min="1" max="@item.Quantity" class="field-input field-sm" style="width:5.5rem"
+                                                   value="@PassQuantity(key, item)" @onchange="e => passQuantities[key] = ParseQuantity(e.Value?.ToString())" data-testid="items-qty" />
                                         }
                                         <label for="to-@key" class="visually-hidden">@L["Campaign.Items.HandTo", item.Name]</label>
                                         <select id="to-@key" class="field-select field-sm" value="@PassTo(key, recipients)" @onchange="e => passTargets[key] = e.Value?.ToString() ?? string.Empty" data-testid="items-to">
@@ -75,7 +80,7 @@ else
                                                 <option value="@recipient.Id">@recipient.Name</option>
                                             }
                                         </select>
-                                        <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Small="true" Icon="send" disabled="@busy" data-testid="items-pass">@L["Campaign.Items.Hand"]</CodexButton>
+                                        <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Small="true" Icon="send" disabled="@busy" data-testid="items-pass">@(holder.Id == ItemMove.Stash ? L["Campaign.Items.Take"] : L["Campaign.Items.Hand"])</CodexButton>
                                     </form>
                                 }
                             </li>
@@ -89,19 +94,14 @@ else
             <div class="col-lg-5">
                 <section class="panel" aria-labelledby="give-heading">
                     <div class="panel-title"><h3 id="give-heading"><LucideIcon IconName="package" Size="18" Class="title-icon" /> @L["Campaign.Items.Give"]</h3></div>
-                    @if (Ctx.Actors.Count == 0)
-                    {
-                        <p class="small-muted mb-0">@L["Campaign.Items.NoOneToGive"]</p>
-                    }
-                    else
-                    {
+                    @{
                         <div class="field-grid is-narrow mb-2">
                             <div>
                                 <label for="give-to" class="field-label">@L["Campaign.Items.GiveTo"]</label>
                                 <select id="give-to" class="field-select field-sm" @bind="giveTo" data-testid="give-to">
-                                    @foreach (var actor in Recipients(null))
+                                    @foreach (var to in Recipients(null))
                                     {
-                                        <option value="@actor.Id">@actor.Name</option>
+                                        <option value="@to.Id">@to.Name</option>
                                     }
                                 </select>
                             </div>
@@ -127,6 +127,18 @@ else
                                       TestId="give" EmptyText="@L["Actor.Inv.NoneInLibrary"]" AddLabel="@L["Campaign.Items.GiveButton"]" Disabled="busy" OnAdd="GiveAsync" />
                     }
                 </section>
+                @if (CoinFields.Count > 0)
+                {
+                    <section class="panel" aria-labelledby="give-coins-heading" data-testid="give-coins">
+                        <div class="panel-title"><h3 id="give-coins-heading"><LucideIcon IconName="coins" Size="18" Class="title-icon" /> @L["Campaign.Items.Coins"]</h3></div>
+                        <CoinPurse Fields="CoinFields" Sheet="coinsToGive" Definition="Ctx.System" CanEdit="true" />
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="users" Disabled="@(busy || Party.Count == 0)" OnClick="ShareCoinsAsync" data-testid="coins-share">@L["Campaign.Items.Coins.Share"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="send" Disabled="busy" OnClick="GiveCoinsAsync" data-testid="coins-give">@L["Campaign.Items.Coins.Give", NameOfHolder(giveTo)]</CodexButton>
+                        </div>
+                        <p class="field-hint mb-0">@L["Campaign.Items.Coins.Hint"]</p>
+                    </section>
+                }
             </div>
         }
     </div>
@@ -135,7 +147,16 @@ else
 @code {
     [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
 
-    private sealed record CarriedItem(string Id, string Name, int Quantity, ContentEntry? Entry);
+    private sealed record CarriedItem(string Id, string Name, int Quantity, ContentEntry? Entry, bool Coins = false);
+
+    // Whoever holds things: a character, or the party's stash (ItemMove.Stash).
+    private sealed record Holder(string Id, string Name, Dictionary<string, object> Sheet);
+
+    private Dictionary<string, object> stash = new();
+    private CampaignContext? stashFor;
+    private Dictionary<string, object> coinsToGive = new();
+
+    private IReadOnlyList<string> CoinFields => Rules?.Coins?.Fields ?? new List<string>();
 
     private InventoryRules? Rules => Ctx.System?.SheetRules?.Inventory;
     private CachedEntryResolver? resolver;
@@ -152,6 +173,13 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        // The context is new each time the campaign was read again, which is after every move.
+        if (Rules != null && !ReferenceEquals(stashFor, Ctx))
+        {
+            stashFor = Ctx;
+            stash = await Objects.GetStashAsync(Ctx.Access);
+        }
+
         // Loaded again when the GM switched a house rule since (the moves below settle sheets under the resolver's rules).
         var key = Ctx.Campaign.Id + "|" + string.Join(",", Ctx.Campaign.RulesOff.Order(StringComparer.OrdinalIgnoreCase));
         if (Rules == null || Ctx.System == null || loadedFor == key) return;
@@ -165,25 +193,39 @@ else
         if (Recipients(null).All(a => a.Id != giveTo)) giveTo = Recipients(null).FirstOrDefault()?.Id ?? string.Empty;
     }
 
-    /// <summary>Whose items this reader can hand over: every character for the DM (players' first), their own for a player.</summary>
-    private IReadOnlyList<ActorDocument> Givers =>
-        Ctx.Actors.Where(a => Ctx.IsDm ? Carried(a).Count > 0 || a.Kind == ActorKind.PlayerCharacter : a.OwnerUserId == Ctx.UserId)
-            .OrderBy(a => a.Kind != ActorKind.PlayerCharacter).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    private Holder StashHolder => new(ItemMove.Stash, L["Campaign.Items.Stash"], stash);
 
-    /// <summary>Who may receive from <paramref name="giver"/>: anyone for the DM; for a player, the other players' characters.</summary>
-    private IReadOnlyList<ActorDocument> Recipients(ActorDocument? giver) =>
-        Ctx.Actors.Where(a => a.Id != giver?.Id && (Ctx.IsDm || (a.Kind == ActorKind.PlayerCharacter && a.Visibility != ActorVisibility.Hidden)))
-            .OrderBy(a => a.Kind != ActorKind.PlayerCharacter).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    private static Holder Of(ActorDocument actor) => new(actor.Id, actor.Name, actor.Sheet);
 
-    /// <summary>What a sheet carries, one row per item however many lines hold it.</summary>
-    private IReadOnlyList<CarriedItem> Carried(ActorDocument actor)
+    /// <summary>The player characters in play, among whom coins are shared.</summary>
+    private IReadOnlyList<ActorDocument> Party => Ctx.Actors.Where(a => a.Kind == ActorKind.PlayerCharacter).ToList();
+
+    /// <summary>Whose items this reader can hand over: the party's stash first, then every character for the DM (players' first), their own for a player.</summary>
+    private IReadOnlyList<Holder> Holders =>
+        Ctx.Actors.Where(a => Ctx.IsDm ? Carried(a.Sheet).Count > 0 || a.Kind == ActorKind.PlayerCharacter : a.OwnerUserId == Ctx.UserId)
+            .OrderBy(a => a.Kind != ActorKind.PlayerCharacter).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).Select(Of).Prepend(StashHolder).ToList();
+
+    /// <summary>Who may receive from <paramref name="giverId"/> (null: the Library): anyone and the stash for the DM; for a player, the other players' characters
+    /// and the stash, and out of the stash their own characters.</summary>
+    private IReadOnlyList<Holder> Recipients(string? giverId)
+    {
+        var actors = Ctx.Actors.Where(a => a.Id != giverId && (Ctx.IsDm || (a.Kind == ActorKind.PlayerCharacter && a.Visibility != ActorVisibility.Hidden && (giverId != ItemMove.Stash || a.OwnerUserId == Ctx.UserId))))
+            .OrderBy(a => a.Kind != ActorKind.PlayerCharacter).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).Select(Of);
+        return (giverId == ItemMove.Stash ? actors : actors.Append(StashHolder)).ToList();
+    }
+
+    private string NameOfHolder(string id) => Recipients(null).FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty;
+
+    /// <summary>What a sheet (or the stash) holds: its coins, then one row per item however many lines hold it.</summary>
+    private IReadOnlyList<CarriedItem> Carried(Dictionary<string, object> sheet)
     {
         if (Rules == null) return Array.Empty<CarriedItem>();
-        var raw = SheetRuleEngine.RawList(actor.Sheet, Rules.Key);
-        return raw.Select(line => SheetRuleEngine.ParsePick(line).Id)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(id => new CarriedItem(id, NameOf(id), InventoryMoves.Count(raw, Rules, id), EntryOf(id)))
-            .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
+        var raw = SheetRuleEngine.RawList(sheet, Rules.Key);
+        return CoinFields.Where(f => InventoryMoves.Coins(sheet, f) > 0).Select(f => new CarriedItem(f, CoinPurse.Label(Ctx.System, f), InventoryMoves.Coins(sheet, f), null, Coins: true))
+            .Concat(raw.Select(line => SheetRuleEngine.ParsePick(line).Id)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(id => new CarriedItem(id, NameOf(id), InventoryMoves.Count(raw, Rules, id), EntryOf(id)))
+                .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase))
             .ToList();
     }
 
@@ -194,28 +236,62 @@ else
     private IReadOnlyList<ContentEntry> Options(string? type) =>
         type == null || resolver == null ? Array.Empty<ContentEntry>() : resolver.Candidates(type).Select(e => Registry.Show(e, L.Culture.Name)).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
-    private int PassQuantity(string key) => passQuantities.GetValueOrDefault(key, 1);
+    // Coins go all at once unless told otherwise; of an item, one.
+    private int PassQuantity(string key, CarriedItem item) => Math.Min(passQuantities.GetValueOrDefault(key, item.Coins ? item.Quantity : 1), item.Quantity);
 
-    private string PassTo(string key, IReadOnlyList<ActorDocument> recipients) =>
+    private string PassTo(string key, IReadOnlyList<Holder> recipients) =>
         passTargets.TryGetValue(key, out var id) && recipients.Any(r => r.Id == id) ? id : recipients[0].Id;
 
     private static int ParseQuantity(string? raw) => int.TryParse(raw, out var n) && n > 0 ? n : 1;
 
-    private Task PassAsync(ActorDocument giver, CarriedItem item)
+    private Task PassAsync(Holder giver, CarriedItem item)
     {
         var key = $"{giver.Id}/{item.Id}";
-        var recipients = Recipients(giver);
+        var recipients = Recipients(giver.Id);
         if (recipients.Count == 0) return Task.CompletedTask;
         var to = recipients.First(r => r.Id == PassTo(key, recipients));
-        var quantity = Math.Min(PassQuantity(key), item.Quantity);
-        return MoveAsync(new ItemMove(giver.Id, to.Id, item.Id, quantity), item.Name, to.Name, () => passQuantities.Remove(key));
+        var move = item.Coins ? CoinsMove(giver.Id, to.Id, item.Id, PassQuantity(key, item)) : MoveOf(giver.Id, to.Id, item.Id, PassQuantity(key, item));
+        return MoveAsync(move, item.Name, to.Name, () => passQuantities.Remove(key));
     }
+
+    // The log and the note to its new owner keep the item's own name; each reader sees it as their pack names it.
+    private ItemMove MoveOf(string? from, string to, string itemId, int quantity) => new(from, to, itemId, quantity, EntryOf(itemId)?.Type ?? "", EntryOf(itemId)?.Name ?? itemId);
+
+    private ItemMove CoinsMove(string? from, string to, string field, int count) => new(from, to, field, count, Name: CoinPurse.Label(Ctx.System, field), Coins: true);
 
     private Task GiveAsync(string itemId)
     {
-        var to = Ctx.Actors.FirstOrDefault(a => a.Id == giveTo);
-        if (to == null) return Task.CompletedTask;
-        return MoveAsync(new ItemMove(null, to.Id, itemId, Math.Max(giveQuantity, 1)), NameOf(itemId), to.Name, () => giveQuantity = 1);
+        var to = NameOfHolder(giveTo);
+        return to.Length == 0 ? Task.CompletedTask : MoveAsync(MoveOf(null, giveTo, itemId, Math.Max(giveQuantity, 1)), NameOf(itemId), to, () => giveQuantity = 1);
+    }
+
+    private Task GiveCoinsAsync() => GiveCoinsAsync(field => new[] { (giveTo, InventoryMoves.Coins(coinsToGive, field)) }, L["Campaign.Items.Coins.Given", NameOfHolder(giveTo)]);
+
+    /// <summary>An even share of each kind of coin for every player character; what does not divide goes to the stash.</summary>
+    private Task ShareCoinsAsync() => GiveCoinsAsync(field =>
+    {
+        var (each, rest) = Math.DivRem(InventoryMoves.Coins(coinsToGive, field), Party.Count);
+        return Party.Select(a => (a.Id, each)).Append((ItemMove.Stash, rest));
+    }, L["Campaign.Items.Coins.Shared"]);
+
+    private async Task GiveCoinsAsync(Func<string, IEnumerable<(string To, int Count)>> shares, string done)
+    {
+        if (busy || Rules == null) return;
+        var moves = CoinFields.SelectMany(f => shares(f).Where(s => s.Count > 0).Select(s => CoinsMove(null, s.To, f, s.Count))).ToList();
+        if (moves.Count == 0) return;
+        busy = true;
+        try
+        {
+            var handed = true;
+            foreach (var move in moves) handed &= await Tables.MoveItemAsync(move, Rules, Ctx.Access, to => SettleLoad(to, Ctx.System, resolver)) == ItemMoveResult.Moved;
+            if (handed) coinsToGive = new();
+            Ctx.Notify(handed ? Flash.Success(done) : Flash.Error(L["Campaign.Items.Coins.Partly"]));
+            await Ctx.ReloadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
     }
 
     /// <summary>Works out again what a sheet derives from its load (the conditions carried Bulk brings, and what they grant), since the move changed its items and the
@@ -232,7 +308,7 @@ else
         busy = true;
         try
         {
-            var result = await ActorRepo.TryMoveItemAsync(move, Rules, Ctx.Access, to => SettleLoad(to, Ctx.System, resolver));
+            var result = await Tables.MoveItemAsync(move, Rules, Ctx.Access, to => SettleLoad(to, Ctx.System, resolver));
             Ctx.Notify(result switch
             {
                 ItemMoveResult.Moved => Flash.Success(L["Campaign.Items.Handed", move.Quantity, itemName, toName]),

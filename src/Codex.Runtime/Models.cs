@@ -287,6 +287,9 @@ public class ActorDocument
     /// <summary>People, factions and places its player made up for the world (<see cref="WorldIdea"/>). Another player is not given them.</summary>
     public List<WorldIdea> WorldIdeas { get; set; } = new();
 
+    /// <summary>What happened to the character while its player was not the one doing it: items and coins handed to it, a level the GM granted. Its player reads it and dismisses it.</summary>
+    public List<ActorNews> News { get; set; } = new();
+
     /// <summary>A character in its owner's vault, outside every campaign.</summary>
     [Newtonsoft.Json.JsonIgnore]
     public bool IsVault => string.IsNullOrEmpty(CampaignId);
@@ -297,6 +300,37 @@ public class ActorDocument
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>One line of <see cref="ActorDocument.News"/>. Facts only: the sentence is made in the reader's language.</summary>
+public sealed record ActorNews
+{
+    /// <summary>An item (<see cref="Type"/>, <see cref="Id"/>), <see cref="Count"/> of it.</summary>
+    public const string Item = "item";
+
+    /// <summary><see cref="Count"/> coins of the sheet field <see cref="Id"/>.</summary>
+    public const string Coins = "coins";
+
+    /// <summary>The character may take level <see cref="Count"/>.</summary>
+    public const string LevelUp = "level";
+
+    /// <summary>The most lines kept; the oldest go first.</summary>
+    public const int Max = 30;
+
+    public string Kind { get; init; } = Item;
+    public string Type { get; init; } = string.Empty;
+    public string Id { get; init; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
+    public int Count { get; init; } = 1;
+
+    /// <summary>Adds a line; more of the same thing joins the line there is.</summary>
+    public static void Add(List<ActorNews> news, ActorNews line)
+    {
+        var at = news.FindIndex(n => n.Kind == line.Kind && n.Id == line.Id && n.Type == line.Type);
+        if (at >= 0) news[at] = line.Kind == LevelUp ? line : news[at] with { Count = news[at].Count + line.Count };
+        else news.Add(line);
+        if (news.Count > Max) news.RemoveAt(0);
+    }
 }
 
 /// <summary>One creature on a campaign's bestiary shortlist: a Library entry (pack or homebrew)

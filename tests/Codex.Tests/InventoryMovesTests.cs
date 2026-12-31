@@ -5,6 +5,31 @@ namespace Codex.Tests;
 
 public class InventoryMovesTests
 {
+    [Fact]
+    public void Equip_PutsOnAndAway_AndTakesOffWhatItReplaces()
+    {
+        var rules = new Codex.Plugin.Abstractions.InventoryRules();
+        var raw = new List<string> { "chain-mail|equipped:1", "leather", "torch|qty:3" };
+
+        Assert.True(Codex.Rules.InventoryMoves.Equip(raw, rules, "leather", true, id => id is "chain-mail" or "leather"));
+        Assert.True(Codex.Rules.InventoryMoves.Equip(raw, rules, "torch", true));
+        Assert.Equal(new[] { false, true, true }, raw.Select(line => Codex.Rules.SheetRuleEngine.ParsePick(line).Choices.GetValueOrDefault("equipped") > 0));
+        Assert.Equal(3, Codex.Rules.InventoryMoves.Count(raw, rules, "torch"));
+        Assert.False(Codex.Rules.InventoryMoves.Equip(raw, rules, "torch", true)); // already
+        Assert.False(Codex.Rules.InventoryMoves.Equip(raw, rules, "sword", true)); // not carried
+    }
+
+    [Fact]
+    public void Coins_AreCounted_AndNeverGoBelowNothing()
+    {
+        var sheet = new Dictionary<string, object> { ["gp"] = 5L };
+
+        Assert.False(Codex.Rules.InventoryMoves.ChangeCoins(sheet, "gp", -6));
+        Assert.True(Codex.Rules.InventoryMoves.ChangeCoins(sheet, "gp", -2));
+        Assert.True(Codex.Rules.InventoryMoves.ChangeCoins(sheet, "sp", 4));
+        Assert.Equal((3, 4, 0), (Codex.Rules.InventoryMoves.Coins(sheet, "gp"), Codex.Rules.InventoryMoves.Coins(sheet, "sp"), Codex.Rules.InventoryMoves.Coins(sheet, "cp")));
+    }
+
     private static readonly InventoryRules Rules = new();
 
     [Fact]

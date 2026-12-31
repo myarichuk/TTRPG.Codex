@@ -967,9 +967,9 @@ else
                             }
                             @if (Creating && CanEdit)
                             {
-                                <StartingKitsPanel Rules="inventoryRules" Kits="KitsOnOffer(inventoryRules)" Items="evaluation.Inventory" Sheet="editSheet" Changed="OnRulesInputChanged" />
+                                <StartingKitsPanel Rules="inventoryRules" Definition="system" Kits="KitsOnOffer(inventoryRules)" Items="evaluation.Inventory" Sheet="editSheet" Changed="OnRulesInputChanged" />
                             }
-                            <InventoryPanel GmWords="gmWords" Rules="inventoryRules" Armor="system?.SheetRules?.ArmorClass" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
+                            <InventoryPanel GmWords="gmWords" Rules="inventoryRules" Definition="system" Armor="system?.SheetRules?.ArmorClass" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
                                             LibraryPath="@LibraryPath" Changed="OnRulesInputChanged">
                                 <EmptyFor>
                                     <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
@@ -1071,7 +1071,7 @@ else
             case "level-up":
                     @if (CanEdit && HasLevel)
                     {
-                        <section class="panel" aria-labelledby="levelup-heading">
+                        <section class="panel" aria-labelledby="levelup-heading" data-rule-key="level-up">
                             <div class="panel-title"><h2 id="levelup-heading" class="h5"><LucideIcon IconName="trending-up" Size="18" Class="title-icon" /> @L["Actor.Sheet.LevelUp"]</h2></div>
                             @if (AtMaxLevel)
                             {
@@ -1425,6 +1425,7 @@ else
     {
         OpenChoiceFromAddress();
         OpenCreationFromAddress();
+        OpenLevelUpFromAddress();
         if (focusCreationStep)
         {
             focusCreationStep = false;

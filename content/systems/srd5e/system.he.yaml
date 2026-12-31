@@ -87,6 +87,11 @@ actorFields:
     label: ראיית חושך (רגל)
     category: קרב
     description: מועתקת מהגזע כשבוחרים בו.
+  cp: { label: מטבעות נחושת, category: כללי }
+  sp: { label: מטבעות כסף, category: כללי }
+  ep: { label: מטבעות אלקטרום, category: כללי }
+  gp: { label: מטבעות זהב, category: כללי }
+  pp: { label: מטבעות פלטינה, category: כללי }
   notes: { label: הערות, category: הערות }
 
 maxSuffix: מקס׳

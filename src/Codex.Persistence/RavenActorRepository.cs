@@ -83,6 +83,7 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
         actor.DmNotes = null;
         actor.Proposals = new();
         actor.WorldIdeas = new();
+        actor.News = new();
         actor.Biography = actor.Biography == null ? null : SecretText.ForPlayers(actor.Biography, owned);
         ReadOnly.AddOrUpdate(actor, actor);
         return actor;
@@ -403,42 +404,52 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
         // A player hands over only what their own character carries; the DM may also give from the Library (no giver).
         if (!access.IsDm && (move.FromActorId == null || string.IsNullOrEmpty(access.UserId))) return ItemMoveResult.NotAllowed;
 
+        if (move.Coins && rules.Coins?.Fields.Contains(move.ItemId) != true) return ItemMoveResult.NotAllowed;
+        var (fromStash, toStash) = (move.FromActorId == ItemMove.Stash, move.ToActorId == ItemMove.Stash);
+
         for (var attempt = 1; ; attempt++)
         {
             using var session = dbService.Store.OpenAsyncSession();
             session.Advanced.UseOptimisticConcurrency = true;
-            var to = await session.LoadAsync<ActorDocument>(move.ToActorId);
-            var from = move.FromActorId == null ? null : await session.LoadAsync<ActorDocument>(move.FromActorId);
-            if (to == null || to.CampaignId != access.CampaignId || to.Retired
-                || (move.FromActorId != null && (from == null || from.CampaignId != access.CampaignId || from.Retired)))
-            {
-                return ItemMoveResult.Gone;
-            }
+            var to = toStash ? null : await session.LoadAsync<ActorDocument>(move.ToActorId);
+            var from = move.FromActorId == null || fromStash ? null : await session.LoadAsync<ActorDocument>(move.FromActorId);
+            if ((!toStash && !InPlay(to)) || (move.FromActorId != null && !fromStash && !InPlay(from))) return ItemMoveResult.Gone;
 
-            // Between players, only to another player's character the party knows of.
-            if (!access.IsDm && (from!.OwnerUserId != access.UserId || to.Kind != ActorKind.PlayerCharacter || to.Visibility == ActorVisibility.Hidden))
+            // A player gives what their own character carries, to another player's character the party knows of; and from the stash only to their own.
+            if (!access.IsDm && ((from != null && from.OwnerUserId != access.UserId)
+                || (to != null && (to.Kind != ActorKind.PlayerCharacter || to.Visibility == ActorVisibility.Hidden || (fromStash && to.OwnerUserId != access.UserId)))))
             {
                 return ItemMoveResult.NotAllowed;
             }
 
-            if (from != null)
+            CampaignObjectsDocument? stash = null;
+            if (fromStash || toStash)
             {
-                var carried = SheetRuleEngine.RawList(from.Sheet, rules.Key);
-                if (!InventoryMoves.Take(carried, rules, move.ItemId, move.Quantity)) return ItemMoveResult.NotEnough;
-                StoreInventory(from, rules, carried);
-                settle?.Invoke(from);
+                var id = CampaignObjectsDocument.IdFor(access.CampaignId);
+                stash = await session.LoadAsync<CampaignObjectsDocument>(id);
+                if (stash == null) await session.StoreAsync(stash = new CampaignObjectsDocument { Id = id, CampaignId = access.CampaignId }, string.Empty, id);
+                stash.UpdatedAt = DateTime.UtcNow;
             }
 
-            var received = SheetRuleEngine.RawList(to.Sheet, rules.Key);
-            InventoryMoves.Add(received, rules, move.ItemId.Trim(), move.Quantity);
-            StoreInventory(to, rules, received);
-            settle?.Invoke(to);
+            if (move.FromActorId != null && !Change(from?.Sheet ?? stash!.Stash, -move.Quantity)) return ItemMoveResult.NotEnough;
+            if (!Change(to?.Sheet ?? stash!.Stash, move.Quantity)) return ItemMoveResult.NotAllowed;
+            foreach (var changed in new[] { from, to }.OfType<ActorDocument>())
+            {
+                changed.UpdatedAt = DateTime.UtcNow;
+                settle?.Invoke(changed);
+            }
+
+            if (to is { OwnerUserId: { } owner } && owner != access.UserId)
+            {
+                ActorNews.Add(to.News, new ActorNews { Kind = move.Coins ? ActorNews.Coins : ActorNews.Item, Type = move.Type, Id = move.ItemId.Trim(), Name = move.Name, Count = move.Quantity });
+            }
+
             try
             {
-                // Both sheets in one save: the item is never on both, nor on neither.
+                // Both sides in one save: the item is never on both, nor on neither.
                 await session.SaveChangesAsync();
-                // An item from the GM may answer a request, which leaves the character in the same save.
-                if (from == null) dbService.RequestsChanged.Raise(handler => handler(access.CampaignId));
+                // What its player reads about it, and an item from the GM may answer a request, which leaves the character in the same save.
+                dbService.RequestsChanged.Raise(handler => handler(access.CampaignId));
                 return ItemMoveResult.Moved;
             }
             catch (ConcurrencyException) when (attempt < 8)
@@ -447,12 +458,47 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
             }
         }
 
-        static void StoreInventory(ActorDocument actor, InventoryRules rules, List<string> raw)
+        bool InPlay(ActorDocument? actor) => actor is { Retired: false } && actor.CampaignId == access.CampaignId;
+
+        bool Change(Dictionary<string, object> sheet, int count)
         {
-            if (raw.Count == 0) actor.Sheet.Remove(rules.Key);
-            else actor.Sheet[rules.Key] = raw.Cast<object>().ToList();
-            actor.UpdatedAt = DateTime.UtcNow;
+            if (move.Coins) return InventoryMoves.ChangeCoins(sheet, move.ItemId, count);
+            var raw = SheetRuleEngine.RawList(sheet, rules.Key);
+            if (count > 0) InventoryMoves.Add(raw, rules, move.ItemId.Trim(), count);
+            else if (!InventoryMoves.Take(raw, rules, move.ItemId, -count)) return false;
+            if (raw.Count == 0) sheet.Remove(rules.Key);
+            else sheet[rules.Key] = raw.Cast<object>().ToList();
+            return true;
         }
+    }
+
+    public async Task<int> GrantLevelAsync(CampaignAccess access, string levelField, int maxLevel, bool takeBack = false)
+    {
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true, SystemMissing: false } current) return 0;
+        var concerned = 0;
+        foreach (var actor in (await GetVisibleForCampaignAsync(current)).Where(a => a is { Kind: ActorKind.PlayerCharacter, Retired: false }))
+        {
+            var changed = false;
+            await UpdateAsync(actor.Id, stored =>
+            {
+                var level = YamlValues.GetInt(stored.Sheet, levelField) ?? 1;
+                var waiting = stored.News.Any(n => n.Kind == ActorNews.LevelUp && n.Count > level);
+                changed = takeBack ? waiting : !waiting && level < maxLevel;
+                if (!changed) return;
+                if (takeBack) stored.News.RemoveAll(n => n.Kind == ActorNews.LevelUp);
+                else ActorNews.Add(stored.News, new ActorNews { Kind = ActorNews.LevelUp, Id = levelField, Count = level + 1 });
+            });
+            if (changed) concerned++;
+        }
+
+        if (concerned > 0) dbService.RequestsChanged.Raise(handler => handler(access.CampaignId));
+        return concerned;
+    }
+
+    public async Task<bool> DismissNewsAsync(string actorId, CampaignAccess access)
+    {
+        if (await LoadInCampaignAsync(actorId, access) is not { } actor || (!access.IsDm && actor.OwnerUserId != access.UserId)) return false;
+        return await UpdateAsync(actorId, stored => stored.News.RemoveAll(n => n.Kind != ActorNews.LevelUp || n.Count <= (YamlValues.GetInt(stored.Sheet, n.Id) ?? 1))) != null;
     }
 
     public async Task DeleteAllForCampaignAsync(string campaignId)

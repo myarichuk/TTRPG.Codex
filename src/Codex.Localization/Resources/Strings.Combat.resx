@@ -366,6 +366,9 @@
   <data name="Combat.Card.Show" xml:space="preserve"><value>Show more of {0}</value></data>
   <data name="Combat.Card.Hide" xml:space="preserve"><value>Show less of {0}</value></data>
   <data name="Combat.Card.Equipped" xml:space="preserve"><value>Equipped:</value></data>
+  <data name="Combat.Card.Pack" xml:space="preserve"><value>Gear</value></data>
+  <data name="Combat.Card.EquipLabel" xml:space="preserve"><value>{0}: equipped</value></data>
+  <data name="Combat.Card.UseOne" xml:space="preserve"><value>Use up one: {0}</value></data>
   <data name="Combat.Card.Rules" xml:space="preserve"><value>What it does</value></data>
   <data name="Combat.Prepared.Open" xml:space="preserve"><value>Start a prepared encounter</value></data>
   <data name="Combat.Prepared.ListLabel" xml:space="preserve"><value>Prepared encounters</value></data>

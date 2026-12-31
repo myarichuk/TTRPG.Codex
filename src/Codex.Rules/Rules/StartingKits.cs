@@ -4,8 +4,8 @@ using Codex.Plugin.Abstractions;
 
 namespace Codex.Rules;
 
-/// <summary>One lettered option of a starting kit: the Library's items it names, and whether it names more than those (coins, an instrument of your choice).</summary>
-public sealed record StartingKit(ContentEntry Source, string Letter, IReadOnlyList<(ContentEntry Item, int Quantity)> Items, bool HasMore);
+/// <summary>One lettered option of a starting kit: the Library's items it names, its coins by sheet field, and whether it names more than those (an instrument of your choice).</summary>
+public sealed record StartingKit(ContentEntry Source, string Letter, IReadOnlyList<(ContentEntry Item, int Quantity)> Items, IReadOnlyList<(string Field, int Count)> Coins, bool HasMore);
 
 /// <summary>
 /// Reads the starting gear an entry prints as text (<c>(a) Chain Mail, 8 Javelins, and 4 GP; or (b) 155 GP</c>) into items of the Library, so a player can take
@@ -13,8 +13,9 @@ public sealed record StartingKit(ContentEntry Source, string Letter, IReadOnlyLi
 /// </summary>
 public static partial class StartingKits
 {
-    /// <summary>The options of <paramref name="source"/>'s text that name at least one item of the Library, lettered in the order they are printed.</summary>
-    public static IReadOnlyList<StartingKit> Read(ContentEntry source, string property, IEnumerable<ContentEntry> items)
+    /// <summary>The options of <paramref name="source"/>'s text that name at least one item of the Library or some coins, lettered in the order they are printed.</summary>
+    /// <param name="coins">The sheet fields that keep coins (<see cref="InventoryRules.Coins"/>), named as the text names them: <c>gp</c> reads "4 GP". None: coins stay in the text.</param>
+    public static IReadOnlyList<StartingKit> Read(ContentEntry source, string property, IEnumerable<ContentEntry> items, IReadOnlyCollection<string>? coins = null)
     {
         if (source.Properties.GetValueOrDefault(property)?.ToString() is not { Length: > 0 } text) return Array.Empty<StartingKit>();
         var marks = OptionMark().Matches(text);
@@ -29,15 +30,20 @@ public static partial class StartingKits
             var start = marks[i].Index + marks[i].Length;
             var option = text[start..(i + 1 < marks.Count ? marks[i + 1].Index : text.Length)];
             var found = new List<(ContentEntry, int)>();
+            var purse = new List<(string, int)>();
             var more = false;
             foreach (var part in Separator().Split(option).Select(p => p.Trim(' ', ';', '.')).Where(p => p.Length > 0 && p != "or"))
             {
-                if (Find(part, byName) is { } item) found.Add(item);
+                if (coins != null && CoinPart().Match(part) is { Success: true } money && coins.FirstOrDefault(c => c.Equals(money.Groups["coin"].Value, StringComparison.OrdinalIgnoreCase)) is { } field)
+                {
+                    purse.Add((field, Number(money.Groups["count"].Value.Replace(",", ""))));
+                }
+                else if (Find(part, byName) is { } item) found.Add(item);
                 else more = true;
             }
 
             // The letter is the option's place: a pack may print two (a)s.
-            if (found.Count > 0) kits.Add(new StartingKit(source, ((char)('A' + i)).ToString(), found, more));
+            if (found.Count > 0 || purse.Count > 0) kits.Add(new StartingKit(source, ((char)('A' + i)).ToString(), found, purse, more));
         }
 
         return kits;
@@ -69,6 +75,9 @@ public static partial class StartingKits
 
     [GeneratedRegex(@"\([a-hA-H]\)")]
     private static partial Regex OptionMark();
+
+    [GeneratedRegex(@"^(?<count>[\d,]+)\s*(?<coin>[A-Za-z]+)$")]
+    private static partial Regex CoinPart();
 
     // Commas and "and" outside brackets.
     [GeneratedRegex(@"(?:,\s*(?:and\s+)?|\s+and\s+|;\s*|\s+or\s*$)(?![^()]*\))")]

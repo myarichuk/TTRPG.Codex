@@ -874,6 +874,67 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
     }
 
     [Fact]
+    public async Task TheStash_TakesFromAnyone_AndEachPlayerTakesForTheirOwn_AndTheReceiverIsTold_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var dm = Access(campaignId, "dm-user", CampaignRole.DM);
+        var (p1, p2) = (Access(campaignId, "p1", CampaignRole.Player), Access(campaignId, "p2", CampaignRole.Player));
+        var rules = new Codex.Plugin.Abstractions.InventoryRules { Coins = new Codex.Plugin.Abstractions.InventoryCoins { Fields = { "gp" } } };
+        var bram = new ActorDocument { Id = "actor-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Bram", Kind = ActorKind.PlayerCharacter, OwnerUserId = "p1" };
+        var wren = new ActorDocument { Id = "actor-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Wren", Kind = ActorKind.PlayerCharacter, OwnerUserId = "p2" };
+        foreach (var actor in new[] { bram, wren }) await _actorRepository.SaveAsync(actor);
+        var objects = new RavenCampaignObjectsRepository(_dbService);
+        Task<ItemMoveResult> Move(string? from, string to, string id, int count, CampaignAccess who, bool coins = false) =>
+            _actorRepository.TryMoveItemAsync(new ItemMove(from, to, id, count, "equipment", id, coins), rules, who);
+
+        // The GM puts a hoard in the stash; each player takes for their own character only.
+        Assert.Equal(ItemMoveResult.Moved, await Move(null, ItemMove.Stash, "torch", 3, dm));
+        Assert.Equal(ItemMoveResult.Moved, await Move(null, ItemMove.Stash, "gp", 50, dm, coins: true));
+        Assert.Equal(ItemMoveResult.Moved, await Move(ItemMove.Stash, bram.Id, "torch", 1, p1));
+        Assert.Equal(ItemMoveResult.Moved, await Move(ItemMove.Stash, bram.Id, "gp", 20, p1, coins: true));
+        Assert.Equal(ItemMoveResult.NotAllowed, await Move(ItemMove.Stash, wren.Id, "torch", 1, p1));
+        Assert.Equal(ItemMoveResult.NotAllowed, await Move(null, ItemMove.Stash, "torch", 1, p1));
+        Assert.Equal(ItemMoveResult.NotEnough, await Move(ItemMove.Stash, bram.Id, "gp", 31, p1, coins: true));
+        // A sheet field that is no coin is not moved as one.
+        Assert.Equal(ItemMoveResult.NotAllowed, await Move(null, bram.Id, "level", 1, dm, coins: true));
+        // Bram's player gives Wren coins, and puts the torch back.
+        Assert.Equal(ItemMoveResult.Moved, await Move(bram.Id, wren.Id, "gp", 5, p1, coins: true));
+        Assert.Equal(ItemMoveResult.Moved, await Move(bram.Id, ItemMove.Stash, "torch", 1, p1));
+
+        var stash = await objects.GetStashAsync(p2);
+        Assert.Equal(30, Codex.Rules.InventoryMoves.Coins(stash, "gp"));
+        Assert.Equal(3, Codex.Rules.InventoryMoves.Count(Codex.Rules.SheetRuleEngine.RawList(stash, rules.Key), rules, "torch"));
+
+        // Whoever did it themselves needs no telling; Wren is told, and nobody else reads that.
+        Assert.Empty((await _actorRepository.GetVisibleAsync(bram.Id, p1))!.News);
+        Assert.Equal((ActorNews.Coins, "gp", 5), Assert.Single((await _actorRepository.GetVisibleAsync(wren.Id, p2))!.News) is var line ? (line.Kind, line.Id, line.Count) : default);
+        Assert.Empty((await _actorRepository.GetVisibleAsync(wren.Id, p1))!.News);
+        Assert.False(await _actorRepository.DismissNewsAsync(wren.Id, p1));
+        Assert.True(await _actorRepository.DismissNewsAsync(wren.Id, p2));
+        Assert.Empty((await _actorRepository.GetVisibleAsync(wren.Id, p2))!.News);
+    }
+
+    [Fact]
+    public async Task EveryoneLevelsUp_TellsEachPlayerOnce_AndCanBeTakenBack_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var dm = Access(campaignId, "dm-user", CampaignRole.DM);
+        var p1 = Access(campaignId, "p1", CampaignRole.Player);
+        ActorDocument Hero(int level) => new() { Id = "actor-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Hero " + level, Kind = ActorKind.PlayerCharacter, OwnerUserId = "p1", Sheet = { ["level"] = (long)level } };
+        var (third, last) = (Hero(3), Hero(20));
+        foreach (var actor in new[] { third, last }) await _actorRepository.SaveAsync(actor);
+
+        Assert.Equal(0, await _actorRepository.GrantLevelAsync(p1, "level", 20));
+        Assert.Equal(1, await _actorRepository.GrantLevelAsync(dm, "level", 20)); // the highest level has none after it
+        Assert.Equal(0, await _actorRepository.GrantLevelAsync(dm, "level", 20)); // pressed twice is still one level
+        Assert.Equal(4, Assert.Single((await _actorRepository.GetVisibleAsync(third.Id, p1))!.News).Count);
+        await _actorRepository.DismissNewsAsync(third.Id, p1); // a level not taken yet stays
+        Assert.Single((await _actorRepository.GetVisibleAsync(third.Id, p1))!.News);
+        Assert.Equal(1, await _actorRepository.GrantLevelAsync(dm, "level", 20, takeBack: true));
+        Assert.Empty((await _actorRepository.GetVisibleAsync(third.Id, p1))!.News);
+    }
+
+    [Fact]
     public async Task ActorRepository_MovesItems_TheDmAnywhere_APlayerOnlyTheirOwnToAnotherPlayer_Async()
     {
         var campaignId = Guid.NewGuid().ToString();

@@ -316,7 +316,35 @@
                     </div>
                 }
 
-                @if (Equipped.Count > 0)
+                @if (CanAct && Evaluation is { Inventory.Count: > 0 } pack)
+                {
+                    @* What it carries: read it, put it on or away, use one up, without a trip to the sheet. *@
+                    <details class="command-more" data-testid="table-card-pack">
+                        <summary><LucideIcon IconName="package" Size="14" /> @L["Combat.Card.Pack"]@(Equipped.Count > 0 ? ": " + string.Join(", ", Equipped) : null)</summary>
+                        @if (Definition?.SheetRules?.Inventory?.Coins is { } coins)
+                        {
+                            <CoinPurse Fields="coins.Fields" Sheet="@Actor.Sheet" Definition="Definition" />
+                        }
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var item in pack.Inventory)
+                            {
+                                var itemName = ContentRegistry.Name(item.Entry, L.Culture.Name);
+                                <li class="list-row py-1" data-testid="pack-item" @key="item.Index">
+                                    <Emblem Entry="item.Entry" />
+                                    <span class="row-main">
+                                        <a class="row-title text-reset" href="@($"/campaigns/{Campaign.Id}/library/{item.Entry.Type}/{Uri.EscapeDataString(item.Entry.Id)}")" data-preview>@itemName</a>
+                                        @if (item.Quantity > 1) { <span class="small-muted">× @item.Quantity</span> }
+                                    </span>
+                                    <button type="button" class="chip" aria-pressed="@(item.Equipped ? "true" : "false")" aria-label="@L["Combat.Card.EquipLabel", itemName]" data-testid="pack-equip"
+                                            @onclick="() => Send(new EquipItemCommand(Actor.Id, item.Entry.Type, item.Entry.Id, item.Entry.Name, !item.Equipped))">@L["Actor.Inv.Equipped"]</button>
+                                    <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="minus" Label="@L["Combat.Card.UseOne", itemName]" data-testid="pack-use"
+                                                 OnClick="() => Send(new ChangeItemCommand(Actor.Id, item.Entry.Type, item.Entry.Id, item.Entry.Name, -1))" />
+                                </li>
+                            }
+                        </ul>
+                    </details>
+                }
+                else if (Equipped.Count > 0)
                 {
                     <p class="small mb-2" data-testid="table-card-gear"><span class="field-label d-inline">@L["Combat.Card.Equipped"]</span> @string.Join(", ", Equipped)</p>
                 }
@@ -564,7 +592,7 @@
     private IReadOnlyList<FeatureCounter> Counters => Evaluation?.Counters ?? (IReadOnlyList<FeatureCounter>)Array.Empty<FeatureCounter>();
     private List<string> Equipped => Evaluation?.Inventory.Where(i => i.Equipped).Select(i => ContentRegistry.Name(i.Entry, L.Culture.Name)).ToList() ?? new List<string>();
 
-    private bool HasBody => TableWidgets.Count > 0 || Equipped.Count > 0 || SlotKeys.Count > 0 || Counters.Count > 0 || Evaluation is { Spenders.Count: > 0 } || Evaluation is { Actions.Count: > 0 } || (Blueprint != null && MonsterCard.CanShow(Blueprint)) || ShowsCreatureCard || ShowsFactsCard || ShowsSaves;
+    private bool HasBody => TableWidgets.Count > 0 || Equipped.Count > 0 || (CanAct && Evaluation is { Inventory.Count: > 0 }) || SlotKeys.Count > 0 || Counters.Count > 0 || Evaluation is { Spenders.Count: > 0 } || Evaluation is { Actions.Count: > 0 } || (Blueprint != null && MonsterCard.CanShow(Blueprint)) || ShowsCreatureCard || ShowsFactsCard || ShowsSaves;
 
     /// <summary>A creature's saves are on its stat block; everyone else's are buttons here, so a character with nothing else to show still opens.</summary>
     private bool ShowsSaves => CanAct && Printed is not { Count: > 0 } && Evaluation is { SavingThrows.Count: > 0 };

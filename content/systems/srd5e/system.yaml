@@ -55,6 +55,12 @@ actorFields:
   - { key: size,             label: Size,               type: Dropdown, category: Combat, options: [Tiny, Small, Medium, Large, Huge, Gargantuan] }
   - { key: darkvision,       label: Darkvision (feet),  type: Number,  defaultValue: 0, category: Combat, description: "Copied from your species when you choose it." }
   - { key: training,         label: Other Training,     type: TagList, category: Combat, description: "Armor and weapon training beyond your class's, such as Martial Weapons or Heavy Armor. Features that give training fill it in; add what a feat gives you." }
+  # The coins carried (sheetRules.inventory.coins): the inventory shows them as a purse.
+  - { key: cp, label: Copper, type: Number, defaultValue: 0, min: 0, category: General }
+  - { key: sp, label: Silver, type: Number, defaultValue: 0, min: 0, category: General }
+  - { key: ep, label: Electrum, type: Number, defaultValue: 0, min: 0, category: General }
+  - { key: gp, label: Gold, type: Number, defaultValue: 0, min: 0, category: General }
+  - { key: pp, label: Platinum, type: Number, defaultValue: 0, min: 0, category: General }
   - { key: notes,            label: Notes,              type: LongText, category: Notes }
 
 # The kind of world the rules assume, for the AI features and for a GM homebrewing. A campaign's own description wins where it differs.
@@ -414,6 +420,7 @@ sheetRules:
     types: [equipment, magic-item]
     weightUnit: lb
     capacity: "str * 15 * carryMultiplier"     # 5.2.1 Carrying Capacity: Strength x 15 lb (Small and Medium), x 30 one size larger (Powerful Build)
+    coins: { fields: [cp, sp, ep, gp, pp], per: 50 }      # 50 coins weigh a pound
     kits:                    # the guided creation offers each printed option as a kit to take
       - { field: class, property: startingEquipment }
       - { field: background, property: equipment }

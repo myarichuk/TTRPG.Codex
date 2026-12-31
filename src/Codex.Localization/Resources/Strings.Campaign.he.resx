@@ -622,6 +622,25 @@
   <data name="Campaign.Items.NotEnough" xml:space="preserve"><value>כבר אין מספיק {0} למסירה.</value></data>
   <data name="Campaign.Items.Gone" xml:space="preserve"><value>הדמות הזו כבר לא במשחק.</value></data>
   <data name="Campaign.Items.NotAllowed" xml:space="preserve"><value>אי אפשר למסור את זה.</value></data>
+  <data name="Campaign.Items.Stash" xml:space="preserve"><value>המחסן של הקבוצה</value></data>
+  <data name="Campaign.Items.Stash.Empty" xml:space="preserve"><value>אין כאן כלום עדיין. אפשר לשים כאן שלל עד שהקבוצה תחליט מי לוקח.</value></data>
+  <data name="Campaign.Items.Take" xml:space="preserve"><value>לקיחה</value></data>
+  <data name="Campaign.Items.Coins" xml:space="preserve"><value>מסירת מטבעות</value></data>
+  <data name="Campaign.Items.Coins.Share" xml:space="preserve"><value>חלוקה בין הקבוצה</value></data>
+  <data name="Campaign.Items.Coins.Give" xml:space="preserve"><value>הכול ל{0}</value></data>
+  <data name="Campaign.Items.Coins.Hint" xml:space="preserve"><value>המטבעות מתחלקים שווה בשווה. מה שנשאר עובר למחסן.</value></data>
+  <data name="Campaign.Items.Coins.Given" xml:space="preserve"><value>המטבעות נמסרו: {0}.</value></data>
+  <data name="Campaign.Items.Coins.Shared" xml:space="preserve"><value>המטבעות חולקו.</value></data>
+  <data name="Campaign.Items.Coins.Partly" xml:space="preserve"><value>חלק מהמטבעות לא נמסרו. בדקו מה יש לכל אחד.</value></data>
+  <data name="Campaign.News.Got" xml:space="preserve"><value>{0}: התקבלו {1}.</value></data>
+  <data name="Campaign.News.Level" xml:space="preserve"><value>{0}: אפשר לעלות לדרגה {1}.</value></data>
+  <data name="Campaign.News.LevelGo" xml:space="preserve"><value>העלאת דרגה: {0}</value></data>
+  <data name="Campaign.News.Dismiss" xml:space="preserve"><value>הבנתי</value></data>
+  <data name="Campaign.Party.LevelUp" xml:space="preserve"><value>כולם עולים דרגה</value></data>
+  <data name="Campaign.Party.LevelWaiting" xml:space="preserve"><value>עוד לא עלו דרגה: {0}</value></data>
+  <data name="Campaign.Party.LevelBack" xml:space="preserve"><value>ביטול</value></data>
+  <data name="Campaign.Party.LevelGranted" xml:space="preserve"><value>הודעה על עליית דרגה נשלחה. דמויות: {0}.</value></data>
+  <data name="Campaign.Party.LevelTakenBack" xml:space="preserve"><value>בוטל. דמויות: {0}.</value></data>
   <data name="Campaign.Wiki.PutOnMap" xml:space="preserve"><value>הוספה למקומות</value></data>
   <data name="Campaign.Wiki.Illustration" xml:space="preserve"><value>איור</value></data>
   <data name="Campaign.Wiki.IllustrationHint" xml:space="preserve"><value>מוצג לצד טקסט הדף. כל מי שיכול לקרוא את הדף רואה אותו.</value></data>

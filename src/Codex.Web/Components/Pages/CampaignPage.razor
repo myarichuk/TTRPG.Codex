@@ -161,6 +161,11 @@ else
                 </section>
             }
 
+            @if (context != null)
+            {
+                <ActorNewsBanner Ctx="context" OnlyActorId="@(WindowKind == "actor" ? Arg1 : null)" />
+            }
+
             <SystemChangedNotice Campaign="campaign" Access="access" OnAccepted="SystemAcceptedAsync" />
 
             @* U2: a character sheet or a session is a window inside the campaign, not a page of its own: the rail, the tab bar
@@ -457,7 +462,7 @@ else
         RuntimeManager.RuntimeChanged += OnRuntimeChanged;
         // The campaign's own conditions (or its switched-off rules) changed: the sections below read the system through the context, which takes the new one.
         RuntimeManager.RulesChanged += OnRulesChanged;
-        // What a player asks for reaches the GM's open page: the badge in the menu, and the Requests section.
+        // What a player asks for reaches the GM's open page (the badge in the menu, and the Requests section), and what a character is given reaches its player's.
         ActorRepo.RequestsChanged += OnRequestsChanged;
     }
 
@@ -466,7 +471,15 @@ else
         if (campaignId != CampaignId) return;
         InvokeAsync(async () =>
         {
-            if (access is not { IsDm: true } reader || actors == null) return;
+            if (access is not { } reader || actors == null) return;
+            // Things changed hands: the page that lists them reads them again. It holds nothing half written.
+            if (CurrentSection == "items")
+            {
+                await ReloadAsync();
+                StateHasChanged();
+                return;
+            }
+
             var fresh = (await ActorRepo.GetVisibleForCampaignAsync(reader)).ToDictionary(a => a.Id);
             if (campaignId != CampaignId || actors == null) return;
             // Only the requests are taken over, so a form open on this page keeps what it holds. A character made since the page opened needs the whole list.
@@ -476,6 +489,7 @@ else
                 if (!fresh.TryGetValue(known.Id, out var now)) continue;
                 known.Proposals = now.Proposals;
                 known.WorldIdeas = now.WorldIdeas;
+                known.News = now.News;
             }
 
             StateHasChanged();

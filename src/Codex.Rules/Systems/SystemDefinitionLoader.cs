@@ -1016,8 +1016,6 @@ public static class SystemDefinitionLoader
                     if (field == null) yield return $"sheetRules.inventory.coins.fields '{key}' is not an actor field.";
                     else if (field.Type != FieldType.Number) yield return $"sheetRules.inventory.coins.fields '{key}' is not a Number field.";
                 }
-
-                if (inventory.Weight == null) yield return "sheetRules.inventory.coins needs sheetRules.inventory.weight (the text weights it adds to).";
             }
 
             if (inventory.Sizes is { } sizes)

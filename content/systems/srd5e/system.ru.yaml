@@ -87,6 +87,11 @@ actorFields:
     label: Тёмное зрение (футы)
     category: Бой
     description: Копируется из вашего вида при выборе.
+  cp: { label: Медь, category: Общее }
+  sp: { label: Серебро, category: Общее }
+  ep: { label: Электрум, category: Общее }
+  gp: { label: Золото, category: Общее }
+  pp: { label: Платина, category: Общее }
   notes: { label: Заметки, category: Заметки }
 
 maxSuffix: макс.
