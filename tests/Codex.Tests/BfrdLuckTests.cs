@@ -279,6 +279,8 @@ public class BfrdLuckTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDis
         // Beside every tab of the sheet, with the hit points. A creature's sheet has neither.
         var beside = SheetLayout.For(System, hero.Sheet).Where(x => x.Aside).SelectMany(x => x.Widgets).Select(w => w.Widget).ToList();
         Assert.Equal(["hit-points", "armor-class", "track", "moments"], beside.Take(4));
+        // Attacks and spells to press: without the widget an equipped weapon shows nowhere on the sheet.
+        Assert.Contains("actions", beside);
         Assert.DoesNotContain(SheetLayout.For(System, new Dictionary<string, object> { ["kind"] = "creature" }).SelectMany(x => x.Widgets), w => w.Widget is "track" or "moments");
     }
 
