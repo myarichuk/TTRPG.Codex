@@ -347,7 +347,7 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         await page.GetByRole(AriaRole.Button, new() { Name = "Add Ogre to the encounter", Exact = true }).ClickAsync();
         await SetInitiativeAsync(page, "Ogre", 15);
         var card = page.GetByTestId("table-card").Filter(new() { HasText = "Ogre" });
-        await card.GetByTestId("table-card-toggle").ClickAsync();
+        // It is the Ogre's turn, so the GM's card for it is open already.
         var row = card.Locator(".ref-row", new() { Has = page.GetByTestId("ref-rolls") }).First;
         await row.GetByRole(AriaRole.Button).First.ClickAsync();
         var beside = row.GetByTestId("roll-beside");

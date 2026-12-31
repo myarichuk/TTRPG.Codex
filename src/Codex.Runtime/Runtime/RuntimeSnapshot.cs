@@ -71,6 +71,10 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
     /// <summary>What the creature's ability scripts did in its last change (<see cref="Codex.Rules.AbilityScripts"/>), for its owner and the GM.</summary>
     public IReadOnlyList<EventMessage> ScriptLines { get; init; } = Array.Empty<EventMessage>();
 
+    /// <summary>What the sheet's slot tracks hold (harm written down, by track key: a list, or a list for each level), as the table has them, null for one with nothing.
+    /// Null when the system has no such track.</summary>
+    public IReadOnlyDictionary<string, object?>? SlotTracks { get; init; }
+
     public int? Pool(string key) => Pools != null && Pools.TryGetValue(key, out var value) ? value : null;
 
     /// <summary>The sheet's own conditions that the table does not also hold as a status, each once: a condition set on the sheet page before the table ran.</summary>
@@ -82,12 +86,14 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
     /// <summary>The sheet as the table has it (<see cref="Codex.Rules.SheetConditions.LiveView(SystemDefinition, IReadOnlyDictionary{string, object}, IReadOnlyDictionary{string, int}?, IEnumerable{string}?, IEnumerable{string}?)"/>): <paramref name="sheet"/> with its own conditions as the
     /// table has them, the pools over its numbers and the statuses joined in. A copy, never saved.</summary>
     public Dictionary<string, object> LiveView(SystemDefinition system, IReadOnlyDictionary<string, object> sheet) =>
-        Codex.Rules.SheetConditions.LiveView(system, WithTableConditions(sheet), Pools, Effects.Select(e => e.EffectId));
+        Codex.Rules.SheetConditions.LiveView(system, WithTableConditions(sheet), Pools, Effects.Select(e => e.EffectId),
+            // A track nobody has marked yet is on no sheet: the table's number of it still counts.
+            system.SheetKinds.SelectMany(k => k.Tracks).Where(t => t.Holds == null && t.Display != "slots").Select(t => t.Key));
 
     /// <summary><paramref name="sheet"/> with <c>conditions</c> replaced by the table's copy of them, when the table has one.</summary>
     public IReadOnlyDictionary<string, object> WithTableConditions(IReadOnlyDictionary<string, object> sheet)
     {
-        if (SheetConditions == null && SheetWaived == null && SheetReasons == null) return sheet;
+        if (SheetConditions == null && SheetWaived == null && SheetReasons == null && SlotTracks == null) return sheet;
         var copy = new Dictionary<string, object>(sheet, StringComparer.Ordinal);
         if (SheetConditions != null)
         {
@@ -98,6 +104,12 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
         // The GM's waives and the reasons of hand-set conditions move at the table as the conditions do: the page's copy of the sheet does not follow until it reloads.
         Overlay(copy, SheetModel.WaivedConditionsKey, SheetWaived);
         Overlay(copy, SheetModel.ConditionReasonsKey, SheetReasons);
+        foreach (var (key, held) in SlotTracks ?? new Dictionary<string, object?>())
+        {
+            if (held == null) copy.Remove(key);
+            else copy[key] = held;
+        }
+
         return copy;
     }
 

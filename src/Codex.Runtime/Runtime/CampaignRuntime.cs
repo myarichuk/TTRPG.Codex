@@ -232,6 +232,14 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// the loop's own documents, like <see cref="Snapshot"/>.</summary>
     public Codex.Rules.ILinkedSheets Linked => new CopiedLinkedSheets(_linkedCopies);
 
+    // A slot track's value for a page to read while the loop goes on: a list of texts, or a list for each level.
+    private static object? CopyOfSlots(object? held) => held switch
+    {
+        IDictionary<string, object> levels => levels.ToDictionary(p => p.Key, p => p.Value is List<object> texts ? new List<object>(texts) : p.Value, StringComparer.Ordinal),
+        List<object> texts => new List<object>(texts),
+        _ => held
+    };
+
     private sealed class CopiedLinkedSheets(IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> copies) : Codex.Rules.ILinkedSheets
     {
         public IReadOnlyDictionary<string, object>? Sheet(string actorId) => copies.GetValueOrDefault(actorId);
@@ -1903,6 +1911,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         var actors = new Dictionary<string, ActorStateSnapshot>(_actorEntities.Count);
+        var slotTracks = System?.SheetKinds.SelectMany(k => k.Tracks).Where(t => t.Holds != null || t.Display == "slots").Select(t => t.Key).Distinct(StringComparer.Ordinal).ToList() ?? new List<string>();
         foreach (var (actorId, entity) in _actorEntities)
         {
             IReadOnlyDictionary<string, int>? pools = entity.Has<ResourcePoolComponent>()
@@ -1920,6 +1929,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
             actors[actorId] = new ActorStateSnapshot(pools, effects, UndoableKind(actorId, entity), TableRules.IsDead(this, entity), TableRules.IsDown(this, entity), sheetConditions,
                 OffersOf(actorId, entity), waived, reasons, doc != null && System?.SheetRules?.Inventory is { } inventory ? SheetRuleEngine.RawList(doc.Sheet, inventory.Key).ToArray() : null)
             {
+                SlotTracks = doc != null && slotTracks.Count > 0
+                    ? slotTracks.ToDictionary(k => k, k => CopyOfSlots(doc.Sheet.GetValueOrDefault(k)), StringComparer.Ordinal) : null,
                 ScriptLines = _scriptLines.TryGetValue(actorId, out var lines) ? lines.ToArray() : Array.Empty<EventMessage>()
             };
         }

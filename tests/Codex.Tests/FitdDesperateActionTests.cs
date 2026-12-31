@@ -55,6 +55,26 @@ public class FitdDesperateActionTests : IClassFixture<RavenDbFixture>, IDisposab
 
     private static int Marks(CampaignRuntime runtime, ActorDocument actor, string track) => runtime.GetEntity(actor.Id)!.Value.Get<ResourcePoolComponent>().Get(track);
 
+    /// <summary>The table card's own buttons: a track nobody marked before and harm written down reach the snapshot every page draws from, and undo takes the last one back.</summary>
+    [Fact]
+    public async Task StressAndHarm_ChangedAtTheTable_AreInTheSnapshotsSheet()
+    {
+        var (runtime, actor, _) = await TableAsync();
+        await using var __ = runtime;
+        Dictionary<string, object> Live() => runtime.Snapshot.Actor(actor.Id)!.LiveView(Fitd, Scoundrel());
+        static SheetIntent Intent(string kind, params (string, object?)[] fields) => new(kind, null, fields.ToDictionary(f => f.Item1, f => f.Item2));
+
+        await runtime.EnqueueAsync(new ChangeTrackCommand(actor.Id, Intent(SheetEvents.SetKind, ("track", "stress"), ("to", 3))));
+        Assert.Equal(3L, Live()["stress"]);
+
+        await runtime.EnqueueAsync(new ChangeTrackCommand(actor.Id, Intent(SheetEvents.MarkKind, ("track", "harm"), ("text", "Cracked rib"), ("level", 1))));
+        Assert.True(Live().ContainsKey("harm"));
+
+        await runtime.EnqueueAsync(new UndoLastChangeCommand(actor.Id));
+        Assert.False(Live().ContainsKey("harm"));
+        Assert.Equal(3L, Live()["stress"]);
+    }
+
     [Theory]
     [InlineData("prowl", "xp_prowess")]
     [InlineData("hunt", "xp_insight")]
