@@ -21,7 +21,7 @@ This is the part you use at the table.
    Pressed the wrong button? The undo button in the same panel takes back the last change to that creature.
 
 5. The dice tray rolls any expression such as `1d20` or `2d6+3`. Tick **[[ui:Combat.SecretRoll]]** and only you see the result.
-6. The [[ui:Combat.Notes.Tab]] tab on the edge of the screen holds quick notes you can mention people and places in. They flow into the session log. An unfinished note in the notebook waits for you while you move between the campaign's pages.
+6. The [[ui:Combat.Notes.Tab]] tab on the edge of the screen holds quick notes you can mention people and places in. They flow into the session log. An unfinished note in the notebook waits for you while you move between the campaign's pages. [How the notebook works](#notebook).
 7. When the fight is over, press [[ui:Combat.EndEncounter]]. When the evening is over, press [[ui:Combat.EndTable]].
 
 ![The live table: initiative order, hit-point bars, condition badges and the dice tray.](shot:table)
@@ -55,6 +55,29 @@ In a system with more outcomes than success and failure, such as Four Degrees, a
 A lasso or a net can hold someone until they get out: choose a check under [[ui:Combat.Challenge.Escape]] and the number to reach. The condition then has a button that rolls it, for you and for the character's player, and a success takes the condition off.
 
 You can also set one up before the session: see [Prepare a challenge](#encounters-challenges).
+
+## Rolling real dice {#real-dice}
+
+You can roll on the table and let the app do the rest. There are four places to type what you rolled:
+
+- **Initiative:** type the total beside the name and press [[ui:Combat.Set]].
+- **Damage and healing:** open the creature's controls and type the number.
+- **[[ui:Combat.Improvise]]:** type the total where the dice go.
+- **[[ui:Combat.Challenge]]:** the player types what the die showed under “[[ui:Combat.Challenge.RealDie]]”, and the app adds the bonus.
+
+For an attack, say your total out loud as usual. The GM compares it with the armor class and types the damage.
+
+## The notebook {#notebook}
+
+The [[ui:Combat.Notes.Tab]] tab sits on the edge of the screen while a table is running. It opens beside whatever page you are on, and players have one too.
+
+**A note.** Choose what it is: [[ui:Combat.Notes.Kind.Note]], [[ui:Combat.Notes.Kind.Clue]], [[ui:Combat.Notes.Kind.Loot]], [[ui:Combat.Notes.Kind.Ruling]] or [[ui:Combat.Notes.Kind.FollowUp]]. Write it and press Ctrl+Enter. Type @ for a character, # for a place and $ for an item, and the note links to them. In a fight, it also keeps the round and whose turn it was.
+
+**A conversation.** Press [[ui:Combat.Notes.Dialogue]] and add whoever is talking. Then type a line and press Enter. The up and down arrows switch between the speakers.
+
+As the GM, tick [[ui:Combat.Notes.SecretDm]] to keep a note from the players. Below the box is everything written this session. The list above it narrows it down, to the clues for example, and the buttons on a note correct or delete it.
+
+Everything you write goes into the session's log, and you can start the [recap](#after) from it.
 
 ## Conditions a spell or an ability gives {#conditions-offered}
 
