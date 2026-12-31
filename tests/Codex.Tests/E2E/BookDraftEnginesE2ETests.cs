@@ -156,7 +156,17 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
         // From here on the pictures are slow, so the pages are drawn long after the editor is there: what is typed meanwhile is saved all the same.
         step("changing the theme with slow pictures");
-        await dm.RouteAsync("**/draft/*/art", async route => { await Task.Delay(4000); await route.ContinueAsync(); });
+        // Slowed in the page, not with RouteAsync: while that is on, Playwright's Firefox can miss the page put in a frame (it says "load" and nothing
+        // else), and the next look into the frame never ends, whatever its time limit.
+        await dm.EvaluateAsync("""
+            () => {
+                const real = window.codexRealFetch = window.fetch;
+                window.fetch = async (...call) => {
+                    if (/\/draft\/[^/]+\/art$/.test(String(call[0]))) await new Promise(r => setTimeout(r, 4000));
+                    return real(...call);
+                };
+            }
+            """);
         // Two themes picked before the page could turn the list off: the last one counts (it was dropped, and the book kept the first).
         step("picking two themes at once");
         await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['ashen-vellum', 'plain']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
@@ -176,7 +186,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved");
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "PUBLIC_GM_LINE" })).ToHaveCountAsync(1);
         step("drawing the book once more");
-        await dm.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
+        await dm.EvaluateAsync("() => { window.fetch = window.codexRealFetch; }");
 
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
         await Assertions.Expect(preview.Locator("body.theme-ashen-vellum")).ToHaveCountAsync(1);
