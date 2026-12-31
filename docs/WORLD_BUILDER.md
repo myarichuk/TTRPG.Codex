@@ -114,6 +114,13 @@ A proposed class, subclass, feat or ability is checked like the homebrew form ch
 feature, resource or slot owns, or a modifier whose target no rule reads, is a warning. Nested parts of a feature are kept eight levels deep (`FieldCoercion.NestedDepth`); until 2026-12-28 it was
 three, which cut a ticked bonus's cost (`optIn.spends`) without a word. Rows of a table read by level need no name.
 
+A reference field of a homebrew entry (a subclass's `class`, a class's `spellLists`) may name another homebrew entry of the same proposal, by its ref, its name or the id that name gives; that goes before
+the Library. The value stands as `new:<ref>` (`WorldBundle.NewPrefix`) until saving, when every new entry's id is known, and `SettleReferences` puts the id there. A name that is neither is left out with a warning
+(until 2026-12-30 it was dropped without a word, and a class proposed with its subclasses left them with no class). An entry whose one reference is unticked is unticked with it. A subclass with no class at all is a warning, on its card and
+in the homebrew form too: `EntryOwners.Missing` reads from `sheetRules.constraints` which fields an entry needs before any character is offered it. `homebrew_fields` of the class type asks for two to five subclasses with a new
+class (the ones the model remembers when the class is a known homebrew, otherwise ones the class's lore suggests; the game master can ask for another number) and says the level they are chosen at. Only the first two go
+in with the class, the others with `"add": true`: a reply is cut at 8,192 tokens. Nothing counts them afterwards.
+
 Read tools return short text, capped; they never write.
 
 ## 4. The proposal

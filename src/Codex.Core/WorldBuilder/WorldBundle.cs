@@ -418,6 +418,10 @@ public sealed class WorldBundle
     /// <summary>The prefix of an existing homebrew entry, after <see cref="ExistingPrefix"/>: <c>existing:homebrew:&lt;type&gt;/&lt;entryId&gt;</c>.</summary>
     public const string HomebrewPrefix = "homebrew:";
 
+    /// <summary>Marks a reference field's value (a subclass's class) that names a homebrew entry of the same proposal: <c>new:&lt;ref&gt;</c>. The entry gets its id only when it is saved, and
+    /// saving puts that id here (<see cref="SettleReferences"/>).</summary>
+    public const string NewPrefix = "new:";
+
     /// <summary>The prefix of an existing region, after <see cref="ExistingPrefix"/>: <c>existing:region:&lt;id&gt;</c>.</summary>
     public const string RegionPrefix = "region:";
 
@@ -505,6 +509,29 @@ public sealed class WorldBundle
 
     public WorldDraft? Find(string reference) => Drafts.FirstOrDefault(d => d.Ref == reference);
 
+    /// <summary>The entry of this proposal a field's value names (<see cref="NewPrefix"/>), or null for any other value.</summary>
+    public WorldDraft? Proposed(object? value) =>
+        value is string text && text.StartsWith(NewPrefix, StringComparison.Ordinal) ? Find(text[NewPrefix.Length..]) : null;
+
+    // The entries of this proposal that a homebrew entry (or an edit of one) belongs to: those a field holding one reference names. A list of them (spell lists) can do without one.
+    private IEnumerable<WorldDraft> Owners(WorldDraft draft) => draft.Remove ? [] : draft.Properties.Values.Select(Proposed).OfType<WorldDraft>();
+
+    /// <summary><paramref name="properties"/> as they are saved: each value naming an entry of this proposal becomes the id <paramref name="idOf"/> gives for it, and one whose entry was
+    /// not saved (null) is left out.</summary>
+    public Dictionary<string, object> SettleReferences(IReadOnlyDictionary<string, object> properties, Func<WorldDraft, string?> idOf)
+    {
+        // A value that is no such reference is itself.
+        object? Settled(object value) => value is string text && text.StartsWith(NewPrefix, StringComparison.Ordinal) ? Proposed(text) is { } target ? idOf(target) : null : value;
+        var settled = new Dictionary<string, object>();
+        foreach (var (key, value) in properties)
+        {
+            var now = value is IEnumerable<object> list && list.Any(v => v is string text && text.StartsWith(NewPrefix, StringComparison.Ordinal)) ? list.Select(Settled).OfType<object>().ToList() : Settled(value);
+            if (now != null) settled[key] = now;
+        }
+
+        return settled;
+    }
+
     /// <summary>What unticking <paramref name="draft"/> would untick besides it, without changing anything: the ticked places inside
     /// it, and inside those, and the secrets whose subjects would all be unticked. (A secret that also points at a page the campaign
     /// has stays: it is still about something.)</summary>
@@ -523,6 +550,14 @@ public sealed class WorldBundle
                 gone.Add(child);
                 also.Add(child);
                 pending.Enqueue(child);
+            }
+
+            // A subclass whose class is left out would be saved with no class, which no character is ever offered: it is left out too.
+            foreach (var owned in Drafts.Where(d => d.Selected && !gone.Contains(d) && Owners(d).Contains(parent)))
+            {
+                gone.Add(owned);
+                also.Add(owned);
+                pending.Enqueue(owned);
             }
 
             // A place or an encounter that lists a condition entry that is left out would be saved listing nothing: it is left out too (and what is inside it with it).
@@ -577,6 +612,13 @@ public sealed class WorldBundle
             }
 
             at = up;
+        }
+
+        // A subclass comes back with its class.
+        foreach (var owner in Owners(draft).Where(o => o != draft && !o.Selected).ToList())
+        {
+            also.Add(owner);
+            also.AddRange(Select(owner));
         }
 
         // An encounter comes back with the place it is set in and the homebrew creatures it uses.
@@ -718,6 +760,7 @@ public static class WorldBundleParser
             var types = new Dictionary<string, string>(rules.HomebrewTypes, StringComparer.OrdinalIgnoreCase);
             var pages = new Dictionary<string, string>(rules.ExistingPages, StringComparer.OrdinalIgnoreCase);
             var rawLinks = new Dictionary<WorldDraft, List<string>>();
+            var references = new List<(WorldDraft Draft, FieldSpec Spec, JsonElement Value)>();
             var index = 0;
             foreach (var element in entries.EnumerateArray())
             {
@@ -807,7 +850,7 @@ public static class WorldBundleParser
                         draft.PageKind = OneOf(FieldCoercion.String(element, "pageKind"), PageKinds) ?? "lore";
                         break;
                     case DraftKinds.Edit:
-                        if (!ReadEdit(draft, element, label, pages, rules, bundle, errors, warnings, (FieldCoercion.String(element, "text") ?? FieldCoercion.String(element, "description"))?.Length ?? 0)) continue;
+                        if (!ReadEdit(draft, element, label, pages, rules, bundle, errors, warnings, references, (FieldCoercion.String(element, "text") ?? FieldCoercion.String(element, "description"))?.Length ?? 0)) continue;
                         break;
                     case DraftKinds.Tags:
                         if (!ReadTags(draft, element, label, pages, rules, errors)) continue;
@@ -841,7 +884,7 @@ public static class WorldBundleParser
                         draft.Type = type;
                         draft.Bestiary = element.TryGetProperty("bestiary", out var bestiary) && bestiary.ValueKind == JsonValueKind.True;
                         draft.BasedOn = Cut(FieldCoercion.String(element, "basedOn"), MaxStats) is { Length: > 0 } basedOn ? basedOn : null;
-                        ApplyHomebrew(draft, element, rules.HomebrewFields(type), rules.Canonical, label, warnings);
+                        ApplyHomebrew(draft, element, rules.HomebrewFields(type), rules.Canonical, label, warnings, references);
                         break;
                 }
 
@@ -868,6 +911,7 @@ public static class WorldBundleParser
                 bundle.Drafts.Add(draft);
             }
 
+            ResolveReferences(bundle, references, rules.Canonical, errors, warnings);
             ResolveHazards(bundle, rules, warnings);
             ResolveEncounters(bundle, rules, errors);
             CheckResolves(bundle, rules, openIssues ?? Array.Empty<Issue>(), errors);
@@ -1099,7 +1143,8 @@ public static class WorldBundleParser
     /// <summary>Reads an edit: what it targets (which must exist, and be changed only once) and what changes. A page, a place's
     /// description or a cast member's history takes the complete new text; a homebrew entry takes any of a new name, a new rules
     /// text, the fields that change and its complete new tags.</summary>
-    private static bool ReadEdit(WorldDraft draft, JsonElement element, string label, Dictionary<string, string> pages, ProposalRules rules, WorldBundle bundle, List<string> errors, List<string> warnings, int textLength)
+    private static bool ReadEdit(WorldDraft draft, JsonElement element, string label, Dictionary<string, string> pages, ProposalRules rules, WorldBundle bundle, List<string> errors, List<string> warnings,
+        List<(WorldDraft Draft, FieldSpec Spec, JsonElement Value)> references, int textLength)
     {
         var key = FieldCoercion.String(element, "target")?.Trim();
         // "campaign" can only mean the campaign itself.
@@ -1244,7 +1289,7 @@ public static class WorldBundleParser
         if (kind == EditTarget.Homebrew)
         {
             var type = id.Split('/')[0];
-            ApplyHomebrew(draft, element, rules.HomebrewFields(type), rules.Canonical, label, warnings);
+            ApplyHomebrew(draft, element, rules.HomebrewFields(type), rules.Canonical, label, warnings, references);
             draft.Type = type;
             // Tags only change when the model names them: an edit of the text alone keeps the entry's tags.
             draft.Retag = element.TryGetProperty("tags", out var tags) && tags.ValueKind == JsonValueKind.Array;
@@ -1862,7 +1907,8 @@ public static class WorldBundleParser
     /// Values are coerced to their field's type and, through <paramref name="canonical"/> (field key, value written), back to
     /// the stored value of a translated option; unknown keys and values that do not fit are dropped.
     /// </summary>
-    private static void ApplyHomebrew(WorldDraft draft, JsonElement root, IReadOnlyList<FieldSpec> fields, Func<string, string, string>? canonical, string label, List<string> warnings)
+    private static void ApplyHomebrew(WorldDraft draft, JsonElement root, IReadOnlyList<FieldSpec> fields, Func<string, string, string>? canonical, string label, List<string> warnings,
+        List<(WorldDraft Draft, FieldSpec Spec, JsonElement Value)> references)
     {
         var specs = fields.ToDictionary(f => f.Key, StringComparer.OrdinalIgnoreCase);
         var properties = new Dictionary<string, object>();
@@ -1875,6 +1921,14 @@ public static class WorldBundleParser
                     // A campaign condition has few keys and the model may well invent one ("duration"): it is told, not left to find its effect missing.
                     if (specs.Values.Count(s => s.Type == FieldCoercion.AsWrittenType) >= Codex.Rules.CampaignConditions.ReservedKeys.Count)
                         warnings.Add($"{label}: '{prop.Name}' is not a property of this type and was dropped; use only {string.Join(", ", Codex.Rules.CampaignConditions.ReservedKeys)}.");
+                    continue;
+                }
+
+                // What a reference names may be an entry further down the proposal, so it is settled once every entry is read (ResolveReferences). Until then it stands as written.
+                if (spec is { Type: "EntityReference", TargetType: not null } && prop.Value.ValueKind is JsonValueKind.String or JsonValueKind.Array)
+                {
+                    properties[spec.Key] = string.Empty;
+                    references.Add((draft, spec, prop.Value));
                     continue;
                 }
 
@@ -1905,6 +1959,50 @@ public static class WorldBundleParser
             {
                 warnings.Add($"{label}: has {draft.Scripts.Count} scripts, and only the first {DraftScript.MaxPerEntry} were kept.");
                 draft.Scripts = draft.Scripts.Take(DraftScript.MaxPerEntry).ToList();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Settles what the reference fields of the proposal's homebrew name (a subclass's class): a new entry of the right type in the same proposal, by its ref, its name or the id its name
+    /// would give, kept as <see cref="WorldBundle.NewPrefix"/> until it is saved; else an entry of the Library. The proposal goes first, as everywhere: a ref wins. What names neither is left
+    /// out, and the model is told; when that leaves an edit with nothing to change it is an error.
+    /// </summary>
+    private static void ResolveReferences(WorldBundle bundle, List<(WorldDraft Draft, FieldSpec Spec, JsonElement Value)> references, Func<string, string, string>? canonical, List<string> errors, List<string> warnings)
+    {
+        foreach (var (draft, spec, value) in references.Where(r => bundle.Drafts.Contains(r.Draft)))
+        {
+            var label = $"{draft.Ref} ({draft.Kind} '{draft.Name}')";
+            var written = (value.ValueKind == JsonValueKind.Array
+                    ? value.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!)
+                    : spec.Multiple ? value.GetString()!.Split('|') : new[] { value.GetString()! })
+                .Select(w => w.Trim()).Where(w => w.Length > 0).ToList();
+            var others = bundle.Drafts.Where(d => d != draft && d.Kind == DraftKinds.Homebrew && string.Equals(d.Type, spec.TargetType, StringComparison.OrdinalIgnoreCase)).ToList();
+            var found = new List<object>();
+            foreach (var name in written)
+            {
+                // Search results write an entry as type/id, and one of the campaign's as existing:homebrew:type/id.
+                var id = name.StartsWith(WorldBundle.ExistingPrefix + WorldBundle.HomebrewPrefix, StringComparison.OrdinalIgnoreCase) ? name[(WorldBundle.ExistingPrefix + WorldBundle.HomebrewPrefix).Length..] : name;
+                var inLibrary = id.StartsWith(spec.TargetType + "/", StringComparison.OrdinalIgnoreCase);
+                if (inLibrary) id = id[(spec.TargetType!.Length + 1)..];
+                var made = inLibrary ? null : others.FirstOrDefault(d => string.Equals(d.Ref, id, StringComparison.OrdinalIgnoreCase))
+                    ?? others.FirstOrDefault(d => string.Equals(d.Name, id, StringComparison.OrdinalIgnoreCase)) ?? others.FirstOrDefault(d => WikiText.Slugify(d.Name) == WikiText.Slugify(id));
+                var settled = made != null ? WorldBundle.NewPrefix + made.Ref : FieldCoercion.Reference(id, spec, canonical == null ? null : v => canonical(spec.Key, v));
+                if (settled != null)
+                {
+                    if (!found.Contains(settled)) found.Add(settled);
+                }
+                else
+                {
+                    warnings.Add($"{label}: {spec.Key} '{name}' is neither a {spec.TargetType} in the Library nor the ref of a {spec.TargetType} entry in this proposal, so it was left out.");
+                }
+            }
+
+            if (found.Count == 0) draft.Properties.Remove(spec.Key);
+            else draft.Properties[spec.Key] = spec.Multiple ? found : found[0];
+            if (draft is { Kind: DraftKinds.Edit, Properties.Count: 0, Body: null, Rename: null, Retag: false, Scripts.Count: 0 })
+            {
+                errors.Add($"{label}: the edit changes nothing, because its {spec.Key} names no {spec.TargetType}; give an id homebrew_fields lists, or the ref of a {spec.TargetType} entry in this proposal.");
             }
         }
     }

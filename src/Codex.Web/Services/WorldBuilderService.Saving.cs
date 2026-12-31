@@ -126,7 +126,19 @@ public sealed partial class WorldBuilderService
         var entries = new List<HomebrewEntryDocument>();
         var shortlist = new List<BestiaryEntry>();
         var existing = (await homebrew.GetVisibleForCampaignAsync(access)).ToList();
-        foreach (var draft in Pending("homebrew").Where(d => d.Kind == DraftKinds.Homebrew && !string.IsNullOrEmpty(d.Type)))
+        // Every id is given before anything is stored, so an entry can name another of the proposal (a subclass its class) whichever is saved first.
+        var entryIds = Kept(bundle).Where(d => d.Kind == DraftKinds.Homebrew && d.SavedAs.ContainsKey("homebrew"))
+            .Select(d => (d.Ref, Entry: existing.FirstOrDefault(e => e.Id == d.SavedAs["homebrew"]))).Where(d => d.Entry != null).ToDictionary(d => d.Ref, d => d.Entry!.EntryId);
+        var unsaved = Pending("homebrew").Where(d => d.Kind == DraftKinds.Homebrew && !string.IsNullOrEmpty(d.Type)).ToList();
+        var taken = new List<HomebrewEntryDocument>(existing);
+        foreach (var draft in unsaved)
+        {
+            entryIds[draft.Ref] = UniqueEntryId(taken, draft.Type!, draft.Name);
+            taken.Add(new HomebrewEntryDocument { Type = draft.Type!, EntryId = entryIds[draft.Ref] });
+        }
+
+        // An entry others name goes first: if saving stops half-way, no subclass is left without its class.
+        foreach (var draft in unsaved.OrderBy(d => d.Properties.Values.Any(v => bundle.Proposed(v) != null) ? 1 : 0))
         {
             var entry = new HomebrewEntryDocument
             {
@@ -134,10 +146,10 @@ public sealed partial class WorldBuilderService
                 SystemId = campaign.SystemId,
                 Type = draft.Type!,
                 Name = draft.Name.Trim(),
-                EntryId = UniqueEntryId(existing.Concat(entries), draft.Type!, draft.Name),
+                EntryId = entryIds[draft.Ref],
                 Description = WorldBundleParser.ResolveLinks(draft.Body ?? draft.Pitch, bundle, keepLinks: false),
                 Tags = new List<string>(draft.Tags),
-                Properties = new Dictionary<string, object>(draft.Properties),
+                Properties = bundle.SettleReferences(draft.Properties, d => entryIds.GetValueOrDefault(d.Ref)),
                 IsPublished = false,
                 AuthorUserId = access.UserId,
                 ImportedFrom = draft.ImportedFrom
@@ -209,7 +221,7 @@ public sealed partial class WorldBuilderService
         // A region goes last: whatever else the proposal changed in it is then done with before it is gone.
         foreach (var draft in Pending("edit").Where(d => d.Kind == DraftKinds.Edit && d.Target != null).OrderBy(d => d.Remove && WorldBundle.ParseTarget(d.Target!, out _) == EditTarget.Region ? 1 : 0))
         {
-            edited.Add(await ApplyEditAsync(draft, bundle, campaign, access));
+            edited.Add(await ApplyEditAsync(draft, bundle, campaign, access, entryIds));
             await Saved(draft, "edit", draft.Target!);
         }
 
@@ -382,7 +394,7 @@ public sealed partial class WorldBuilderService
 
     /// <summary>Replaces the text an edit targets with its complete new text. The text is the DM's to review beforehand, so a target
     /// that has gone since is an error rather than something to skip quietly.</summary>
-    private async Task<WorldEdit> ApplyEditAsync(WorldDraft draft, WorldBundle bundle, CampaignDocument campaign, CampaignAccess access)
+    private async Task<WorldEdit> ApplyEditAsync(WorldDraft draft, WorldBundle bundle, CampaignDocument campaign, CampaignAccess access, IReadOnlyDictionary<string, string> entryIds)
     {
         var target = WorldBundle.ParseTarget(draft.Target!, out var id);
         var gone = new LocalizedException("WorldBuilder.Error.EditTargetGone", draft.Name);
@@ -447,7 +459,7 @@ public sealed partial class WorldBuilderService
 
                     // Rules text, not wiki text: links become plain names.
                     if (draft.Body != null) entry.Description = WorldBundleParser.ResolveLinks(draft.Body, bundle, keepLinks: false).Trim();
-                    foreach (var (name, value) in draft.Properties.Where(p => draft.BeforeProperties == null || !Same(draft.BeforeProperties.GetValueOrDefault(p.Key), p.Value)))
+                    foreach (var (name, value) in bundle.SettleReferences(draft.Properties, d => entryIds.GetValueOrDefault(d.Ref)).Where(p => draft.BeforeProperties == null || !Same(draft.BeforeProperties.GetValueOrDefault(p.Key), p.Value)))
                     {
                         entry.Properties[name] = value;
                     }

@@ -152,13 +152,14 @@ public sealed partial class WorldBuilderService(ISystemCatalog catalog, Campaign
         var tables = system == null ? new HashSet<string>() : SystemParts.LevelTables(system.Canonical);
         foreach (var field in type.EditorFields().Where(f => f.Type != FieldType.ImagePicker))
         {
+            var entries = field is { Type: FieldType.EntityReference, TargetEntityType: { } target } ? await library.OptionsAsync(campaign, access, target) : null;
             IReadOnlyList<string>? options = field.Type switch
             {
                 FieldType.Dropdown => (field.Options ?? new List<string>())
                     .Select(o => system?.DisplayOption(Lang, field.Key, o) is { } shown && shown != o ? $"{o} ({shown})" : o)
                     .ToList(),
-                FieldType.EntityReference when field.TargetEntityType != null =>
-                    (await library.OptionsAsync(campaign, access, field.TargetEntityType)).Take(80).Select(i => $"{i.Entry.Id} ({i.Entry.Name})").ToList(),
+                FieldType.EntityReference when entries != null =>
+                    entries.Take(80).Select(i => $"{i.Entry.Id} ({i.Entry.Name})").ToList(),
                 _ => null
             };
             // Image prompts feed an image model and stay English, as everywhere else.
@@ -167,7 +168,9 @@ public sealed partial class WorldBuilderService(ISystemCatalog catalog, Campaign
             // So are the rows of a table the sheet reads by level (a class's spells per day), and any whose columns have none (a creature's weaknesses).
             var named = field.Key != type.Hazard?.HigherLevels && field.Key != type.Hazard?.Effect?.Damage && !tables.Contains(field.Key)
                 && (field.Columns is not { Count: > 0 } columns || columns.Any(c => c.Key == "name"));
-            specs.Add(new FieldSpec(field.Key, field.Label, field.Type.ToString(), options, field.Min, field.Max, hint, named, field.Multiple));
+            specs.Add(new FieldSpec(field.Key, field.Label, field.Type.ToString(), options, field.Min, field.Max, hint, named, field.Multiple,
+                entries == null ? null : wanted => entries.FirstOrDefault(i => string.Equals(i.Entry.Id, wanted, StringComparison.OrdinalIgnoreCase) || string.Equals(i.Entry.Name, wanted, StringComparison.OrdinalIgnoreCase))?.Entry.Id,
+                field.TargetEntityType));
         }
 
         // What the sheet rules read off an entry (use, modifiers...) is not a field of the type, but is kept when written.

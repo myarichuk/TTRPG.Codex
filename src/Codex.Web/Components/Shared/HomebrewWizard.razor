@@ -240,6 +240,17 @@
                     }
                 </div>
 
+                @* Not blocking either: a subclass with no class can be saved, but no character is offered it. *@
+                <div aria-live="polite" data-testid="missing-owner">
+                    @if (draft != null && Ctx.System is { } owning)
+                    {
+                        @foreach (var empty in EntryOwners.Missing(owning, draft.Type, draft.Properties))
+                        {
+                            <p class="field-hint mt-3 mb-0"><LucideIcon IconName="alert-triangle" Size="14" /> @L["Wizard.Owner.Missing", empty.Label]</p>
+                        }
+                    }
+                </div>
+
                 @if (error != null)
                 {
                     <p class="text-danger mt-3 mb-0" role="alert">@error</p>
