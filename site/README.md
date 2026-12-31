@@ -18,7 +18,7 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 | Path | What |
 |---|---|
 | `src/content/<lang>/site.json` | Navigation, footer and every section of the home page. All languages share one shape; the build fails if a key is missing. |
-| `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md`, `privacy.md` | The long pages, in Markdown with a small front matter. |
+| `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md`, `whats-new.md`, `privacy.md` | The long pages, in Markdown with a small front matter. |
 | `src/content/<lang>/search.json` | Words the search skips, and synonyms: what people type, and what the site calls it. |
 | `src/content/<lang>/guide/*.md` | The pages of the guide. `GUIDE` in `build.mjs` sets their order; a new page goes there and in `tools/audit.mjs`. |
 | `src/systems-sample.json` | The game systems page's list for a build that cannot read the newest release. |
@@ -67,6 +67,16 @@ synonyms of `search.json`. When the site uses its own word for something people 
 - A build with no connection uses `src/systems-sample.json` and says so. The build that publishes sets
   `SITE_RELEASE=required`, and fails instead.
 
+## What's new
+
+`/whats-new/` is `src/content/<lang>/whats-new.md`, one section for each version, newest first. The release notes on GitHub are pull
+request titles; this page is written by hand for people who play.
+
+- With a change people will notice, add a line to the top section, "After <the newest version>", in every language. It is true both
+  before and after the release, so the site can be published at any time.
+- When the first change after a release comes, turn that section's heading into the version and its date (`{#v2-9-0}`), and start a new
+  "After" section above it. Name the new section in `open:` in the front matter.
+
 ## Adding a language
 
 Add the code to `LANGS` in `build.mjs`, the names in `langNames`/`langShort`, a `src/content/<code>/` folder with
@@ -104,7 +114,8 @@ taken before any run.
 ## Paintings
 
 The home page has eight places for a painting: `harbour`, `fight`, `aria`, `wraith`, `desk`, `bell-ringer`, `party` and `morning`.
-The long pages have one each, for the band at the top: `head-install`, `head-systems`, `head-guide` and `head-make-a-system`
+The long pages have one each, for the band at the top: `head-install`, `head-systems`, `head-guide` and `head-make-a-system`,
+and room for `head-whats-new` and `head-privacy`, which have no picture yet
 (wide, about 2.6:1, with the subject right of the middle, because the title is on the left).
 A place with no picture is left out of the page, so they can arrive one at a time. The page for a wrong address (`404.html`) borrows `head-systems`.
 
