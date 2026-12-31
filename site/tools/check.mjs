@@ -4,6 +4,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { searcher } from '../src/assets/search.js';
 
 const base = new URL(process.env.SITE_URL || 'https://myarichuk.github.io/TTRPG.Codex/').pathname; // site-absolute links start here
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
@@ -31,11 +32,13 @@ for (const file of pages) {
   if (!/<title>[^<]{5,}<\/title>/.test(html)) bad(file, 'missing <title>');
   if (!/<meta name="description" content="[^"]{40,}"/.test(html)) bad(file, 'missing or short meta description');
 
-  const refs = [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+  const from = /<base href="([^"]+)"/.exec(html); // 404.html is served at any depth
+  const here = from ? join(dist, from[1].slice(base.length)) : dirname(file);
+  const refs = [...html.replace(/<base [^>]*>/, '').matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
   for (const ref of refs) {
     if (!ref || /^(https?:|mailto:|data:|tel:|javascript:)/.test(ref)) continue;
     const [pathPart, hash] = ref.split('#');
-    const target = pathPart ? (pathPart.startsWith(base) ? join(dist, pathPart.slice(base.length)) : resolve(dirname(file), pathPart)) : file;
+    const target = pathPart ? (pathPart.startsWith(base) ? join(dist, pathPart.slice(base.length)) : resolve(here, pathPart)) : file;
     let real = target;
     const info = await exists(target);
     if (!info) { bad(file, `broken link "${ref}"`); continue; }
@@ -48,7 +51,14 @@ for (const file of pages) {
 for (const lang of ['en', 'ru', 'he']) {
   const file = join(dist, 'assets', 'search', `${lang}.json`);
   if (!(await exists(file))) { problems.push(`missing assets/search/${lang}.json`); continue; }
-  for (const [, , url] of JSON.parse(await readFile(file, 'utf8'))) {
+  const index = JSON.parse(await readFile(file, 'utf8'));
+  // Every synonym says something the site has, and adds a section that the word alone does not find.
+  const find = searcher(index, lang), alone = searcher({ ...index, synonyms: {} }, lang);
+  for (const [said, meant] of Object.entries(index.synonyms)) {
+    for (const m of meant) if (!alone(m).length) problems.push(`search/${lang}.json: "${said}" stands for "${m}", which finds nothing`);
+    if (find(said).map((h) => h.url).join() === alone(said).map((h) => h.url).join()) problems.push(`search/${lang}.json: the synonym "${said}" changes nothing`);
+  }
+  for (const [, , url] of index.rows) {
     const [dir, hash] = url.split('#');
     const page = join(dist, lang === 'en' ? '' : lang, dir, 'index.html');
     if (!(await exists(page)) || (hash && !(await idsOf(page)).has(hash))) problems.push(`search/${lang}.json: broken address "${url}"`);

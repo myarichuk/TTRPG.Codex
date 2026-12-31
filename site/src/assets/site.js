@@ -58,7 +58,7 @@
         $$('button.zoom').forEach((btn) => { btn.style.cursor = 'default'; });
     }
 
-    // ---- the guide's folding sections ----------------------------------------------------------
+    // ---- folding sections ----------------------------------------------------------
     const folds = $$('details.fold');
     if (folds.length) {
         const reveal = () => {
@@ -123,44 +123,66 @@
         window.addEventListener('hashchange', goOn);
     }
 
-    // ---- search the guide --------------------------------------------------------------------
-    $$('form.search').forEach((form) => {
-        const input = $('input', form), list = $('ul', form), status = $('[role="status"]', form);
-        const fold = (s) => s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
-        let index;
-        const load = () => (index ??= fetch(form.dataset.search).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-            .then((rows) => rows.map(([page, heading, url, text]) => ({ page, heading, url, text, title: fold(`${page} ${heading}`), all: fold(`${page} ${heading} ${text}`) }))));
+    // ---- search ------------------------------------------------------------------------------
+    // A box over the page, opened by its buttons or Ctrl/Cmd+K, as in the app. The matching is in search.js, loaded the first time.
+    const finder = $('dialog.search-box');
+    if (finder && typeof finder.showModal === 'function') {
+        const SHOWN = 20;
+        const form = $('form', finder), input = $('input', form), list = $('ul', form), status = $('[role="status"]', form), hint = status.textContent;
+        let engine;
+        const load = () => (engine ??= Promise.all([import('./search.js'), fetch(form.dataset.search).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))])
+            .then(([code, index]) => ({ find: code.searcher(index, root.lang), excerpt: code.excerpt }))
+            .catch(() => { engine = undefined; return null; }));
         const show = async () => {
             const query = input.value;
-            const words = fold(query).split(/\s+/).filter(Boolean);
-            if (words.join('').length < 2) { list.replaceChildren(); status.textContent = ''; return; }
-            let rows;
-            try { rows = await load(); } catch { index = undefined; return; }
-            if (query !== input.value) return;
-            const inTitle = (row) => words.filter((w) => row.title.includes(w)).length;
-            const hits = rows.filter((row) => words.every((w) => row.all.includes(w))).sort((a, b) => inTitle(b) - inTitle(a)).slice(0, 12);
-            list.replaceChildren(...hits.map((row) => {
+            if (query.trim().length < 2) { list.replaceChildren(); status.textContent = hint; return; }
+            const search = await load();
+            if (!search || query !== input.value) return;
+            const hits = search.find(query);
+            list.replaceChildren(...hits.slice(0, SHOWN).map((hit) => {
                 const item = document.createElement('li'), a = document.createElement('a'), page = document.createElement('small'), text = document.createElement('span');
-                a.href = form.dataset.base + row.url;
-                a.textContent = row.heading || row.page;
-                page.textContent = row.heading ? row.page : '';
-                // letter by letter, so a place in the folded text is the same place in the original (й folds to и)
-                const at = Math.max(0, row.text.replace(/./g, (c) => fold(c)[0] ?? ' ').indexOf(words[0]) - 30);
-                const from = at ? row.text.indexOf(' ', at) + 1 : 0;
-                text.textContent = `${from ? '… ' : ''}${row.text.slice(from, from + 90)}…`;
-                a.append(page, text);
+                a.href = form.dataset.base + hit.url;
+                page.textContent = hit.heading ? hit.page : '';
+                text.append(...search.excerpt(hit.text, hit.words).map(([part, found]) => {
+                    if (!found) return part;
+                    const mark = document.createElement('mark');
+                    mark.textContent = part;
+                    return mark;
+                }));
+                a.append(page, hit.heading || hit.page, text);
                 item.append(a);
                 return item;
             }));
-            status.textContent = hits.length ? form.dataset.found.replace('{0}', hits.length) : form.dataset.none;
-            status.classList.toggle('visually-hidden', hits.length > 0);
+            status.textContent = !hits.length ? form.dataset.none : (hits.length > SHOWN ? form.dataset.many : form.dataset.found).replace('{0}', hits.length).replace('{1}', SHOWN);
         };
-        form.hidden = false;
-        input.addEventListener('focus', () => load().catch(() => { index = undefined; }), { once: true });
+        const open = () => {
+            if ($('dialog[open]')) return finder.open;
+            finder.showModal();
+            input.focus();
+            input.select();
+            load();
+            return true;
+        };
+        $$('[data-search-open]').forEach((btn) => { btn.hidden = false; btn.addEventListener('click', open); });
+        if (/Mac|iPhone|iPad/.test(navigator.userAgent)) $$('.search-open kbd').forEach((kbd) => { kbd.textContent = '⌘K'; });
+        document.addEventListener('keydown', (e) => {
+            // by the key's place on the keyboard too, for the Russian and Hebrew layouts
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key.toLowerCase() === 'k' || (e.code === 'KeyK' && !/^[a-z]$/i.test(e.key))) && open()) e.preventDefault();
+        });
         input.addEventListener('input', show);
-        form.addEventListener('submit', (e) => { e.preventDefault(); $('a', list)?.click(); });
-        form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; show(); input.focus(); } });
-    });
+        form.addEventListener('submit', async (e) => { e.preventDefault(); await show(); $('a', list)?.click(); });
+        form.addEventListener('keydown', (e) => {
+            // the browser would only empty the box; what was typed waits for the next time, as in the app
+            if (e.key === 'Escape') { e.preventDefault(); finder.close(); return; }
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            const stops = [input, ...$$('a', list)], at = stops.indexOf(document.activeElement);
+            if (at < 0) return;
+            e.preventDefault();
+            stops[Math.min(Math.max(at + (e.key === 'ArrowDown' ? 1 : -1), 0), stops.length - 1)].focus();
+        });
+        // a result on this same page would otherwise stay behind the box
+        finder.addEventListener('click', (e) => { if (e.target === finder || e.target.closest('[data-close], li a')) finder.close(); });
+    }
 
     // ---- suggest the visitor's language, once, without redirecting ---------------------------
     $$('[data-lang-link]').forEach((a) => a.addEventListener('click', () => store.set('codex-site-lang', 'chosen')));
@@ -172,13 +194,28 @@
 
     // ---- downloads: highlight the visitor's system, link the newest release's own files ------
     const ua = navigator.userAgent || '';
-    const os = /Android|iPhone|iPad/.test(ua) ? null : /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : /Linux|X11|CrOS/.test(ua) ? 'linux' : null;
+    // an iPad says it is a Mac, but no Mac has a touch screen
+    const handheld = /Android|iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
+    const os = handheld ? null : /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : /Linux|X11|CrOS/.test(ua) ? 'linux' : null;
     $$('.platform[data-os]').forEach((card) => {
         const mine = card.dataset.os === os;
         card.toggleAttribute('data-recommended', mine);
         const pill = $('.pill', card);
         if (pill) pill.hidden = !mine;
     });
+
+    // the install page opens the visitor's own system
+    const own = document.getElementById({ win: 'windows', mac: 'macos', linux: 'linux' }[os])?.closest('details.fold');
+    if (own) own.open = true;
+    // on a phone: send the install page to the computer it is for
+    if (handheld) $$('[data-on-phone]').forEach((box) => { box.hidden = false; });
+    $$('[data-share]').forEach((btn) => btn.addEventListener('click', async () => {
+        const url = new URL(btn.dataset.share, document.baseURI).href;
+        try {
+            if (navigator.share) await navigator.share({ title: 'TTRPG.Codex', url });
+            else { await navigator.clipboard.writeText(url); btn.textContent = btn.dataset.copied; }
+        } catch { /* closed without sending */ }
+    }));
 
     const pick = {
         'win-setup': (n) => /-setup\.exe$/i.test(n),
@@ -188,7 +225,7 @@
         'linux-deb': (n) => /\.deb$/i.test(n),
         'linux-tgz': (n) => /\.tar\.gz$/i.test(n) && /linux/i.test(n),
     };
-    const sizeText = (bytes) => new Intl.NumberFormat(document.documentElement.lang, { style: 'unit', unit: bytes < 1e6 ? 'kilobyte' : 'megabyte', maximumFractionDigits: bytes < 1e6 ? 0 : 1 }).format(bytes / (bytes < 1e6 ? 1e3 : 1e6));
+    const sizeText = (bytes, digits = 1) => new Intl.NumberFormat(document.documentElement.lang, { style: 'unit', unit: bytes < 1e6 ? 'kilobyte' : 'megabyte', maximumFractionDigits: bytes < 1e6 ? 0 : digits }).format(bytes / (bytes < 1e6 ? 1e3 : 1e6));
     const hosts = $$('[data-release]');
     if (hosts.length && 'fetch' in window) {
         fetch(hosts[0].dataset.release, { headers: { Accept: 'application/vnd.github+json' } })
@@ -200,7 +237,10 @@
                 });
                 $$('[data-asset]').forEach((a) => {
                     const asset = release.assets.find((x) => pick[a.dataset.asset]?.(x.name));
-                    if (asset) { a.href = asset.browser_download_url; a.title = asset.name; }
+                    if (!asset) return;
+                    a.href = asset.browser_download_url;
+                    a.title = asset.name;
+                    if (asset.size) $('[data-asset-size]', a).textContent = sizeText(asset.size, 0);
                 });
                 // The cards were written when the site was built; a release made since may carry a newer version of a system.
                 $$('[data-system]').forEach((card) => {

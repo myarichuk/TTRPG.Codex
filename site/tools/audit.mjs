@@ -14,10 +14,10 @@ const problems = [];
 const browser = await chromium.launch();
 // The download section asks GitHub for the newest release; answer it locally so the audit is offline and deterministic.
 const stubRelease = (ctx) => ctx.route('https://api.github.com/**', (route) => route.fulfill({
-  json: { tag_name: 'v9.9.9', published_at: '2026-01-01T00:00:00Z', assets: [{ name: 'TTRPG.Codex-9.9.9-win-x64-setup.exe', browser_download_url: 'https://example.invalid/setup.exe' }] },
+  json: { tag_name: 'v9.9.9', published_at: '2026-01-01T00:00:00Z', assets: [{ name: 'TTRPG.Codex-9.9.9-win-x64-setup.exe', size: 197_000_000, browser_download_url: 'https://example.invalid/setup.exe' }] },
 }));
 
-for (const lang of langs) for (const slug of pages) for (const [w, h] of widths) {
+await Promise.all(langs.map(async (lang) => { for (const slug of pages) for (const [w, h] of widths) {
   const url = `${base}/${[lang, slug].filter(Boolean).join('/')}${lang || slug ? '/' : ''}`;
   const label = `${url.replace(base, '') || '/'} @${w}`;
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
@@ -45,10 +45,10 @@ for (const lang of langs) for (const slug of pages) for (const [w, h] of widths)
   if (state.broken.length) problems.push(`${label}: images did not load: ${state.broken.join(', ')}`);
   if (errors.length) problems.push(`${label}: ${errors.join('; ')}`);
   await ctx.close();
-}
+} }));
 
 // interactive behaviour, once per language on the pages that have it
-for (const lang of langs) {
+await Promise.all(langs.map(async (lang) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await stubRelease(ctx);
   const page = await ctx.newPage();
@@ -71,13 +71,25 @@ for (const lang of langs) {
   await page.locator('[data-copy]').first().click();
   if (!(await page.locator('[data-copy][data-done]').count())) { /* clipboard may be blocked headless; not a failure */ }
 
-  // the guide's search finds a section by its own heading, and says so when there is nothing
+  // the visitor's own system is open, with the file's size on its button
+  if (!(await page.locator('#linux').evaluate((h) => h.closest('details').open))) problems.push(`/${lang}: install did not open the visitor's own system`);
+  if (!/197/.test(await page.locator('[data-asset="win-setup"] .size').textContent())) problems.push(`/${lang}: the download has no size`);
+
+  // the search opens from any page, finds a section by its own heading, and says so when there is nothing
   await page.goto(at('guide'), { waitUntil: 'networkidle' });
   const heading = (await page.locator('#overview').textContent()).trim();
+  const results = page.locator('.search li a');
+  const finds = () => results.first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+  await page.keyboard.press('Control+k');
   await page.fill('#search', heading);
-  if (!(await page.locator('.toc .search li a').first().waitFor({ timeout: 5000 }).then(() => true, () => false))) problems.push(`/${lang}: search did not find "${heading}"`);
+  if (!(await finds())) problems.push(`/${lang}: search did not find "${heading}"`);
+  await page.keyboard.press('ArrowDown');
+  if (!(await results.first().evaluate((a) => a === document.activeElement))) problems.push(`/${lang}: the down arrow did not reach the first result`);
   await page.fill('#search', 'zzzzqq');
-  if (!(await page.locator('.toc .search [role="status"]').textContent())?.trim()) problems.push(`/${lang}: search says nothing when nothing is found`);
+  await page.waitForFunction(() => !document.querySelector('.search li'), null, { timeout: 5000 }).catch(() => problems.push(`/${lang}: search finds nonsense`));
+  if (!(await page.locator('.search [role="status"]').textContent())?.trim()) problems.push(`/${lang}: search says nothing when nothing is found`);
+  await page.keyboard.press('Escape');
+  if (await page.locator('dialog.search-box[open]').count()) problems.push(`/${lang}: Escape did not close the search`);
   // the guide's sections fold: closed at first, opened by a link into them (a nested one too) and by the button for all
   await page.goto(at('guide/characters'), { waitUntil: 'networkidle' });
   if (await page.locator('details.fold[open]').count()) problems.push(`/${lang}: the guide's sections are not closed at first`);
@@ -105,7 +117,16 @@ for (const lang of langs) {
   await p2.goto(at(''), { waitUntil: 'networkidle' });
   await p2.click('[data-menu-toggle]');
   if (!(await p2.locator('.nav a').first().isVisible())) problems.push(`/${lang}: mobile menu did not open`);
+  if (await p2.locator('[data-on-phone]').isVisible()) problems.push(`/${lang}: a small window is taken for a phone`);
   await phone.close();
+}));
+
+// an address that does not exist gets the site's own page, at any depth
+{
+  const page = await browser.newPage();
+  await page.goto(`${base}/ru/no/such/page/`, { waitUntil: 'networkidle' });
+  const lost = await page.evaluate(() => ({ styled: getComputedStyle(document.querySelector('.site-header')).position === 'sticky', painting: document.querySelector('.painted img')?.naturalWidth > 0 }));
+  if (!lost.styled || !lost.painting) problems.push('404.html: the page came without its styles or its painting');
 }
 
 await browser.close();
