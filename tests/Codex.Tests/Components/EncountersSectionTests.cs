@@ -368,9 +368,10 @@ public class EncountersSectionTests : ComponentTestBase
         Assert.Equal("status", region.GetAttribute("role"));
         Assert.Equal(new[] { "Bandit", "Wolf" }, cut.FindAll(Id("encounter-add-results") + " .row-title").Select(t => t.TextContent.Trim()).Order());
 
-        cut.Find(Id("encounter-add-search")).Input("ban");
+        // Found and typed in one go on the renderer: the page still loads its lists, and a redraw in between leaves the found box without its handler.
+        await cut.InvokeAsync(() => cut.Find(Id("encounter-add-search")).Input("ban"));
         cut.WaitForAssertion(() => Assert.Equal("1 result", cut.Find(Id("encounter-add-count")).TextContent), Patience);
-        cut.Find(Id("encounter-add-search")).Input("trap");
+        await cut.InvokeAsync(() => cut.Find(Id("encounter-add-search")).Input("trap"));
         cut.WaitForAssertion(() => Assert.Equal("0 results", cut.Find(Id("encounter-add-count")).TextContent), Patience);
         Assert.Empty(cut.FindAll(Id("encounter-add-creature")));
     }

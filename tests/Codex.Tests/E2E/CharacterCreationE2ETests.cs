@@ -519,8 +519,13 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await page.GetByTestId("add-abilities-go").ClickAsync();
         await Assertions.Expect(left).ToBeEmptyAsync();
 
-        await page.GetByTestId("guide-step-6").ClickAsync();
-        await page.GetByTestId("guide-finish").ClickAsync();
+        // Finish pressed the moment it is there, while the step just left is still being saved: that press did nothing, and the guide stayed.
+        await page.EvaluateAsync(@"() => {
+            const find = id => document.querySelector(`[data-testid=${id}]`);
+            const seen = new MutationObserver(() => { const finish = find('guide-finish'); if (finish) { seen.disconnect(); finish.click(); } });
+            seen.observe(document.body, { childList: true, subtree: true });
+            find('guide-step-6').click();
+        }");
         await Assertions.Expect(page.GetByTestId("creation-guide")).ToHaveCountAsync(0);
         await page.ReloadAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Profile" }).ClickAsync();

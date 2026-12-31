@@ -96,9 +96,10 @@ public sealed class DemotedAdminTests : ComponentTestBase, IClassFixture<RavenDb
         var waiting = await AccountAsync(AccountStatus.Pending, UserRoles.Player);
         var settings = Page(actor);
         var page = Render<Admin>();
-        page.WaitForElement(Id("admin-storage-limit"), TimeSpan.FromSeconds(30)).Change("777");
-
-        page.Find(Id("account-" + waiting.Username) + " " + Id("account-approve")).Click();
+        page.WaitForElement(Id("admin-storage-limit"), TimeSpan.FromSeconds(30));
+        // Found and pressed in one go on the renderer: the page still loads, and a redraw in between leaves the found button without its handler.
+        await page.InvokeAsync(() => page.Find(Id("admin-storage-limit")).Change("777"));
+        await page.InvokeAsync(() => page.Find(Id("account-" + waiting.Username) + " " + Id("account-approve")).Click());
         page.WaitForAssertion(() => Assert.Empty(page.FindAll(Id("account-" + waiting.Username) + " " + Id("account-approve"))), TimeSpan.FromSeconds(30));
         Assert.Equal("777", page.Find(Id("admin-storage-limit")).GetAttribute("value"));
         Assert.Null((await settings.GetAsync()).StorageLimitMb);

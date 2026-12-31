@@ -147,6 +147,7 @@ else
                 }
                 else
                 {
+                    <div class="order-row" data-testid="order-row">
                     @for (var i = 0; i < encounter.Participants.Count; i++)
                     {
                         var participant = encounter.Participants[i];
@@ -180,6 +181,7 @@ else
                             </InitiativeRow>
                         }
                     }
+                    </div>
                 }
 
                 @if (Access.IsDm && orderOpen)
@@ -204,7 +206,7 @@ else
         </div>
 
         <div class="col-lg-4 table-side">
-            <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" ShowEffect="ShowRollEffect" IsDm="Access.IsDm" OnRoll="RollDiceAsync"
+            <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" ShowEffect="ShowRollEffect" IsDm="Access.IsDm" Start="@StartDice" OnRoll="RollDiceAsync"
                             SpendsOf="SpendsOf" OnSpend="SpendOnRollAsync" Counts="RerollCounts" NoteOf="NoteOf" DealOf="DealOf" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
 
 
@@ -693,7 +695,7 @@ else
         if (choosingPrepared) startingEncounter = false;
     }
     // Cards the viewer opened or closed against their default: a character's card is open, a creature's closed.
-    private readonly HashSet<string> toggledCards = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, bool> toggledCards = new(StringComparer.Ordinal);
     // What the rules make of each sheet, worked out once per load of the actors: a card reads it on every render.
     private readonly Dictionary<string, SheetEvaluation?> evaluations = new(StringComparer.Ordinal);
 
@@ -710,6 +712,7 @@ else
         return Actors
             .Where(a => !a.Retired && (a.Kind == ActorKind.PlayerCharacter || inOrder.Contains(a.Id)))
             .OrderByDescending(IsOwnCard)
+            .ThenByDescending(a => Access.IsDm && a.Id == encounter?.Current?.ActorId)
             .ThenBy(a => a.Kind != ActorKind.PlayerCharacter)
             .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
@@ -727,19 +730,22 @@ else
                 var mayJoin = MayRollIn(actor);
                 <TableCard @key="actorId" Campaign="Campaign" Actor="actor" State="snapshot.Actor(actorId)" Definition="Definition"
                            Evaluation="@(full ? EvaluationOf(actor) : null)" WorkedSheet="@(full ? workedSheets.GetValueOrDefault(actorId) : null)" Printed="@(full ? PrintedOf(actor) : null)" Blueprint="@(Access.IsDm ? BlueprintOf(actor) : null)"
-                           Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actorId)"
+                           Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actor)" Resolver="resolver"
                            CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" RollResult="ResultBeside"
                            RollInitiative="@(mayJoin ? () => RollOwnInitiativeAsync(actorId) : null)" InitiativeText="@(mayJoin ? InitiativeExpression(actorId) : "")" InitiativeWhy="@(mayJoin ? InitiativeEdgeText(actorId) : null)" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
             }
         </div>
     };
 
-    private bool IsCardOpen(ActorDocument actor) => (actor.Kind == ActorKind.PlayerCharacter) != toggledCards.Contains(actor.Id);
+    // A card stays as the viewer left it. Untouched, a character's is open; in a fight the GM's page opens only whoever acts, or eight cards bury the order.
+    private bool IsCardOpen(ActorDocument actor) => toggledCards.TryGetValue(actor.Id, out var open) ? open
+        : Access.IsDm && snapshot.Encounter is { Participants.Count: > 0 } fight ? fight.Current?.ActorId == actor.Id
+        : actor.Kind == ActorKind.PlayerCharacter;
 
-    private void ToggleCard(string actorId)
-    {
-        if (!toggledCards.Remove(actorId)) toggledCards.Add(actorId);
-    }
+    private void ToggleCard(ActorDocument actor) => toggledCards[actor.Id] = !IsCardOpen(actor);
+
+    /// <summary>What the dice box starts with: a die of the system's pool where it rolls pools, else its check.</summary>
+    private string StartDice => Definition is { SheetRules: null } system && system.Rolls.FirstOrDefault(r => r.Pool != null) is { Die: { Length: > 0 } die } ? "1" + die : Definition?.Dice.Check ?? "1d20";
 
     private ActorLinkedSheets? campaignLinked;
 

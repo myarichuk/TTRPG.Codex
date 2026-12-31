@@ -1674,6 +1674,21 @@ public sealed record AdjustResourceCommand(string ActorId, string PoolName, int 
         new[] { ActorId });
 }
 
+/// <summary>A track of the system's own changed by hand at the table (stress marked, harm written down or cleared): one direct intent on the actor's live sheet, so
+/// overflow and pushing up follow the rules as they do on the sheet page.</summary>
+public sealed record ChangeTrackCommand(string ActorId, Codex.Rules.SheetIntent Intent) : IUndoableCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+
+    public string UndoKind => "ResourceSpent";
+
+    private TableEvents.Outcome _done = TableEvents.Outcome.None;
+
+    public void Apply(CampaignRuntime runtime) => _done = TableEvents.Do(runtime, ActorId, Intent, null);
+
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("ResourceSpent", _done.Messages, new[] { ActorId });
+}
+
 /// <summary>The Use button of an ability that costs nothing: its script hears it (<see cref="Codex.Rules.AbilityScripts.OnUsed"/>).</summary>
 public sealed record UseAbilityCommand(string ActorId, Codex.Rules.AbilityRef Ability) : IUndoableCommand
 {

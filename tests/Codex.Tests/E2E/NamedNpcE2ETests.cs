@@ -76,7 +76,6 @@ public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await gm.GetByTestId("add-to-initiative-select").SelectOptionAsync(actorId);
         await gm.GetByTestId("manual-initiative-input").FillAsync("20");
         await gm.GetByTestId("set-initiative-btn").ClickAsync();
-        await gm.GetByTestId("table-card-toggle").ClickAsync();
         var card = gm.GetByTestId("table-cards");
         await Assertions.Expect(card).ToContainTextAsync("Vyrathis");
         await Assertions.Expect(card).ToContainTextAsync("Tidal Lightning");

@@ -62,7 +62,8 @@ shadows (`--shadow-1/2/3`), type (`--font-display`, `--font-body`), motion (`--e
 `--gutter`) all live on `:root`, which is the dark theme. Parchment overrides them under
 `:root[data-theme="light"]`; the inline script in `App.razor` applies the saved choice before first
 paint and falls back to dark. There are no gradients, blurs or `backdrop-filter` anywhere in the
-stylesheet except the scrims that fade a cover image into its card and the loading-skeleton shimmer.
+stylesheet except the scrims that fade a cover image into its card, the loading-skeleton shimmer, the
+pictures of things in the game (`.emblem`, `.avatar-emblem`), whose colours are the same in both themes, and `.parchment`.
 
 ### Type
 
@@ -170,7 +171,14 @@ A reader with a text model also gets "Ask the AI" under the results (`RulesAdvis
 A player's own characters come first, as full cards above the order, so on a phone their hit points and
 actions are on the first screen. The GM's page opens on the order; every other card sits below it.
 
-Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Access keys, named in each control's tooltip: T for Next turn, R for the dice box, F for the creature search, N for notes (access keys, not bare letters, so typing never triggers them). A complex hazard's row says "Hazard" instead of hit points. Starting an encounter offers one button that rolls for the whole party. Ending the encounter closes an open improvised move and drops a waiting challenge roll. A player asked to roll a challenge may type the face of a real die (the app adds the bonus and the log says the die was real), and the GM may hide the number to reach. A creature quick-added, or a prepared encounter started from its editor, while a fight is on joins the order at once. The amount in the command panel goes back to 0 once it is applied, so "+5" never adds to the last blow. Under a damage roll with a save, the GM can roll the creatures' saves alone and pick each character's part by hand. On a phone a player sees their own card, then the dice, then the order, and creatures in the order are not listed a second time as cards. Each row is a token (portrait or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges with the hit points among them, an HP bar (the numbers are on the badge only), and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
+The order is a row of portraits (`.order-row`), the one who acts larger and ringed in gold; the one the GM is changing opens to the full width with its
+commands. Those show damage and healing, with conditions and the rest under two folds. In a fight the GM's page keeps only the acting creature's card open;
+a card someone opened or closed stays that way. A card is framed in bronze (`.parchment`): brown leather in the dark theme, parchment in the light one, so nothing glares on a dark page. It lists, top down: what the
+character does (a system's own rolls and tracks, else attacks and spells with their pictures), slots, counters, saving throws, what is equipped. A system with
+`sheetKinds` and no `sheetRules` shows the rolls and tracks of the sections that hold a roll or a track that does something when it fills; `ChangeTrackCommand`
+changes them on the live sheet. The campaign's cover, darkened, is the page's background here.
+
+Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Access keys, named in each control's tooltip: T for Next turn, R for the dice box, F for the creature search, N for notes (access keys, not bare letters, so typing never triggers them). A complex hazard's row says "Hazard" instead of hit points. Starting an encounter offers one button that rolls for the whole party. Ending the encounter closes an open improvised move and drops a waiting challenge roll. A player asked to roll a challenge may type the face of a real die (the app adds the bonus and the log says the die was real), and the GM may hide the number to reach. A creature quick-added, or a prepared encounter started from its editor, while a fight is on joins the order at once. The amount in the command panel goes back to 0 once it is applied, so "+5" never adds to the last blow. Under a damage roll with a save, the GM can roll the creatures' saves alone and pick each character's part by hand. On a phone a player sees their own card, then the dice, then the order, and creatures in the order are not listed a second time as cards. Each tile is a token (portrait, symbol or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges with the hit points among them, an HP bar (the numbers are on the badge only), and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
 
 **Improvise** (GM only, in every system) is the way in for a move no rule covers; there are no buttons for particular moves. One press opens the move, and whatever the table does until "Done" belongs to it, in any order. `StoryPanel`,
 above the order, is seen by everyone: the lines so far (redacted for each viewer), and one form that takes words, dice to roll, or the total from real dice. A player speaks for their own characters only. The GM also gets
@@ -203,12 +211,16 @@ so.
 
 ## Game icons
 
+`Emblem` draws the picture of a Library entry on its own colour: a class or subclass on a shield, a creature, people or item on
+a tile. `GameArt.cs` picks the symbol by id, then by category or creature type; the files are in `wwwroot/lib/game-icons`, each
+with its author in the `LICENSE` there. Pictures belong on the screens people play on; settings and admin pages stay plain.
+
 `DomainIcon` draws the game's own concepts: conditions, damage types, schools of magic, item
 categories, creature types, kinds of content (class, species, spell, ...), roles and actor kinds. The
 glyphs are drawn for this app on a 24-unit grid; Lucide stays for interface chrome only. Three sizes:
 small 16, medium 22, large 32. An unknown key gets a heraldic placeholder (a shield with its initial)
 rather than nothing. The Library shows an entry's kind by its glyph, in words when all kinds are listed, and a second glyph for a spell's
-school, a monster's creature type or an item's category (`DomainIconMap`); condition chips on the
+school, a monster's creature type or an item's category (`DomainIconMap`; the Library's lists use `Emblem` for the last two); condition chips on the
 table use the condition glyphs. Icons are decorative; the words always carry the meaning.
 
 ## Library cards
@@ -262,8 +274,9 @@ The initiative heading's text (`Initiative - Round N`) is asserted verbatim.
 
 Covers (campaign) and portraits (actors) are RavenDB attachments on the owning document, so they
 back up, export-delete and cascade with it. PNG, JPEG, WebP, GIF and AVIF up to 6 MB; SVG is
-refused. URLs carry a version query so browsers cache them. Actors without a portrait get initials
-on a hue derived from the name (`ActorAvatar`).
+refused. URLs carry a version query so browsers cache them. Actors without a portrait get the
+symbol of their class or creature type (`GameArt`), and otherwise initials on a hue derived from the name (`ActorAvatar`). A
+named person with a humanoid's numbers keeps their initials.
 
 ## Installable app
 

@@ -60,6 +60,7 @@
                 var verb = Definition?.DisplayValue(action.Source.Label) ?? action.Source.Label;
                 var name = Name(action);
                 <li class="action-row" data-testid="action-@entryKey">
+                    <Emblem Entry="action.Entry" Size="md" />
                     <div class="action-what">
                         <span class="action-name">@name</span>
                         <span class="small-muted" data-testid="action-meta-@entryKey">@Meta(action, damage, rolls?.Lasting ?? action.Lasting)</span>

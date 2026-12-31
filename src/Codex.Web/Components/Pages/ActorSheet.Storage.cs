@@ -351,7 +351,14 @@ public partial class ActorSheet
     // A second Save (a double click, Ctrl+S twice) while one is still being written does nothing.
     private readonly SaveGate saveGate = new();
 
-    private Task SaveAsync() => saveGate.RunAsync(SaveNowAsync);
+    // The save the guide makes by itself when a step is left. Save or Finish pressed while it is written waits for it: dropped as a second press, it did nothing.
+    private Task keeping = Task.CompletedTask;
+
+    private async Task SaveAsync()
+    {
+        await keeping;
+        await saveGate.RunAsync(SaveNowAsync);
+    }
 
     private async Task SaveNowAsync()
     {

@@ -1439,6 +1439,8 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("book-draft-fit-report")).ToBeVisibleAsync();
         await dm.Keyboard.PressAsync("ArrowRight");
         await Assertions.Expect(dm.GetByTestId("book-cheats")).ToBeVisibleAsync();
+        // (The focus comes after the content: until it has moved here, Problems still holds it, and the wait below would pass before the key lands.)
+        await Assertions.Expect(dm.GetByTestId("book-draft-tab-cheats")).ToBeFocusedAsync();
         await dm.Keyboard.PressAsync("ArrowLeft");
         // (Waited for: the Cheat sheet tab is remembered too now, so leaving before this lands would open on it.)
         await Assertions.Expect(dm.GetByTestId("book-draft-tab-problems")).ToBeFocusedAsync();

@@ -128,6 +128,7 @@
                     {
                         var hp = ActorSheetSync.PrimaryResource(actor, Ctx.System);
                         <li class="list-row">
+                            <ActorAvatar Actor="actor" Size="md" />
                             <div class="row-main">
                                 <div class="row-title"><a href="@Ctx.BasePath/actors/@actor.Id">@actor.Name</a></div>
                                 <div class="row-sub">@KindLabel(actor.Kind)</div>

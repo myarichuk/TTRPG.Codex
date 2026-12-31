@@ -14,13 +14,13 @@ This is the part you use at the table.
    A player can also roll for their own character ([how](#players-view)). To bring in a whole fight you prepared earlier, press [[ui:Combat.Prepared.Open]] instead ([how that works](#encounters-run)). In a system without initiative, such as Forged in the Dark, nothing is rolled: whoever you add joins at the end of the order.
 
 3. Press [[ui:Combat.NextTurn]] to move through the order ([[ui:Combat.Previous]] steps back). The active turn is highlighted, and the round counter advances.
-4. Click a combatant to open their controls. Apply damage or healing, add temporary hit points, and add a condition and choose how long it lasts: a number of rounds that counts down by itself, until the creature's next rest, or until you remove it ([how that works](#conditions)).
+4. Click a combatant to open their controls. Apply damage or healing, add temporary hit points, and add a condition and choose how long it lasts: a number of rounds that counts down by itself, until the creature's next rest, or until you remove it ([how that works](#conditions)). Damage and healing are up front; conditions are under [[ui:Combat.More.Condition]], and the rest under [[ui:Combat.More.Rest]].
 
    Death saves, hit dice, spell slots and exhaustion are tracked here as well. A rest pressed on a character's own sheet does the same as one at the table: hit points and hit dice come back with the slots.
 
    Pressed the wrong button? The undo button in the same panel takes back the last change to that creature.
 
-5. The dice tray rolls any expression such as `1d20` or `2d6+3`. Tick **[[ui:Combat.SecretRoll]]** and only you see the result.
+5. The dice tray rolls any expression such as `1d20` or `2d6+3`. Tick **[[ui:Combat.SecretRoll]]** and only you see the result. The dice under it roll one die at a press.
 6. The [[ui:Combat.Notes.Tab]] tab on the edge of the screen holds quick notes you can mention people and places in. They flow into the session log. An unfinished note in the notebook waits for you while you move between the campaign's pages. [How the notebook works](#notebook).
 7. When the fight is over, press [[ui:Combat.EndEncounter]]. When the evening is over, press [[ui:Combat.EndTable]].
 
@@ -118,7 +118,7 @@ Under [[ui:Combat.Objects.Clocks]] on the table, press [[ui:Combat.Objects.NewCl
 
 ## What players see {#players-view}
 
-Players follow the same initiative order and see changes the moment you make them. A player's own character comes first on the page, as a full card above the order, and the card says [[ui:Combat.YourTurn]] when it is.
+Players follow the same initiative order and see changes the moment you make them. A player's own character comes first on the page, as a full card above the order, and the card says [[ui:Combat.YourTurn]] when it is. In a system with a sheet of its own, such as Forged in the Dark, the card has its rolls and tracks: action rolls, stress and harm.
 
 They see exact numbers for their own characters, while creatures show only how they look ([[ui:Combat.Hp.Healthy]], [[ui:Combat.Hp.Bloodied]] and so on), and hidden NPCs do not appear in the order at all. While a hidden creature acts, the turn banner reads “[[ui:Combat.SomeoneUnseen]]”, as a GM pauses behind the screen; its name, rolls and place in the order stay hidden.
 

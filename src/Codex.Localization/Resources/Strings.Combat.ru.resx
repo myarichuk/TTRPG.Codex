@@ -561,4 +561,8 @@
   <data name="Combat.Impose" xml:space="preserve"><value>Наложить: {0}</value></data>
   <data name="Combat.Impose.Apply" xml:space="preserve"><value>Применить</value></data>
   <data name="Combat.Impose.ByHand" xml:space="preserve"><value>длится {0}, снимите вручную</value></data>
+  <data name="Combat.QuickDice" xml:space="preserve"><value>Бросить одну кость</value></data>
+  <data name="Combat.QuickDie" xml:space="preserve"><value>Бросить {0}</value></data>
+  <data name="Combat.More.Condition" xml:space="preserve"><value>Добавить состояние</value></data>
+  <data name="Combat.More.Rest" xml:space="preserve"><value>Ход, предметы, отдых и другое</value></data>
 </root>

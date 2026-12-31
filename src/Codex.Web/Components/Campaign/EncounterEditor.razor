@@ -120,6 +120,14 @@ else
                                 var at = i;
                                 var resolved = Resolved(line);
                                 <li class="list-row align-items-start" @key="line" data-testid="encounter-line">
+                                    @if (line.ActorId is { } castId && Ctx.Actors.FirstOrDefault(a => a.Id == castId) is { } member)
+                                    {
+                                        <ActorAvatar Actor="member" Size="md" />
+                                    }
+                                    else if (resolved?.Entry is { } creature)
+                                    {
+                                        <Emblem Entry="creature" />
+                                    }
                                     <div class="row-main">
                                         <div class="row-title">
                                             @if (resolved?.Href is { } href)
@@ -379,6 +387,7 @@ else
                         @foreach (var item in (results ?? new List<LibraryItem>()).Take(ResultCap))
                         {
                             <li class="list-row">
+                                <Emblem Entry="item.Entry" />
                                 <div class="row-main">
                                     <div class="row-title">@item.Entry.Name
                                         @if (item.IsHomebrew)
@@ -418,6 +427,7 @@ else
                         @foreach (var actor in (castResults ?? new List<ActorDocument>()).Take(ResultCap))
                         {
                             <li class="list-row">
+                                <ActorAvatar Actor="actor" Size="md" />
                                 <div class="row-main"><div class="row-title">@actor.Name</div></div>
                                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddCastAsync(actor)" aria-label="@L["Encounters.Add.Creature", actor.Name]" data-testid="encounter-add-cast"><LucideIcon IconName="plus" Size="14" /> @L["Encounters.Add.Button"]</CodexButton>
                             </li>

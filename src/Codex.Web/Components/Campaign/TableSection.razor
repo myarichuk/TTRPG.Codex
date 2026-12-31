@@ -4,6 +4,11 @@
     </div>
 </div>
 
+@if (Ctx.Campaign.HasCover)
+{
+    <div class="table-scene" style="--cover:url('@MediaEndpoints.CoverUrl(Ctx.Campaign)')" aria-hidden="true"></div>
+}
+
 <CampaignObjectsPanel />
 
 <CombatConsole CampaignId="@Ctx.Campaign.Id"

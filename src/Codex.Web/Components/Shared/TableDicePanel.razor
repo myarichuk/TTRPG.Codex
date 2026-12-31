@@ -9,6 +9,12 @@
         <input id="dice-expression" class="field-input" placeholder="2d6+3, 4d6kh3, adv+5…" @bind="expression" data-testid="dice-input" accesskey="r" title="@L["Combat.AccessKeyTitle", L["Combat.DiceExpression"], "R"]" />
         <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" data-testid="dice-roll">@L["Combat.Roll"]</CodexButton>
     </form>
+    <div class="dice-row mb-2" role="group" aria-label="@L["Combat.QuickDice"]">
+        @foreach (var die in new[] { "d4", "d6", "d8", "d10", "d12", "d20", "d100" })
+        {
+            <button type="button" class="die-btn" data-testid="@($"quick-{die}")" aria-label="@L["Combat.QuickDie", die]" @onclick="@(() => OnRoll.InvokeAsync(("1" + die, secret && IsDm)))"><bdi>@die</bdi></button>
+        }
+    </div>
     @if (IsDm)
     {
         <div class="field-check mb-2">
@@ -102,7 +108,13 @@
     /// <summary>The way to deal a damage roll to its targets (<see cref="DealDamage"/>); none when not given.</summary>
     [Parameter] public RenderFragment<RollLogEntry>? DealOf { get; set; }
 
-    private string expression = "1d20";
+    /// <summary>What the box starts with: the system's check, or its pool's die.</summary>
+    [Parameter] public string Start { get; set; } = "1d20";
+
+    private string expression = string.Empty;
+
+    protected override void OnInitialized() => expression = Start;
+
     private bool secret;
 
     private async Task RollAsync()
