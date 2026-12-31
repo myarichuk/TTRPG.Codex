@@ -24,6 +24,7 @@
                 var box = $"{id}-{original.Id}";
                 <label class="entry-card" for="@box" data-option="@original.Id">
                     <input id="@box" type="radio" name="@id" class="field-box" checked="@IsPicked(original)" disabled="@(GmWords?.Refuses(original.Type, original.Id) == true && !IsPicked(original))" @onchange="() => OnPick.InvokeAsync(original.Id)" data-testid="@("entry-pick-" + original.Id)" />
+                    <Emblem Entry="original" Size="md" />
                     <span class="entry-card-body">
                         <span class="fw-semibold">@entry.Name</span>
                         @if (Summary(entry) is { Length: > 0 } summary)
@@ -40,7 +41,7 @@
     @if (shown.FirstOrDefault(o => IsPicked(o.Original)).Shown is { } picked)
     {
         <div class="entry-picked" data-testid="@("entry-" + Field.Key + "-picked")">
-            <h3 class="h6">@picked.Name</h3>
+            <h3 class="h6 d-flex align-items-center gap-3"><Emblem Entry="picked" Size="lg" /> @picked.Name</h3>
             @if (Facts?.Invoke(picked).ToList() is { Count: > 0 } facts)
             {
                 <dl class="prop-list mb-2" data-testid="@("entry-" + Field.Key + "-facts")">

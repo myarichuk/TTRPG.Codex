@@ -68,7 +68,14 @@ else
                     @foreach (var entry in Ctx.Campaign.Bestiary.OrderBy(e => e.Name))
                     {
                         <li class="list-row align-items-start" data-testid="bestiary-row">
-                            <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="skull" Size="18" /></span>
+                            @if (lookup?.Invoke(entry.EntryType, entry.EntryId, entry.IsHomebrew) is { } creature)
+                            {
+                                <Emblem Entry="creature.Entry" />
+                            }
+                            else
+                            {
+                                <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="skull" Size="18" /></span>
+                            }
                             <div class="row-main">
                                 <div class="row-title">
                                     <a href="@LibraryLinks.To(Ctx.BasePath + "/library", entry.EntryType, entry.EntryId, entry.IsHomebrew)">@entry.Name</a>
@@ -152,6 +159,7 @@ else
                         {
                             var shortlisted = Ctx.Campaign.Bestiary.Any(b => b.EntryType == item.Entry.Type && b.EntryId == item.Entry.Id && b.IsHomebrew == item.IsHomebrew);
                             <li class="list-row">
+                                <Emblem Entry="item.Entry" />
                                 <div class="row-main">
                                     <div class="row-title"><a href="@LibraryLinks.To(Ctx.BasePath + "/library", item.Entry.Type, item.Entry.Id, item.IsHomebrew)">@item.Entry.Name</a>
                                         @if (item.IsHomebrew)
@@ -190,9 +198,11 @@ else
     {
         if (!Ctx.IsDm) return;
         changed = (await Library.ChangedAsync(Ctx.Campaign, Ctx.Access)).Select(i => (i.Entry.Type, i.Entry.Id)).ToHashSet();
+        lookup = await Library.LookupAsync(Ctx.Campaign, Ctx.Access);
         await SearchAsync();
     }
 
+    private Func<string, string, bool, LibraryItem?>? lookup;
     private HashSet<(string Type, string Id)> changed = [];
 
     private string PublicName(ActorDocument actor) =>
