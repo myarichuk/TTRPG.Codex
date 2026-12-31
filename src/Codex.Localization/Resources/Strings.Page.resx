@@ -21,6 +21,8 @@
   <data name="Page.Home.DeleteLabel" xml:space="preserve"><value>Delete {0}</value></data>
   <data name="Page.Home.DeleteCampaign" xml:space="preserve"><value>Delete campaign</value></data>
   <data name="Page.Home.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Page.Home.HideCircle" xml:space="preserve"><value>Hide the glowing circle</value></data>
+  <data name="Page.Home.ShowCircle" xml:space="preserve"><value>Show the glowing circle</value></data>
   <data name="Page.Home.Name" xml:space="preserve"><value>Name</value></data>
   <data name="Page.Home.Required" xml:space="preserve"><value>(required)</value></data>
   <data name="Page.Home.System" xml:space="preserve"><value>Game system</value></data>
