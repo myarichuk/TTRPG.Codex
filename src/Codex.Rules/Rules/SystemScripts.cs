@@ -430,6 +430,7 @@ public sealed class SystemScripts
         Jint.Runtime.StatementsCountOverflowException => $"it ran more than {MaxStatements} statements",
         Jint.Runtime.MemoryLimitExceededException => $"it used more than {MaxMemoryBytes / (1024 * 1024)} MB",
         Jint.Runtime.RecursionDepthOverflowException => $"it called itself deeper than {MaxRecursion} times",
+        Jint.Runtime.JavaScriptException { Error: ObjectInstance thrown } when thrown.Get("message").IsUndefined() => "it threw an object without a message",
         _ => ex.Message
     };
 

@@ -90,7 +90,7 @@ The first thing the function gets, `ev`, says what happened:
 
 The second thing, `sheet`, is the character as it is now:
 
-- `sheet.resources`: hit points, as `HP`, `HP_Max` and `TempHP`.
+- `sheet.resources`: hit points, as `HP`, `HP_Max` and `TempHP`. Four Degrees has no `TempHP`, so a script that sets it fails there.
 - `sheet.values`: worked-out numbers, such as `level` and `armorClass`.
 - `sheet.attributes`, `sheet.tracks`, `sheet.conditions` and `sheet.features`.
 
@@ -121,7 +121,7 @@ Numbers are whole. Hit points change only through `heal` and `damage`. A script 
 - **It says what it did.** The character's card and the session log name the ability and what changed.
 - **One Undo takes it all back:** the damage, and everything the scripts did because of it.
 - **One script never sets off another.** If a script heals the character, no other ability hears about that healing.
-- **All or nothing.** If a script makes a mistake or spends more than there is, it changes nothing. The log says which ability and why, and the game goes on.
+- **All or nothing.** If a script makes a mistake or spends more than there is, it changes nothing. The character's card, with a warning sign, and the log say which ability and why, usually with the line number, and the game goes on.
 - **Outside a live session,** rests, moments and the ability's button still run scripts from the character sheet. Damage and turns need the live table.
 
 ## Is it safe? {#script-safety}

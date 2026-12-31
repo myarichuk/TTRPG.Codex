@@ -19,7 +19,7 @@ and why.
 2. **No chains.** What a script does never sets off another ability's script.
 3. **Its own creature only.** It hears that creature's events and changes nobody else. `onUsed` reaches only the ability that was used.
 4. **All or nothing.** The requests of one call are checked and applied as one. An error, or spending more than is left, changes nothing; the
-   log names the ability and the line, and the other scripts still run.
+   log and the creature's card (as a problem) name the ability and the line, in at most 200 characters, and the other scripts still run.
 5. **One undo.** The event and what the scripts did are one step.
 6. **Nothing remembered.** Every call gets a new Jint engine, because a pooled one keeps the module's variables. That costs about 0.04 ms.
 
