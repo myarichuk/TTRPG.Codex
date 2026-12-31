@@ -69,7 +69,18 @@ function debounce(fn, ms) {
  */
 export async function open(host, frame, book, dotnet, labels) {
   // One editor per host: one still opening (a theme picked twice in quick succession) is closed before another is made, or both would stay.
-  for (const [other, s] of editors) if (s.host === host) close(other);
+  // The same book opened again (another theme): what was typed and not yet saved goes on in the new one, with the cursor.
+  const bookKey = KEPT + (book.artUrl || location.pathname) + '#';
+  let typed = null;
+  for (const [other, s] of editors) {
+    if (s.host !== host) continue;
+    if (s.bookKey === bookKey && !s.stopped) typed = { chapters: new Map([...s.pending].map(x => [x, textOf(other, x)])), css: s.cssPending ? s.css : null,
+      cursor: s.mode === 'md' && !s.review && s.view.hasFocus && s.current === book.current ? s.view.state.selection.main : null };
+    close(other);
+  }
+  if (typed) {
+    book = { ...book, chapters: book.chapters.map(c => typed.chapters.has(c.section) ? { ...c, markdown: typed.chapters.get(c.section) } : c), css: typed.css ?? book.css };
+  }
   const id = 'e' + (++counter);
   const state = { host, frame, dotnet, chapters: book.chapters.map(c => ({ ...c })), css: book.css || '', current: book.current, mode: 'md',
     art: {}, rendering: false, again: false, labels: labels || {}, follow: book.follow !== false, zoom: book.zoom === '100' ? '100' : 'fit',
@@ -121,7 +132,7 @@ export async function open(host, frame, book, dotnet, labels) {
   state.cssPending = false;
   state.revs = new Map();
   state.readRevs = new Map();
-  state.bookKey = KEPT + (book.artUrl || location.pathname) + '#';
+  state.bookKey = bookKey;
   // A call can be refused at once (no connection), fail later, or vanish with a connection that died unnoticed: each time, it is sent again.
   const tell = (...call) => { try { dotnet.invokeMethodAsync(...call).catch(() => {}); } catch { /* sent again */ } };
   const changed = debounce(() => {
@@ -199,6 +210,19 @@ export async function open(host, frame, book, dotnet, labels) {
   state.themeLock = themeLock;
   state.assisting = assisting;
   state.direction = direction;
+
+  if (typed) {
+    for (const section of typed.chapters.keys()) if (state.chapters.some(c => c.section === section)) { state.pending.add(section); touch(state, section); }
+    if (typed.css != null) { state.cssPending = true; touch(state, null); }
+    if (state.pending.size || state.cssPending) { keepUnsaved(state); changed(); }
+    if (typed.cursor) {
+      const end = state.view.state.doc.length;
+      state.view.dispatch({ selection: { anchor: Math.min(typed.cursor.anchor, end), head: Math.min(typed.cursor.head, end) }, scrollIntoView: true });
+      state.view.focus();
+    }
+  }
+  // The mark an editor before this one left on.
+  unsavedMark(state);
 
   // The editor can be typed in from here on, so the server gets its id now and not once the pages are drawn: until then it had the id of the editor before
   // this one, and what was typed meanwhile was not saved.
@@ -581,10 +605,11 @@ export function show(id, section, tab) {
   }
 }
 
-/** The server replaced a chapter (Regenerate, undo, another tab): the editor and the preview take its text. */
-export async function replace(id, section, markdown) {
+/** The server replaced a chapter (Regenerate, undo, another tab): the editor and the preview take its text. `keepTyped`: not when the chapter has
+ * text here that is still to be saved. */
+export async function replace(id, section, markdown, keepTyped) {
   const state = editors.get(id);
-  if (!state) return;
+  if (!state || (keepTyped && state.pending.has(section))) return;
   // The chapter under review was replaced: the review is of text that is gone.
   if (state.review?.section === section) finish(id, 'none');
   const c = state.chapters.find(x => x.section === section);

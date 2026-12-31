@@ -1463,6 +1463,46 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public async Task WhatIsTypedWhileAnotherThemeOpens_StaysInTheBook()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "btt-dm-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var dm = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");
+        await dm.Locator(".cm-content").ClickAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+End");
+        // Every word the GM saw in the editor, whichever editor it was: each theme opens a new one.
+        await dm.EvaluateAsync("""
+            () => {
+                window.seenWords = new Set();
+                new MutationObserver(() => { for (const w of document.querySelector('.cm-content')?.textContent.match(/W\d{3}(?=\.)/g) ?? []) window.seenWords.add(w); })
+                    .observe(document.body, { childList: true, subtree: true, characterData: true });
+                const theme = document.querySelector('[data-testid=book-draft-theme]');
+                theme.value = 'plain';
+                theme.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            """);
+        await dm.Keyboard.TypeAsync(string.Concat(Enumerable.Range(1, 80).Select(i => $" W{i:000}.")), new() { Delay = 5 });
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator("body.theme-plain")).ToHaveCountAsync(1);
+        await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved");
+        await Assertions.Expect(dm.Locator("[data-unsaved]")).ToBeHiddenAsync();
+
+        var seen = await dm.EvaluateAsync<string[]>("() => [...window.seenWords]");
+        Assert.NotEmpty(seen);
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");
+        // (The editor draws only the lines in view, and the words are at the end.)
+        await dm.Locator(".cm-content").ClickAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+End");
+        await Assertions.Expect(dm.Locator(".cm-content")).ToContainTextAsync(seen[0]);
+        var kept = await dm.Locator(".cm-content").TextContentAsync() ?? "";
+        Assert.True(seen.All(kept.Contains), $"typed and seen: {string.Join(' ', seen)}\nkept: {kept}");
+    }
+
+    [Fact]
     public async Task AnEditedBook_IsLaidOutAnotherWay_AndBackAsTheCampaigns_WithItsWords()
     {
         const string password = "Correct-Horse-1";

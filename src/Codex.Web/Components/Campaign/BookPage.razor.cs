@@ -266,6 +266,7 @@ public partial class BookPage : IAsyncDisposable
         dirty.Clear();
         cssDirty = false;
         openRequested = true;
+        sameBook = false;
         StateHasChanged();
     }
 
@@ -295,6 +296,8 @@ public partial class BookPage : IAsyncDisposable
     private string? shownEdition;
 
     internal const string StyleRoute = "style";
+    // The opening asked for is of the book already open.
+    private bool sameBook;
     private bool started;
     private bool starting;
 
@@ -349,7 +352,8 @@ public partial class BookPage : IAsyncDisposable
         {
             module ??= await JS.InvokeAsync<IJSObjectReference>("import", "/" + Assets["lib/book/book-editor.js"]);
             self ??= DotNetObjectReference.Create(this);
-            if (editorId != null) await module.InvokeVoidAsync("close", editorId);
+            // The same book in other clothes (a theme, the paper): its editor stays until the new one takes over, with what is typed until then.
+            if (editorId != null && !sameBook) await module.InvokeVoidAsync("close", editorId);
             // The preview is drawn after this returns. Another opening may start meanwhile (a theme picked twice quickly). Only the last one's
             // editor is kept: the script closes an earlier one when the next starts, and an earlier one that ends last is not taken.
             var opening = ++openings;
@@ -406,7 +410,7 @@ public partial class BookPage : IAsyncDisposable
             {
                 foreach (var chapter in view.Chapters.Where(c => sent.Chapters.FirstOrDefault(o => o.Section == c.Section)?.Markdown != c.Markdown))
                 {
-                    await module.InvokeVoidAsync("replace", editorId, chapter.Section, chapter.Markdown);
+                    await module.InvokeVoidAsync("replace", editorId, chapter.Section, chapter.Markdown, true);
                 }
             }
 
@@ -841,7 +845,7 @@ public partial class BookPage : IAsyncDisposable
             if (result == BookDraftSave.Conflict) state = SaveState.Conflict;
             else if (result != BookDraftSave.Saved) message = L["Campaign.Book.Draft.ActionFailed"];
             await RefreshAsync(push: false);
-            if (result == BookDraftSave.Saved) openRequested = true;
+            if (result == BookDraftSave.Saved) openRequested = sameBook = true;
         }
         finally
         {
