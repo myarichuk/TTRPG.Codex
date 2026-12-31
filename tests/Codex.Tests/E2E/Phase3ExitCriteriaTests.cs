@@ -239,6 +239,8 @@ public class Phase3ExitCriteriaTests : IClassFixture<AppFixture>
 
     private static async Task AddConditionAsync(ILocator participantRow, string effectId, int rounds)
     {
+        var fold = participantRow.GetByTestId("command-condition");
+        if (await fold.GetAttributeAsync("open") == null) await fold.Locator("summary").First.ClickAsync();
         await participantRow.GetByTestId("condition-input").FillAsync(effectId);
         await participantRow.GetByTestId("condition-rounds-input").FillAsync(rounds.ToString());
         await participantRow.GetByTestId("condition-add-btn").ClickAsync();

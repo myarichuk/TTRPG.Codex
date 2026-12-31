@@ -123,18 +123,6 @@
         </div>
     }
 
-    @if (IsDm && ActorsById.GetValueOrDefault(ActorId) is { Kind: not ActorKind.PlayerCharacter } shown)
-    {
-        <div class="console-row" role="group" aria-label="@(L["Combat.Visibility.Label", Name])">
-            <span class="small-muted pb-1">@L["Combat.Visibility.PlayersSee"]</span>
-            @foreach (var (visibility, label) in new[] { (ActorVisibility.Hidden, L["Combat.Visibility.Nothing"]), (ActorVisibility.Unknown, L["Combat.Visibility.Stranger"]), (ActorVisibility.Known, L["Combat.Visibility.Known"]) })
-            {
-                <button type="button" class="chip" data-testid="@($"visibility-{visibility.ToString().ToLowerInvariant()}")" aria-pressed="@(shown.Visibility == visibility ? "true" : "false")"
-                        @onclick="() => OnSetVisibility.InvokeAsync(visibility)">@label</button>
-            }
-        </div>
-    }
-
     @* What the running scene lists (the prepared encounter's, its place's, the places around it): GM only, held in the GM's own console and never in the table's state. A press adds it with the default ending. *@
     @if (IsDm && Suggestions.Count > 0)
     {
@@ -149,6 +137,8 @@
         </div>
     }
 
+    <details class="command-more" data-testid="command-condition">
+        <summary><LucideIcon IconName="sparkles" Size="14" /> @L["Combat.More.Condition"]</summary>
     <div class="console-row cond-form">
         <div>
             <label for="cond-@ActorId" class="field-label">@L["Combat.Condition"]</label>
@@ -283,6 +273,21 @@
                            OnAdjust="step => Send(new AdjustConditionCommand(ActorId, step.Condition, step.Delta))" />
         </div>
     </div>
+    </details>
+
+    <details class="command-more" data-testid="command-more">
+        <summary><LucideIcon IconName="more-horizontal" Size="14" /> @L["Combat.More.Rest"]</summary>
+    @if (IsDm && ActorsById.GetValueOrDefault(ActorId) is { Kind: not ActorKind.PlayerCharacter } shown)
+    {
+        <div class="console-row" role="group" aria-label="@(L["Combat.Visibility.Label", Name])">
+            <span class="small-muted pb-1">@L["Combat.Visibility.PlayersSee"]</span>
+            @foreach (var (visibility, label) in new[] { (ActorVisibility.Hidden, L["Combat.Visibility.Nothing"]), (ActorVisibility.Unknown, L["Combat.Visibility.Stranger"]), (ActorVisibility.Known, L["Combat.Visibility.Known"]) })
+            {
+                <button type="button" class="chip" data-testid="@($"visibility-{visibility.ToString().ToLowerInvariant()}")" aria-pressed="@(shown.Visibility == visibility ? "true" : "false")"
+                        @onclick="() => OnSetVisibility.InvokeAsync(visibility)">@label</button>
+            }
+        </div>
+    }
 
     @if (IsDm && Library != null && Definition?.SheetRules?.Inventory is { } inventory && ActorsById.GetValueOrDefault(ActorId) is { } carrier)
     {
@@ -347,6 +352,7 @@
             }
         </div>
     }
+    </details>
 </div>
 
 @code {

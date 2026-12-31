@@ -526,6 +526,9 @@
     /// <summary>Raised after the sheet changed, so the page re-runs the rules.</summary>
     [Parameter] public EventCallback Changed { get; set; }
 
+    /// <summary>Where a track's change goes instead of <see cref="Sheet"/>: the live table's, which applies it there. Null: the sheet is changed here.</summary>
+    [Parameter] public Func<SheetIntent, Task>? AtTable { get; set; }
+
     /// <summary>What a track change leaves for the table (an overflow's question): the page says it.</summary>
     [Parameter] public EventCallback<IReadOnlyList<SheetIntent>> Left { get; set; }
 
@@ -620,6 +623,12 @@
 
     private async Task IntentAsync(SheetIntent intent)
     {
+        if (AtTable != null)
+        {
+            await AtTable(intent);
+            return;
+        }
+
         var applied = SheetIntents.Apply(Definition, Resolver, Sheet, new[] { intent }, linked: Linked);
         if (applied.Left.Count > 0) await Left.InvokeAsync(applied.Left);
         await Changed.InvokeAsync();

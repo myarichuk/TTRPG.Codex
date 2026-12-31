@@ -561,4 +561,8 @@
   <data name="Combat.Impose" xml:space="preserve"><value>Give {0}</value></data>
   <data name="Combat.Impose.Apply" xml:space="preserve"><value>Apply</value></data>
   <data name="Combat.Impose.ByHand" xml:space="preserve"><value>lasts {0}, take it off by hand</value></data>
+  <data name="Combat.QuickDice" xml:space="preserve"><value>Roll one die</value></data>
+  <data name="Combat.QuickDie" xml:space="preserve"><value>Roll one {0}</value></data>
+  <data name="Combat.More.Condition" xml:space="preserve"><value>Add a condition</value></data>
+  <data name="Combat.More.Rest" xml:space="preserve"><value>Turn, items, rest and more</value></data>
 </root>

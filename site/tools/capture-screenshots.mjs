@@ -250,6 +250,7 @@ async function captureLanguage(browser, lang) {
   for (const [who, [condition, rounds]] of Object.entries(d.conditions)) {
     const row = dm.locator(`[data-testid='participant-row'][data-actor-id='${who}-${run}']`);
     await row.getByTestId('select-participant').click();
+    await row.getByTestId('command-condition').locator('summary').first().click();
     await row.getByTestId('condition-input').fill(condition);
     await row.getByTestId('condition-rounds-input').fill(String(rounds));
     await row.getByTestId('condition-add-btn').click();

@@ -2057,6 +2057,47 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .table-card-stats dt { font-size: var(--fs-sm, 0.8rem); font-weight: 700; color: var(--text-3); }
 .table-card-stats dd { margin: 0; font-weight: 700; }
 .table-card-body { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+/* The initiative order: a row of portraits, as in the games it takes after. The one being changed opens to the full width with its commands. */
+.order-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
+.order-row > .participant:not(.selected) {
+    flex: 0 1 8.25rem; min-width: 0; display: flex; flex-direction: column; align-items: center; margin: 0;
+    padding: var(--space-5) var(--space-3) var(--space-4); text-align: center;
+}
+.order-row > .participant.selected { flex: 1 1 100%; margin: 0; }
+.order-row > .participant:not(.selected) > * { max-width: 100%; }
+.order-row > .participant:not(.selected) .participant-head { flex-direction: column; gap: var(--space-2); }
+.order-row > .participant:not(.selected) .participant-select { text-align: center; }
+.order-row > .participant:not(.selected) .participant-name { font-size: var(--fs-md); line-height: 1.25; overflow-wrap: anywhere; }
+.order-row > .participant:not(.selected) .init-plaque { order: -1; margin-top: -1.1rem; z-index: 1; background: var(--surface-3); }
+.order-row > .participant.current:not(.selected) .init-plaque { background: var(--accent); }
+.order-row > .participant:not(.selected) .hp-bar { width: 100%; }
+.order-row > .participant.current:not(.selected) .avatar.token { width: 72px; height: 72px; border-color: var(--accent); }
+.order-row > .participant:not(.selected) .cond-strip, .order-row > .participant:not(.selected) .death-saves { justify-content: center; }
+.order-row > .participant:not(.selected) .cond-chip { flex-wrap: wrap; font-size: var(--fs-sm); text-align: start; }
+@media (max-width: 720px) {
+    .order-row { gap: var(--space-3); }
+    .order-row > .participant:not(.selected) { flex-basis: calc(33.33% - var(--space-3)); }
+}
+/* A character's card, in a bronze frame: warm brown leather in the dark theme, a sheet of parchment in the light one. */
+.table-card.parchment {
+    background: radial-gradient(circle at 50% 30%, #35281a, #1f170f); border: 1px solid #a9864a;
+    outline: 1px solid #5d4520; outline-offset: -5px; padding: var(--space-8); box-shadow: 0 0 0 3px #1c130b, 0 0 0 4px #a9864a, 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="light"] .table-card.parchment { background: radial-gradient(circle at 50% 40%, #f0e4c5, #dcc894); }
+.table-card.parchment .table-card-name { font-family: var(--font-display); font-size: var(--fs-xl); }
+.table-card-stats dd { font-family: var(--font-display); font-size: var(--fs-lg); font-variant-numeric: lining-nums; }
+.table-card-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-3) var(--space-7); align-items: start; }
+.table-card-sheet > .sheet-roll-block { grid-column: 1 / -1; }
+/* The campaign's own cover, far behind the table. The body's colour would hide it; the page's own (html) is the same. */
+body:has(.table-scene) { background: none; }
+.table-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgba(10, 8, 6, 0.6), rgba(10, 8, 6, 0.82)), var(--cover) center / cover no-repeat; }
+:root[data-theme="light"] .table-scene { background: linear-gradient(rgba(230, 219, 194, 0.84), rgba(230, 219, 194, 0.93)), var(--cover) center / cover no-repeat; }
+.command-more { margin-top: var(--space-4); border-top: 1px solid var(--rule); }
+.command-more > summary { cursor: pointer; min-height: 40px; padding-top: var(--space-4); font-weight: 700; color: var(--text-2); }
+.command-more > summary:hover { color: var(--accent); }
+.dice-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.1rem, 1fr)); gap: var(--space-2); }
+.die-btn { min-height: 40px; font-size: var(--fs-sm); padding: 0; background: var(--surface-3); color: var(--text); border: 1px solid #a9864a; border-radius: var(--radius-sm); font-family: var(--font-display); font-weight: 600; cursor: pointer; }
+.die-btn:hover { background: var(--accent-soft); color: var(--accent); }
 /* Names on the table open the character (or a condition's rules) and show their card (U1): marked, not shouted. */
 a.participant-token { display: block; border-radius: 50%; }
 a.table-name { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--text-3); text-underline-offset: 0.2em; }

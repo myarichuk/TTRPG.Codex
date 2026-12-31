@@ -9,7 +9,7 @@
    slots, what it holds, what it can cast and attack with, and a creature's stat block. Everyone else sees the top only,
    with hit points as a rough band. Every change goes out as a runtime command through Send. *@
 
-<article class="table-card @(Dead ? "dead" : Down ? "down" : "")" data-testid="table-card" data-actor-id="@Actor.Id" aria-labelledby="@(id)-name">
+<article class="table-card parchment @(Dead ? "dead" : Down ? "down" : "")" data-testid="table-card" data-actor-id="@Actor.Id" aria-labelledby="@(id)-name">
     <header class="table-card-head">
         <a class="participant-token" href="@Href" data-preview aria-label="@Actor.Name">
             <ActorAvatar Actor="Actor" Size="lg" Class="@("token " + KindClass)" />
@@ -197,9 +197,48 @@
         @if (Expanded && HasBody)
         {
             <div class="table-card-body" data-testid="table-card-body">
-                @if (Equipped.Count > 0)
+                @* What the character does on their turn comes first; what they carry, last. *@
+                @if (TableWidgets.Count > 0 && SheetView is { } view)
                 {
-                    <p class="small mb-2" data-testid="table-card-gear"><span class="field-label d-inline">@L["Combat.Card.Equipped"]</span> @string.Join(", ", Equipped)</p>
+                    @* A system with its own sheet (stress, harm, dice pools): the tracks and rolls it plays with, changed and rolled at the table. *@
+                    <div class="table-card-sheet" data-testid="table-card-sheet">
+                        @foreach (var widget in TableWidgets)
+                        {
+                            <SheetWidget @key="widget" Widget="widget" Definition="Definition!" View="view" Sheet="liveSheet" LiveSheet="liveSheet" Resolver="Resolver!" CanEdit="CanAct" CanRoll="CanAct"
+                                         AtTable="intent => Send(new ChangeTrackCommand(Actor.Id, intent))" OnRoll="RollNamedAsync" Rolled="namedRoll" RolledResult="@(lastRoll is { Printed: false } ? RollResult?.Invoke(lastRoll.EntryId) : null)"
+                                         Linked="Linked" ActorId="@Actor.Id" CampaignId="@Campaign.Id" ViewerIsDm="IsDm" />
+                        }
+                    </div>
+                }
+
+                @if (ShowsRollMode)
+                {
+                    <div class="card-roll-mode">
+                        <RollModeSelect Id="@($"roll-mode-{Actor.Id}")" @bind-Value="rollMode" Edges="attackEdges" Definition="Definition" Names="BonusNames"
+                                        EntryName="@(entryId => Evaluation?.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? ContentRegistry.Name(found.Entry, L.Culture.Name) : null)" />
+                    </div>
+                }
+
+                @if (ShowsCritical)
+                {
+                    <div class="mb-2"><CriticalHitTick Id="@($"critical-{Actor.Id}")" Next="criticalNext" /></div>
+                }
+
+                @* A creature with a shield and no weapons or spells still gets the panel, for its raise-a-shield button. *@
+                @if (Evaluation is { } && (Evaluation.Actions.Count > 0 || (CanAct && TurnKey != null && Evaluation.ArmorClass is { Active: true, ShieldRaisable: true })))
+                {
+                    @if (CanAct && bonusOffers.Count > 0)
+                    {
+                        <RollBonusPanel Compact="true" Offers="bonusOffers" Tray="tray" Definition="Definition" Names="BonusNames"
+                                        EntryName="@(entryId => Evaluation.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? ContentRegistry.Name(found.Entry, L.Culture.Name) : null)" />
+                    }
+
+                    <ActionsPanel Evaluation="Evaluation" Definition="Definition" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Bare="true" TurnKey="TurnKey"
+                                  EntryName="entry => ContentRegistry.Name(entry, L.Culture.Name)"
+                                  Localized="entry => ContentRegistry.Show(entry, L.Culture.Name)"
+                                  Spend="SpendAsync"
+                                  OnRoll="RollAsync" Result="@(lastRoll is { Printed: false, Counter: null } ? RollResult?.Invoke(lastRoll.EntryId) : null)"
+                                  OnApplyEffect="@(TurnKey != null ? ApplyEffectCallback : default)" />
                 }
 
                 @if (SlotKeys.Count > 0)
@@ -264,14 +303,6 @@
 
                 <FeatureSpenders Evaluation="Evaluation" Definition="Definition" Names="BonusNames" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Spend="SpendAsync" Use="UseAbilityAsync" OnOffer="RollAsync" TestPrefix="table-card" />
 
-                @if (ShowsRollMode)
-                {
-                    <div class="card-roll-mode">
-                        <RollModeSelect Id="@($"roll-mode-{Actor.Id}")" @bind-Value="rollMode" Edges="attackEdges" Definition="Definition" Names="BonusNames"
-                                        EntryName="@(entryId => Evaluation?.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? ContentRegistry.Name(found.Entry, L.Culture.Name) : null)" />
-                    </div>
-                }
-
                 @if (ShowsSaves)
                 {
                     @* The saving throws, where the game master asks for them. A creature's are on its stat block. *@
@@ -285,26 +316,9 @@
                     </div>
                 }
 
-                @if (ShowsCritical)
+                @if (Equipped.Count > 0)
                 {
-                    <div class="mb-2"><CriticalHitTick Id="@($"critical-{Actor.Id}")" Next="criticalNext" /></div>
-                }
-
-                @* A creature with a shield and no weapons or spells still gets the panel, for its raise-a-shield button. *@
-                @if (Evaluation is { } && (Evaluation.Actions.Count > 0 || (CanAct && TurnKey != null && Evaluation.ArmorClass is { Active: true, ShieldRaisable: true })))
-                {
-                    @if (CanAct && bonusOffers.Count > 0)
-                    {
-                        <RollBonusPanel Compact="true" Offers="bonusOffers" Tray="tray" Definition="Definition" Names="BonusNames"
-                                        EntryName="@(entryId => Evaluation.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? ContentRegistry.Name(found.Entry, L.Culture.Name) : null)" />
-                    }
-
-                    <ActionsPanel Evaluation="Evaluation" Definition="Definition" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Bare="true" TurnKey="TurnKey"
-                                  EntryName="entry => ContentRegistry.Name(entry, L.Culture.Name)"
-                                  Localized="entry => ContentRegistry.Show(entry, L.Culture.Name)"
-                                  Spend="SpendAsync"
-                                  OnRoll="RollAsync" Result="@(lastRoll is { Printed: false, Counter: null } ? RollResult?.Invoke(lastRoll.EntryId) : null)"
-                                  OnApplyEffect="@(TurnKey != null ? ApplyEffectCallback : default)" />
+                    <p class="small mb-2" data-testid="table-card-gear"><span class="field-label d-inline">@L["Combat.Card.Equipped"]</span> @string.Join(", ", Equipped)</p>
                 }
 
                 @if (Blueprint != null && MonsterCard.CanShow(Blueprint))
@@ -550,7 +564,7 @@
     private IReadOnlyList<FeatureCounter> Counters => Evaluation?.Counters ?? (IReadOnlyList<FeatureCounter>)Array.Empty<FeatureCounter>();
     private List<string> Equipped => Evaluation?.Inventory.Where(i => i.Equipped).Select(i => ContentRegistry.Name(i.Entry, L.Culture.Name)).ToList() ?? new List<string>();
 
-    private bool HasBody => Equipped.Count > 0 || SlotKeys.Count > 0 || Counters.Count > 0 || Evaluation is { Spenders.Count: > 0 } || Evaluation is { Actions.Count: > 0 } || (Blueprint != null && MonsterCard.CanShow(Blueprint)) || ShowsCreatureCard || ShowsFactsCard || ShowsSaves;
+    private bool HasBody => TableWidgets.Count > 0 || Equipped.Count > 0 || SlotKeys.Count > 0 || Counters.Count > 0 || Evaluation is { Spenders.Count: > 0 } || Evaluation is { Actions.Count: > 0 } || (Blueprint != null && MonsterCard.CanShow(Blueprint)) || ShowsCreatureCard || ShowsFactsCard || ShowsSaves;
 
     /// <summary>A creature's saves are on its stat block; everyone else's are buttons here, so a character with nothing else to show still opens.</summary>
     private bool ShowsSaves => CanAct && Printed is not { Count: > 0 } && Evaluation is { SavingThrows.Count: > 0 };
@@ -795,6 +809,37 @@
     /// <summary>Where the creature's linked sheets come from, so a bonus a link brings (a crew's) is offered and counted (docs/CREW_LINKS_DESIGN.md).</summary>
     [Parameter] public ILinkedSheets? Linked { get; set; }
 
+    /// <summary>The Library as the campaign plays it, for a system with its own sheet; null until the table loads it.</summary>
+    [Parameter] public IEntryResolver? Resolver { get; set; }
+
+    // A system's own sheet at the table (Forged in the Dark): the live sheet worked out, and the widgets of it a fight or a score needs.
+    private Dictionary<string, object> liveSheet = new();
+    private SheetView? SheetView;
+    private IReadOnlyList<LayoutWidget> TableWidgets = Array.Empty<LayoutWidget>();
+    private SheetRollResult? namedRoll;
+
+    /// <summary>The rolls and tracks of the layout's sections that have a roll, or a track that does something when it fills (stress, harm). Coin, experience and
+    /// biography stay on the sheet.</summary>
+    private static IReadOnlyList<LayoutWidget> PlayedWith(SheetKindDefinition kind)
+    {
+        bool Rolls(LayoutWidget w) => w.Widget.Equals("roll", StringComparison.OrdinalIgnoreCase);
+        bool Tracks(LayoutWidget w) => w.Widget.Equals("track", StringComparison.OrdinalIgnoreCase);
+        bool Matters(LayoutWidget w) => Tracks(w) && kind.Tracks.FirstOrDefault(t => t.Key == w.Key) is { } track
+            && (track.Overflow != null || track.Levels != null || track.Thresholds.Count > 0 || kind.Layout.Count == 1);
+        return kind.Layout.Where(s => s.Widgets.Any(w => Rolls(w) || Matters(w))).SelectMany(s => s.Widgets).Where(w => Rolls(w) || Tracks(w)).ToList();
+    }
+
+    private async Task RollNamedAsync(SheetRollRequest request)
+    {
+        lastRoll = null;
+        namedRoll = null;
+        var command = new MakeRollCommand(Actor.Id, CurrentUserId, request);
+        await Send(command);
+        if (command.Entry is not { } entry) return;
+        namedRoll = command.Rolled;
+        lastRoll = new CardRoll(entry.Id, false);
+    }
+
     // The bonuses ticked for this creature's next roll, and what it offers: kept in step with its sheet and live pools.
     private readonly RollBonusTray tray = new();
 
@@ -820,6 +865,23 @@
     {
         // A folded card forgets its last roll, so opening it later does not show an old one as if it were new.
         if (!Expanded) lastRoll = null;
+        SheetView = null;
+        TableWidgets = Array.Empty<LayoutWidget>();
+        if (Full && Resolver != null && Definition is { SheetKinds.Count: > 0, SheetRules: null })
+        {
+            try
+            {
+                liveSheet = LiveSheet();
+                SheetView = new SheetView(Definition, Resolver, liveSheet, Linked);
+                if (SheetView.Kind is { } kind) TableWidgets = PlayedWith(kind);
+            }
+            catch (Exception ex) when (ex is FormulaException or InvalidOperationException)
+            {
+                // The card keeps what it knows without the sheet's rules.
+                SheetView = null;
+            }
+        }
+
         bonusOffers = Array.Empty<RollOptIn>();
         if (Engine != null && Full && CanAct && Evaluation is { Actions.Count: > 0 })
         {

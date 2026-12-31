@@ -561,4 +561,8 @@
   <data name="Combat.Impose" xml:space="preserve"><value>מתן מצב: {0}</value></data>
   <data name="Combat.Impose.Apply" xml:space="preserve"><value>החלה</value></data>
   <data name="Combat.Impose.ByHand" xml:space="preserve"><value>נמשך {0}, יש להסיר ידנית</value></data>
+  <data name="Combat.QuickDice" xml:space="preserve"><value>הטלת קובייה אחת</value></data>
+  <data name="Combat.QuickDie" xml:space="preserve"><value>הטלת {0}</value></data>
+  <data name="Combat.More.Condition" xml:space="preserve"><value>הוספת מצב</value></data>
+  <data name="Combat.More.Rest" xml:space="preserve"><value>תור, חפצים, מנוחה ועוד</value></data>
 </root>
