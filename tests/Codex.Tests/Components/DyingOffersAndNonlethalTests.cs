@@ -53,6 +53,21 @@ public class TableCardAvoidDeathTests : ComponentTestBase, IClassFixture<FourDeg
     }
 
     [Fact]
+    public void AScriptThatWentWrong_IsMarkedAsAProblem_AndWhatAScriptSaidIsNot()
+    {
+        var cut = Card(new List<IRuntimeCommand>());
+        cut.Render(p => p.Add(x => x.State, new ActorStateSnapshot(new Dictionary<string, int> { ["HP"] = 5 }, Array.Empty<EffectSnapshot>())
+        {
+            ScriptLines = new[] { EventMessage.Of("Script.Said", "Aria", "Ward", "holds"), EventMessage.Of("Script.Failed", "Aria", "Echo", "line 2: oops") }
+        }));
+
+        var problem = Assert.Single(cut.FindAll(Id("script-problem")));
+        Assert.Contains("line 2: oops", problem.TextContent);
+        Assert.NotNull(problem.QuerySelector("svg"));
+        Assert.Contains("holds", cut.Find(Id("table-card-scripts")).TextContent);
+    }
+
+    [Fact]
     public void TheGameMaster_SeesItToo()
     {
         var cut = Card(new List<IRuntimeCommand>(), isDm: true);

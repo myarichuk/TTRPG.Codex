@@ -231,6 +231,22 @@ public class AbilityScriptsTests
         Assert.Equal(1L, Convert.ToInt64(sheet[track]));
     }
 
+    [Theory, MemberData(nameof(Systems))]
+    public async Task AScript_SeesTheConditionsItsCharacterHolds(string systemId)
+    {
+        var (_, host) = await UseAsync(systemId, "return [{ log: String(sheet.conditions.includes('Prone')) }];", change: s => s["conditions"] = new List<object> { "Prone" });
+
+        Assert.Equal("true", Assert.Single(host.Notes).Text);
+    }
+
+    [Fact]
+    public async Task ALongError_IsCut_SoItCannotFillTheLogOrTheCard()
+    {
+        var (_, host) = await UseAsync("srd5e", "throw new Error('z'.repeat(50000));");
+
+        Assert.InRange(Assert.Single(host.Notes).Text.Length, 200, 220);
+    }
+
     // ---- What is refused, and changes nothing ----
 
     [Theory]
@@ -248,6 +264,7 @@ public class AbilityScriptsTests
     [InlineData("return Array(51).fill({ log: 'x' });", "more than 50")]
     [InlineData("return nobody.home;", "line 1")]
     [InlineData("while (true) {}", "")]
+    [InlineData("throw { a: 1 };", "it threw an object without a message")]
     public async Task ABadScript_ChangesNothing_AndSaysWhy(string body, string why)
     {
         var (sheet, host) = await UseAsync("srd5e", body, uses: 2);

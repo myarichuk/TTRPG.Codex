@@ -104,7 +104,8 @@ export async function attach(box, host, keys, settings) {
         box.dispatchEvent(new Event('change', { bubbles: true }));
     };
     model.onDidChangeContent(() => { clearTimeout(timer); timer = setTimeout(send, 500); });
-    editor.onDidBlurEditorWidget(send);
+    // The editor tells of its own blur a moment late, after a very short click (a tap, a voice command) on Save has already sent the form. The page's event comes before the click.
+    host.addEventListener('focusout', send);
     const label = document.querySelector(`label[for="${CSS.escape(box.id)}"]`);
     const focus = () => editor.focus();
     label?.addEventListener('click', focus);
@@ -113,6 +114,7 @@ export async function attach(box, host, keys, settings) {
         setValue(text) { if (model.getValue() !== text) { box.value = text; editor.executeEdits('codex', [{ range: model.getFullModelRange(), text }]); } },
         dispose() {
             clearTimeout(timer);
+            host.removeEventListener('focusout', send);
             label?.removeEventListener('click', focus);
             diff?.setModel(null);
             (diff ?? editor).dispose();
