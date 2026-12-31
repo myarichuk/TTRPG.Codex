@@ -72,7 +72,7 @@ To add an action, press [[ui:Actor.Build.Open]], here or in the homebrew editor.
 
 Under the numbers, one line gathers what needs your eye: how many rules are broken, how many warnings do not block saving, the conditions that hold, and how your next roll is made (normal, with advantage or with disadvantage). Press a count to open its list, and [[ui:Actor.Sheet.ShowRule]] to go to the place that fixes it. Away from a live table the GM adds a condition there with [[ui:Combat.AddCondition]]. Your latest roll appears under the line; on a phone it waits at the bottom of the screen until you close it.
 
-The camera on the portrait opens a menu to upload a picture, draw one with AI or remove it.
+The camera on the portrait opens a menu to upload a picture, draw one with AI or remove it. Without a picture, a character shows the symbol of their class, and a creature the symbol of its kind.
 
 When a condition or a feature gives advantage or disadvantage, the line says on which rolls and why, and your rolls follow it. An advantage and a disadvantage cancel. If a rule does not apply right now, choose “[[ui:Actor.Sheet.RollPlain]]”.
 

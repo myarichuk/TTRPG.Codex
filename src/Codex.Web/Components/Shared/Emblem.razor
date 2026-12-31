@@ -1,0 +1,34 @@
+@using Codex.Plugin.Abstractions
+@inject IContentRegistry Registry
+
+@* The picture of a Library entry (GameArt): a class's shield, or a creature's, people's or item's symbol on a tile. Always beside the entry's
+   name, so it is decorative. An entry with no picture draws nothing. *@
+@if (art != null)
+{
+    <span class="emblem emblem-@Size @(art.Shield ? "emblem-shield" : null)" style="--emblem:@art.Colour" aria-hidden="true" data-emblem="@art.Icon">
+        <img src="@art.Url" alt="" loading="lazy" />
+    </span>
+}
+
+@code {
+    [Parameter] public ContentEntry? Entry { get; set; }
+
+    /// <summary>The picture itself, where there is no entry at hand.</summary>
+    [Parameter] public GameArt? Art { get; set; }
+
+    /// <summary>"sm" (36px), "md" (44px) or "lg" (72px).</summary>
+    [Parameter] public string Size { get; set; } = "sm";
+
+    private GameArt? art;
+
+    private object? drawn;
+
+    // An entry shown in the reader's language may name its creature type and category in it, so a pack's entry is looked up as its pack wrote it. A campaign's
+    // own has no pack, and may share its id with one that has. A list draws all its rows again on every key typed: the same entry keeps its picture.
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(drawn, (object?)Art ?? Entry)) return;
+        drawn = (object?)Art ?? Entry;
+        art = Art ?? (Entry == null ? null : GameArt.For(string.IsNullOrEmpty(Entry.PackId) ? Entry : Registry.GetEntry(Entry.SystemId, Entry.Type, Entry.Id) ?? Entry));
+    }
+}

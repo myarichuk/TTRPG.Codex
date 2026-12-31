@@ -1,10 +1,16 @@
 @using Codex.Runtime
 
-@* A portrait when one is uploaded, otherwise initials on a hue derived from the name, so every
-   actor has a stable face in lists, the cast and the live table. *@
+@* A portrait when one is uploaded; otherwise the symbol of the character's class or the monster's type (GameArt); otherwise initials on a
+   hue derived from the name. So every actor has a stable face in lists, the cast and the live table. *@
 @if (Actor.HasPortrait)
 {
     <img class="avatar avatar-img @SizeClass @Class" src="@MediaEndpoints.PortraitUrl(Actor)" alt="@(Alt ?? L["Actor.Avatar.Portrait", Name])" loading="lazy" width="@Pixels" height="@Pixels" />
+}
+else if (art != null)
+{
+    <span class="avatar avatar-emblem @SizeClass @Class" style="--emblem:@art.Colour" aria-hidden="@(Alt == null ? "true" : null)" role="@(Alt == null ? null : "img")" aria-label="@Alt" data-emblem="@art.Icon">
+        <img src="@art.Url" alt="" loading="lazy" />
+    </span>
 }
 else
 {
@@ -23,6 +29,18 @@ else
 
     /// <summary>Accessible name; null makes the avatar decorative (the name is already in the row).</summary>
     [Parameter] public string? Alt { get; set; }
+
+    private GameArt? art;
+
+    protected override void OnParametersSet() => art = Art();
+
+    // Read off the actor as this reader was given it: a stranger reaches a player with an empty sheet (ActorRepository.Mask). Only a monster wears its creature
+    // type: a person built on a vampire's numbers would otherwise tell every player so, and every innkeeper would wear one hood.
+    private GameArt? Art() =>
+        Actor.HasPortrait ? null
+        : Actor.Sheet.GetValueOrDefault("class")?.ToString() is { Length: > 0 } characterClass ? GameArt.ForClass(characterClass)
+        : Actor.Kind == ActorKind.Monster ? GameArt.ForCreature(Actor.Sheet)
+        : null;
 
     private string Name => DisplayName ?? Actor.Name;
     private string SizeClass => "avatar-" + Size;

@@ -18,6 +18,7 @@
             @foreach (var item in Items)
             {
                 <li class="list-row py-1" data-testid="inventory-item">
+                    <Emblem Entry="item.Entry" />
                     <span class="row-main">
                         <a href="@LibraryPath/@item.Entry.Type/@Uri.EscapeDataString(item.Entry.Id)" class="text-reset">@Shown(item.Entry).Name</a>
                         <span class="small-muted">@Detail(Shown(item.Entry))</span>

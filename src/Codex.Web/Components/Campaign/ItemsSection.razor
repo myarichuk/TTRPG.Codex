@@ -54,6 +54,7 @@ else
                             var key = $"{giver.Id}/{item.Id}";
                             var recipients = Recipients(giver);
                             <li class="list-row align-items-center flex-wrap gap-2" data-testid="items-row">
+                                <Emblem Entry="item.Entry" />
                                 <span class="row-main">
                                     <span class="row-title">@item.Name</span>
                                     <span class="small-muted">× @item.Quantity</span>
@@ -134,7 +135,7 @@ else
 @code {
     [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
 
-    private sealed record CarriedItem(string Id, string Name, int Quantity);
+    private sealed record CarriedItem(string Id, string Name, int Quantity, ContentEntry? Entry);
 
     private InventoryRules? Rules => Ctx.System?.SheetRules?.Inventory;
     private CachedEntryResolver? resolver;
@@ -181,16 +182,14 @@ else
         var raw = SheetRuleEngine.RawList(actor.Sheet, Rules.Key);
         return raw.Select(line => SheetRuleEngine.ParsePick(line).Id)
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(id => new CarriedItem(id, NameOf(id), InventoryMoves.Count(raw, Rules, id)))
+            .Select(id => new CarriedItem(id, NameOf(id), InventoryMoves.Count(raw, Rules, id), EntryOf(id)))
             .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
 
-    private string NameOf(string id)
-    {
-        var entry = Rules!.Types.Select(type => resolver?.Resolve(type, id)).FirstOrDefault(e => e != null);
-        return entry == null ? id : Registry.Show(entry, L.Culture.Name).Name;
-    }
+    private ContentEntry? EntryOf(string id) => Rules!.Types.Select(type => resolver?.Resolve(type, id)).FirstOrDefault(e => e != null);
+
+    private string NameOf(string id) => EntryOf(id) is { } entry ? Registry.Show(entry, L.Culture.Name).Name : id;
 
     private IReadOnlyList<ContentEntry> Options(string? type) =>
         type == null || resolver == null ? Array.Empty<ContentEntry>() : resolver.Candidates(type).Select(e => Registry.Show(e, L.Culture.Name)).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();

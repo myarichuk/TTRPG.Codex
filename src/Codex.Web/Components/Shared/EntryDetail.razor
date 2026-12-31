@@ -14,7 +14,8 @@
         <div>
             <div class="label-caps"><DomainIcon Domain="kind" Key="@Item.Entry.Type" Size="DomainIconSize.Small" /> @TypeLabel</div>
             <h2 id="@titleId" class="mb-1">
-                @if (DomainIconMap.Subject(Item.Entry) is { } subject)
+                <Emblem Entry="Item.Entry" Size="md" />
+                @if (DomainIconMap.Subject(Item.Entry) is { Domain: "school" } subject)
                 {
                     <span class="title-glyph" title="@subject.Label"><DomainIcon Domain="@subject.Domain" Key="@subject.Key" Size="DomainIconSize.Large" /></span>
                 }
