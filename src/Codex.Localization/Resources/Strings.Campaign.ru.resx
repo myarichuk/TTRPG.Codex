@@ -636,6 +636,30 @@
   <data name="Campaign.News.Level" xml:space="preserve"><value>{0} может получить уровень {1}.</value></data>
   <data name="Campaign.News.LevelGo" xml:space="preserve"><value>Повысить уровень: {0}</value></data>
   <data name="Campaign.News.Dismiss" xml:space="preserve"><value>Понятно</value></data>
+  <data name="Campaign.Shown.Note" xml:space="preserve"><value>Мастер показывает вам кое-что.</value></data>
+  <data name="Campaign.Shown.NoteTitled" xml:space="preserve"><value>Мастер показывает вам: {0}</value></data>
+  <data name="Campaign.Shown.Look" xml:space="preserve"><value>Посмотреть</value></data>
+  <data name="Campaign.Shown.Heading" xml:space="preserve"><value>Показано игрокам</value></data>
+  <data name="Campaign.Shown.Open" xml:space="preserve"><value>Показать игрокам</value></data>
+  <data name="Campaign.Shown.Stop" xml:space="preserve"><value>Убрать</value></data>
+  <data name="Campaign.Shown.Bigger" xml:space="preserve"><value>Увеличить</value></data>
+  <data name="Campaign.Shown.PictureAlt" xml:space="preserve"><value>Картинка, которую показывает Мастер</value></data>
+  <data name="Campaign.Shown.Intro" xml:space="preserve"><value>Выберите картинку, напишите письмо или и то и другое. Все за столом увидят это сразу.</value></data>
+  <data name="Campaign.Shown.FromDevice" xml:space="preserve"><value>С этого устройства</value></data>
+  <data name="Campaign.Shown.JustWords" xml:space="preserve"><value>Только текст</value></data>
+  <data name="Campaign.Shown.Filter" xml:space="preserve"><value>Поиск по картинкам</value></data>
+  <data name="Campaign.Shown.Pictures" xml:space="preserve"><value>Картинки этой кампании</value></data>
+  <data name="Campaign.Shown.NoPictures" xml:space="preserve"><value>Картинок не найдено.</value></data>
+  <data name="Campaign.Shown.Title" xml:space="preserve"><value>Заголовок для игроков</value></data>
+  <data name="Campaign.Shown.TitleHint" xml:space="preserve"><value>Остаётся пустым, если это имя им ещё неизвестно.</value></data>
+  <data name="Campaign.Shown.Text" xml:space="preserve"><value>Что там написано</value></data>
+  <data name="Campaign.Shown.Show" xml:space="preserve"><value>Показать</value></data>
+  <data name="Campaign.Shown.Nothing" xml:space="preserve"><value>Сначала выберите картинку или напишите что-нибудь.</value></data>
+  <data name="Campaign.Shown.Kind.Map" xml:space="preserve"><value>Карта</value></data>
+  <data name="Campaign.Shown.Kind.Place" xml:space="preserve"><value>Место</value></data>
+  <data name="Campaign.Shown.Kind.Page" xml:space="preserve"><value>Страница вики</value></data>
+  <data name="Campaign.Shown.Kind.Portrait" xml:space="preserve"><value>Портрет</value></data>
+  <data name="Campaign.Shown.MapHere" xml:space="preserve"><value>Карта: {0}</value></data>
   <data name="Campaign.Party.LevelUp" xml:space="preserve"><value>Всем новый уровень</value></data>
   <data name="Campaign.Party.LevelWaiting" xml:space="preserve"><value>Ещё не взяли уровень: {0}</value></data>
   <data name="Campaign.Party.LevelBack" xml:space="preserve"><value>Отменить</value></data>

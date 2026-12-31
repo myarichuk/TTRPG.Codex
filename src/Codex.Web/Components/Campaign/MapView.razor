@@ -150,7 +150,7 @@ else
         </section>
     }
 
-    <div class="map-layout">
+    <div class="map-layout @(gm.Image != null && !(asParty && party == null) ? "is-over" : "") @(PanelOpen ? "" : "is-panel-hidden")">
         <div class="map-main">
             @if (asParty && party == null)
             {
@@ -179,7 +179,7 @@ else
                     <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="zoom-in" Label="@L["Map.ZoomIn"]" title="@L["Map.ZoomIn"]" OnClick="@(() => CallAsync("zoomIn"))" />
                     <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="zoom-out" Label="@L["Map.ZoomOut"]" title="@L["Map.ZoomOut"]" OnClick="@(() => CallAsync("zoomOut"))" />
                     <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="maximize-2" Label="@L["Map.Fit"]" title="@L["Map.Fit"]" OnClick="@(() => CallAsync("fit"))" />
-                    <span id="map-keys-hint" class="small-muted map-keys-hint">@L["Map.KeysHint"]</span>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="map-pin" Class="map-panel-toggle" OnClick="TogglePanel" aria-expanded="@(PanelOpen ? "true" : "false")" aria-controls="map-panel" data-testid="map-panel-toggle">@L["Map.Panel"]</CodexButton>
                 </div>
 
                 @if (placing != null && GmView && Place(scene, placing) is { } placingPlace)
@@ -278,6 +278,7 @@ else
                         </div>
                     </div>
                 </div>
+                <p id="map-keys-hint" class="small-muted map-keys-hint">@L["Map.KeysHint"]</p>
                 @if (GmView)
                 {
                     <div class="map-replace">
@@ -293,7 +294,7 @@ else
         </div>
 
         @* With nothing for players to see, the preview lists nothing either. *@
-        <aside class="map-panel" aria-label="@L["Map.Panel"]" data-testid="map-panel" hidden="@(asParty && party == null)">
+        <aside class="map-panel" id="map-panel" aria-label="@L["Map.Panel"]" data-testid="map-panel" hidden="@(asParty && party == null)">
             @if (!(asParty && party == null))
             {
             @if (selectedId != null && Place(scene, selectedId) is { } selected)
@@ -995,10 +996,23 @@ else
         }
     }
 
-    // The picture field: a plain file input with its label, so it is reachable and named for a keyboard and a screen reader.
+    // On a wide screen the places lie over the map. The GM works with them, so theirs starts open; a player's opens with the place they click.
+    private bool? panelOpen;
+
+    private bool PanelOpen => selectedId != null || (panelOpen ?? GmView);
+
+    private void TogglePanel()
+    {
+        panelOpen = !PanelOpen;
+        if (panelOpen == false) selectedId = null;
+    }
+
+    // The picture field: a file input inside its button, so it is reachable and named for a keyboard and a screen reader.
     private RenderFragment PictureField(string label) => @<div class="map-file">
-        <label for="map-file" class="field-label">@label</label>
-        <InputFile id="map-file" class="field-input" accept="image/jpeg,image/png,image/webp" OnChange="UploadAsync" disabled="@uploading" aria-describedby="map-file-hint" data-testid="map-file" />
+        <label class="cx-btn cx-etched cx-sm map-file-button">
+            <LucideIcon IconName="image" Size="14" /> @label
+            <InputFile id="map-file" class="visually-hidden" accept="image/jpeg,image/png,image/webp" OnChange="UploadAsync" disabled="@uploading" aria-describedby="map-file-hint" data-testid="map-file" />
+        </label>
         <p id="map-file-hint" class="field-hint mb-0">@L["Map.Picture.Hint"]</p>
         @if (uploading)
         {

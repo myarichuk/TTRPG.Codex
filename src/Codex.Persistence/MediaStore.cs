@@ -23,6 +23,9 @@ public interface IMediaStore
 public class RavenMediaStore(RavenDbService dbService, StorageQuota? quota = null) : IMediaStore
 {
     public const string CampaignCover = "cover";
+
+    /// <summary>The picture the GM last chose from their own device to show the table (<see cref="ShownThing"/>), on the campaign.</summary>
+    public const string CampaignShown = "shown";
     public const string ActorPortrait = "portrait";
     public const string EntryArt = "art";
 

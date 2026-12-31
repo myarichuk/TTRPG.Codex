@@ -17,6 +17,40 @@ public sealed class RavenCampaignObjectsRepository(RavenDbService dbService) : I
 
     public async Task<Dictionary<string, object>> GetStashAsync(CampaignAccess access) => (await GetDocumentAsync(access.CampaignId))?.Stash ?? new();
 
+    public async Task<ShownThing?> GetShownAsync(CampaignAccess access) => (await GetDocumentAsync(access.CampaignId))?.Shown;
+
+    public async Task<bool> ShowAsync(CampaignAccess access, ShownThing? thing)
+    {
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true } current) return false;
+        if (thing != null)
+        {
+            if (thing.PictureOn != null && !await IsOfCampaignAsync(thing.PictureOn, current.CampaignId)) return false;
+            thing.Version = DateTime.UtcNow.Ticks;
+        }
+
+        await ChangeDocumentAsync(current.CampaignId, document =>
+        {
+            document.Shown = thing;
+            return true;
+        });
+        dbService.RequestsChanged.Raise(handler => handler(current.CampaignId));
+        return true;
+    }
+
+    private async Task<bool> IsOfCampaignAsync(string documentId, string campaignId)
+    {
+        if (documentId == campaignId) return true;
+        using var session = dbService.Store.OpenAsyncSession();
+        return campaignId == await session.LoadAsync<object>(documentId) switch
+        {
+            ActorDocument actor => actor.CampaignId,
+            RegionDocument region => region.CampaignId,
+            WikiPageDocument page => page.CampaignId,
+            MapDocument map => map.CampaignId,
+            _ => null
+        };
+    }
+
     public async Task<Dictionary<string, object>?> TryChangeAsync(CampaignAccess access, Func<Dictionary<string, object>, bool> change)
     {
         if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true, SystemMissing: false } current) return null;
@@ -40,7 +74,10 @@ public sealed class RavenCampaignObjectsRepository(RavenDbService dbService) : I
 
     /// <summary>Load (or start) the document, change it, save under optimistic concurrency; again from a fresh load when
     /// another writer got in between.</summary>
-    private async Task<Dictionary<string, object>> ChangeAsync(string campaignId, Func<Dictionary<string, object>, bool> change)
+    private async Task<Dictionary<string, object>> ChangeAsync(string campaignId, Func<Dictionary<string, object>, bool> change) =>
+        (await ChangeDocumentAsync(campaignId, document => change(document.State))).State;
+
+    private async Task<CampaignObjectsDocument> ChangeDocumentAsync(string campaignId, Func<CampaignObjectsDocument, bool> change)
     {
         for (var attempt = 1; ; attempt++)
         {
@@ -50,13 +87,13 @@ public sealed class RavenCampaignObjectsRepository(RavenDbService dbService) : I
             var document = await session.LoadAsync<CampaignObjectsDocument>(id);
             var isNew = document == null;
             document ??= new CampaignObjectsDocument { Id = id, CampaignId = campaignId };
-            if (!change(document.State)) return document.State;
+            if (!change(document)) return document;
             document.UpdatedAt = DateTime.UtcNow;
             if (isNew) await session.StoreAsync(document, string.Empty, id);
             try
             {
                 await session.SaveChangesAsync();
-                return document.State;
+                return document;
             }
             catch (ConcurrencyException) when (attempt < MaxAttempts)
             {

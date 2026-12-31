@@ -915,6 +915,32 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
     }
 
     [Fact]
+    public async Task TheGmShowsTheTableAPicture_OfThisCampaignOnly_AndPutsItAway_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var (dm, p1) = (Access(campaignId, "dm-user", CampaignRole.DM), Access(campaignId, "p1", CampaignRole.Player));
+        var ours = new ActorDocument { Id = "actor-" + Guid.NewGuid(), CampaignId = campaignId, Name = "The Stranger", Kind = ActorKind.NonPlayerCharacter };
+        var theirs = new ActorDocument { Id = "actor-" + Guid.NewGuid(), CampaignId = Guid.NewGuid().ToString(), Name = "Someone else's", Kind = ActorKind.NonPlayerCharacter };
+        foreach (var actor in new[] { ours, theirs }) await _actorRepository.SaveAsync(actor);
+        var objects = new RavenCampaignObjectsRepository(_dbService);
+        var told = new List<string>();
+        _actorRepository.RequestsChanged += told.Add;
+        ShownThing Portrait(ActorDocument of) => new() { Title = "Who is this?", PictureOn = of.Id, PictureName = RavenMediaStore.ActorPortrait };
+
+        Assert.False(await objects.ShowAsync(p1, Portrait(ours)));
+        Assert.False(await objects.ShowAsync(dm, Portrait(theirs)));
+        Assert.Null(await objects.GetShownAsync(p1));
+        Assert.True(await objects.ShowAsync(dm, Portrait(ours)));
+        var first = (await objects.GetShownAsync(p1))!;
+        Assert.Equal(("Who is this?", ours.Id), (first.Title, first.PictureOn));
+        Assert.True(await objects.ShowAsync(dm, new ShownThing { Text = "Dear friends" }));
+        Assert.NotEqual(first.Version, (await objects.GetShownAsync(p1))!.Version);
+        Assert.True(await objects.ShowAsync(dm, null));
+        Assert.Null(await objects.GetShownAsync(p1));
+        Assert.Equal(3, told.Count(id => id == campaignId));
+    }
+
+    [Fact]
     public async Task EveryoneLevelsUp_TellsEachPlayerOnce_AndCanBeTakenBack_Async()
     {
         var campaignId = Guid.NewGuid().ToString();

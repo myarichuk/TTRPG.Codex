@@ -38,7 +38,7 @@
   <data name="Map.Marker.Hidden" xml:space="preserve"><value>{0}, מוסתר</value></data>
   <data name="Map.Picture.None.Gm" xml:space="preserve"><value>למפה הזו אין עדיין תמונה. בחרו תמונה כדי לסמן עליה את המקומות.</value></data>
   <data name="Map.Picture.None.Player" xml:space="preserve"><value>למפה הזו אין עדיין תמונה.</value></data>
-  <data name="Map.Picture.Choose" xml:space="preserve"><value>תמונה</value></data>
+  <data name="Map.Picture.Choose" xml:space="preserve"><value>בחירת תמונה</value></data>
   <data name="Map.Picture.Replace" xml:space="preserve"><value>החלפת התמונה</value></data>
   <data name="Map.Picture.Hint" xml:space="preserve"><value>JPEG,‏ PNG או WebP, עד 25 מ״ב. כשהמפה מוצגת, השחקנים רואים את כל התמונה, אז אל תשאירו עליה סודות.</value></data>
   <data name="Map.Picture.Uploading" xml:space="preserve"><value>מעלים את התמונה…</value></data>

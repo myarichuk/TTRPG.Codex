@@ -1,0 +1,316 @@
+@using Codex.Persistence
+@using Codex.Runtime
+@implements IDisposable
+@inject ICampaignObjectsRepository ObjectsRepo
+@inject IRegionRepository RegionRepo
+@inject IWikiRepository WikiRepo
+@inject IMapRepository MapRepo
+@inject IMediaStore Media
+@inject CampaignRuntimeManager RuntimeManager
+@inject IJSRuntime JS
+
+@* What the GM holds up for the table: a picture the campaign already has, one from their device, or a letter. Everyone sees the same thing here, and a player on
+   another page is told (CampaignPage). Beside it, the map of the place the fight is in, for whoever may open it. *@
+
+@if (Ctx.IsDm || here != null)
+{
+    <div class="show-tools" data-testid="show-tools">
+        @if (Ctx.IsDm)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="eye" OnClick="ToggleAsync" aria-expanded="@(open ? "true" : "false")" aria-controls="show-panel" data-testid="show-open">@L["Campaign.Shown.Open"]</CodexButton>
+        }
+        @if (here is { } map)
+        {
+            <a class="cx-btn cx-etched cx-sm" href="@Ctx.BasePath/world/map/@Uri.EscapeDataString(map.Id)" data-testid="show-map-here"><LucideIcon IconName="map" Size="14" /> @L["Campaign.Shown.MapHere", map.Name]</a>
+        }
+    </div>
+}
+
+@if (open)
+{
+    <section class="panel show-panel" id="show-panel" aria-label="@L["Campaign.Shown.Open"]" data-testid="show-panel">
+        <p class="small-muted">@L["Campaign.Shown.Intro"]</p>
+        <div class="show-choose">
+            <label class="cx-btn cx-etched cx-sm">
+                <LucideIcon IconName="image" Size="14" /> @L["Campaign.Shown.FromDevice"]
+                <InputFile OnChange="PickFileAsync" accept="@ArtService.Accept" class="visually-hidden" data-testid="show-file" />
+            </label>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="scroll-text" OnClick="() => Pick(null)" aria-pressed="@(picked == null ? "true" : "false")" data-testid="show-words">@L["Campaign.Shown.JustWords"]</CodexButton>
+            @if (choices.Count > 12)
+            {
+                <input class="field-input field-sm" type="search" @bind="filter" @bind:event="oninput" placeholder="@L["Campaign.Shown.Filter"]" aria-label="@L["Campaign.Shown.Filter"]" data-testid="show-filter" />
+            }
+        </div>
+        @if (choices.Count > 0)
+        {
+            <div class="show-grid" role="group" aria-label="@L["Campaign.Shown.Pictures"]">
+                @foreach (var choice in Filtered)
+                {
+                    <button type="button" class="show-choice" aria-pressed="@(picked == choice ? "true" : "false")" @onclick="() => Pick(choice)" data-testid="show-choice">
+                        <img src="@choice.Url" alt="" loading="lazy" />
+                        <span class="show-choice-name">@choice.Name</span>
+                        <span class="small-muted">@L[$"Campaign.Shown.Kind.{choice.Kind}"]</span>
+                    </button>
+                }
+                @if (!Filtered.Any())
+                {
+                    <p class="small-muted mb-0">@L["Campaign.Shown.NoPictures"]</p>
+                }
+            </div>
+        }
+        <form @onsubmit="ShowAsync" @onsubmit:preventDefault="true">
+            @if (picked is { Url: { } preview })
+            {
+                <img class="show-preview" src="@preview" alt="@picked.Name" data-testid="show-preview" />
+            }
+            <div class="show-words">
+                <label for="show-title" class="field-label">@L["Campaign.Shown.Title"]</label>
+                <input id="show-title" class="field-input" @bind="title" maxlength="@ShownThing.MaxTitle" dir="auto" aria-describedby="@(unknownName ? "show-title-hint" : null)" data-testid="show-title" />
+                @if (unknownName)
+                {
+                    <p id="show-title-hint" class="field-hint">@L["Campaign.Shown.TitleHint"]</p>
+                }
+                <label for="show-text" class="field-label">@L["Campaign.Shown.Text"]</label>
+                <textarea id="show-text" class="field-input" rows="4" @bind="text" maxlength="@ShownThing.MaxText" dir="auto" data-testid="show-text"></textarea>
+                @if (error != null)
+                {
+                    <p class="text-danger" role="alert" data-testid="show-error">@error</p>
+                }
+                <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Icon="eye" Busy="busy" data-testid="show-it">@L["Campaign.Shown.Show"]</CodexButton>
+            </div>
+        </form>
+    </section>
+}
+
+<div aria-live="polite">
+    @if (Ctx.Shown is { } shown)
+    {
+        var url = MediaEndpoints.ShownUrl(Ctx.Campaign.Id, shown);
+        <figure class="shown-thing parchment" data-testid="shown-thing">
+            @if (Ctx.IsDm)
+            {
+                <div class="shown-bar">
+                    <span class="label-caps">@L["Campaign.Shown.Heading"]</span>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="eye-off" OnClick="StopAsync" data-testid="show-stop">@L["Campaign.Shown.Stop"]</CodexButton>
+                </div>
+            }
+            @if (url != null)
+            {
+                <button type="button" class="shown-picture" aria-label="@L["Campaign.Shown.Bigger"]" title="@L["Campaign.Shown.Bigger"]" @onclick="OpenBigAsync" data-testid="shown-bigger">
+                    <img src="@url" alt="@Alt(shown)" data-testid="shown-picture" />
+                </button>
+            }
+            @if (shown.Title.Length > 0 || shown.Text.Length > 0)
+            {
+                <figcaption dir="auto">
+                    @if (shown.Title.Length > 0)
+                    {
+                        <h3>@shown.Title</h3>
+                    }
+                    @if (shown.Text.Length > 0)
+                    {
+                        <p class="shown-text">@shown.Text</p>
+                    }
+                </figcaption>
+            }
+        </figure>
+        @if (url != null)
+        {
+            <dialog id="shown-big" class="shown-big" aria-label="@Alt(shown)">
+                <form method="dialog"><button class="icon-btn" aria-label="@L["Common.Close"]"><LucideIcon IconName="x" Size="22" /></button></form>
+                <img src="@url" alt="@Alt(shown)" />
+            </dialog>
+        }
+    }
+</div>
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+
+    private enum ChoiceKind { Map, Place, Page, Portrait, Picture }
+
+    /// <summary>A picture to show: where it is kept, and the name players may read with it (null: they do not know it).</summary>
+    private sealed record Choice(ChoiceKind Kind, string Name, string? KnownAs, string Url, string On, string Attachment)
+    {
+        /// <summary>One chosen from the GM's device, not stored yet.</summary>
+        public ArtImage? Upload { get; init; }
+    }
+
+    private List<Choice> choices = new();
+    private Choice? picked;
+    private string filter = "", title = "", text = "";
+    private string? error;
+    private bool open, busy, unknownName;
+
+    private IEnumerable<Choice> Filtered => filter.Trim() is { Length: > 0 } words ? choices.Where(c => c.Name.Contains(words, StringComparison.CurrentCultureIgnoreCase)) : choices;
+
+    private string Alt(ShownThing shown) => shown.Title.Length > 0 ? shown.Title : L["Campaign.Shown.PictureAlt"];
+
+    // ---- The map of where the fight is ----
+
+    private MapDocument? here;
+    private string? herePlace;
+    private CampaignRuntime? watched;
+
+    protected override async Task OnInitializedAsync()
+    {
+        RuntimeManager.RuntimeChanged += OnRuntimeChanged;
+        Watch();
+        await FindMapAsync();
+    }
+
+    private void Watch()
+    {
+        var now = RuntimeManager.TryGet(Ctx.Campaign.Id);
+        if (ReferenceEquals(now, watched)) return;
+        if (watched != null) watched.StateChanged -= OnStateChanged;
+        watched = now;
+        if (watched != null) watched.StateChanged += OnStateChanged;
+    }
+
+    private void OnRuntimeChanged(string campaignId)
+    {
+        if (campaignId == Ctx.Campaign.Id) InvokeAsync(async () => { Watch(); await FindMapAsync(); });
+    }
+
+    private void OnStateChanged(IReadOnlyCollection<string> _)
+    {
+        if (watched?.Snapshot.Encounter?.LocationId != herePlace) InvokeAsync(FindMapAsync);
+    }
+
+    /// <summary>The place's own map, or the nearest place around it that has one, or the region's: each only as this reader may see it.</summary>
+    private async Task FindMapAsync()
+    {
+        herePlace = watched?.Snapshot.Encounter?.LocationId;
+        MapDocument? found = null;
+        if (herePlace is { } at && (await RegionRepo.GetVisibleForCampaignAsync(Ctx.Access)).FirstOrDefault(r => r.Locations.Any(l => l.Id == at)) is { } region)
+        {
+            var maps = await MapRepo.ListForRegionAsync(region.Id, Ctx.Access);
+            var seen = new HashSet<string>();
+            for (var place = at; found == null && place != null && seen.Add(place); place = region.Locations.FirstOrDefault(l => l.Id == place)?.ParentId)
+            {
+                found = maps.FirstOrDefault(m => m.LocationId == place && m.Image != null);
+            }
+
+            found ??= maps.FirstOrDefault(m => m.LocationId == null && m.Image != null);
+        }
+
+        here = found;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        RuntimeManager.RuntimeChanged -= OnRuntimeChanged;
+        if (watched != null) watched.StateChanged -= OnStateChanged;
+    }
+
+    // ---- Choosing and showing ----
+
+    private async Task ToggleAsync()
+    {
+        if (open)
+        {
+            open = false;
+            return;
+        }
+
+        var list = new List<Choice>();
+        list.AddRange((await MapRepo.ListForCampaignAsync(Ctx.Access)).Where(m => m.Image != null)
+            .Select(m => new Choice(ChoiceKind.Map, string.IsNullOrWhiteSpace(m.Label) ? m.Name : $"{m.Name} ({m.Label})", m.ShownToPlayers ? m.Name : null, MediaEndpoints.MapImageUrl(m)!, m.Id, MapDocument.ImageAttachment)));
+        list.AddRange(from region in await RegionRepo.GetVisibleForCampaignAsync(Ctx.Access)
+            from place in region.Locations
+            let url = ArtService.Url(region, place)
+            where place.HasArt && url != null
+            select new Choice(ChoiceKind.Place, place.Name, RegionRepository.KnownToPlayers(place) ? place.Name : null, url, region.Id, RavenMediaStore.LocationArtName(place.Id)));
+        list.AddRange(from page in await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)
+            let url = ArtService.Url(page)
+            where page.HasArt && url != null
+            select new Choice(ChoiceKind.Page, page.Title, page.Visibility == WikiVisibility.Party ? page.Title : null, url, page.Id, RavenMediaStore.EntryArt));
+        list.AddRange(Ctx.AllActors.Where(a => a.HasPortrait).Select(a => new Choice(ChoiceKind.Portrait, a.Name,
+            a.Visibility switch { ActorVisibility.Known => a.Name, ActorVisibility.Unknown => a.PublicName, _ => null }, MediaEndpoints.PortraitUrl(a), a.Id, RavenMediaStore.ActorPortrait)));
+        // The map of where the fight is comes first: it is the likeliest thing to want now.
+        choices = list.OrderBy(c => c.On == here?.Id ? 0 : 1).ThenBy(c => c.Kind).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        Clear();
+        open = true;
+    }
+
+    private void Clear()
+    {
+        (picked, title, text, filter, error, unknownName) = (null, "", "", "", null, false);
+    }
+
+    private void Pick(Choice? choice)
+    {
+        // A title the GM typed stays; one that came with the last picture goes with it.
+        if (title.Length == 0 || title == picked?.KnownAs) title = choice?.KnownAs ?? "";
+        unknownName = choice is { KnownAs: null };
+        picked = choice;
+        error = null;
+    }
+
+    private async Task PickFileAsync(InputFileChangeEventArgs e)
+    {
+        error = ArtService.Problem(e.File.ContentType, e.File.Size);
+        if (error != null) return;
+        try
+        {
+            using var buffer = new MemoryStream();
+            await using (var stream = e.File.OpenReadStream(RavenMediaStore.MaxBytes)) await stream.CopyToAsync(buffer);
+            var image = new ArtImage(buffer.ToArray(), e.File.ContentType);
+            Pick(new Choice(ChoiceKind.Picture, e.File.Name, "", $"data:{image.ContentType};base64,{Convert.ToBase64String(image.Bytes)}", Ctx.Campaign.Id, RavenMediaStore.CampaignShown) { Upload = image });
+        }
+        catch (IOException ex)
+        {
+            error = L.Describe(ex);
+        }
+    }
+
+    private async Task ShowAsync()
+    {
+        if (picked == null && title.Trim().Length == 0 && text.Trim().Length == 0)
+        {
+            error = L["Campaign.Shown.Nothing"];
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            // A picture from the device is kept only once it is shown.
+            if (picked?.Upload is { } image)
+            {
+                using var stream = new MemoryStream(image.Bytes);
+                if (!await Ctx.WithCurrentRoleAsync(() => Media.PutAsync(Ctx.Access, Ctx.Campaign.Id, RavenMediaStore.CampaignShown, stream, image.ContentType))) return;
+            }
+
+            var thing = new ShownThing { Title = title.Trim(), Text = text.Trim(), PictureOn = picked?.On, PictureName = picked?.Attachment };
+            if (!await ObjectsRepo.ShowAsync(Ctx.Access, thing))
+            {
+                await Ctx.AccessChangedAsync();
+                return;
+            }
+
+            Ctx.Shown = thing;
+            open = false;
+            Clear();
+        }
+        catch (Codex.Localization.LocalizedException ex)
+        {
+            // The owner's storage is full, said in its own words.
+            error = L.Describe(ex);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task StopAsync()
+    {
+        if (await ObjectsRepo.ShowAsync(Ctx.Access, null)) Ctx.Shown = null;
+        else await Ctx.AccessChangedAsync();
+    }
+
+    private async Task OpenBigAsync() => await JS.InvokeVoidAsync("codex.showModal", "shown-big");
+}

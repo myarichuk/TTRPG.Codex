@@ -344,6 +344,7 @@ public class CampaignExportService(
 
         if (objects != null && bundle.Objects is { } kept && kept.CampaignId == campaign.Id)
         {
+            kept.Shown = null; // held up at a table that is over, and its picture may not be in the file
             await objects.SaveDocumentAsync(kept);
         }
 

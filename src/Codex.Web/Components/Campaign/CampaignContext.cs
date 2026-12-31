@@ -17,6 +17,8 @@ public sealed class CampaignContext
     public required string UserId { get; init; }
     /// <summary>The campaign's system as the page and the table read it. Not fixed: the page takes the new one in place when the campaign's own conditions change (<c>RulesChanged</c>).</summary>
     public SystemDefinition? System { get; set; }
+    /// <summary>What the GM is showing the table now, or null. The page takes the new one in place.</summary>
+    public ShownThing? Shown { get; set; }
     /// <summary>The actors in play, for lists and pickers: retired ones (D17) are left out.</summary>
     public required IReadOnlyList<ActorDocument> Actors { get; init; }
 

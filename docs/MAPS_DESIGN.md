@@ -435,6 +435,8 @@ The place stays hidden, but the GM can let players know *something* is there.
   name and its place.
 - Zoom and pan work with + and − and the arrow keys as well as the mouse wheel and pinch.
 - Hidden markers differ from found ones by outline style and label, not only by colour.
+- On a wide screen the panel lies over the picture, which has the page's whole width; a button puts it away. It starts open for the GM, and
+  for a player opens with the place they pick. A pin's name is written before it where it would run off the map or under the panel.
 - Right-to-left: the side panel and toolbar follow the page's direction. The picture itself is never mirrored.
 
 ### 9.7 Wiki and the book

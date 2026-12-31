@@ -636,6 +636,30 @@
   <data name="Campaign.News.Level" xml:space="preserve"><value>{0}: אפשר לעלות לדרגה {1}.</value></data>
   <data name="Campaign.News.LevelGo" xml:space="preserve"><value>העלאת דרגה: {0}</value></data>
   <data name="Campaign.News.Dismiss" xml:space="preserve"><value>הבנתי</value></data>
+  <data name="Campaign.Shown.Note" xml:space="preserve"><value>שליט המבוך מראה לכם משהו.</value></data>
+  <data name="Campaign.Shown.NoteTitled" xml:space="preserve"><value>שליט המבוך מראה לכם: {0}</value></data>
+  <data name="Campaign.Shown.Look" xml:space="preserve"><value>להסתכל</value></data>
+  <data name="Campaign.Shown.Heading" xml:space="preserve"><value>מוצג לשחקנים</value></data>
+  <data name="Campaign.Shown.Open" xml:space="preserve"><value>להראות לשחקנים</value></data>
+  <data name="Campaign.Shown.Stop" xml:space="preserve"><value>להפסיק להציג</value></data>
+  <data name="Campaign.Shown.Bigger" xml:space="preserve"><value>להגדיל</value></data>
+  <data name="Campaign.Shown.PictureAlt" xml:space="preserve"><value>התמונה ששליט המבוך מראה</value></data>
+  <data name="Campaign.Shown.Intro" xml:space="preserve"><value>בוחרים תמונה, כותבים מכתב, או שניהם. כל מי שליד השולחן רואה את זה מיד.</value></data>
+  <data name="Campaign.Shown.FromDevice" xml:space="preserve"><value>מהמכשיר הזה</value></data>
+  <data name="Campaign.Shown.JustWords" xml:space="preserve"><value>רק מילים</value></data>
+  <data name="Campaign.Shown.Filter" xml:space="preserve"><value>סינון תמונות</value></data>
+  <data name="Campaign.Shown.Pictures" xml:space="preserve"><value>התמונות של הקמפיין</value></data>
+  <data name="Campaign.Shown.NoPictures" xml:space="preserve"><value>לא נמצאה תמונה.</value></data>
+  <data name="Campaign.Shown.Title" xml:space="preserve"><value>כותרת לשחקנים</value></data>
+  <data name="Campaign.Shown.TitleHint" xml:space="preserve"><value>נשאר ריק כשהם עוד לא מכירים את השם.</value></data>
+  <data name="Campaign.Shown.Text" xml:space="preserve"><value>מה כתוב בו</value></data>
+  <data name="Campaign.Shown.Show" xml:space="preserve"><value>להראות</value></data>
+  <data name="Campaign.Shown.Nothing" xml:space="preserve"><value>קודם בוחרים תמונה או כותבים משהו.</value></data>
+  <data name="Campaign.Shown.Kind.Map" xml:space="preserve"><value>מפה</value></data>
+  <data name="Campaign.Shown.Kind.Place" xml:space="preserve"><value>מקום</value></data>
+  <data name="Campaign.Shown.Kind.Page" xml:space="preserve"><value>דף ויקי</value></data>
+  <data name="Campaign.Shown.Kind.Portrait" xml:space="preserve"><value>דיוקן</value></data>
+  <data name="Campaign.Shown.MapHere" xml:space="preserve"><value>מפה: {0}</value></data>
   <data name="Campaign.Party.LevelUp" xml:space="preserve"><value>כולם עולים דרגה</value></data>
   <data name="Campaign.Party.LevelWaiting" xml:space="preserve"><value>עוד לא עלו דרגה: {0}</value></data>
   <data name="Campaign.Party.LevelBack" xml:space="preserve"><value>ביטול</value></data>

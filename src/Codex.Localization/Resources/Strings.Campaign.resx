@@ -636,6 +636,30 @@
   <data name="Campaign.News.Level" xml:space="preserve"><value>{0} can take level {1}.</value></data>
   <data name="Campaign.News.LevelGo" xml:space="preserve"><value>Level up {0}</value></data>
   <data name="Campaign.News.Dismiss" xml:space="preserve"><value>Got it</value></data>
+  <data name="Campaign.Shown.Note" xml:space="preserve"><value>The GM is showing you something.</value></data>
+  <data name="Campaign.Shown.NoteTitled" xml:space="preserve"><value>The GM is showing you: {0}</value></data>
+  <data name="Campaign.Shown.Look" xml:space="preserve"><value>Look</value></data>
+  <data name="Campaign.Shown.Heading" xml:space="preserve"><value>Shown to the players</value></data>
+  <data name="Campaign.Shown.Open" xml:space="preserve"><value>Show the players</value></data>
+  <data name="Campaign.Shown.Stop" xml:space="preserve"><value>Put it away</value></data>
+  <data name="Campaign.Shown.Bigger" xml:space="preserve"><value>See it bigger</value></data>
+  <data name="Campaign.Shown.PictureAlt" xml:space="preserve"><value>The picture the GM is showing</value></data>
+  <data name="Campaign.Shown.Intro" xml:space="preserve"><value>Choose a picture, write a letter, or both. Everyone at the table sees it at once.</value></data>
+  <data name="Campaign.Shown.FromDevice" xml:space="preserve"><value>From this device</value></data>
+  <data name="Campaign.Shown.JustWords" xml:space="preserve"><value>Words only</value></data>
+  <data name="Campaign.Shown.Filter" xml:space="preserve"><value>Filter pictures</value></data>
+  <data name="Campaign.Shown.Pictures" xml:space="preserve"><value>Pictures of this campaign</value></data>
+  <data name="Campaign.Shown.NoPictures" xml:space="preserve"><value>No picture found.</value></data>
+  <data name="Campaign.Shown.Title" xml:space="preserve"><value>Title for the players</value></data>
+  <data name="Campaign.Shown.TitleHint" xml:space="preserve"><value>Left empty when they do not know this name yet.</value></data>
+  <data name="Campaign.Shown.Text" xml:space="preserve"><value>What it says</value></data>
+  <data name="Campaign.Shown.Show" xml:space="preserve"><value>Show it</value></data>
+  <data name="Campaign.Shown.Nothing" xml:space="preserve"><value>Choose a picture or write something first.</value></data>
+  <data name="Campaign.Shown.Kind.Map" xml:space="preserve"><value>Map</value></data>
+  <data name="Campaign.Shown.Kind.Place" xml:space="preserve"><value>Place</value></data>
+  <data name="Campaign.Shown.Kind.Page" xml:space="preserve"><value>Wiki page</value></data>
+  <data name="Campaign.Shown.Kind.Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Campaign.Shown.MapHere" xml:space="preserve"><value>Map: {0}</value></data>
   <data name="Campaign.Party.LevelUp" xml:space="preserve"><value>Everyone levels up</value></data>
   <data name="Campaign.Party.LevelWaiting" xml:space="preserve"><value>Still to take their level: {0}</value></data>
   <data name="Campaign.Party.LevelBack" xml:space="preserve"><value>Take it back</value></data>
