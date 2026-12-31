@@ -230,6 +230,16 @@ else
             ? CampaignRole.DM
             : campaign.Members.FirstOrDefault(m => m.UserId == currentUserId)?.Role ?? CampaignRole.Observer;
 
+    /// <summary>The end of the first setup comes here for the new-campaign dialog.</summary>
+    [SupplyParameterFromQuery(Name = "new")] public string? AskNew { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (AskNew == null || !mayCreate || dialogOpened) return;
+        await OpenNewDialogAsync();
+        StateHasChanged();
+    }
+
     private async Task OpenNewDialogAsync()
     {
         dialogOpened = true;

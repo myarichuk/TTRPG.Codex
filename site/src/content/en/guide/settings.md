@@ -16,6 +16,14 @@ The invite step copies the link; it ticks off once a player joins. The cross put
 
 ![The Overview's Getting started list: the campaign described, the players invited and the cast begun; a page, a place and a session still to do.](shot:setup)
 
+## Between sessions {#between-sessions}
+
+The Overview opens on what your players ask first: when you next play, what happened last time, and which quests are open.
+
+- The date comes from the session you planned under [[ui:Page.Campaign.Section.Sessions]].
+- The story is that session's recap. Leave it empty and the Overview offers you [[ui:Campaign.Overview.WriteRecap]]. The parts you hide from players stay hidden here for you too, so you can share your screen.
+- The quests are the wiki pages of the kind [[ui:Campaign.Wiki.Kind.Quest]] that the party may read. Press [[ui:Campaign.Overview.MarkDone]] when one is over: it leaves the list and the page stays. To open it again, untick [[ui:Campaign.Wiki.QuestDone]] in the page's editor.
+
 When a player opens the link they sign in or create an account and land in the campaign as a player. A link works for anyone who has it, so if it spreads further than you wanted, press [[ui:Campaign.Settings.NewLink]] in Settings: the old link stops working. Before making one, choose how long new links work: [[ui:Campaign.Settings.InviteValidity.Forever]], [[ui:Campaign.Settings.InviteValidity.Week]], [[ui:Campaign.Settings.InviteValidity.Day]], or [[ui:Campaign.Settings.InviteValidity.Once]] (the first player to use it gets in, and nobody after them).
 
 ![The Campaigns page, with a campaign card and a New campaign button.](shot:home)

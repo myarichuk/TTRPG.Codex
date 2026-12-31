@@ -117,6 +117,14 @@ public sealed record GameArt(string Icon, string Colour, bool Shield = false)
         _ => null
     };
 
+    /// <summary>The text key of the plain sentence that says what a class plays like or who a people are, for the classes and peoples drawn here; null for any other entry.</summary>
+    public static string? LineKey(ContentEntry entry) => entry.Type.ToLowerInvariant() switch
+    {
+        "class" when Classes.ContainsKey(Slug(entry.Id, "-class")) => "Actor.Plays." + Slug(entry.Id, "-class"),
+        "species" or "lineage" or "ancestry" when Peoples.ContainsKey(Slug(entry.Id, "-ancestry")) => "Actor.People." + Slug(entry.Id, "-ancestry"),
+        _ => null
+    };
+
     public static GameArt ForClass(string id) => Classes.GetValueOrDefault(Slug(id, "-class")) ?? AnyClass;
 
     /// <summary>By creature type (5E, Black Flag) or by the first known trait (Four Degrees).</summary>

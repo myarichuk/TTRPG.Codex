@@ -51,7 +51,7 @@
                     <li class="list-row">
                         <div class="row-main">
                             <div class="row-title">@step.Name</div>
-                            <div class="row-sub @(step.Left.Count > 0 ? "guide-left" : null)">@(step.Left.Count > 0 ? string.Join(" · ", step.Left) : L["Actor.Guide.NothingLeft"])</div>
+                            <div class="row-sub @(step.Left.Count > 0 ? "guide-left" : null)">@(step.Left.Count > 0 ? string.Join(" · ", step.Left) : step.Untouched ? L["Actor.Guide.StillEmpty"] : L["Actor.Guide.NothingLeft"])</div>
                         </div>
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OnGo.InvokeAsync(index)" aria-label="@L["Actor.Guide.GoTo", step.Name]">@(step.Left.Count > 0 ? L["Actor.Guide.Complete"] : L["Actor.Guide.Change"])</CodexButton>
                     </li>
@@ -97,8 +97,8 @@
     /// <summary>The id of the open step's title, which takes the focus when the step changes.</summary>
     public const string TitleId = "guide-step-title";
 
-    /// <summary>A step as the reader sees it; <paramref name="Left"/> is what it still asks for, each said in full.</summary>
-    public sealed record StepView(string Name, string? Icon, string? Hint, IReadOnlyList<string> Left, bool Done);
+    /// <summary>A step as the reader sees it; <paramref name="Left"/> is what it still asks for, each said in full; <paramref name="Untouched"/>: it asks for nothing, and nobody has put anything in it.</summary>
+    public sealed record StepView(string Name, string? Icon, string? Hint, IReadOnlyList<string> Left, bool Done, bool Untouched = false);
 
     [Parameter, EditorRequired] public IReadOnlyList<StepView> Steps { get; set; } = Array.Empty<StepView>();
 

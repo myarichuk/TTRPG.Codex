@@ -33,6 +33,9 @@ default and can be skipped; all of it can be changed later on the admin's server
 6. **The server's AI key** (optional), and which roles may use it.
 7. **Game systems** to install.
 
+**Since 2026-12-31** the setup asks only for the account, who can sign up and who may create campaigns, and ends in "Create your first campaign". The AI key's rule and
+the font and picture sites keep their safe defaults and are changed on the admin page: a new GM has no opinion on either before there is a campaign.
+
 A forgotten admin password has no email to recover it: the launcher offers "reset the admin's password", run on this computer only.
 
 ## 3. Roles and approval

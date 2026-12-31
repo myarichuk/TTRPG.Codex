@@ -1051,6 +1051,39 @@
   <data name="Actor.Guide.InventoryHint" xml:space="preserve"><value>הוסיפו את הציוד ההתחלתי של הדמות, וסמנו מה היא לובשת ומחזיקה.</value></data>
   <data name="Actor.Guide.StoryHint" xml:space="preserve"><value>שאר הפרטים, ומי הדמות שלכם.</value></data>
   <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>לא נשאר מה לבחור</value></data>
+  <data name="Actor.Guide.StillEmpty" xml:space="preserve"><value>עדיין ריק. אפשר למלא אחר כך.</value></data>
+  <data name="Actor.Widget.Examples" xml:space="preserve"><value>דוגמאות: לחיצה על אחת ממלאת אותה</value></data>
+  <data name="Actor.Plays.barbarian" xml:space="preserve"><value>מסתער קדימה, מכה חזק וסופג מכות שהיו מפילות כל אחד אחר. קל לשחק.</value></data>
+  <data name="Actor.Plays.bard" xml:space="preserve"><value>מעודד חברים, מערער אויבים ויוצא מצרות בדיבורים, עם קסם מאחורי המוזיקה.</value></data>
+  <data name="Actor.Plays.cleric" xml:space="preserve"><value>מרפא את החבורה ומגן עליה, ויכול לעשות את זה גם מהחזית.</value></data>
+  <data name="Actor.Plays.druid" xml:space="preserve"><value>מפעיל את קסם הטבע: ריפוי, סערות, חיות וקוצים.</value></data>
+  <data name="Actor.Plays.fighter" xml:space="preserve"><value>הטוב ביותר עם נשק ושריון, תור אחרי תור. דמות ראשונה טובה.</value></data>
+  <data name="Actor.Plays.lorekeeper" xml:space="preserve"><value>פותר בעיות קודם בידע ואחר כך בלחשים.</value></data>
+  <data name="Actor.Plays.mechanist" xml:space="preserve"><value>בונה ציוד ומשפר אותו, ותמיד יש לו כלי מתאים.</value></data>
+  <data name="Actor.Plays.monk" xml:space="preserve"><value>מהיר וקשה ללכידה, נלחם באגרופים ובנשק פשוט.</value></data>
+  <data name="Actor.Plays.paladin" xml:space="preserve"><value>מגן משוריין שמרפא בעלי ברית ומכה בכוח קדוש.</value></data>
+  <data name="Actor.Plays.ranger" xml:space="preserve"><value>צייד שהטבע הוא ביתו, קטלני עם קשת וטוב במציאת הדרך.</value></data>
+  <data name="Actor.Plays.rogue" xml:space="preserve"><value>מתגנב, פורץ מנעולים ופוגע בכל פעם פגיעה אחת מדויקת וכואבת.</value></data>
+  <data name="Actor.Plays.sorcerer" xml:space="preserve"><value>נולד עם קסם: מעט לחשים, אבל מעצים ומשנה אותם כרצונו.</value></data>
+  <data name="Actor.Plays.theurge" xml:space="preserve"><value>לומד גם קסם קדוש וגם קסם מלומד, עם לחש כמעט לכל בעיה.</value></data>
+  <data name="Actor.Plays.vanguard" xml:space="preserve"><value>מחזיק את קו החזית ומרחיק אויבים מכל השאר.</value></data>
+  <data name="Actor.Plays.warden" xml:space="preserve"><value>מחזיק עמדה בחזית ושומר שהאחרים יישארו על הרגליים.</value></data>
+  <data name="Actor.Plays.warlock" xml:space="preserve"><value>עשה עסקה תמורת כוח: מעט לחשים חזקים, שחוזרים אחרי מנוחה קצרה.</value></data>
+  <data name="Actor.Plays.witch" xml:space="preserve"><value>מטיל קללות ורוקח צרות, עם חיית לוויה לצידו.</value></data>
+  <data name="Actor.Plays.wizard" xml:space="preserve"><value>מכיר יותר לחשים מכולם, אבל נשבר בקלות. מתאים למי שאוהב לתכנן.</value></data>
+  <data name="Actor.People.beastkin" xml:space="preserve"><value>חצי חיה, עם חושים, טפרים או מהירות של חיה.</value></data>
+  <data name="Actor.People.dragonborn" xml:space="preserve"><value>עם גאה מדם דרקונים, שנושף אש, כפור או גרוע מזה.</value></data>
+  <data name="Actor.People.dwarf" xml:space="preserve"><value>קשוח ועקשן, מרגיש בבית מתחת לאבן. קשה להפיל אותו.</value></data>
+  <data name="Actor.People.elf" xml:space="preserve"><value>זריז, מאריך ימים וחד עין, עם נגיעה של קסם.</value></data>
+  <data name="Actor.People.gnome" xml:space="preserve"><value>קטן, סקרן ומלא תחבולות.</value></data>
+  <data name="Actor.People.goblin" xml:space="preserve"><value>קטן, מהיר ופזיז, ואוהב אש ורעש.</value></data>
+  <data name="Actor.People.goliath" xml:space="preserve"><value>בני הרים עם כוח של ענקים.</value></data>
+  <data name="Actor.People.halfling" xml:space="preserve"><value>קטן, אמיץ ובר מזל במיוחד.</value></data>
+  <data name="Actor.People.human" xml:space="preserve"><value>מתאים לכל מקצוע: יותר מיומנויות ויותר בחירה מכולם.</value></data>
+  <data name="Actor.People.leshy" xml:space="preserve"><value>רוח יער בגוף של עלים ושורשים.</value></data>
+  <data name="Actor.People.orc" xml:space="preserve"><value>חזק ועז, נשאר לעמוד כשאחרים היו נופלים.</value></data>
+  <data name="Actor.People.smallfolk" xml:space="preserve"><value>קטנים, זריזים ולא בולטים, ויודעים לנצל את זה.</value></data>
+  <data name="Actor.People.tiefling" xml:space="preserve"><value>מסומן בשושלת שטנית עתיקה, עם קרניים ומעט קסם אפל.</value></data>
   <data name="Actor.Guide.Complete" xml:space="preserve"><value>השלמה</value></data>
   <data name="Actor.Guide.Change" xml:space="preserve"><value>שינוי</value></data>
   <data name="Actor.Guide.GoTo" xml:space="preserve"><value>מעבר אל {0}</value></data>

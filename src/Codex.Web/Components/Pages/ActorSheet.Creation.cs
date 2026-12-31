@@ -48,7 +48,7 @@ public partial class ActorSheet
         {
             var left = CharacterCreation.Gaps(system!, step, editSheet, evaluation!).Select(SayGap)
                 .Concat(Problems(v => StepOf(v) == index).Select(Describe)).ToList();
-            return new CreationGuide.StepView(StepName(step), step.Icon, StepHint(step), left, left.Count == 0 && index < creationReached);
+            return new CreationGuide.StepView(StepName(step), step.Icon, StepHint(step), left, left.Count == 0 && index < creationReached && !Untouched(step), Untouched(step));
         }).ToList();
 
     /// <summary>The guide as the advice reads it: what each step still asks for, and the places in it a mark can point at.</summary>
@@ -181,6 +181,39 @@ public partial class ActorSheet
         creationReached = 0;
         GoToCreationStep(first < 0 ? CreationSteps.Count : first);
     }
+
+    /// <summary>Whether a step is about something the player writes or sets and all of it is as it was: nothing is asked for there, but nobody did it either. A step with
+    /// nothing in it for this character (a fighter's spells) is done once it was seen, but not before the class is there to say so.</summary>
+    private bool Untouched(LayoutSection step)
+    {
+        var filled = step.Widgets.Select(Filled).Where(f => f != null).ToList();
+        return filled.Count > 0 ? filled.All(f => f == false)
+            : CreationSteps.TakeWhile(s => s.Section != step.Section).Any(s => CharacterCreation.Gaps(system!, s, editSheet, evaluation!).Any(g => g.Kind == CreationGapKind.Entry));
+    }
+
+    private bool? Filled(LayoutWidget widget) => widget.Widget.ToLowerInvariant() switch
+    {
+        "entry" => !string.IsNullOrEmpty(YamlValues.GetString(editSheet, widget.Key ?? "")) ? true : null,
+        "text" or "list" or "table" => Holds(widget.Key!),
+        "fields" when widget.Keys.Count > 0 => widget.Keys.Any(Holds),
+        "history" => !string.IsNullOrWhiteSpace(editBiography),
+        "inventory" => Holds(Rules!.Inventory!.Key),
+        "attributes" => evaluation?.Attributes?.Boosts?.Sources.Any(s => s.Slots.Any(x => x.Picked != null)) == true
+            || system!.Attributes.Any(a => (YamlValues.GetInt(editSheet, SheetRuleEngine.BasePrefix + a.Key) ?? YamlValues.GetInt(editSheet, a.Key) ?? a.Default) != a.Default),
+        // A choice made or a skill trained is the player's doing; none to make says nothing.
+        "choices" => evaluation!.MadeChoices.Any(c => CharacterCreation.Asks(system!, editSheet, widget, c)) ? true : null,
+        "skills" => evaluation?.FirstLevelSkills is { Left: 0 } ? true : null,
+        "picks" => CharacterCreation.ListsOf(system!, widget, evaluation!).Any(l => evaluation!.ListPicks.GetValueOrDefault(l.Key)?.Count > 0) ? true : null,
+        _ => null
+    };
+
+    private bool Holds(string key) => editSheet.GetValueOrDefault(key) switch
+    {
+        null => false,
+        string text => !string.IsNullOrWhiteSpace(text),
+        System.Collections.ICollection items => items.Count > 0,
+        _ => true
+    };
 
     private bool Unwritten(LayoutSection step) =>
         step.Widgets.Where(w => Is(w, "text")).ToList() is { Count: > 0 } texts && texts.All(w => string.IsNullOrWhiteSpace(YamlValues.GetString(editSheet, w.Key!)));

@@ -31,6 +31,10 @@
                         {
                             <span class="small-muted">@summary</span>
                         }
+                        @if (GameArt.LineKey(original) is { } line)
+                        {
+                            <span class="entry-card-line" data-testid="@("entry-line-" + original.Id)">@L[line]</span>
+                        }
                         <EntryWordBadge Word="GmWords?.On(original.Type, original.Id)" />
                     </span>
                 </label>

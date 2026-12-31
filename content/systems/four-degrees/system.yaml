@@ -104,6 +104,7 @@ entityTypes:
     label: Ancestry
     pluralLabel: Ancestries
     folder: ancestries
+    summaryFields: [hp, speed]
     fields:
       - { key: hp,     label: Hit points,     type: Number,  description: "Added to hit points once, whatever the level." }
       - { key: boosts, label: Attribute boosts, type: TagList, description: "A word is a fixed boost, a|b one of two, free any attribute, a leading minus a flaw." }

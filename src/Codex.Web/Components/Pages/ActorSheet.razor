@@ -1266,7 +1266,8 @@ else
         {
             foreach (var derived in Rules.Derived.Where(d => !d.Hidden))
             {
-                if (evaluation.Derived.TryGetValue(derived.Key, out var value)) yield return (derived.Label, derived.Signed ? FormatSigned(value) : value.ToString() ?? string.Empty, words?.Derived(derived));
+                // With none left to choose, "0" beside the armor class says nothing.
+                if (evaluation.Derived.TryGetValue(derived.Key, out var value) && !(value is 0 or 0L or 0.0 && system!.ActorFields.Any(f => f.CountFrom == derived.Key))) yield return (derived.Label, derived.Signed ? FormatSigned(value) : value.ToString() ?? string.Empty, words?.Derived(derived));
             }
 
             foreach (var list in Rules.Ranked.Where(l => l.Publish))

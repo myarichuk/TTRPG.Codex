@@ -1894,6 +1894,7 @@ One widget in a section. Generic widgets: `values` (Keys), `track` (Key, which m
 | `target` | text (a number is text too) | For `modifiers`: the target whose modifiers it lists, each with whether it counted. |
 | `method` | text (a number is text too) | For `attributes` in a step of `creation`: the method (one of `sheetRules.attributes.methods`) the guide sets a character on whose attributes nobody has touched. None: the system's default method. |
 | `label` | text (a number is text too) | The text a `roll` button or a `text` field shows, or the label handed to one of the system's own widgets, in place of its default. |
+| `examples` | list of text (a number is text too) | For `text`: a few examples the player can press while the field is empty (`[Burglar, Smuggler]`), for a system whose rules leave the words to them. |
 
 ## CampaignObjectsDefinition
 

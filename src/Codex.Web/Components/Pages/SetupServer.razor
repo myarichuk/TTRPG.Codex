@@ -10,8 +10,8 @@
 @inject IUserRepository Users
 @inject IJSRuntime JS
 
-@* The first-time setup after the admin's account (docs/SERVER_ACCESS_AND_VAULT.md 2): one choice a step, each already set to the safe
-   default the account was made with. Leaving halfway keeps those; "Skip" finishes with them. *@
+@* The first-time setup after the admin's account (docs/SERVER_ACCESS_AND_VAULT.md 2): who may join and who may start a campaign, each already set to the safe
+   default the account was made with. The rest (the server's AI key, where book stylesheets load from) keeps its default and is on the admin page. Leaving halfway keeps those; "Skip" finishes with them. *@
 
 <PageTitle>@L["Admin.Setup.Title"] | TTRPG.Codex</PageTitle>
 
@@ -32,7 +32,8 @@
         }
         else
         {
-            <p>@L["Admin.Setup.Done.Intro"]</p>
+            <CodexButton Variant="CodexButtonVariant.Plaque" Icon="scroll" OnClick="CreateCampaignAsync" Disabled="@saving" data-testid="setup-campaign">@L["Admin.Setup.Done.Campaign"]</CodexButton>
+            <p class="mt-4">@L["Admin.Setup.Done.Intro"]</p>
             <ul class="setup-next">
                 <li><a href="/settings/ai">@L["Admin.Setup.Done.Ai"]</a></li>
                 <li><a href="/library">@L["Admin.Setup.Done.Library"]</a></li>
@@ -59,15 +60,15 @@
             }
             else
             {
-                <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="FinishAsync" Disabled="@saving" data-testid="setup-finish">@L["Admin.Setup.Finish"]</CodexButton>
+                <CodexButton Variant="CodexButtonVariant.Etched" OnClick="FinishAsync" Disabled="@saving" data-testid="setup-finish">@L["Admin.Setup.Finish"]</CodexButton>
             }
         </div>
     }
 </div>
 
 @code {
-    /// <summary>1 is the admin's account (<c>/setup</c>); then sign-up, campaigns, the server's AI key, fetching, and what to do next.</summary>
-    public const int LastStep = 6;
+    /// <summary>1 is the admin's account (<c>/setup</c>); then sign-up, campaigns, and the way to the first one.</summary>
+    public const int LastStep = 4;
 
     private ServerSettingsDocument? value;
     private ServerSettingsDocument? saved;
@@ -78,17 +79,13 @@
     private ServerSettingsForm.SettingsPart Part => step switch
     {
         2 => ServerSettingsForm.SettingsPart.SignUp,
-        3 => ServerSettingsForm.SettingsPart.Campaigns,
-        4 => ServerSettingsForm.SettingsPart.ServerAi,
-        _ => ServerSettingsForm.SettingsPart.Fetching
+        _ => ServerSettingsForm.SettingsPart.Campaigns
     };
 
     private string Heading => step switch
     {
         2 => "Admin.Setup.SignUp",
         3 => "Admin.Setup.Campaigns",
-        4 => "Admin.Setup.ServerAi",
-        5 => "Admin.Setup.Fetch",
         _ => "Admin.Setup.Done"
     };
 
@@ -186,6 +183,11 @@
     private async Task SkipAsync()
     {
         if (await SaveAsync(done: true)) Nav.NavigateTo("/");
+    }
+
+    private async Task CreateCampaignAsync()
+    {
+        if (await SaveAsync(done: true)) Nav.NavigateTo("/?new=1");
     }
 
     private async Task FinishAsync()

@@ -23,7 +23,7 @@
     </fieldset>
 }
 
-@if (Part is SettingsPart.ServerAi or SettingsPart.All)
+@if (Part is SettingsPart.All)
 {
     var ai = ExposurePolicy.ServerAiFor(Exposed, Value.ServerAi);
     <fieldset class="mb-4" data-testid="settings-server-ai">
@@ -35,7 +35,7 @@
     </fieldset>
 }
 
-@if (Part is SettingsPart.Fetching or SettingsPart.All)
+@if (Part is SettingsPart.All)
 {
     <fieldset class="mb-4" data-testid="settings-fetch">
         <legend class="@LegendClass">@L["Admin.Settings.Fetch"]</legend>
@@ -90,7 +90,7 @@
 }
 
 @code {
-    public enum SettingsPart { All, SignUp, Campaigns, ServerAi, Fetching, Scripts }
+    public enum SettingsPart { All, SignUp, Campaigns, Scripts }
 
     /// <summary>What the server's configuration says about scripts (<c>Codex:Systems:Scripts</c>), which the switch shows until the admin chooses.</summary>
     [Parameter]

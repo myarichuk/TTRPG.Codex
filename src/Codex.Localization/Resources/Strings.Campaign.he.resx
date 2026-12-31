@@ -754,6 +754,22 @@
   <data name="Campaign.Setup.BuilderNoAi" xml:space="preserve"><value>אחרי שתגדירו בינה מלאכותית, בונה העולם יוכל לנסח עבורכם דפים, מקומות ודמויות.</value></data>
   <data name="Campaign.Overview.RecentPages" xml:space="preserve"><value>דפים שעודכנו לאחרונה</value></data>
   <data name="Campaign.Overview.OpenWiki" xml:space="preserve"><value>פתיחת הוויקי</value></data>
+  <data name="Campaign.Overview.LastTime" xml:space="preserve"><value>בפעם הקודמת</value></data>
+  <data name="Campaign.Overview.NoRecap.Dm" xml:space="preserve"><value>עוד לא נכתב מה קרה.</value></data>
+  <data name="Campaign.Overview.NoRecap.Player" xml:space="preserve"><value>השליט עוד לא כתב את הסיכום.</value></data>
+  <data name="Campaign.Overview.WriteRecap" xml:space="preserve"><value>כתיבת הסיכום</value></data>
+  <data name="Campaign.Overview.ReadSession" xml:space="preserve"><value>פתיחת המפגש</value></data>
+  <data name="Campaign.Overview.Quests" xml:space="preserve"><value>משימות</value></data>
+  <data name="Campaign.Overview.QuestDone" xml:space="preserve"><value>הסתיימה</value></data>
+  <data name="Campaign.Overview.MarkDone" xml:space="preserve"><value>סימון שהסתיימה</value></data>
+  <data name="Campaign.Overview.QuestDoneLabel" xml:space="preserve"><value>סימון המשימה ״{0}״ כמשימה שהסתיימה</value></data>
+  <data name="Campaign.Overview.QuestDoneSaved" xml:space="preserve"><value>המשימה ״{0}״ הסתיימה. הדף נשאר בוויקי.</value></data>
+  <data name="Campaign.Overview.QuestChanged" xml:space="preserve"><value>הדף השתנה בינתיים, ולכן לא נשמר דבר. נסו שוב.</value></data>
+  <data name="Campaign.Overview.Party" xml:space="preserve"><value>החבורה</value></data>
+  <data name="Campaign.Overview.NextSession" xml:space="preserve"><value>המפגש הבא</value></data>
+  <data name="Campaign.Overview.PlanNext" xml:space="preserve"><value>תכנון המפגש הבא</value></data>
+  <data name="Campaign.Wiki.QuestDone" xml:space="preserve"><value>המשימה הסתיימה</value></data>
+  <data name="Campaign.Wiki.QuestDoneHint" xml:space="preserve"><value>משימה שהסתיימה יורדת מהסקירה. הדף נשאר.</value></data>
   <data name="Campaign.Book.Title" xml:space="preserve"><value>ספר הקמפיין</value></data>
   <data name="Campaign.Book.Edition" xml:space="preserve"><value>מהדורה</value></data>
   <data name="Campaign.Book.Edition.Dm" xml:space="preserve"><value>מהדורת שליט המבוך</value></data>

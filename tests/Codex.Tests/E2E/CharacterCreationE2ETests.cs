@@ -508,6 +508,10 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         var left = page.GetByTestId("guide-left");
         await Assertions.Expect(page.GetByTestId("guide-title")).ToHaveTextAsync("Who they are");
         await page.GetByTestId("text-heritage").FillAsync("Ore miners, now war refugees.");
+        // The rules leave the words to the player, so a few are there to press.
+        await page.GetByTestId("example-playbook").First.ClickAsync();
+        await Assertions.Expect(page.GetByTestId("text-playbook")).ToHaveValueAsync("Burglar");
+        await Assertions.Expect(page.GetByTestId("example-playbook")).ToHaveCountAsync(0);
         await page.GetByTestId("guide-next").ClickAsync();
         await Assertions.Expect(left).ToContainTextAsync("Action dots: 7 to choose");
         await page.GetByTestId("cell-actions-prowl-rating-2").CheckAsync();

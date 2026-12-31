@@ -161,6 +161,8 @@ public sealed class LayoutWidget
     /// <summary>The text a <c>roll</c> button or a <c>text</c> field shows, or the label handed to one of the system's own
     /// widgets, in place of its default.</summary>
     public string? Label { get; set; }
+    /// <summary>For <c>text</c>: a few examples the player can press while the field is empty (<c>[Burglar, Smuggler]</c>), for a system whose rules leave the words to them.</summary>
+    public List<string> Examples { get; set; } = new();
 }
 
 /// <summary>A number (or a choice) on the sheet: worked out by <see cref="Formula"/>, or entered (<see cref="Input"/>).</summary>

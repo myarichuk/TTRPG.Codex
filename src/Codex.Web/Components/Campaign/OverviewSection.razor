@@ -12,18 +12,48 @@
 @inject IJSRuntime JS
 @inject Codex.Plugin.Abstractions.ISystemCatalog Catalog
 @inject Codex.Web.Services.AiFeatures Ai
+@inject Codex.Web.Services.MentionSources MentionSources
+
+@if (Ctx.Campaign.HasCover)
+{
+    <div class="table-scene" style="--cover:url('@MediaEndpoints.CoverUrl(Ctx.Campaign)')" aria-hidden="true"></div>
+}
+
+@* What everyone came for, first at every width: a table that is running, or else when it is next. *@
+<section class="panel now-panel" aria-labelledby="table-heading" data-testid="overview-now">
+    <h2 id="table-heading" class="visually-hidden">@L["Campaign.Overview.Table"]</h2>
+    <div class="now-text">
+        @if (AtTable != null)
+        {
+            <span class="pill pill-success"><span class="live-dot" aria-hidden="true"></span>@L["Campaign.Overview.Live"]</span>
+            <span>@L["Campaign.Overview.TableRunning"]</span>
+        }
+        else if (nextSession != null)
+        {
+            <span class="label-caps">@L["Campaign.Overview.NextSession"]</span>
+            <a href="@Ctx.BasePath/sessions/@nextSession.Id" class="now-session" data-testid="overview-next"><LocalTime Value="nextSession.Date" Format="dddd, d MMMM" />@(string.IsNullOrWhiteSpace(nextSession.Title) ? null : $" · {nextSession.Title}")</a>
+        }
+        else
+        {
+            <span>@L["Campaign.Overview.NoSessionRunning"]</span>
+            @if (Ctx.IsDm)
+            {
+                <a href="@Ctx.BasePath/sessions" data-testid="overview-plan">@L["Campaign.Overview.PlanNext"]</a>
+            }
+        }
+    </div>
+    @if (AtTable != null)
+    {
+        <a href="@Ctx.BasePath/table" class="cx-btn cx-plaque" data-testid="overview-table">@L["Campaign.Overview.JoinTable"]</a>
+    }
+    else
+    {
+        <a href="@Ctx.BasePath/table" class="cx-btn @(Ctx.IsDm ? "cx-plaque" : "cx-etched")" data-testid="overview-table">@(Ctx.IsDm ? L["Campaign.Overview.GoToTable"] : L["Campaign.Overview.WaitAtTable"])</a>
+    }
+</section>
 
 <div class="row g-3">
     <div class="col-lg-8">
-        @* On a phone the table's card is far below this column, and a table that is running is what everyone came for. *@
-        @if (RuntimeManager.TryGet(Ctx.Campaign.Id) != null)
-        {
-            <div class="status status-success d-lg-none mb-3" data-testid="overview-live-strip">
-                <span class="live-dot" aria-hidden="true"></span>
-                <span class="flex-grow-1">@L["Campaign.Overview.TableRunning"]</span>
-                <a href="@Ctx.BasePath/table" class="cx-btn cx-plaque cx-sm">@L["Campaign.Overview.JoinTable"]</a>
-            </div>
-        }
         @if (setup is { } steps)
         {
             <section class="panel setup-panel" aria-labelledby="setup-heading" data-testid="setup-checklist">
@@ -78,50 +108,81 @@
             </section>
         }
 
-        @* With a tagline and no description there is nothing here a phone does not show already, at the top of the page. *@
-        <section class="panel @(string.IsNullOrWhiteSpace(Ctx.Campaign.Description) && !string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) ? "d-none d-lg-block" : null)" aria-labelledby="about-heading">
-            <div class="panel-title">
-                <h2 id="about-heading">@L["Campaign.Overview.About"]</h2>
-                @if (Ctx.IsDm)
+        @if (lastSession != null || quests.Count > 0)
+        {
+            <section class="panel parchment story-panel" aria-label="@L["Campaign.Overview.LastTime"]" data-testid="overview-story">
+                @if (lastSession != null)
                 {
-                    <a href="@Ctx.BasePath/settings" class="cx-btn cx-etched cx-sm"><LucideIcon IconName="edit-3" Size="14" /> @L["Campaign.Overview.Edit"]</a>
+                    <div class="label-caps">@L["Campaign.Overview.LastTime"], <LocalTime Value="lastSession.Date" Format="d MMMM" /></div>
+                    <h2><a href="@Ctx.BasePath/sessions/@lastSession.Id">@(string.IsNullOrWhiteSpace(lastSession.Title) ? Clock.Format(lastSession.Date, "d MMM yyyy") : lastSession.Title)</a></h2>
+                    @if (recap.Length > 0)
+                    {
+                        <p class="story-recap" dir="auto" data-testid="overview-recap">@recap</p>
+                    }
+                    else
+                    {
+                        <p>@(Ctx.IsDm ? L["Campaign.Overview.NoRecap.Dm"] : L["Campaign.Overview.NoRecap.Player"])</p>
+                    }
+                    <a href="@Ctx.BasePath/sessions/@lastSession.Id" class="cx-btn cx-etched cx-sm" data-testid="overview-recap-open">@(recap.Length == 0 && Ctx.IsDm ? L["Campaign.Overview.WriteRecap"] : L["Campaign.Overview.ReadSession"])</a>
                 }
-            </div>
-            @* On a wide screen the rail holds the campaign's name alone, so its system, the reader's role and its tagline are here. *@
-            <div class="about-wide">
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <span class="pill">@Catalog.GetDisplayName(Ctx.Campaign.SystemId)</span>
-                    <span class="pill @(Ctx.IsDm ? "pill-accent" : "")">@RoleLabel(Ctx.Access.Role, Ctx.Campaign.OwnerId == Ctx.UserId)</span>
-                </div>
-                @if (!string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) && !string.IsNullOrWhiteSpace(Ctx.Campaign.Description))
+                @if (quests.Count > 0)
                 {
-                    <p class="ws-tagline">@Ctx.Campaign.Tagline</p>
+                    <h2 class="story-quests">@L["Campaign.Overview.Quests"]</h2>
+                    <ul class="list-unstyled mb-0" data-testid="overview-quests">
+                        @foreach (var quest in quests)
+                        {
+                            <li class="list-row">
+                                <img src="/lib/game-icons/tied-scroll.svg" class="story-mark" alt="" />
+                                <div class="row-main">
+                                    <div class="row-title"><a class="wiki-link" href="@Ctx.BasePath/wiki/@quest.Page.Slug">@quest.Page.Title</a></div>
+                                    @if (quest.About.Length > 0)
+                                    {
+                                        <div class="row-sub">@quest.About</div>
+                                    }
+                                </div>
+                                @if (Ctx.IsDm)
+                                {
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="check" OnClick="() => FinishQuestAsync(quest.Page)" aria-label="@L["Campaign.Overview.QuestDoneLabel", quest.Page.Title]" data-testid="quest-done">@L["Campaign.Overview.MarkDone"]</CodexButton>
+                                }
+                            </li>
+                        }
+                    </ul>
                 }
-            </div>
-            @if (string.IsNullOrWhiteSpace(Ctx.Campaign.Description))
-            {
-                <p class="mb-0">@(string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) ? L["Campaign.Overview.NoDescription"] : Ctx.Campaign.Tagline)</p>
-            }
-            else
-            {
-                <div class="rules-text mb-0" data-testid="campaign-description">@((MarkupString)Codex.Rules.TextFormatting.ToHtml(Ctx.Campaign.Description))</div>
-            }
-        </section>
+            </section>
+        }
 
         <section class="panel" aria-labelledby="mine-heading">
             <div class="panel-title">
-                <h2 id="mine-heading">@(Ctx.IsDm ? L["Campaign.Overview.Cast.Dm"] : L["Campaign.Overview.Cast.Player"])</h2>
+                <h2 id="mine-heading">@(Party.Count > 0 ? L["Campaign.Overview.Party"] : Ctx.IsDm ? L["Campaign.Overview.Cast.Dm"] : L["Campaign.Overview.Cast.Player"])</h2>
                 <a href="@Ctx.BasePath/cast" class="cx-btn cx-etched cx-sm">@L["Campaign.Overview.OpenCast"]</a>
             </div>
             @{
                 var mine = Ctx.IsDm ? Ctx.Actors : Ctx.Actors.Where(a => a.OwnerUserId == Ctx.UserId).ToList();
+            }
+            @if (Party.Count > 0)
+            {
+                <ul class="party-row" data-testid="overview-party">
+                    @foreach (var actor in Party)
+                    {
+                        <li>
+                            <a href="@Ctx.BasePath/actors/@actor.Id" class="party-tile">
+                                <ActorAvatar Actor="actor" Size="xl" />
+                                <span class="party-name">@actor.Name</span>
+                                @if ((Ctx.IsDm || actor.OwnerUserId == Ctx.UserId) && ActorSheetSync.PrimaryResource(actor, Ctx.System) is { Max: > 0 } hp)
+                                {
+                                    <span class="hp-text small">@hp.Current/@hp.Max @hp.Label</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
             }
             @if (mine.Count == 0)
             {
                 <p class="mb-2">@(Ctx.IsDm ? L["Campaign.Overview.Cast.EmptyDm"] : L["Campaign.Overview.Cast.EmptyPlayer"])</p>
                 <a href="@Ctx.BasePath/cast?new=1" class="cx-btn cx-plaque cx-sm" data-testid="overview-create-character">@(Ctx.IsDm ? L["Campaign.Overview.Cast.AddDm"] : L["Campaign.Overview.Cast.AddPlayer"])</a>
             }
-            else
+            else if (Party.Count == 0)
             {
                 <ul class="list-unstyled mb-0">
                     @foreach (var actor in mine.Take(8))
@@ -164,30 +225,39 @@
                 </ul>
             </section>
         }
-    </div>
 
-    <div class="col-lg-4">
-        <section class="panel" aria-labelledby="table-heading">
-            <div class="panel-title"><h2 id="table-heading">@L["Campaign.Overview.Table"]</h2></div>
-            @if (RuntimeManager.TryGet(Ctx.Campaign.Id) != null)
+        @* With a tagline and no description there is nothing here a phone does not show already, at the top of the page. *@
+        <section class="panel @(string.IsNullOrWhiteSpace(Ctx.Campaign.Description) && !string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) ? "d-none d-lg-block" : null)" aria-labelledby="about-heading">
+            <div class="panel-title">
+                <h2 id="about-heading">@L["Campaign.Overview.About"]</h2>
+                @if (Ctx.IsDm)
+                {
+                    <a href="@Ctx.BasePath/settings" class="cx-btn cx-etched cx-sm"><LucideIcon IconName="edit-3" Size="14" /> @L["Campaign.Overview.Edit"]</a>
+                }
+            </div>
+            @* On a wide screen the rail holds the campaign's name alone, so its system, the reader's role and its tagline are here. *@
+            <div class="about-wide">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="pill">@Catalog.GetDisplayName(Ctx.Campaign.SystemId)</span>
+                    <span class="pill @(Ctx.IsDm ? "pill-accent" : "")">@RoleLabel(Ctx.Access.Role, Ctx.Campaign.OwnerId == Ctx.UserId)</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) && !string.IsNullOrWhiteSpace(Ctx.Campaign.Description))
+                {
+                    <p class="ws-tagline">@Ctx.Campaign.Tagline</p>
+                }
+            </div>
+            @if (string.IsNullOrWhiteSpace(Ctx.Campaign.Description))
             {
-                <p class="mb-2"><span class="pill pill-success me-2"><span class="live-dot" aria-hidden="true"></span>@L["Campaign.Overview.Live"]</span> @L["Campaign.Overview.TableRunning"]</p>
-                <a href="@Ctx.BasePath/table" class="cx-btn cx-plaque cx-sm w-100">@L["Campaign.Overview.JoinTable"]</a>
+                <p class="mb-0">@(string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) ? L["Campaign.Overview.NoDescription"] : Ctx.Campaign.Tagline)</p>
             }
             else
             {
-                <p class="mb-2 small-muted">@L["Campaign.Overview.NoSessionRunning"]</p>
-                <a href="@Ctx.BasePath/table" class="cx-btn cx-etched cx-sm w-100">@(Ctx.IsDm ? L["Campaign.Overview.GoToTable"] : L["Campaign.Overview.WaitAtTable"])</a>
-            }
-            @if (latestSession != null)
-            {
-                <hr />
-                <div class="small-muted">@L["Campaign.Overview.LatestSession"]</div>
-                <a href="@Ctx.BasePath/sessions/@latestSession.Id">@(string.IsNullOrWhiteSpace(latestSession.Title) ? Clock.Format(latestSession.Date, "d MMM yyyy") : latestSession.Title)</a>
-                <span class="pill ms-2">@StatusLabel(latestSession.Status)</span>
+                <div class="rules-text mb-0" data-testid="campaign-description">@((MarkupString)Codex.Rules.TextFormatting.ToHtml(Ctx.Campaign.Description))</div>
             }
         </section>
+    </div>
 
+    <div class="col-lg-4">
         @if (Ctx.IsDm)
         {
             <section class="panel" aria-labelledby="book-card-heading" data-testid="overview-book">
@@ -251,7 +321,11 @@
     // missing from the context's copy, which is loaded once.
     private IReadOnlyList<CampaignMember> members = Array.Empty<CampaignMember>();
     private bool aiReady;
-    private SessionSummary? latestSession;
+    // The last one played, with what the party may read of its recap, and the next one planned.
+    private SessionSummary? lastSession;
+    private SessionSummary? nextSession;
+    private string recap = string.Empty;
+    private List<(WikiPageDocument Page, string About)> quests = new();
     private List<WikiPageDocument> recent = new();
     // The DM's first steps in a new campaign, while some are left and the list is not put away.
     private List<SetupStep>? setup;
@@ -280,8 +354,12 @@
         members = stored.Members;
         usernames = await MemberNames.LoadAsync(UserRepo, stored);
         var sessions = await SessionRepo.ListForCampaignAsync(Ctx.Campaign.Id);
-        latestSession = sessions.OrderByDescending(s => s.Date).FirstOrDefault();
+        // One left open when the server stopped was played too.
+        lastSession = sessions.Where(s => s.Status == SessionStatus.Completed || (s.Status == SessionStatus.Live && s.Id != AtTable)).MaxBy(s => s.Date);
+        // One planned for today is still to come until it is played.
+        nextSession = sessions.Where(s => s.Status == SessionStatus.Planned && s.Date >= Clock.DayToUtc(Clock.Today)).MinBy(s => s.Date);
         var pages = (await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)).ToList();
+        await ReadStoryAsync(stored, pages);
         recent = pages.OrderByDescending(p => p.UpdatedAt).Take(5).ToList();
         setup = null;
         if (Ctx.IsDm && !stored.SetupDismissed)
@@ -311,6 +389,36 @@
         }
     }
 
+    /// <summary>The recap and the quests the party knows of, without the secret blocks for the GM too: this page is often on a screen the players see.</summary>
+    private async Task ReadStoryAsync(CampaignDocument campaign, IReadOnlyList<WikiPageDocument> pages)
+    {
+        var last = lastSession == null ? null : await SessionRepo.GetVisibleAsync(lastSession.Id, Ctx.Access);
+        var open = pages.Where(p => p.Kind == WikiPageKind.Quest && !p.QuestDone && (!Ctx.IsDm || p.Visibility == WikiVisibility.Party))
+            .OrderByDescending(p => p.UpdatedAt).Take(5).ToList();
+        var mentions = open.Select(p => p.Body).Append(last?.Recap).Any(text => SessionMentions.HasMentions(text ?? string.Empty))
+            ? await MentionSources.DirectoryAsync(campaign, Ctx.Access, Ctx.Actors) : MentionDirectory.Empty;
+        recap = WikiRender.Summary(last?.Recap, pages, mentions, 700, forDm: false);
+        quests = open.Select(p => (p, WikiRender.Summary(p.Body, pages, mentions, 140, forDm: false))).ToList();
+    }
+
+    private async Task FinishQuestAsync(WikiPageDocument quest)
+    {
+        // The page as it is stored now: this one was read when the overview opened.
+        if (await WikiRepo.GetVisibleByIdAsync(quest.Id, Ctx.Access) is not { } page) return;
+        page.QuestDone = true;
+        if (await WikiRepo.TrySaveAsync(page, Ctx.Access) != SaveOutcome.Saved)
+        {
+            Ctx.Notify(Flash.Error(L["Campaign.Overview.QuestChanged"]));
+            return;
+        }
+
+        quests.RemoveAll(q => q.Page.Id == quest.Id);
+        Ctx.Notify(Flash.Success(L["Campaign.Overview.QuestDoneSaved", quest.Title]));
+    }
+
+    /// <summary>The player characters this reader may see, their own first.</summary>
+    private List<ActorDocument> Party => Ctx.Actors.Where(a => a.Kind == ActorKind.PlayerCharacter).OrderByDescending(a => a.OwnerUserId == Ctx.UserId).ToList();
+
     private async Task DismissSetupAsync()
     {
         if (!Ctx.IsDm) return;
@@ -324,13 +432,6 @@
         ActorKind.PlayerCharacter => L["Campaign.Overview.Kind.PlayerCharacter"],
         ActorKind.NonPlayerCharacter => L["Campaign.Overview.Kind.NonPlayerCharacter"],
         _ => L["Campaign.Overview.Kind.Monster"]
-    };
-
-    private string StatusLabel(SessionStatus status) => status switch
-    {
-        SessionStatus.Live => L["Campaign.Overview.Status.Live"],
-        SessionStatus.Completed => L["Campaign.Overview.Status.Completed"],
-        _ => L["Campaign.Overview.Status.Planned"]
     };
 
     // The owner is the GM; anyone else holding the GM role is a co-GM.

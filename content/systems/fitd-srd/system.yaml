@@ -222,8 +222,8 @@ sheetKinds:
     creation:
       - section: Who they are
         icon: user
-        hint: What kind of scoundrel your character is, and where they come from.
-        widgets: [{ widget: text, key: playbook, label: Playbook }, { widget: text, key: heritage, label: Heritage }, { widget: text, key: background, label: Background }, { widget: text, key: look, label: Look }]
+        hint: What kind of scoundrel your character is, and where they come from. These are your own words, and a word or two is enough.
+        widgets: [{ widget: text, key: playbook, label: Playbook, examples: ["Burglar", "Smuggler", "Con artist", "Sharpshooter", "Occultist"] }, { widget: text, key: heritage, label: Heritage, examples: ["Dockside family", "Fallen nobility", "Travelling folk", "From across the sea"] }, { widget: text, key: background, label: Background, examples: ["Soldier", "Sailor", "Clerk", "Street child", "Servant in a rich house"] }, { widget: text, key: look, label: Look, examples: ["Long oilskin coat", "A fine suit, worn thin", "Scarred hands"] }]
       - section: Actions
         icon: zap
         hint: "Your character starts with seven dots: three that show what kind of scoundrel they are, one for their heritage, one for their background, and two anywhere. No action starts above two dots."

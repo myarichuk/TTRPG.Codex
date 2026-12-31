@@ -109,6 +109,44 @@ public class SectionReloadTests : ComponentTestBase
         Assert.Equal(2, Loads(section));
     }
 
+    /// <summary>What happened last time, when the next game is and what is still open, for the GM without the blocks the players may not read.</summary>
+    [Fact]
+    public void TheOverview_TellsTheStorySoFar_AndAFinishedQuestLeavesIt()
+    {
+        var wiki = Services.GetRequiredService<IWikiRepository>();
+        WikiPageDocument Quest(string id, WikiVisibility readers, bool done = false) => new() { Id = id, Slug = id, Title = id, Body = "Go there.\n\n:::secret\nIt is a trap.\n:::", Kind = WikiPageKind.Quest, Visibility = readers, QuestDone = done };
+        var bell = Quest("bell", WikiVisibility.Party);
+        wiki.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns([bell, Quest("over", WikiVisibility.Party, done: true), Quest("planned", WikiVisibility.DmOnly)]);
+        wiki.GetVisibleByIdAsync("bell", Arg.Any<CampaignAccess>()).Returns(bell);
+        wiki.TrySaveAsync(bell, Arg.Any<CampaignAccess>()).Returns(SaveOutcome.Saved);
+        var today = DateTime.UtcNow.Date;
+        _sessions.ListForCampaignAsync("c1").Returns([
+            new SessionSummary { Id = "s1", Title = "The chapel", Date = today.AddDays(-14), Status = SessionStatus.Completed },
+            new SessionSummary { Id = "s2", Title = "The ledger", Date = today.AddDays(-7), Status = SessionStatus.Completed },
+            new SessionSummary { Id = "s0", Title = "Never played", Date = today.AddDays(-3), Status = SessionStatus.Planned },
+            new SessionSummary { Id = "s4", Title = "Later", Date = today.AddDays(14), Status = SessionStatus.Planned },
+            new SessionSummary { Id = "s3", Title = "Low tide", Date = today.AddDays(7), Status = SessionStatus.Planned }]);
+        _sessions.GetVisibleAsync("s2", Arg.Any<CampaignAccess>()).Returns(new SessionDocument { Id = "s2", Recap = "Bram found the ledger.\n\n:::secret\nMarrow lives.\n:::" });
+        var ctx = new CampaignContext
+        {
+            Campaign = new CampaignDocument { Id = "c1", Name = "Table", SystemId = "x", OwnerId = "gm", SetupDismissed = true }, Access = new CampaignAccess("c1", "gm", CampaignRole.DM), UserId = "gm",
+            Actors = Array.Empty<ActorDocument>(), AllActors = Array.Empty<ActorDocument>(), ReloadAsync = () => Task.CompletedTask, Notify = _ => { }, AccessChangedAsync = () => Task.CompletedTask
+        };
+
+        var cut = Render<CascadingValue<CampaignContext>>(p => p.Add(x => x.Value, ctx).AddChildContent<OverviewSection>());
+
+        Assert.Equal("Bram found the ledger.", cut.Find(Id("overview-recap")).TextContent);
+        Assert.Contains("Low tide", cut.Find(Id("overview-next")).TextContent);
+        var open = Assert.Single(cut.FindAll(Id("overview-quests") + " li"));
+        Assert.Contains("Go there.", open.TextContent);
+        Assert.DoesNotContain("trap", open.TextContent);
+
+        cut.Find(Id("quest-done")).Click();
+
+        Assert.True(bell.QuestDone);
+        Assert.Empty(cut.FindAll(Id("overview-quests")));
+    }
+
     [Fact]
     public void AJournalEntryTheStoreRefused_KeepsItsTextAsTyped()
     {

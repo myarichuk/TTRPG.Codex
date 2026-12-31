@@ -754,6 +754,22 @@
   <data name="Campaign.Setup.BuilderNoAi" xml:space="preserve"><value>Once AI is set up, the world builder can draft pages, places and cast members for you.</value></data>
   <data name="Campaign.Overview.RecentPages" xml:space="preserve"><value>Recently updated pages</value></data>
   <data name="Campaign.Overview.OpenWiki" xml:space="preserve"><value>Open the wiki</value></data>
+  <data name="Campaign.Overview.LastTime" xml:space="preserve"><value>Last time</value></data>
+  <data name="Campaign.Overview.NoRecap.Dm" xml:space="preserve"><value>Nobody has written down what happened yet.</value></data>
+  <data name="Campaign.Overview.NoRecap.Player" xml:space="preserve"><value>The GM has not written the recap yet.</value></data>
+  <data name="Campaign.Overview.WriteRecap" xml:space="preserve"><value>Write the recap</value></data>
+  <data name="Campaign.Overview.ReadSession" xml:space="preserve"><value>Open the session</value></data>
+  <data name="Campaign.Overview.Quests" xml:space="preserve"><value>Quests</value></data>
+  <data name="Campaign.Overview.QuestDone" xml:space="preserve"><value>Finished</value></data>
+  <data name="Campaign.Overview.MarkDone" xml:space="preserve"><value>Mark as finished</value></data>
+  <data name="Campaign.Overview.QuestDoneLabel" xml:space="preserve"><value>Mark “{0}” as finished</value></data>
+  <data name="Campaign.Overview.QuestDoneSaved" xml:space="preserve"><value>“{0}” is finished. The wiki keeps the page.</value></data>
+  <data name="Campaign.Overview.QuestChanged" xml:space="preserve"><value>The page was changed meanwhile, so nothing was saved. Try again.</value></data>
+  <data name="Campaign.Overview.Party" xml:space="preserve"><value>The party</value></data>
+  <data name="Campaign.Overview.NextSession" xml:space="preserve"><value>Next session</value></data>
+  <data name="Campaign.Overview.PlanNext" xml:space="preserve"><value>Plan the next session</value></data>
+  <data name="Campaign.Wiki.QuestDone" xml:space="preserve"><value>The quest is finished</value></data>
+  <data name="Campaign.Wiki.QuestDoneHint" xml:space="preserve"><value>A finished quest leaves the overview. The page stays.</value></data>
   <data name="Campaign.Book.Title" xml:space="preserve"><value>Campaign book</value></data>
   <data name="Campaign.Book.Edition" xml:space="preserve"><value>Edition</value></data>
   <data name="Campaign.Book.Edition.Dm" xml:space="preserve"><value>GM edition</value></data>
