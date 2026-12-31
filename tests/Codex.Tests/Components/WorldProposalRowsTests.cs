@@ -3,9 +3,11 @@ using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Codex.Runtime;
 using Codex.Web.Components.Campaign;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace Codex.Tests.Components;
 
@@ -19,6 +21,13 @@ public class WorldProposalRowsTests : ComponentTestBase
     private IRenderedComponent<WorldProposalPanel> Open(WorldDraft draft, string culture = "en", Func<WorldDraft, Task<bool>>? outdated = null)
     {
         Services.AddSingleton(Localizer.For(culture));
+        // What "Try it" beside a proposed script asks for.
+        var registry = new ContentRegistry();
+        Services.AddLogging();
+        Services.AddSingleton<IContentRegistry>(registry);
+        Services.AddSingleton(new Codex.Web.Services.CampaignLibrary(registry, Substitute.For<IHomebrewRepository>(), Catalog));
+        Services.AddSingleton(Substitute.For<IActorRepository>());
+        Services.AddSingleton(new ComponentRegistry());
         var context = new CampaignContext
         {
             Campaign = new CampaignDocument { Id = "c1", SystemId = "srd5e", Name = "Salt" },

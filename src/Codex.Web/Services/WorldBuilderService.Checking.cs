@@ -104,8 +104,7 @@ public sealed partial class WorldBuilderService
         foreach (var draft in bundle.Drafts.Where(d => d.Scripts.Count > 0))
         {
             var label = $"{draft.Ref} ({draft.Kind} '{draft.Name}')";
-            var entry = new ContentEntry { Id = draft.Ref, Type = draft.Type ?? string.Empty, Name = draft.Name, Properties = new Dictionary<string, object>(draft.BeforeProperties ?? new()) };
-            foreach (var (key, value) in draft.Properties) entry.Properties[key] = value;
+            var entry = EntryOf(draft);
             var abilities = system == null ? Array.Empty<(string Name, IDictionary<string, object> Data)>() : AbilityScripts.Abilities(system.Canonical, entry);
             if (abilities.Count == 0 || system!.AbilityScriptsOff)
             {
@@ -134,6 +133,15 @@ public sealed partial class WorldBuilderService
         }
 
         return errors;
+    }
+
+    /// <summary>The homebrew entry <paramref name="draft"/> proposes, as far as the rules read it: what it changes over what is there now. An edit keeps the entry's own id.</summary>
+    public static ContentEntry EntryOf(WorldDraft draft)
+    {
+        var id = draft.Target is { } target && WorldBundle.ParseTarget(target, out var known) == EditTarget.Homebrew ? known[(known.IndexOf('/') + 1)..] : draft.Ref;
+        var entry = new ContentEntry { Id = id, Type = draft.Type ?? string.Empty, Name = draft.Name, Properties = new Dictionary<string, object>(draft.BeforeProperties ?? new()) };
+        foreach (var (key, value) in draft.Properties) entry.Properties[key] = value;
+        return entry;
     }
 
     /// <summary>The entry of an edit was saved, or deleted, since the proposal was checked, so applying it would be refused.</summary>

@@ -893,6 +893,29 @@
   <data name="Actor.Script.Rolled" xml:space="preserve"><value>{0}: הוטל {1}.</value></data>
   <data name="Actor.Script.Failed" xml:space="preserve"><value>הסקריפט של {0} לא רץ ולא שינה דבר ({1}).</value></data>
   <data name="Actor.Script.Skipped" xml:space="preserve"><value>הסקריפט של {0} לא הופעל, כי הסקריפטים שלפניו נמשכו זמן רב מדי.</value></data>
+  <data name="Actor.Script.Try.Title" xml:space="preserve"><value>בדיקה</value></data>
+  <data name="Actor.Script.Try.Hint" xml:space="preserve"><value>מריץ את הסקריפט על עותק של הדמות, עם כל השימושים של היכולת. דבר לא נשמר.</value></data>
+  <data name="Actor.Script.Try.Character" xml:space="preserve"><value>דמות</value></data>
+  <data name="Actor.Script.Try.Sample" xml:space="preserve"><value>דמות לדוגמה (דרגה 5)</value></data>
+  <data name="Actor.Script.Try.SampleName" xml:space="preserve"><value>דמות לדוגמה</value></data>
+  <data name="Actor.Script.Try.Event" xml:space="preserve"><value>מה קורה</value></data>
+  <data name="Actor.Script.Try.On.onDamaged" xml:space="preserve"><value>סופגת נזק</value></data>
+  <data name="Actor.Script.Try.On.onHealed" xml:space="preserve"><value>מקבלת ריפוי</value></data>
+  <data name="Actor.Script.Try.On.onTurnStart" xml:space="preserve"><value>התור מתחיל</value></data>
+  <data name="Actor.Script.Try.On.onTurnEnd" xml:space="preserve"><value>התור מסתיים</value></data>
+  <data name="Actor.Script.Try.On.onMoment" xml:space="preserve"><value>מנוחה או רגע אחר</value></data>
+  <data name="Actor.Script.Try.On.onUsed" xml:space="preserve"><value>משתמשת ביכולת</value></data>
+  <data name="Actor.Script.Try.Amount" xml:space="preserve"><value>כמות</value></data>
+  <data name="Actor.Script.Try.Moment" xml:space="preserve"><value>איזה</value></data>
+  <data name="Actor.Script.Try.InFight" xml:space="preserve"><value>בקרב</value></data>
+  <data name="Actor.Script.Try.Run" xml:space="preserve"><value>לבדוק</value></data>
+  <data name="Actor.Script.Try.Nothing" xml:space="preserve"><value>הסקריפט לא החזיר דבר, ולכן שום דבר לא ישתנה. עליו להחזיר רשימה, למשל:</value></data>
+  <data name="Actor.Script.Try.Empty" xml:space="preserve"><value>הסקריפט החזיר רשימה ריקה, ולכן במקרה הזה הוא לא משנה דבר.</value></data>
+  <data name="Actor.Script.Try.Returned" xml:space="preserve"><value>הסקריפט החזיר:</value></data>
+  <data name="Actor.Script.Try.Unheard" xml:space="preserve"><value>הסקריפט לא נקרא, כי לא קרה דבר שהוא מאזין לו. למשל, דמות שחסינה לנזק הזה לא סופגת אותו.</value></data>
+  <data name="Actor.Script.Try.Unsaved" xml:space="preserve"><value>זו הייתה רק בדיקה. דבר לא נשמר.</value></data>
+  <data name="Actor.Script.Try.Fix" xml:space="preserve"><value>קודם צריך לתקן את הטעות בסקריפט.</value></data>
+  <data name="Actor.Script.Try.Failed" xml:space="preserve"><value>לא ניתן היה לבדוק: {0}</value></data>
   <data name="Actor.Grants.Title" xml:space="preserve"><value>מה זה עושה בדף הדמות</value></data>
   <data name="Actor.Grants.None" xml:space="preserve"><value>עדיין כלום</value></data>
   <data name="Actor.Grants.SumModifiers" xml:space="preserve"><value>מתאמים: {0}</value></data>

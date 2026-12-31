@@ -893,6 +893,29 @@
   <data name="Actor.Script.Rolled" xml:space="preserve"><value>«{0}»: бросок {1}.</value></data>
   <data name="Actor.Script.Failed" xml:space="preserve"><value>Скрипт «{0}» не сработал и ничего не изменил ({1}).</value></data>
   <data name="Actor.Script.Skipped" xml:space="preserve"><value>Скрипт «{0}» пропущен, потому что скрипты до него работали слишком долго.</value></data>
+  <data name="Actor.Script.Try.Title" xml:space="preserve"><value>Проверка</value></data>
+  <data name="Actor.Script.Try.Hint" xml:space="preserve"><value>Запускает скрипт на копии персонажа, у которого есть все использования умения. Ничего не сохраняется.</value></data>
+  <data name="Actor.Script.Try.Character" xml:space="preserve"><value>Персонаж</value></data>
+  <data name="Actor.Script.Try.Sample" xml:space="preserve"><value>Персонаж для примера (5 уровень)</value></data>
+  <data name="Actor.Script.Try.SampleName" xml:space="preserve"><value>Персонаж для примера</value></data>
+  <data name="Actor.Script.Try.Event" xml:space="preserve"><value>Что происходит</value></data>
+  <data name="Actor.Script.Try.On.onDamaged" xml:space="preserve"><value>Получает урон</value></data>
+  <data name="Actor.Script.Try.On.onHealed" xml:space="preserve"><value>Получает лечение</value></data>
+  <data name="Actor.Script.Try.On.onTurnStart" xml:space="preserve"><value>Начинается ход</value></data>
+  <data name="Actor.Script.Try.On.onTurnEnd" xml:space="preserve"><value>Заканчивается ход</value></data>
+  <data name="Actor.Script.Try.On.onMoment" xml:space="preserve"><value>Отдых или другой момент</value></data>
+  <data name="Actor.Script.Try.On.onUsed" xml:space="preserve"><value>Применяет умение</value></data>
+  <data name="Actor.Script.Try.Amount" xml:space="preserve"><value>Сколько</value></data>
+  <data name="Actor.Script.Try.Moment" xml:space="preserve"><value>Какой</value></data>
+  <data name="Actor.Script.Try.InFight" xml:space="preserve"><value>В бою</value></data>
+  <data name="Actor.Script.Try.Run" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Actor.Script.Try.Nothing" xml:space="preserve"><value>Скрипт ничего не вернул, поэтому ничего не изменится. Он должен вернуть список, например:</value></data>
+  <data name="Actor.Script.Try.Empty" xml:space="preserve"><value>Скрипт вернул пустой список, поэтому в этом случае он ничего не меняет.</value></data>
+  <data name="Actor.Script.Try.Returned" xml:space="preserve"><value>Скрипт вернул:</value></data>
+  <data name="Actor.Script.Try.Unheard" xml:space="preserve"><value>Скрипт не был вызван: не произошло ничего, что он слушает. Например, персонаж с иммунитетом к этому урону его не получает.</value></data>
+  <data name="Actor.Script.Try.Unsaved" xml:space="preserve"><value>Это была только проверка. Ничего не сохранено.</value></data>
+  <data name="Actor.Script.Try.Fix" xml:space="preserve"><value>Сначала исправьте ошибку в скрипте.</value></data>
+  <data name="Actor.Script.Try.Failed" xml:space="preserve"><value>Не удалось проверить: {0}</value></data>
   <data name="Actor.Grants.Title" xml:space="preserve"><value>Что это даёт в листе</value></data>
   <data name="Actor.Grants.None" xml:space="preserve"><value>Пока ничего</value></data>
   <data name="Actor.Grants.SumModifiers" xml:space="preserve"><value>Модификаторы: {0}</value></data>

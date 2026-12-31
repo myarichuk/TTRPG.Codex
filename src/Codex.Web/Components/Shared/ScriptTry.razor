@@ -1,0 +1,189 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@using Codex.Web.Services
+@using Microsoft.Extensions.Logging
+@inject CampaignLibrary Library
+@inject IActorRepository Actors
+@inject ComponentRegistry Components
+@inject IContentRegistry Content
+@inject ILogger<ScriptTry> Logger
+
+@* Tries a script before it is saved: a character of the campaign, something that happens to it, and what the script then does, in the words of the table's log. It runs on a copy
+   (ScriptTrial), so nothing is saved. The fields belong to no form (form="none"): Enter in them must not save the entry they sit in. *@
+<div class="script-try" role="group" aria-labelledby="@(Id)-title" data-testid="script-try">
+    <div id="@(Id)-title" class="label-caps">@L["Actor.Script.Try.Title"]</div>
+    <p id="@(Id)-hint" class="field-hint mt-0">@L["Actor.Script.Try.Hint"]</p>
+    <div class="grants-row">
+        <div class="grants-cell">
+            <label for="@(Id)-actor" class="field-label">@L["Actor.Script.Try.Character"]</label>
+            <select id="@(Id)-actor" form="none" class="field-select field-sm" @bind="actorId" @bind:after="Forget" data-testid="script-try-actor">
+                @foreach (var actor in Characters)
+                {
+                    <option value="@actor.Id">@actor.Name</option>
+                }
+                <option value="">@L["Actor.Script.Try.Sample"]</option>
+            </select>
+        </div>
+        <div class="grants-cell">
+            <label for="@(Id)-event" class="field-label">@L["Actor.Script.Try.Event"]</label>
+            <select id="@(Id)-event" form="none" class="field-select field-sm" @bind="function" @bind:after="Forget" data-testid="script-try-event">
+                @foreach (var listens in listened)
+                {
+                    <option value="@listens">@L["Actor.Script.Try.On." + listens]</option>
+                }
+            </select>
+        </div>
+        @if (function is AbilityScripts.OnDamaged or AbilityScripts.OnHealed)
+        {
+            <div class="grants-cell grants-narrow">
+                <label for="@(Id)-amount" class="field-label">@L["Actor.Script.Try.Amount"]</label>
+                <input id="@(Id)-amount" form="none" type="number" min="0" max="9999" class="field-input field-sm" @bind="amount" @bind:after="Forget" data-testid="script-try-amount" />
+            </div>
+        }
+        @if (function == AbilityScripts.OnDamaged && System.Vitals?.Damage?.Types is { Count: > 0 } types)
+        {
+            <div class="grants-cell">
+                <label for="@(Id)-type" class="field-label">@L["Combat.Ongoing.Type"]</label>
+                <select id="@(Id)-type" form="none" class="field-select field-sm" @bind="damageType" @bind:after="Forget" data-testid="script-try-type">
+                    <option value="">@L["Combat.Untyped"]</option>
+                    @foreach (var type in types)
+                    {
+                        <option value="@type">@System.DisplayValue(type)</option>
+                    }
+                </select>
+            </div>
+        }
+        @if (function == AbilityScripts.OnMoment)
+        {
+            <div class="grants-cell">
+                <label for="@(Id)-moment" class="field-label">@L["Actor.Script.Try.Moment"]</label>
+                <select id="@(Id)-moment" form="none" class="field-select field-sm" @bind="moment" @bind:after="Forget" data-testid="script-try-moment">
+                    @foreach (var known in Moments)
+                    {
+                        <option value="@known.Key">@ConditionWords.MomentLabel(L, System, known.Key)</option>
+                    }
+                </select>
+            </div>
+        }
+        @if (function is not (AbilityScripts.OnTurnStart or AbilityScripts.OnTurnEnd) && !(function == AbilityScripts.OnMoment && moment == SystemMoments.Initiative))
+        {
+            <CodexCheck Id="@($"{Id}-fight")" form="none" Checked="inFight" OnChange="e => { inFight = e.Value is true; Forget(); }" data-testid="script-try-fight">@L["Actor.Script.Try.InFight"]</CodexCheck>
+        }
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="play" OnClick="RunAsync" aria-describedby="@($"{Id}-hint")" data-testid="script-try-run">@L["Actor.Script.Try.Run"]</CodexButton>
+    </div>
+    <div role="status" data-testid="script-try-result">
+        @if (problem != null)
+        {
+            <p class="script-line field-error" data-testid="script-try-problem"><LucideIcon IconName="alert-triangle" Size="14" /> <span>@problem</span></p>
+        }
+        else if (result != null)
+        {
+            <ul class="list-unstyled script-try-lines">
+                @foreach (var line in result.Lines)
+                {
+                    var wrong = ScriptTrialResult.IsProblem(line);
+                    <li class="script-line @(wrong ? "field-error" : null)" data-testid="@(wrong ? "script-try-problem" : "script-try-line")">
+                        @if (wrong)
+                        {
+                            <LucideIcon IconName="alert-triangle" Size="14" />
+                        }
+                        <span>@line.Render(L, terms)</span>
+                    </li>
+                }
+            </ul>
+            @if (result is { Heard: true, Returned: null })
+            {
+                <p class="script-line field-error" data-testid="script-try-nothing"><LucideIcon IconName="alert-triangle" Size="14" /> <span>@L["Actor.Script.Try.Nothing"] <code dir="ltr" class="script-try-example">return [{ heal: { amount: 5 } }];</code></span></p>
+            }
+            else if (result.Returned == "[]")
+            {
+                <p class="mb-1" data-testid="script-try-empty">@L["Actor.Script.Try.Empty"]</p>
+            }
+            else if (result.Returned is { } returned)
+            {
+                <p class="mb-1">@L["Actor.Script.Try.Returned"] <code dir="ltr" class="script-try-returned" data-testid="script-try-returned">@returned</code></p>
+            }
+            else if (!result.Lines.Any(ScriptTrialResult.IsProblem))
+            {
+                <p class="mb-1" data-testid="script-try-unheard">@L["Actor.Script.Try.Unheard"]</p>
+            }
+            <p class="field-hint mt-0 mb-0">@L["Actor.Script.Try.Unsaved"]</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public ScriptSubject Of { get; set; } = null!;
+
+    /// <summary>The script as the editor has it now.</summary>
+    [Parameter, EditorRequired] public string Script { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
+
+    private string actorId = string.Empty, function = string.Empty, damageType = string.Empty, moment = string.Empty;
+    private int amount = 5;
+    private bool inFight = true, busy;
+    private string? shown, problem;
+    private IReadOnlyList<string> listened = Array.Empty<string>();
+    private ScriptTrialResult? result;
+    private EventTermText? terms;
+    private CachedEntryResolver? library;
+
+    private IEnumerable<ActorDocument> Characters => Of.Campaign.Actors.Where(a => a.Hazard == null).OrderBy(a => a.Kind != ActorKind.PlayerCharacter).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase);
+    private IEnumerable<SystemMoment> Moments => SystemMoments.Of(System).Where(m => !m.OfferOnly);
+
+    protected override void OnInitialized()
+    {
+        actorId = Characters.FirstOrDefault()?.Id ?? string.Empty;
+        moment = Moments.First().Key;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (shown == Script) return;
+        shown = Script;
+        Forget();
+        // While the script can't be read, what it listened to before stays on offer.
+        if (AbilityScripts.Check(Script) is not { Problem: null } check) return;
+        listened = check.Listens;
+        if (!listened.Contains(function)) function = listened[0];
+    }
+
+    private void Forget() => (result, problem) = (null, null);
+
+    private async Task RunAsync()
+    {
+        // Not a disabled button: that would take the keyboard's place away.
+        if (busy) return;
+        Forget();
+        if (AbilityScripts.Check(Script).Problem != null || Of.Entry() is not { } entry)
+        {
+            problem = L["Actor.Script.Try.Fix"];
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var (campaign, access, system) = (Of.Campaign.Campaign, Of.Campaign.Access, System.Canonical);
+            library ??= await CachedEntryResolver.LoadAsync(Library, campaign, access, system);
+            terms ??= EventTerms.For(system, L, new Dictionary<string, string>(), Content);
+            // As stored now: the page's copy may be from before the last fight.
+            var actor = actorId.Length == 0 ? ScriptTrial.Sample(system, L["Actor.Script.Try.SampleName"])
+                : await Actors.GetVisibleAsync(actorId, access) ?? Of.Campaign.Actors.First(a => a.Id == actorId);
+            var trial = new AbilityTrial(actor.Reading(library, system), system, entry, Of.Ability, Script, Of.Row);
+            result = await ScriptTrial.RunAsync(system, trial, Components, actor, new ScriptTrialEvent(function, Math.Clamp(amount, 0, 9999), damageType, moment, inFight), Of.Campaign.AllActors);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "A script could not be tried in campaign {CampaignId}", Of.Campaign.Campaign.Id);
+            problem = L["Actor.Script.Try.Failed", ex.Message];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -22,6 +22,18 @@ Under the box you can read what the script listens to. In the Library and in req
 
 **On a computer the box is a code editor.** Press Ctrl+Space and it offers the names a script can use, in your game system's own terms: its conditions, damage types and rests. A misspelt name is underlined. Start a new line with `on` to add another function. The line `/** @type {OnDamaged} */` above a function is what tells the editor which names fit inside it; the script works without it. Tab indents, so press Ctrl+M first to leave the editor with Tab. On a phone you get a plain text box, and everything else works the same.
 
+## Try it before you save {#script-try}
+
+Under the box, [[ui:Actor.Script.Try.Title]] runs the script on a copy of a character. Nothing is saved, and nobody at the table sees it.
+
+1. Pick one of your characters, or the sample character.
+2. Pick what happens to them: damage of some type, healing, a turn, a rest, or the ability's own button. Only what the script listens to is offered.
+3. Press [[ui:Actor.Script.Try.Run]].
+
+You then read what the table's log would say: the dice, what changed, and any mistake in red with its line number. Below it is the list the script returned. If the script returned nothing, the app says so: usually the word `return` is missing. The character doesn't need to have the ability, and all its uses are available. If the character has other abilities with scripts, those answer too, as they would at the table.
+
+You can also do this while you compare versions, and while you review a script the world builder wrote.
+
 ## Go back to an earlier version {#script-earlier}
 
 Each time a save changes or removes a script, the old one is kept: up to five for each ability. They are under [[ui:Actor.Script.Title]] in the homebrew form. [[ui:Actor.Script.Earlier.Compare]] opens the old version beside the current one with the differences marked. You can take back a single change with its arrow, edit the text, and press [[ui:Actor.Script.Earlier.Restore]]. Then save the entry as usual.

@@ -76,6 +76,7 @@ internal static class TableScripts
         public void Say(AbilityRef ability, string text) => Add("Script.Said", ability, text);
         public void Failed(AbilityRef ability, string why) => Add("Script.Failed", ability, why);
         public void Skipped(AbilityRef ability) => Add("Script.Skipped", ability);
+        public void Answered(AbilityRef ability, object? returned) => runtime.ScriptAnswered?.Invoke(ability, returned);
 
         private void Add(string key, AbilityRef ability, params object?[] rest)
         {

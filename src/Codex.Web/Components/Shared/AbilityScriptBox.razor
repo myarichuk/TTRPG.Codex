@@ -24,6 +24,10 @@
         }
         @if (!ReadOnly)
         {
+            @if (Tried is { } tried)
+            {
+                <ScriptTry Id="@($"{Id}-try")" Of="tried" Script="@Script" System="System" />
+            }
             <p id="@(Id)-script-hint" class="field-hint mt-0">@L["Actor.Script.Hint"] <a href="@SiteLinks.Page("guide/scripts")" target="_blank" rel="noopener">@L["Actor.Script.Guide"]</a></p>
             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-blood" data-testid="grant-script-remove" OnClick="() => Changed.InvokeAsync(string.Empty)">
                 <LucideIcon IconName="x" Size="14" /> @L["Actor.Script.Remove"]
@@ -81,13 +85,21 @@
     /// <summary>The scripts that saves of this entry replaced, newest first (<see cref="ScriptCopy"/>).</summary>
     [CascadingParameter] public IReadOnlyList<ScriptCopy>? Earlier { get; set; }
 
+    /// <summary>The entry the script is on; null where there is no campaign to try it in.</summary>
+    [CascadingParameter] public ScriptSubject? Subject { get; set; }
+
+    /// <summary>The ability's fields as the form has them.</summary>
+    [Parameter] public IReadOnlyDictionary<string, object>? Row { get; set; }
+
+    private ScriptSubject? Tried => Off || Subject == null ? null : Subject with { Ability = Name ?? string.Empty, Row = Row };
+
     private ScriptCompare? compare;
 
     private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private async Task CompareAsync(ScriptCopy copy)
     {
-        if (await compare!.ShowAsync(L["Actor.Script.Earlier.Title", copy.Name], Script, copy.Script, L["Actor.Script.Earlier.This"], L["Actor.Script.Earlier.Restore"]) is { } text) await Changed.InvokeAsync(text);
+        if (await compare!.ShowAsync(L["Actor.Script.Earlier.Title", copy.Name], Script, copy.Script, L["Actor.Script.Earlier.This"], L["Actor.Script.Earlier.Restore"], Tried) is { } text) await Changed.InvokeAsync(text);
     }
 
     /// <summary>The script after an edit; empty when it was taken out.</summary>

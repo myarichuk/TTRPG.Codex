@@ -515,7 +515,7 @@
         }
         @if (data.Script.Length > 0 || !ReadOnly)
         {
-            <AbilityScriptBox Id="@id" System="Vocabulary.System" Script="@data.Script" Name="@(Feature.GetValueOrDefault("name")?.ToString())" ReadOnly="ReadOnly" Off="Vocabulary.System.AbilityScriptsOff" Changed="@(script => ChangeAsync(() => data.Script = script))" />
+            <AbilityScriptBox Id="@id" System="Vocabulary.System" Script="@data.Script" Name="@(Feature.GetValueOrDefault("name")?.ToString())" Row="Feature" ReadOnly="ReadOnly" Off="Vocabulary.System.AbilityScriptsOff" Changed="@(script => ChangeAsync(() => data.Script = script))" />
         }
         @if (!Nested && (data.Options.Count > 0 || !ReadOnly))
         {

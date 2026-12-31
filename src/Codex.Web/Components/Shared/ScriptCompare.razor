@@ -16,6 +16,11 @@
             <ScriptEditor @key="pending" Id="@($"{id}-text")" Value="@text" ValueChanged="t => text = t" Label="@newLabel" System="System" Before="@before" BeforeLabel="@L["Actor.Script.Compare.Now"]"
                           Invalid="@(problem != null)" DescribedBy="@($"{id}-hint {id}-error")" TestId="script-compare-text" />
             <FieldError Id="@($"{id}-error")" Message="@AbilityScriptBox.Message(L, problem)" TestId="script-compare-error" />
+            @if (subject != null)
+            {
+                @* Not the editor's own key: two siblings may not share one. *@
+                <ScriptTry @key="@(("try", pending))" Id="@($"{id}-try")" Of="subject" Script="@text" System="System" />
+            }
         </div>
         <div class="dialog-actions">
             <CodexButton OnClick="() => CloseAsync(null)" data-testid="script-compare-cancel">@L["Common.Cancel"]</CodexButton>
@@ -28,15 +33,16 @@
     private readonly string id = "script-compare-" + Guid.NewGuid().ToString("N")[..8];
     private string title = "", before = "", text = "", newLabel = "", accept = "";
     private TaskCompletionSource<string?>? pending;
+    private ScriptSubject? subject;
     private bool showRequested;
 
     [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
 
-    /// <summary>Shows <paramref name="now"/> beside <paramref name="proposed"/>. The text accepted, or null when it was closed without.</summary>
-    public async Task<string?> ShowAsync(string heading, string now, string proposed, string proposedLabel, string acceptLabel)
+    /// <summary>Shows <paramref name="now"/> beside <paramref name="proposed"/>. The text accepted, or null when it was closed without. With <paramref name="on"/>, the text can be tried there.</summary>
+    public async Task<string?> ShowAsync(string heading, string now, string proposed, string proposedLabel, string acceptLabel, ScriptSubject? on = null)
     {
         pending?.TrySetResult(null);
-        (title, before, text, newLabel, accept) = (heading, now, proposed, proposedLabel, acceptLabel);
+        (title, before, text, newLabel, accept, subject) = (heading, now, proposed, proposedLabel, acceptLabel, on);
         pending = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
         showRequested = true;
         StateHasChanged();

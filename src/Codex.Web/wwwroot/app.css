@@ -2309,6 +2309,14 @@ dialog.script-compare { width: min(76rem, calc(100vw - 2rem)); max-width: none; 
 [data-plain]:not([hidden]) ~ .script-editor, .script-sides:has(+ [data-plain]:not([hidden])) { display: none; }
 @media (max-width: 800px) { .script-sides { display: none; } }
 .script-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--border); }
+.script-try { margin: var(--space-3) 0; padding: var(--space-3); border: 1px solid var(--border); }
+.script-try .grants-row { margin-bottom: var(--space-2); }
+.script-try .field-check { margin: 0; min-height: 2rem; }
+.script-try .field-error { margin-top: 0; }
+.script-try-lines { margin: 0 0 var(--space-2); }
+.script-try .script-line > svg { flex: none; }
+.script-try-example { display: inline-block; }
+.script-try-returned { overflow-wrap: anywhere; }
 .script-text { font-family: var(--font-mono); font-size: var(--fs-sm); margin: var(--space-2) 0 0; padding: var(--space-3); border: 1px solid var(--border); overflow-x: auto; }
 .grants-refills { border: 0; padding: 0; margin: 0 0 var(--space-3); min-width: 0; }
 .grants-refills > legend { padding: 0; margin-bottom: var(--space-1); }
