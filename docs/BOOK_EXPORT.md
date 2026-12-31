@@ -3476,6 +3476,8 @@ while the title said Saved.
   read that gets no answer gives up after twenty seconds (`ReadTimeout`) rather than a minute, since saves wait their turn behind it.
 - **The mark** (`[data-unsaved]` in `BookToolbar.razor`) is shown and hidden by the editor, because the server cannot say Unsaved over a connection
   that is down. It takes the place of the server's status while it shows.
+- **Another theme, paper or edge** opens the same book in a new editor. The old one stays until then and hands over what is not saved yet, with the
+  cursor (`open` in `editor.js`). Another edition starts with nothing of the last one's.
 - **A page that goes away.** The browser asks before a tab with unsaved text closes (`beforeunload`), and the text is sent at once when the tab is
   hidden (`visibilitychange`, `pagehide`). The unsaved text is also copied to the tab's `sessionStorage` (`codex.book.unsaved:<book>#<chapter>`),
   taken out when it is saved. A page that loads and finds a copy that differs from the chapter offers it: Put it back, or Discard it (`kept`,
