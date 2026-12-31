@@ -133,7 +133,7 @@ public sealed partial class WorldBuilderService
         var taken = new List<HomebrewEntryDocument>(existing);
         foreach (var draft in unsaved)
         {
-            entryIds[draft.Ref] = UniqueEntryId(taken, draft.Type!, draft.Name);
+            entryIds[draft.Ref] = library.NewEntryId(campaign, taken, draft.Type!, draft.Name);
             taken.Add(new HomebrewEntryDocument { Type = draft.Type!, EntryId = entryIds[draft.Ref] });
         }
 

@@ -157,6 +157,52 @@ public class WorldBuilderScriptTests
         else Assert.Contains(warning, result);
     }
 
+    // Two of thirty requests of the trial: every field on the entry itself, no "properties" at all, and a feat saved as only its text.
+    [Fact]
+    public async Task FieldsWrittenOnTheEntryItself_AreRead_AndAnUnknownOneIsToldToTheModel()
+    {
+        var saving = await ServiceAsync();
+        string? result = null;
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("c1", "propose_changes", Entries(new
+            {
+                @ref = "f1", kind = "homebrew", type = "feat", name = "Judgment Shove", text = "Shove with faith.", category = "general", minLevel = 4, takes = "Action",
+                spends = new { key = "slots_1", amount = 1 }, properties = new { takes = "Reaction", heals = new { sides = "10" } }
+            })),
+            sent =>
+            {
+                result = WorldBuilderTests.ToolResult(sent);
+                return new ChatMessage(ChatRole.Assistant, "Ready.");
+            });
+        var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign("srd5e"), Dm);
+
+        await chat.SendAsync("A shove.", _ => { }, CancellationToken.None);
+
+        var draft = Assert.Single(chat.Proposal!.Drafts);
+        Assert.Equal("slots_1", Assert.IsAssignableFrom<IDictionary<string, object>>(draft.Properties["spends"])["key"]);
+        Assert.Equal("Reaction", draft.Properties["takes"]);
+        Assert.DoesNotContain("name", draft.Properties.Keys);
+        Assert.Contains("'heals' is not a field of this type and was dropped", result);
+        Assert.DoesNotContain("'spends' is not", result);
+    }
+
+    // "Slam Down" is a feat of the book. The new one had its id, and the sheet read the book's.
+    [Fact]
+    public async Task AnEntryNamedLikeAPacks_GetsItsOwnId()
+    {
+        var (_, content) = await AbilityScriptsTests.Shipped.Value;
+        var saving = WorldBuilderTests.ServiceFor(await SystemAsync("four-degrees"), content);
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("c1", "propose_changes", Entries(new { @ref = "f1", kind = "homebrew", type = "feat", name = "Slam Down", text = "Down they go." })),
+            _ => new ChatMessage(ChatRole.Assistant, "Ready."));
+        var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign("four-degrees"), Dm);
+
+        await chat.SendAsync("A slam.", _ => { }, CancellationToken.None);
+        await chat.ApplyAsync();
+
+        Assert.Equal("slam-down-2", Assert.Single(saving.Entries).EntryId);
+    }
+
     [Theory, InlineData("sea", true), InlineData("weapons", false)]
     public async Task AWeaponWithoutTheTagTheSheetAsksFor_IsToldToTheModel(string tag, bool warned)
     {

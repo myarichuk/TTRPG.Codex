@@ -235,17 +235,6 @@ public sealed partial class WorldBuilderService(ISystemCatalog catalog, Campaign
     private static string Plain(string? body, IReadOnlyDictionary<string, string> names) =>
         Mention.Replace(body ?? string.Empty, m => names.GetValueOrDefault(m.Groups[1].Value) ?? m.Groups[1].Value.Split('/').Last().Split(':').Last());
 
-    private static string UniqueEntryId(IEnumerable<HomebrewEntryDocument> existing, string type, string name)
-    {
-        var taken = existing.Where(e => string.Equals(e.Type, type, StringComparison.OrdinalIgnoreCase)).Select(e => e.EntryId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var slug = RavenHomebrewRepository.Slugify(name);
-        if (!taken.Contains(slug)) return slug;
-        for (var i = 2; ; i++)
-        {
-            if (!taken.Contains($"{slug}-{i}")) return $"{slug}-{i}";
-        }
-    }
-
     private static string CampaignContext(CampaignDocument campaign) =>
         $"{campaign.Name}{(campaign.Blurb(300) is { Length: > 0 } blurb ? ": " + blurb : "")}";
 

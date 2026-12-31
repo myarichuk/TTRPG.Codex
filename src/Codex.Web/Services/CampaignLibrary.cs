@@ -30,6 +30,16 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
     public async Task<IReadOnlyList<string>?> StoredConditionIdsAsync(CampaignDocument campaign) =>
         conditions == null ? null : await conditions.StoredEntryIdsAsync(campaign);
 
+    /// <summary>An id for a new homebrew entry that nothing of its type has: not the campaign's homebrew, nor a pack's entry. A sheet holds only the id, so with a feat of the book's name it would read the book's.</summary>
+    public string NewEntryId(CampaignDocument campaign, IEnumerable<HomebrewEntryDocument> existing, string type, string name)
+    {
+        var taken = existing.Where(e => string.Equals(e.Type, type, StringComparison.OrdinalIgnoreCase)).Select(e => e.EntryId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var slug = RavenHomebrewRepository.Slugify(name);
+        var id = slug;
+        for (var i = 2; taken.Contains(id) || registry.GetEntry(campaign.SystemId, type, id) != null; i++) id = $"{slug}-{i}";
+        return id;
+    }
+
     public SystemDefinition? Definition(CampaignDocument campaign) => catalog.GetDefinition(campaign.SystemId);
 
     /// <summary>Content types available for this campaign: the system's declared types first (in

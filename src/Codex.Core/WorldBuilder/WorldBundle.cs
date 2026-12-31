@@ -1905,7 +1905,7 @@ public static class WorldBundleParser
     /// <summary>
     /// Fills a homebrew entry's fields from <c>{"tags", "properties": {field key: value}}</c> (its text is already the description).
     /// Values are coerced to their field's type and, through <paramref name="canonical"/> (field key, value written), back to
-    /// the stored value of a translated option; unknown keys and values that do not fit are dropped.
+    /// the stored value of a translated option; unknown keys and values that do not fit are dropped, with a warning.
     /// </summary>
     private static void ApplyHomebrew(WorldDraft draft, JsonElement root, IReadOnlyList<FieldSpec> fields, Func<string, string, string>? canonical, string label, List<string> warnings,
         List<(WorldDraft Draft, FieldSpec Spec, JsonElement Value)> references)
@@ -1921,6 +1921,8 @@ public static class WorldBundleParser
                     // A campaign condition has few keys and the model may well invent one ("duration"): it is told, not left to find its effect missing.
                     if (specs.Values.Count(s => s.Type == FieldCoercion.AsWrittenType) >= Codex.Rules.CampaignConditions.ReservedKeys.Count)
                         warnings.Add($"{label}: '{prop.Name}' is not a property of this type and was dropped; use only {string.Join(", ", Codex.Rules.CampaignConditions.ReservedKeys)}.");
+                    else if (!prop.Name.Equals("scripts", StringComparison.OrdinalIgnoreCase) && IsSomething(prop.Value))
+                        warnings.Add($"{label}: '{prop.Name}' is not a field of this type and was dropped, so nothing it says works on the sheet.");
                     continue;
                 }
 
