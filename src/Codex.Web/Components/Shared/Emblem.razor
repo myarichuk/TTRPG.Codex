@@ -1,0 +1,26 @@
+@using Codex.Plugin.Abstractions
+@inject IContentRegistry Registry
+
+@* The picture of a Library entry (GameArt): a class's shield, or a creature's, people's or item's symbol on a tile. Always beside the entry's
+   name, so it is decorative. An entry with no picture draws nothing. *@
+@if (art != null)
+{
+    <span class="emblem emblem-@Size @(art.Shield ? "emblem-shield" : null)" style="--emblem:@art.Colour" aria-hidden="true" data-emblem="@art.Icon">
+        <img src="@art.Url" alt="" loading="lazy" />
+    </span>
+}
+
+@code {
+    [Parameter] public ContentEntry? Entry { get; set; }
+
+    /// <summary>The picture itself, where there is no entry at hand.</summary>
+    [Parameter] public GameArt? Art { get; set; }
+
+    /// <summary>"sm" (36px), "md" (44px) or "lg" (72px).</summary>
+    [Parameter] public string Size { get; set; } = "sm";
+
+    private GameArt? art;
+
+    // The entry may be shown in the reader's language, its creature type and category too: the pack's own words are what a picture is chosen by.
+    protected override void OnParametersSet() => art = Art ?? (Entry == null ? null : GameArt.For(Registry.GetEntry(Entry.SystemId, Entry.Type, Entry.Id) ?? Entry));
+}

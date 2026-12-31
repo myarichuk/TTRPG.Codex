@@ -1,10 +1,18 @@
+@using Codex.Plugin.Abstractions
 @using Codex.Runtime
+@inject IContentRegistry Registry
 
-@* A portrait when one is uploaded, otherwise initials on a hue derived from the name, so every
-   actor has a stable face in lists, the cast and the live table. *@
+@* A portrait when one is uploaded; otherwise the symbol of the character's class or the creature's type (GameArt); otherwise initials on a
+   hue derived from the name. So every actor has a stable face in lists, the cast and the live table. *@
 @if (Actor.HasPortrait)
 {
     <img class="avatar avatar-img @SizeClass @Class" src="@MediaEndpoints.PortraitUrl(Actor)" alt="@(Alt ?? L["Actor.Avatar.Portrait", Name])" loading="lazy" width="@Pixels" height="@Pixels" />
+}
+else if (art != null)
+{
+    <span class="avatar avatar-emblem @SizeClass @Class" style="--emblem:@art.Colour" aria-hidden="@(Alt == null ? "true" : null)" role="@(Alt == null ? null : "img")" aria-label="@Alt" data-emblem="@art.Icon">
+        <img src="@art.Url" alt="" loading="lazy" />
+    </span>
 }
 else
 {
@@ -23,6 +31,21 @@ else
 
     /// <summary>Accessible name; null makes the avatar decorative (the name is already in the row).</summary>
     [Parameter] public string? Alt { get; set; }
+
+    private GameArt? art;
+
+    protected override void OnParametersSet() => art = Art();
+
+    // Read off the actor as this reader was given it: a stranger reaches a player without a class or a blueprint (RavenActorRepository.Mask), so
+    // its picture gives nothing away. A named person whose numbers are a humanoid's keeps their initials, or every innkeeper would wear one hood.
+    private GameArt? Art()
+    {
+        if (Actor.HasPortrait) return null;
+        if (Actor.Sheet.GetValueOrDefault("class")?.ToString() is { Length: > 0 } characterClass) return GameArt.ForClass(characterClass);
+        var creature = !string.IsNullOrEmpty(Actor.BlueprintId) && Registry.GetActor(Actor.BlueprintId) is { } blueprint
+            ? GameArt.ForCreature(blueprint.Properties) : GameArt.ForCreature(Actor.Sheet);
+        return Actor.Kind != ActorKind.Monster && creature == GameArt.Humanoid ? null : creature;
+    }
 
     private string Name => DisplayName ?? Actor.Name;
     private string SizeClass => "avatar-" + Size;

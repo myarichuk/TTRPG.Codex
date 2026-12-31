@@ -1,6 +1,7 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 @using Codex.Runtime
+@inject Codex.Plugin.Abstractions.IContentRegistry Registry
 @inject ICampaignRepository CampaignRepo
 @inject CampaignLibrary Library
 @inject CastService Cast
@@ -68,7 +69,14 @@ else
                     @foreach (var entry in Ctx.Campaign.Bestiary.OrderBy(e => e.Name))
                     {
                         <li class="list-row align-items-start" data-testid="bestiary-row">
-                            <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="skull" Size="18" /></span>
+                            @if (Registry.GetEntry(Ctx.Campaign.SystemId, entry.EntryType, entry.EntryId) is { } creature && GameArt.For(creature) is { } art)
+                            {
+                                <Emblem Art="art" />
+                            }
+                            else
+                            {
+                                <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="skull" Size="18" /></span>
+                            }
                             <div class="row-main">
                                 <div class="row-title">
                                     <a href="@LibraryLinks.To(Ctx.BasePath + "/library", entry.EntryType, entry.EntryId, entry.IsHomebrew)">@entry.Name</a>
@@ -152,6 +160,7 @@ else
                         {
                             var shortlisted = Ctx.Campaign.Bestiary.Any(b => b.EntryType == item.Entry.Type && b.EntryId == item.Entry.Id && b.IsHomebrew == item.IsHomebrew);
                             <li class="list-row">
+                                <Emblem Entry="item.Entry" />
                                 <div class="row-main">
                                     <div class="row-title"><a href="@LibraryLinks.To(Ctx.BasePath + "/library", item.Entry.Type, item.Entry.Id, item.IsHomebrew)">@item.Entry.Name</a>
                                         @if (item.IsHomebrew)

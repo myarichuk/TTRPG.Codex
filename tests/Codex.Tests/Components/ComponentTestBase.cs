@@ -18,6 +18,8 @@ public abstract class ComponentTestBase : BunitContext
     protected ComponentTestBase()
     {
         Services.AddSingleton(Localizer.For("en"));
+        // An actor's picture is looked up here; a test that needs content registers its own after this.
+        Services.AddSingleton<IContentRegistry>(new ContentRegistry());
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 

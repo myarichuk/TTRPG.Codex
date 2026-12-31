@@ -72,9 +72,11 @@
                     var ariaCurrent = isSelected ? "true" : null;
                     var link = LinkTo(item);
                     <li class="list-row">
+                        <Emblem Entry="item.Entry" />
                         <div class="row-main">
                             <div class="row-title">
-                                @if (DomainIconMap.Subject(item.Entry) is { } subject)
+                                @* A spell's school; a creature or an item has its picture already. *@
+                                @if (DomainIconMap.Subject(item.Entry) is { Domain: "school" } subject)
                                 {
                                     <span class="row-glyph" title="@subject.Label"><DomainIcon Domain="@subject.Domain" Key="@subject.Key" Size="DomainIconSize.Small" /></span>
                                 }

@@ -654,6 +654,9 @@ hr { border-color: var(--border); opacity: 1; }
    word per line; on their own line they keep to the end. A long status plaque wraps instead of running over them. */
 .list-row { flex-wrap: wrap; }
 .list-row .row-main { min-width: 0; flex: 1 1 9rem; }
+/* Beside a picture the text gives way a little sooner than the buttons drop to their own line. */
+.list-row > .emblem + .row-main:not(:has(input)) { flex-basis: 5rem; }
+.list-row .row-main .inline-input { max-width: 100%; }
 .list-row > .row-actions { margin-inline-start: auto; }
 .list-row .row-title .pill { white-space: normal; max-width: 100%; }
 .list-row .row-title { font-weight: 600; }
@@ -665,6 +668,7 @@ hr { border-color: var(--border); opacity: 1; }
    instead of some rows wrapping and others not. */
 .picker-results > .list-row { flex-wrap: nowrap; }
 .picker-results > .list-row > :first-child { flex: 1 1 auto; min-width: 0; }
+.picker-results > .list-row > .emblem { flex: 0 0 auto; }
 .picker-results > .list-row > :last-child { flex: 0 0 auto; }
 
 .pill {
@@ -1133,6 +1137,19 @@ h1 .title-icon { vertical-align: -4px; }
 .avatar-lg { width: 64px; height: 64px; font-size: var(--fs-xl); border-radius: var(--radius-lg); }
 .avatar-xl { width: 120px; height: 120px; font-size: var(--fs-4xl); border-radius: var(--radius-lg); box-shadow: var(--frame), var(--shadow-2); }
 .avatar-img { object-fit: cover; background: var(--surface-2); }
+/* Pictures of things in the game (GameArt.cs): a light symbol on its own dark colour, the same in both themes. */
+.avatar.avatar-emblem, :root[data-theme="light"] .avatar-emblem { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--emblem) 82%, #fff), var(--emblem) 70%); border-color: #a9864a; }
+.avatar.avatar-emblem.token { border-color: var(--kind, #a9864a); }
+.avatar.avatar-emblem img { width: 66%; height: 66%; object-fit: contain; }
+.emblem { --emblem-size: 36px; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--emblem-size); height: var(--emblem-size); vertical-align: middle; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--emblem) 82%, #fff), var(--emblem) 70%); border: 1px solid #a9864a; border-radius: var(--radius-sm); }
+.emblem img { width: 74%; height: 74%; object-fit: contain; }
+.emblem-md { --emblem-size: 44px; }
+.emblem-lg { --emblem-size: 72px; }
+/* A class's shield: bronze, cut to shape, with the colour set into it. */
+.emblem-shield { position: relative; height: calc(var(--emblem-size) * 1.12); border: 0; border-radius: 0; background: linear-gradient(160deg, #cfab69, #86642f); clip-path: polygon(50% 0, 100% 13%, 100% 56%, 91% 76%, 74% 90%, 50% 100%, 26% 90%, 9% 76%, 0 56%, 0 13%); }
+.emblem-shield::before { content: ""; position: absolute; inset: 6%; background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--emblem) 82%, #fff), var(--emblem) 70%); clip-path: inherit; }
+.emblem-shield img { position: relative; width: 60%; height: 60%; margin-top: -8%; }
+h2 > .emblem { margin-inline-end: var(--space-3); }
 .avatar-flat { background: var(--surface-2); color: var(--text-2); }
 .user-chip .avatar { background: var(--surface-3); color: var(--accent); }
 a.user-chip { text-decoration: none; transition: border-color var(--transition), background var(--transition), transform var(--transition); }

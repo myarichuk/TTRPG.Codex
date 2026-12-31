@@ -203,12 +203,16 @@ so.
 
 ## Game icons
 
+`Emblem` draws the picture of a Library entry on its own colour: a class or subclass on a shield, a creature, people or item on
+a tile. `GameArt.cs` picks the symbol by id, then by category or creature type; the files are in `wwwroot/lib/game-icons`, each
+with its author in the `LICENSE` there. Pictures belong on the screens people play on; settings and admin pages stay plain.
+
 `DomainIcon` draws the game's own concepts: conditions, damage types, schools of magic, item
 categories, creature types, kinds of content (class, species, spell, ...), roles and actor kinds. The
 glyphs are drawn for this app on a 24-unit grid; Lucide stays for interface chrome only. Three sizes:
 small 16, medium 22, large 32. An unknown key gets a heraldic placeholder (a shield with its initial)
 rather than nothing. The Library shows an entry's kind by its glyph, in words when all kinds are listed, and a second glyph for a spell's
-school, a monster's creature type or an item's category (`DomainIconMap`); condition chips on the
+school, a monster's creature type or an item's category (`DomainIconMap`; the Library's lists use `Emblem` for the last two); condition chips on the
 table use the condition glyphs. Icons are decorative; the words always carry the meaning.
 
 ## Library cards
@@ -262,8 +266,9 @@ The initiative heading's text (`Initiative - Round N`) is asserted verbatim.
 
 Covers (campaign) and portraits (actors) are RavenDB attachments on the owning document, so they
 back up, export-delete and cascade with it. PNG, JPEG, WebP, GIF and AVIF up to 6 MB; SVG is
-refused. URLs carry a version query so browsers cache them. Actors without a portrait get initials
-on a hue derived from the name (`ActorAvatar`).
+refused. URLs carry a version query so browsers cache them. Actors without a portrait get the
+symbol of their class or creature type (`GameArt`), and otherwise initials on a hue derived from the name (`ActorAvatar`). A
+named person with a humanoid's numbers keeps their initials.
 
 ## Installable app
 

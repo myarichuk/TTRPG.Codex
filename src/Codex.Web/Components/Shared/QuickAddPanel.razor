@@ -48,7 +48,8 @@
                 @foreach (var definition in creatures)
                 {
                     <li class="list-row">
-                        <span>@Shown(definition) @if (own.Contains(definition)) { <span class="small-muted">@(QuickAddNames.IsHomebrew(definition) ? L["Library.Homebrew"] : L["Library.Changed"])</span> } <span class="small-muted d-block">@Summary(definition)</span></span>
+                        <Emblem Art="GameArt.ForCreature(definition.Properties)" />
+                        <span class="row-main">@Shown(definition) @if (own.Contains(definition)) { <span class="small-muted">@(QuickAddNames.IsHomebrew(definition) ? L["Library.Homebrew"] : L["Library.Changed"])</span> } <span class="small-muted d-block">@Summary(definition)</span></span>
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddAsync(definition)" aria-label="@(L["Combat.AddToEncounterFor", Shown(definition)])" title="@L["Combat.AddToEncounter"]">@L["Encounters.Add.Button"]</CodexButton>
                     </li>
                 }
