@@ -61,6 +61,8 @@ TTRPG.Codex speaks English, Russian and Hebrew. Pick the language from the picke
 
 The header also has a theme toggle: dark stone by default, or [[ui:Layout.Theme.ToParchment]].
 
+Behind the [[ui:Page.Home.Title]] page a ritual circle glows, with a little lightning. If you would rather have a plain page, press [[ui:Page.Home.HideCircle]], the eye button under the list; the same button brings it back. This browser remembers your choice, and the circle stays still when your device is set to reduce motion.
+
 ![The live table in the light parchment theme.](shot:table-light)
 
 ## Keyboard shortcuts {#keys}

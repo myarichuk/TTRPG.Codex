@@ -347,8 +347,8 @@
     to { background-position: -200% 0; }
 }
 @keyframes turn-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
-    60% { box-shadow: 0 0 0 10px transparent; }
+    0%, 60%, 100% { opacity: 0; }
+    30%, 80% { opacity: 0.5; }
 }
 @keyframes live-dot {
     0%, 100% { transform: scale(1); opacity: 1; }
@@ -916,7 +916,12 @@ dialog.codex-dialog::backdrop {
     border-color: var(--accent);
     background: var(--surface-2);
     box-shadow: var(--frame), inset 0 0 0 2px var(--accent-soft);
-    animation: rise var(--dur-slow) var(--ease-out) backwards, turn-pulse 2.6s ease-in-out infinite;
+    animation: rise var(--dur-slow) var(--ease-out) backwards;
+}
+/* The turn's glow runs for the whole fight, so only its opacity moves: animating the shadow itself repaints every frame. */
+.participant.current::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 5px var(--accent-glow); opacity: 0; animation: turn-pulse 2.6s ease-in-out infinite;
 }
 .participant .participant-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
 .participant .participant-name { font-weight: 700; }
@@ -3638,3 +3643,46 @@ dialog.lookup { width: min(680px, calc(100vw - 2rem)); margin-top: 10vh; overflo
 .entry-change .wb-diff del + ins { margin-inline-start: .25em; }
 .entry-change .wb-diff { margin-block: var(--space-3); background: var(--surface); }
 .entry-change-moved { margin-block: var(--space-4); padding: var(--space-4) var(--space-5); border-inline-start: 3px solid var(--warning); background: var(--surface); overflow-wrap: anywhere; }
+
+/* The ritual circle behind the home screen (lib/ritual/ritual.js): the one place where something moves only to be looked at
+   (docs/UI_SPECIFICATION.md, principle 5). Only opacity and transform animate, so it costs the page next to nothing. */
+body:has(ritual-circle) { background: none; }
+ritual-circle {
+    --ritual-rest: .13; --ritual-peak: .62; --ritual-ink: #d08a4e; --bolt-core: #fff1d6; --bolt-edge: #ffb566; --bolt-glow: #e0762c;
+    display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; color: var(--ritual-ink);
+    animation: fade-in 1.2s var(--ease-out);
+}
+:root[data-theme="light"] ritual-circle { --ritual-rest: .16; --ritual-peak: .5; --ritual-ink: #7a3d12; --bolt-core: #7a2c06; --bolt-edge: #b4581a; --bolt-glow: #c9772f; }
+:root[data-theme="light"] .ritual img { filter: brightness(.5); }
+/* Off the lower corner at the end of the line, so Hebrew mirrors it by itself. */
+.ritual { --d: min(1060px, 150vw); position: absolute; width: var(--d); height: var(--d); inset-inline-end: calc(var(--d) * -.2); bottom: calc(var(--d) * -.3); }
+.ritual > * { position: absolute; }
+.ritual img, .ritual svg, .ritual-stray svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ritual-dim, .ritual-light { inset: 0; }
+.ritual-dim { opacity: calc(var(--ritual-rest) * 1.15); }
+/* A wedge of light turns, and the picture inside it turns back. */
+.ritual-light { opacity: var(--ritual-peak); -webkit-mask-image: conic-gradient(transparent 0 58%, #000 94%, transparent); mask-image: conic-gradient(transparent 0 58%, #000 94%, transparent); animation: ritual-turn 30s linear infinite; }
+.ritual-light > div { height: 100%; animation: ritual-turn 30s linear infinite reverse; }
+.ritual-sign { opacity: 0; fill: currentColor; animation: ritual-gutter var(--period) linear var(--at) infinite; }
+.ritual-sign .halo, .ritual-stray .halo { fill: none; stroke: currentColor; stroke-width: 14; stroke-linejoin: round; opacity: .2; }
+.ritual-stray { position: absolute; width: min(52px, 8vw); translate: -50% -50%; opacity: 0; fill: currentColor; fill-rule: evenodd; animation: ritual-drift 24s ease-in-out var(--at) infinite; }
+.ritual-stray .halo { stroke-width: 6; opacity: .16; }
+.ritual-bolt { opacity: 0; }
+.ritual-bolt svg { fill: none; stroke-linejoin: round; stroke-linecap: round; opacity: calc(var(--ritual-peak) + .1); }
+.ritual-bolt .core { stroke: var(--bolt-core); stroke-width: 3; }
+.ritual-bolt .edge { stroke: var(--bolt-edge); stroke-width: 9; opacity: .4; }
+.ritual-bolt .glow { stroke: var(--bolt-glow); stroke-width: 34; opacity: .13; }
+.ritual-bolt .core.twig { stroke-width: 2; }
+.ritual-bolt .edge.twig { stroke-width: 6; }
+/* Words that lie straight on the page stay readable whatever glows behind them. */
+body:has(ritual-circle) :is(.page-header, .empty) :is(h1, h2, p) { text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 12px var(--bg); }
+body:has(ritual-circle) .card-new:not(:hover) { background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.ritual-switch { display: flex; justify-content: flex-end; margin-top: var(--space-6); }
+@keyframes ritual-turn { to { transform: rotate(360deg); } }
+/* Like a candle in a draught: it catches, dips twice and goes out. Never more than three changes a second. */
+@keyframes ritual-gutter { 0%, 24%, 100% { opacity: 0; } 2%, 8% { opacity: var(--ritual-peak); } 5% { opacity: calc(var(--ritual-peak) * .45); } 13% { opacity: calc(var(--ritual-peak) * .6); } 16% { opacity: calc(var(--ritual-peak) * .85); } }
+@keyframes ritual-drift { 0%, 100% { opacity: 0; transform: translateY(16px); } 40% { opacity: calc(var(--ritual-peak) * .8); } 80% { opacity: 0; transform: translateY(-22px); } }
+.asleep, .asleep * { animation-play-state: paused; }
+/* On a phone the cards fill the page, so nothing floats over them. */
+@media (max-width: 720px) { .ritual-stray { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ritual-light, .ritual-stray { display: none; } .ritual-sign { animation: none; } }

@@ -1,0 +1,48 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+@* The faint ritual circle behind a page with room to spare (lib/ritual/ritual.js), and the button that puts it away. Nothing is
+   drawn before the browser has said whether this reader wants it, so it never flashes past someone who turned it off. *@
+@if (shown is { } on)
+{
+    if (on)
+    {
+        <ritual-circle src="@Assets["lib/ritual/ritual.webp"]" aria-hidden="true"></ritual-circle>
+    }
+    <div class="ritual-switch">
+        <CodexButton Variant="CodexButtonVariant.Rune" Icon="@(on ? "eye-off" : "eye")" Label="@Action" title="@Action" OnClick="ToggleAsync" data-testid="ritual-switch" />
+    </div>
+}
+
+@code {
+    private bool? shown;
+
+    private string Action => shown == true ? L["Page.Home.HideCircle"] : L["Page.Home.ShowCircle"];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        shown = await CallAsync<bool?>("shown");
+        if (shown != null) StateHasChanged();
+    }
+
+    private async Task ToggleAsync()
+    {
+        shown = shown != true;
+        await CallAsync<object?>("show", shown);
+    }
+
+    // The browser keeps a module it has loaded, so asking for it again costs nothing and there is nothing to hold on to.
+    private async Task<T?> CallAsync<T>(string function, params object?[] args)
+    {
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "/" + Assets["lib/ritual/ritual.js"]);
+            return await module.InvokeAsync<T>(function, args);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException)
+        {
+            return default; // Decoration: a page without it is still the page.
+        }
+    }
+}

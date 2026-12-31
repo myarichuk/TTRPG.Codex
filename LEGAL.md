@@ -129,6 +129,11 @@ Like the rest of the project's own files it is not licensed for commercial use. 
 AI model may not be protected by copyright in some countries, so others may be free to reuse
 similar ones.)
 
+### Ritual circle
+
+The ritual circle behind the campaign list (`src/Codex.Web/wwwroot/lib/ritual/`), and the signs traced from it, were also made by
+the project author with an AI image model, and the same terms apply. Its signs are invented, not a real alphabet.
+
 ### Website artwork
 
 The paintings on the project website (`site/src/assets/art/`) and the painted pictures in its screenshots

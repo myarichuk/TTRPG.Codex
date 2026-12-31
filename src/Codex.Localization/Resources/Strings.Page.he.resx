@@ -21,6 +21,8 @@
   <data name="Page.Home.DeleteLabel" xml:space="preserve"><value>מחיקת {0}</value></data>
   <data name="Page.Home.DeleteCampaign" xml:space="preserve"><value>מחיקת הקמפיין</value></data>
   <data name="Page.Home.Open" xml:space="preserve"><value>פתיחה</value></data>
+  <data name="Page.Home.HideCircle" xml:space="preserve"><value>הסתרת העיגול הזוהר</value></data>
+  <data name="Page.Home.ShowCircle" xml:space="preserve"><value>הצגת העיגול הזוהר</value></data>
   <data name="Page.Home.Name" xml:space="preserve"><value>שם</value></data>
   <data name="Page.Home.Required" xml:space="preserve"><value>(חובה)</value></data>
   <data name="Page.Home.System" xml:space="preserve"><value>מערכת משחק</value></data>

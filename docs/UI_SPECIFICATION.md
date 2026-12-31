@@ -17,6 +17,12 @@ pair meets WCAG AA. Nothing loads from the internet at runtime, fonts included.
    turn pulses, hit-point bars slide and change colour, dialogs scale in. Every animation is under
    half a second, eased out, triggered by the element entering the DOM (no JavaScript timers), and
    switched off under `prefers-reduced-motion`.
+   One exception, asked for by the project's owner: the *ritual circle* glowing behind the campaign list (`RitualCircle`,
+   `lib/ritual/ritual.js`), with a slow light, flickering glyphs and small lightning. It keeps to these rules: only on a page
+   with room to spare, never at the table; a button on the page puts it away, remembered per browser; still under
+   `prefers-reduced-motion`, asleep in a background tab, fewer moving parts on a phone; only opacity and transform animate, and
+   never a second animation on an element that already has one (it moves the first off the compositor for good); words that lie
+   on the page keep a dark (or parchment) halo.
 
 ## Shell
 
