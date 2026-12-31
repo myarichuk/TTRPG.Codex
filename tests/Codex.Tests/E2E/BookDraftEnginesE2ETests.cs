@@ -158,9 +158,13 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         step("changing the theme with slow pictures");
         await dm.RouteAsync("**/draft/*/art", async route => { await Task.Delay(4000); await route.ContinueAsync(); });
         // Two themes picked before the page could turn the list off: the last one counts (it was dropped, and the book kept the first).
+        step("picking two themes at once");
         await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['ashen-vellum', 'plain']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
+        step("waiting a moment");
         await dm.WaitForTimeoutAsync(1500);
+        step("looking for the plain theme with slow pictures");
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
+        step("counting the editors");
         await Assertions.Expect(dm.Locator(".cm-content")).ToHaveCountAsync(1);
 
         step("typing in a chapter");
