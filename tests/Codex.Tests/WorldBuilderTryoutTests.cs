@@ -114,6 +114,18 @@ public class WorldBuilderTryoutTests
         Assert.Contains($"\"Binder\" differs from what was accepted in: {lost}.", said());
     }
 
+    [Fact]
+    public async Task ANumberTheDatabaseGivesBackForAWordOfDigits_IsTheSame()
+    {
+        var saving = await ServiceAsync();
+        saving.OnHomebrewStored = entry => entry.Properties["spellcasting"] = new List<object> { new Dictionary<string, object> { ["level"] = 1L, ["slots"] = 2L }, new Dictionary<string, object> { ["level"] = 3L, ["slots"] = "4/2" } };
+        var (_, chat) = await ProposeAsync(saving, new
+        {
+            @ref = "c", kind = "homebrew", type = "class", name = "Caller", text = "Calls.", properties = new { spellcasting = new[] { new { level = 1, slots = "2" }, new { level = 3, slots = "4/2" } } }
+        });
+        Assert.Empty(Assert.Single((await chat.ApplyAsync()).Stored).Differs!);
+    }
+
     // ---- By hand ----
 
     private const string Heals = "export const onUsed = () => [{ heal: { amount: 2 } }];";

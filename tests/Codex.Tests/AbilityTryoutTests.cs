@@ -73,6 +73,84 @@ public class AbilityTryoutTests
         Assert.Contains("Asks for 1 from \"grit\", which nothing in the campaign has", Say(lost.Problems));
     }
 
+    [Theory]
+    [InlineData("srd5e", "wis", "8 + prof + chaMod")]
+    [InlineData("bfrd", "wis", "8 + prof + chaMod")]
+    [InlineData("four-degrees", "wis", "10 + level")]
+    public async Task AFeatPaidWithASpellSlot_IsPlayedByAClassThatHasSlots(string systemId, string save, string dc)
+    {
+        var row = await FeatAsync(systemId, "Spend a level 1 spell slot. The target is Frightened.", ("spends", Map(("key", "slots_1"), ("amount", 1L))),
+            ("imposes", Map(("save", save), ("dc", dc), ("conditions", List(Map(("name", "Frightened")))))));
+        Assert.Contains("Costs 1 from", Say(row.Does));
+        Assert.Contains("Frightened", Say(row.Does));
+        Assert.Equal("", Say(row.Problems));
+    }
+
+    /// <summary>Found by the thirty requests to a real model of 2026-12-31: each of these worked in play and was marked as if it did not.</summary>
+    [Fact]
+    public async Task WhatWorksInPlay_IsNotMarkedDown()
+    {
+        var falls = await FeatAsync("bfrd", "When you drop to 0 you get back up with 1 hit point. It costs no action, no reaction.", ("uses", Map(("max", 1L), ("recoversOn", List("Long Rest")))),
+            ("script", "export function onDamaged(ev, sheet, ctx) { if (!ev.wentDown || ev.died || ctx.me.uses < 1) return []; return [{ uses: { by: -1 } }, { heal: { amount: 1 } }]; }"));
+        Assert.Contains("On damage, its script did this", Say(falls.Does));
+        Assert.Equal(("", TryoutMark.Works), (Say(falls.Problems) + string.Join(",", falls.Unbacked), falls.Mark));
+
+        var rolls = await FeatAsync("srd5e", "When you take damage, gain 1d4 Temporary Hit Points.", ("script", "export const onDamaged = (ev, sheet, ctx) => [{ set: { track: 'TempHP', to: ctx.d(4) } }];"));
+        Assert.Equal(("", TryoutMark.Works), (Say(rolls.Problems) + string.Join(",", rolls.Unbacked), rolls.Mark));
+
+        var guides = await FeatAsync("srd5e", "The target adds 1d4 to one check. Your slot returns on a Long Rest.", ("spends", Map(("key", "slots_1"), ("amount", 1L))), ("imposes", Map(("conditions", List("Guided")))));
+        Assert.Equal(("", TryoutMark.Works), (Say(guides.Problems) + string.Join(",", guides.Unbacked), guides.Mark));
+
+        var off = await FeatAsync("four-degrees", "The target falls Prone and is Off-Guard.", ("imposes", Map(("conditions", List("Prone")))));
+        Assert.Empty(off.Unbacked);
+    }
+
+    [Theory]
+    [InlineData("You gain Temporary Hit Points equal to the number rolled.", "Temporary Hit Points")]
+    [InlineData("You regain hit points equal to your level.", "regain hit points equal to")]
+    [InlineData("The creature drops to 1 hit point instead.", "drops to 1 hit point instead")]
+    [InlineData("You reduce the damage you take by your level.", "reduce the damage")]
+    [InlineData("Вы восстанавливаете 5 хитов.", "восстанавливаете 5 хитов")]
+    [InlineData("Lasts until you regain hit points.", null)]
+    public async Task HealingNothingGives_IsNamed(string text, string? missing)
+    {
+        var uses = ("uses", (object)Map(("max", 1L), ("recoversOn", List("Long Rest"))));
+        Assert.Equal(missing == null ? [] : [missing], (await FeatAsync("srd5e", text, uses)).Unbacked);
+    }
+
+    [Fact]
+    public async Task ACountedUseThatIsAlsoPaidFor_HasTwoButtons()
+    {
+        var row = await FeatAsync("srd5e", "Heal.", ("spends", Map(("key", "focus-points"), ("amount", 2L))), ("uses", Map(("key", "surge"), ("max", 1L), ("recoversOn", List("Long Rest")), ("heals", Map(("count", 1L), ("sides", 8L))))));
+        Assert.Contains("Two separate buttons", Say(row.Problems));
+        Assert.Equal(TryoutMark.Partly, row.Mark);
+    }
+
+    [Fact]
+    public async Task AFeatureThatTellsOfTheClassesSlots_IsNotOnlyWords()
+    {
+        var rows = await TryAsync("srd5e", new ContentEntry
+        {
+            Id = "caller", Type = "class", Name = "Caller", Properties = Map(("hitDie", 8L), ("casterType", "full"), ("spellcastingAbility", "cha"),
+                ("spellcasting", List(Map(("level", 1L), ("slots", "2")), Map(("level", 5L), ("slots", "4/3/2")))),
+                ("features", List(Map(("name", "Spellcasting"), ("level", 1L), ("description", "You cast spells.")), Map(("name", "Omen"), ("level", 1L), ("description", "You sense storms.")))))
+        });
+        Assert.Equal("Spell slots from the class table: 1: 4, 2: 3, 3: 2.", Say(rows[0].Does));
+        Assert.Equal(TryoutMark.TextOnly, rows[1].Mark);
+    }
+
+    [Fact]
+    public async Task ABackgroundsOwnFields_AreSeen()
+    {
+        ContentEntry Background(string skills, string lore) => new()
+        {
+            Id = "privateer", Type = "background", Name = "Privateer", Description = "You sailed.", Properties = Map(("boosts", "dex|cha"), ("skills", skills), ("lore", lore))
+        };
+        var picks = Assert.Single(await TryAsync("four-degrees", Background("thievery|acrobatics", "The sea lanes")));
+        Assert.Equal("The player picks 1 for Trained skills.\nThe player picks 1 for Lore.", Say(picks.Does));
+        Assert.Contains("On the sheet: Thievery", Say(Assert.Single(await TryAsync("four-degrees", Background("thievery", "Sailing"))).Does));
+    }
+
     [Fact]
     public async Task WhatTheTextPromisesAndTheDataLacks_IsNamed()
     {

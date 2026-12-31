@@ -218,8 +218,8 @@ The draft is then `ByHand`: entries the model adds later leave it as it is, and 
 The form's last step runs the same tryout on any homebrew with abilities. Text and effect are stored apart and nothing can prove that they agree, so the form compares the entry with what it opened: an ability whose
 data changed under the same text is named once, before the save, and never blocks it.
 
-`Unbacked` is a hint, not proof: it looks for conditions, damage types, dice, rests, action costs and resources the text names and the data does not. A sentence that needs none of these words passes,
-and a word used in passing is marked. Not tried: spells, items, creatures, and rows of a table read by level. The instructions to the model are only that; the list on the entry is the check.
+`Unbacked` is a hint, not proof: it looks for conditions, damage types, dice, rests, action costs and resources the text names and the data does not, and for healing, "drops to 1 hit point" and reduced damage that
+nothing gives. A die the script rolls (`ctx.d(4)`), and what an imposed condition or the pool that pays brings, count as data. A sentence that needs none of these words passes, and a word used in passing is marked. Not tried: spells, items, creatures, and rows of a table read by level. The instructions to the model are only that; the list on the entry is the check.
 
 ## 5. The page
 

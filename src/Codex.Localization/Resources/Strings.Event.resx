@@ -384,6 +384,8 @@
   <data name="Event.Tryout.SpendsAsk" xml:space="preserve"><value>Costs as much from {1} as the player picks. Tried with {0}: {2} became {3}.</value></data>
   <data name="Event.Tryout.SpendsElsewhere" xml:space="preserve"><value>Costs {0} from "{1}", which the sample character does not have. Not tried.</value></data>
   <data name="Event.Tryout.NoPool" xml:space="preserve"><value>Asks for {0} from "{1}", which nothing in the campaign has, so it gets no button.</value></data>
+  <data name="Event.Tryout.Slots" xml:space="preserve"><value>{0} from the class table: {1}.</value></data>
+  <data name="Event.Tryout.TwoButtons" xml:space="preserve"><value>Two separate buttons: one counts a use, the other pays. Pressing one does not press the other.</value></data>
   <data name="Event.Tryout.AtWill" xml:space="preserve"><value>Has a button that can be used at any time.</value></data>
   <data name="Event.Tryout.Takes" xml:space="preserve"><value>The button says what it takes: {0}.</value></data>
   <data name="Event.Tryout.Heals" xml:space="preserve"><value>Heals {0}.</value></data>

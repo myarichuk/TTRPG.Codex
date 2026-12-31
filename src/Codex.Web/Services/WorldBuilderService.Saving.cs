@@ -371,7 +371,7 @@ public sealed partial class WorldBuilderService
     }
 
     /// <summary>True when two field values say the same, however each was stored (a long from the model, a double from the database).</summary>
-    internal static bool Same(object? a, object? b) => PropertyJson(a) == PropertyJson(b);
+    internal static bool Same(object? a, object? b) => PropertyJson(a, asStored: true) == PropertyJson(b, asStored: true);
 
     private static WorldEdit EditOf(WorldDraft draft)
     {

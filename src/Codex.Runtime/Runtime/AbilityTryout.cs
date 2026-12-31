@@ -29,7 +29,7 @@ public enum TryoutMark
 public sealed record AbilityTryoutRow(string Name, int? Level, string Text, IReadOnlyList<EventMessage> Does, IReadOnlyList<EventMessage> Problems, IReadOnlyList<string> Unbacked)
 {
     // A script that kept quiet, a bonus of nothing or uses that never return may be meant so, on this character at this moment: worth a look, not broken.
-    private static readonly string[] Doubts = ["Tryout.Quiet.", "Tryout.ModifierNothing", "Tryout.NeverRefills"];
+    private static readonly string[] Doubts = ["Tryout.Quiet.", "Tryout.ModifierNothing", "Tryout.NeverRefills", "Tryout.TwoButtons"];
 
     public TryoutMark Mark =>
         Problems.Any(p => !Doubts.Any(d => p.Key.StartsWith(d, StringComparison.Ordinal))) ? TryoutMark.Broken
@@ -49,6 +49,17 @@ public static partial class AbilityTryout
 
     // What tells "fire damage" from "a camp fire", in the languages the app is in. A word the system gives a damage type is otherwise too common to say anything.
     private static readonly string[] DamageWords = { "damage", "resist", "immun", "vulnerab", "נזק", "עמיד", "חסינ", "урон", "сопротивл", "иммун", "уязвим" };
+
+    private static readonly string[] SpellWords = { "spell", "заклинан", "לחש", "כישו" };
+
+    // Deeds with no word of the system in them, which only healing (the first two) or a script and a resistance (the last) can play.
+    private static readonly Regex[] Mends =
+    {
+        new(@"\b(?:regain|heal|recover)s?\b[^.;]{0,30}?(?:\d|equal to)[^.;]*?\bhit points?|\b(?:regain|recover)s? hit points? equal to|(?:восстанавлива|исцеля)\w*[^.;]{0,30}?(?:\d|равн)[^.;]*?хит\w*|(?:מחלימ|מרפא|משיב)\w*[^.;]{0,30}?(?:\d|השוו)[^.;]*?נקודות פגיעה", RegexOptions.IgnoreCase),
+        new(@"\bdrops? to (?:1|one) hit points?(?: instead)?|(?:остаётся|остается|опуска\w+ до|падае\w+ до)[^.;]{0,12}\b1 хит\w*|(?:יורד\w*|נשאר\w*)[^.;]{0,12}נקודת פגיעה אחת", RegexOptions.IgnoreCase)
+    };
+
+    private static readonly Regex Softens = new(@"\breduc(?:e|es|ing) (?:the |that |this |any |all )?(?:\w+ )?damage|(?:уменьша|снижа)\w*[^.;]{0,20}урон\w*|מפחית\w*[^.;]{0,20}נזק", RegexOptions.IgnoreCase);
 
     private static readonly JsonSerializerOptions Plain = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -141,8 +152,8 @@ public static partial class AbilityTryout
         foreach (var type in system.Vitals?.Damage?.Types ?? []) Add(type, shown.DisplayValue(type), damage: true);
         foreach (var cost in words.ActionCosts) Add(cost, shown.DisplayValue(cost));
         // Nobody pays with hit points, and every other text names them.
-        var health = new[] { SystemDefinition.PrimaryKeyOf(system), SystemDefinition.TemporaryKeyOf(system) };
-        foreach (var pool in system.Resources.Where(r => !health.Contains(r.Key))) Add(pool.Key, shown.Resources.FirstOrDefault(r => r.Key == pool.Key)?.Label);
+        var health = SystemDefinition.PrimaryKeyOf(system);
+        foreach (var pool in system.Resources.Where(r => r.Key != health)) Add(pool.Key, shown.Resources.FirstOrDefault(r => r.Key == pool.Key)?.Label);
 
         var found = new List<string>();
         foreach (var sentence in Sentences().Split(text))
@@ -152,7 +163,10 @@ public static partial class AbilityTryout
             // The longest first, and each taken out: "bonus action" is not also an "action".
             foreach (var (word, key, isDamage) in terms.OrderByDescending(t => t.Word.Length))
             {
-                var whole = new Regex($@"(?<![\p{{L}}\d]){Regex.Escape(word)}(?![\p{{L}}\d])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                var name = $@"(?<![\p{{L}}\d]){Regex.Escape(word)}(?![\p{{L}}\d])";
+                var whole = new Regex(name, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                // "Takes no action" promises nothing.
+                left = Regex.Replace(left, $@"(?<!\p{{L}})(?:no|without|без|ללא|בלי)\s+(?:an?\s+)?{name}", " ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 if (!whole.IsMatch(left)) continue;
                 left = whole.Replace(left, " ");
                 // What a use costs matters to an ability with a button; to any other the words are how a person plays it.
@@ -160,10 +174,15 @@ public static partial class AbilityTryout
                 if (terms.Where(t => t.Key == key).All(t => !backing.Contains(t.Word, StringComparison.OrdinalIgnoreCase))) found.Add(word);
             }
 
-            found.AddRange(DiceIn().Matches(sentence).Select(m => m.Value).Where(d => !backing.Contains(d.ToLowerInvariant().Replace('к', 'd'), StringComparison.OrdinalIgnoreCase)));
+            found.AddRange(DiceIn().Matches(sentence).Select(m => m.Value).Where(d => !Rolls(d.ToLowerInvariant().Replace('к', 'd'))));
+            if (!backing.Contains("heal", StringComparison.OrdinalIgnoreCase)) found.AddRange(Mends.Select(m => m.Match(sentence)).Where(m => m.Success).Select(m => m.Value));
+            if (!backing.Contains("heal", StringComparison.OrdinalIgnoreCase) && !backing.Contains("resist", StringComparison.OrdinalIgnoreCase) && Softens.Match(sentence) is { Success: true } softens) found.Add(softens.Value);
         }
 
         return found.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        // A script rolls 1d4 as ctx.d(4).
+        bool Rolls(string dice) => backing.Contains(dice, StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(backing, $@"\bd\(\s*{dice[(dice.IndexOf('d') + 1)..]}\s*\)");
     }
 
     [GeneratedRegex(@"(?<=[.!?;])\s|\n")]
@@ -208,13 +227,20 @@ public static partial class AbilityTryout
             return sheet;
         }
 
+        /// <summary>Worked out twice: spell slots are written onto the sheet after the abilities that are paid with them are read, so only the second time finds them.</summary>
+        private SheetEvaluation Settled(Dictionary<string, object> sheet)
+        {
+            Engine.Recompute(sheet);
+            return Engine.Recompute(sheet);
+        }
+
         /// <param name="sheet">A character high enough for every ability of the entry; it is tried at the level it comes at, where its uses are what they start as.</param>
         public async Task<AbilityTryoutRow> TryAsync(Dictionary<string, object> sheet, ActiveFeature found, IDictionary<string, object> data)
         {
             sheet = new Dictionary<string, object>(sheet) { [LevelKey] = (long)Math.Max(LevelFor([data]), found.Level ?? 0) };
             var does = new List<EventMessage>();
             var problems = new List<EventMessage>();
-            var evaluation = Engine.Recompute(sheet);
+            var evaluation = Settled(sheet);
             bool Mine(ActiveFeature f) => ReferenceEquals(f.Source, entry) && f.Name == found.Name && f.Level == found.Level;
 
             // What it is paid with may be another class's: the first class that has the pool plays it.
@@ -223,7 +249,7 @@ public static partial class AbilityTryout
                 foreach (var other in library.Candidates(types.ClassType))
                 {
                     var asOther = new Dictionary<string, object>(sheet) { [field] = other.Id };
-                    var seen = Engine.Recompute(asOther);
+                    var seen = Settled(asOther);
                     if (!seen.Spenders.Any(s => Mine(s.Feature))) continue;
                     (sheet, evaluation) = (asOther, seen);
                     break;
@@ -237,9 +263,11 @@ public static partial class AbilityTryout
             if (evaluation.Warnings.Any(w => w.Key == "Actor.Rule.FeatureError" && w.Args is [string broken] && broken == feature.Name)) problems.Add(EventMessage.Of("Tryout.Unreadable"));
             await UsesAsync(sheet, feature, counter, evaluation, does, problems);
             await SpendsAsync(sheet, feature, spender, does, problems);
+            // Nothing ties a counter to a payment from elsewhere: the player gets one button for each.
+            if (counter != null && spender?.Cost.Key is { } paid && paid != counter.Key) problems.Add(EventMessage.Of("Tryout.TwoButtons"));
             if (feature.Takes is { } takes) does.Add(EventMessage.Of("Tryout.Takes", Word(takes)));
             if (counter?.Heals is { } heals) does.Add(EventMessage.Of(counter.HealsTemporary ? "Tryout.HealsTemporary" : counter.HealsAtZero ? "Tryout.HealsAtZero" : "Tryout.Heals", heals));
-            if (feature.Imposes != null) Imposes(counter?.Imposes ?? spender?.Imposes, does, problems);
+            if (feature.Imposes != null) Imposes(counter?.Imposes ?? spender?.Imposes ?? new ImposedOnUse(null, null, ImposedCondition.Read(system, feature.Imposes.Conditions)), does, problems);
             foreach (var modifier in feature.Modifiers) Modifier(modifier, feature, evaluation, does, problems);
             foreach (var adds in feature.Adds.GroupBy(a => a.Choice != null ? (object)a : (a.To, a.IsFreeCasting))) Adds(adds.ToList(), sheet, does, problems);
             foreach (var choice in evaluation.PendingChoices.Concat(evaluation.MadeChoices).Where(c => c.IsRow && Mine(c.Feature)))
@@ -247,15 +275,58 @@ public static partial class AbilityTryout
                 does.Add(EventMessage.Of("Tryout.Options", Math.Min(choice.Count, choice.Options.Count), string.Join(", ", choice.Options.Select(o => o.Label))));
             }
 
+            if (found.Level == null) Fields(evaluation, does);
             if (feature.Script is { Length: > 0 } script) await ScriptAsync(sheet, feature, data, script, does, problems);
 
             // What a class gives by itself has no text of its own: the entry's is about the whole class.
             var says = TextOf(data) is { Length: > 0 } text ? text : ReferenceEquals(data, entry.Properties) || found.Level != null ? feature.Description ?? string.Empty : string.Empty;
+            // The slots are in a table of the class, not in the feature that tells of them.
+            if (does.Count == 0 && problems.Count == 0 && found.Level != null && SpellWords.Any(w => says.Contains(w, StringComparison.OrdinalIgnoreCase)) && Slots(evaluation) is { } slots) does.Add(slots);
             // An ability that does nothing is all for the players to do by hand: naming the words one by one would say no more.
             var unbacked = does.Count == 0 ? [] : Unbacked(words, shown, says,
-                JsonSerializer.Serialize(data.Where(p => p.Key is not ("name" or "description")).ToDictionary(p => p.Key, p => p.Value), Plain) + " " + counter?.Heals,
+                JsonSerializer.Serialize(data.Where(p => p.Key is not ("name" or "description")).ToDictionary(p => p.Key, p => p.Value), Plain) + " " + counter?.Heals + (counter?.HealsTemporary == true ? " " + SystemDefinition.TemporaryKeyOf(system) : string.Empty) + " " + Behind(feature, spender, evaluation),
                 feature.Takes == null && (counter != null || spender != null));
             return new AbilityTryoutRow(feature.Name, feature.Level, says, does, problems, unbacked);
+        }
+
+        /// <summary>What the sheet reads from a background's own fields: the skills it trains and the choices it leaves.</summary>
+        private void Fields(SheetEvaluation evaluation, List<EventMessage> does)
+        {
+            if (system.SheetRules!.Skills is not { } rules || system.ActorFields.FirstOrDefault(f => f.Key == rules.BackgroundField)?.TargetEntityType is not { } type || !Same(type, entry.Type)) return;
+            string Label(string key) => shown.FindType(entry.Type)?.Fields.FirstOrDefault(f => f.Key == key)?.Label ?? key;
+            var trained = evaluation.Skills.Where(s => s.Sources?.Any(x => x.Kind == RankSourceKinds.Background && x.Name == entry.Name) == true).Select(s => s.Label).ToList();
+            if (trained.Count > 0) does.Add(EventMessage.Of("Tryout.Adds", string.Join(", ", trained), Label(rules.BackgroundProperty)));
+            foreach (var choice in evaluation.PendingChoices.Where(c => !c.IsRow && c.Target == "skills" && ReferenceEquals(c.Feature.Source, entry) && c.Feature.Name != entry.Name)) does.Add(EventMessage.Of("Tryout.AddsChoice", choice.Count, choice.Label));
+        }
+
+        /// <summary>The spell slots the class being tried gives by its table; null for anything else.</summary>
+        private EventMessage? Slots(SheetEvaluation evaluation)
+        {
+            var given = system.SheetRules!.SlotPools.Where(rule => rule.Sources.Count == 0 && entry.Properties.ContainsKey(rule.Table) && system.ActorFields.FirstOrDefault(f => f.Key == rule.Field)?.TargetEntityType is { } type && Same(type, entry.Type))
+                .Select(rule => evaluation.SlotPools.FirstOrDefault(p => p.Rule == rule)).FirstOrDefault(p => p is { Max.Count: > 0 });
+            if (given == null) return null;
+            var label = shown.SheetRules?.SlotPools.FirstOrDefault(p => p.Key == given.Rule.Key)?.Label ?? given.Rule.Label;
+            return EventMessage.Of("Tryout.Slots", label, string.Join(", ", given.Max.OrderBy(m => m.Key).Select(m => $"{m.Key}: {m.Value}")));
+        }
+
+        /// <summary>What the ability brings by what it names: when the pool it spends from comes back, and what the conditions it puts on a target do.</summary>
+        private string Behind(ActiveFeature feature, FeatureSpender? spender, SheetEvaluation evaluation)
+        {
+            var said = new List<string>();
+            if (spender?.Cost.Key is { } key)
+            {
+                said.AddRange(evaluation.Counters.Where(c => c.Key == key).SelectMany(c => (c.Recovers ?? []).Select(r => r.On)));
+                said.AddRange(system.SheetRules!.SlotPools.Where(p => p.Owns(key)).SelectMany(p => p.RecoversOn));
+            }
+
+            foreach (var condition in feature.Imposes is { } imposes ? ImposedCondition.Read(system, imposes.Conditions) : [])
+            {
+                if (!system.ConditionEffects.TryGetValue(condition.Name, out var effect)) continue;
+                said.AddRange(effect.Implies.Select(i => i.Condition));
+                said.AddRange(effect.Modifiers.Select(m => m.Amount));
+            }
+
+            return string.Join(" ", said);
         }
 
         /// <summary>Uses it once, then spends it all and lets each time that should refill it pass.</summary>
@@ -317,9 +388,9 @@ public static partial class AbilityTryout
             }
         }
 
-        private static void Imposes(ImposedOnUse? imposes, List<EventMessage> does, List<EventMessage> problems)
+        private static void Imposes(ImposedOnUse imposes, List<EventMessage> does, List<EventMessage> problems)
         {
-            if (imposes is not { Conditions.Count: > 0 }) problems.Add(EventMessage.Of("Tryout.ImposesNothing"));
+            if (imposes.Conditions.Count == 0) problems.Add(EventMessage.Of("Tryout.ImposesNothing"));
             else if (imposes is { Save: { } save, SaveDc: { } dc }) does.Add(EventMessage.Of("Tryout.ImposesSave", Conditions(), new EventTerm(EventTerm.SaveKind, save, save), dc));
             else does.Add(EventMessage.Of("Tryout.Imposes", Conditions()));
 
@@ -430,7 +501,7 @@ public static partial class AbilityTryout
             foreach (var function in check.Listens)
             {
                 var did = false;
-                foreach (var happens in Events(function, script))
+                foreach (var happens in Events(function, script, Whole(sheet, SystemDefinition.PrimaryKeyOf(system)) ?? Hurt))
                 {
                     var with = await ScriptTrial.RunAsync(system, new AbilityTrial(library, system, entry, ability, script, row), registry, hero, happens);
                     var without = await ScriptTrial.RunAsync(system, new AbilityTrial(library, system, entry, ability, $"export const {function} = () => [];", row), registry, hero, happens);
@@ -450,14 +521,14 @@ public static partial class AbilityTryout
         }
 
         /// <summary>What to do to the character to hear from a script: the kinds of damage and the moments it names, or else any.</summary>
-        private IEnumerable<ScriptTrialEvent> Events(string function, string script)
+        private IEnumerable<ScriptTrialEvent> Events(string function, string script, int health)
         {
             bool Names(string word) => script.Contains(word, StringComparison.OrdinalIgnoreCase);
             if (function == AbilityScripts.OnDamaged)
             {
                 var types = (system.Vitals?.Damage?.Types ?? []).Where(Names).Cast<string?>().DefaultIfEmpty(null).ToList();
-                // A scratch, then enough to bring the character down.
-                return new[] { Hurt, 200 }.SelectMany(amount => types.Select(type => new ScriptTrialEvent(function, amount, type)));
+                // A scratch, then what brings the character down, then what kills outright.
+                return new[] { Hurt, health, 200 }.Distinct().SelectMany(amount => types.Select(type => new ScriptTrialEvent(function, amount, type)));
             }
 
             if (function != AbilityScripts.OnMoment) return new[] { new ScriptTrialEvent(function, Hurt) };

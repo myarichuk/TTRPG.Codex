@@ -384,6 +384,8 @@
   <data name="Event.Tryout.SpendsAsk" xml:space="preserve"><value>Стоит столько из запаса «{1}», сколько выберет игрок. Проверено с {0}: было {2}, стало {3}.</value></data>
   <data name="Event.Tryout.SpendsElsewhere" xml:space="preserve"><value>Стоит {0} из запаса «{1}», которого нет у персонажа для примера. Не проверено.</value></data>
   <data name="Event.Tryout.NoPool" xml:space="preserve"><value>Требует {0} из запаса «{1}», которого нет ни у чего в кампании, поэтому кнопки нет.</value></data>
+  <data name="Event.Tryout.Slots" xml:space="preserve"><value>{0} по таблице класса: {1}.</value></data>
+  <data name="Event.Tryout.TwoButtons" xml:space="preserve"><value>Две отдельные кнопки: одна считает использование, другая платит. Нажатие одной не нажимает другую.</value></data>
   <data name="Event.Tryout.AtWill" xml:space="preserve"><value>Есть кнопка, которую можно нажимать когда угодно.</value></data>
   <data name="Event.Tryout.Takes" xml:space="preserve"><value>Кнопка говорит, чего это требует: {0}.</value></data>
   <data name="Event.Tryout.Heals" xml:space="preserve"><value>Лечит {0}.</value></data>

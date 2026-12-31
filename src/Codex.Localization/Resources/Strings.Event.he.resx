@@ -384,6 +384,8 @@
   <data name="Event.Tryout.SpendsAsk" xml:space="preserve"><value>עולה כמה שהשחקן יבחר מתוך {1}. נוסה עם {0}: מ־{2} ל־{3}.</value></data>
   <data name="Event.Tryout.SpendsElsewhere" xml:space="preserve"><value>עולה {0} מתוך "{1}", שאין לדמות לדוגמה. לא נוסה.</value></data>
   <data name="Event.Tryout.NoPool" xml:space="preserve"><value>דורשת {0} מתוך "{1}", ששום דבר בקמפיין לא נותן, ולכן אין לה כפתור.</value></data>
+  <data name="Event.Tryout.Slots" xml:space="preserve"><value>{0} לפי טבלת המקצוע: {1}.</value></data>
+  <data name="Event.Tryout.TwoButtons" xml:space="preserve"><value>שני כפתורים נפרדים: אחד סופר שימוש והשני משלם. לחיצה על אחד לא מפעילה את השני.</value></data>
   <data name="Event.Tryout.AtWill" xml:space="preserve"><value>יש לה כפתור לשימוש בכל עת.</value></data>
   <data name="Event.Tryout.Takes" xml:space="preserve"><value>הכפתור מציין מה זה דורש: {0}.</value></data>
   <data name="Event.Tryout.Heals" xml:space="preserve"><value>מרפאת {0}.</value></data>
