@@ -467,6 +467,7 @@ public sealed partial class WorldBuilderService
                         entry.Properties[name] = value;
                     }
 
+                    foreach (var name in draft.Cleared) entry.Properties.Remove(name);
                     PutScripts(await SystemOfAsync(campaign), entry, draft);
 
                     // Gaining or losing a value changes what a holder stores of it, so it is guarded as a rename is (the stored entry's own properties are the "before").

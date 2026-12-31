@@ -272,4 +272,11 @@
   <data name="WorldChat.Tryout.Gone" xml:space="preserve"><value>{0} could not be read back after saving. Open it in the Library to check it.</value></data>
   <data name="WorldChat.Tryout.PartName" xml:space="preserve"><value>name</value></data>
   <data name="WorldChat.Tryout.PartText" xml:space="preserve"><value>text</value></data>
+  <data name="WorldChat.Tryout.Mark.Broken" xml:space="preserve"><value>Broken</value></data>
+  <data name="WorldChat.Tryout.SummaryBroken" xml:space="preserve"><value>Broken: {0}</value></data>
+  <data name="WorldChat.Tryout.Ask" xml:space="preserve"><value>Ask the AI to fill the gaps</value></data>
+  <data name="WorldChat.Tryout.ByHandButton" xml:space="preserve"><value>Fix by hand</value></data>
+  <data name="WorldChat.Tryout.Ask.Message" xml:space="preserve"><value>In “{0}”, make these abilities do what their text says. If the app has no way to do something, tell me. Keep the rest of the proposal as it is.</value></data>
+  <data name="WorldChat.Tryout.Ask.Untried" xml:space="preserve"><value>“{0}” could not be tried: its data breaks the rules. Find what is wrong and propose it again. Keep the rest of the proposal as it is.</value></data>
+  <data name="WorldChat.ByHand.Done" xml:space="preserve"><value>You changed {0} by hand. It is still waiting to be applied.</value></data>
 </root>

@@ -14,7 +14,10 @@ public enum TryoutMark
 {
     Works,
     Partly,
-    TextOnly
+    TextOnly,
+
+    /// <summary>Something in it was set up and failed.</summary>
+    Broken
 }
 
 /// <summary>What one ability did when it was tried (<see cref="AbilityTryout"/>).</summary>
@@ -25,7 +28,13 @@ public enum TryoutMark
 /// <param name="Unbacked">Words of the system (a rest, a condition, a kind of damage) and dice its text names and nothing of its data does.</param>
 public sealed record AbilityTryoutRow(string Name, int? Level, string Text, IReadOnlyList<EventMessage> Does, IReadOnlyList<EventMessage> Problems, IReadOnlyList<string> Unbacked)
 {
-    public TryoutMark Mark => Does.Count == 0 ? TryoutMark.TextOnly : Problems.Count > 0 || Unbacked.Count > 0 ? TryoutMark.Partly : TryoutMark.Works;
+    // A script that kept quiet, a bonus of nothing or uses that never return may be meant so, on this character at this moment: worth a look, not broken.
+    private static readonly string[] Doubts = ["Tryout.Quiet.", "Tryout.ModifierNothing", "Tryout.NeverRefills"];
+
+    public TryoutMark Mark =>
+        Problems.Any(p => !Doubts.Any(d => p.Key.StartsWith(d, StringComparison.Ordinal))) ? TryoutMark.Broken
+        : Problems.Count > 0 || Unbacked.Count > 0 ? TryoutMark.Partly
+        : Does.Count == 0 ? TryoutMark.TextOnly : TryoutMark.Works;
 }
 
 /// <summary>

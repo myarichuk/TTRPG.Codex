@@ -361,6 +361,19 @@
     /// <summary>Tries the abilities a proposal brings, by the ref of their entry. Null: they are not tried.</summary>
     [Parameter] public Func<WorldBundle, Task<IReadOnlyDictionary<string, EntryTryout>>>? TryOut { get; set; }
 
+    /// <summary>A request to the model to fill what the tryout found missing.</summary>
+    [Parameter] public EventCallback<string> OnAsk { get; set; }
+
+    /// <summary>The game master wants to change a proposed homebrew entry in the homebrew form.</summary>
+    [Parameter] public EventCallback<WorldDraft> OnByHand { get; set; }
+
+    /// <summary>An entry of the proposal is not what it was: its abilities are tried again.</summary>
+    public async Task TryAgainAsync()
+    {
+        await TryAsync(Proposal);
+        StateHasChanged();
+    }
+
     private WorldBundle? triedOf;
     private IReadOnlyDictionary<string, EntryTryout>? tried;
 
@@ -389,7 +402,8 @@
         }
         else if (TriedOf(d) is { } seen && Ctx.System is { } system && seen.Rows is not { Count: 0 })
         {
-            <ProposedAbilities Draft="d" Tried="seen" System="system" />
+            <ProposedAbilities EntryName="@(d.Rename ?? d.Name)" Waiting="d.Scripts.Where(s => s.Accepted == null).Select(s => s.Ability.Length > 0 ? s.Ability : d.Name).ToList()" Tried="seen" System="system"
+                               Locked="Locked" OnAsk="OnAsk" OnByHand="@(OnByHand.HasDelegate ? EventCallback.Factory.Create(this, () => OnByHand.InvokeAsync(d)) : default)" />
         }
     };
 
@@ -599,7 +613,7 @@
             .Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value))
             // The numbers by level (feat slots) are a long list with little to read: after everything else.
             .OrderBy(p => RowsOf(p.Value) is { } table && !table.Any(r => r.ContainsKey("description")) ? 1 : 0).ToList();
-        if (rows.Count == 0) return;
+        if (rows.Count == 0 && d.Cleared.Count == 0) return;
         <h4 class="label-caps mt-2">@L["WorldChat.Proposal.Fields"]</h4>
         <dl class="wb-fields" data-testid="world-reader-fields">
             @foreach (var (key, value) in rows)
@@ -620,6 +634,11 @@
                     }
                     <span class="@(onlyChanged ? "wb-ins" : null)">@Show(value)</span>
                 </dd>
+            }
+            @foreach (var key in d.Cleared)
+            {
+                <dt>@FieldLabel(d.Type ?? string.Empty, key)</dt>
+                <dd><del>@(d.BeforeProperties?.GetValueOrDefault(key) is { } gone ? Show(gone) : null)</del></dd>
             }
         </dl>
     };

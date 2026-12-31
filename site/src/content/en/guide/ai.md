@@ -46,9 +46,12 @@ The game master's chats in the world builder send the same long instructions wit
 A model can write a fine sentence that nothing in the app plays. So when a proposal has classes, subclasses, feats or other entries with abilities, the app tries each ability on a sample character, which it throws away. It presses the button, spends the resource, rests and runs the script. Open the entry and read "[[ui:WorldChat.Tryout.Title]]": the text of each ability, and with it what happened.
 
 - **[[ui:WorldChat.Tryout.Mark.Works]]**: the app did something, and found nothing in the text that it doesn't do.
-- **[[ui:WorldChat.Tryout.Mark.Partly]]**: something is missing or broke. Conditions, damage types, dice, rests and action costs that the text names and nothing does are marked in the text.
+- **[[ui:WorldChat.Tryout.Mark.Partly]]**: something is missing. Conditions, damage types, dice, rests and action costs that the text names and nothing does are marked in the text.
+- **[[ui:WorldChat.Tryout.Mark.Broken]]**: something was set up and failed, such as a script with an error. The line beside it says what.
 - **[[ui:WorldChat.Tryout.Mark.TextOnly]]**: the app does nothing. That is fine for many abilities, but you play them by hand.
 
 The marked words are a hint, not proof, so compare the two yourself. The model gets the same list and is told to say only what it shows. Spells, items and creatures are not tried.
+
+There are two ways to close a gap before you apply. **[[ui:WorldChat.Tryout.Ask]]** sends the list back to the model. **[[ui:WorldChat.Tryout.ByHandButton]]** opens the proposed entry in the [homebrew form](#homebrew-abilities), where you can change its text, fields and [scripts](#script-start) yourself. Nothing is saved to the Library until you apply. The model is told what you changed.
 
 After you apply, the app reads the homebrew entries again and compares them with what you accepted. The chat says that they are the same, or names what differs.

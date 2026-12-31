@@ -273,6 +273,7 @@ public sealed partial class WorldChat
                 draft.Stats ??= old.Stats;
                 draft.Gear ??= old.Gear;
                 if (!string.IsNullOrWhiteSpace(old.Name) && old.Name != old.OutlineName) draft.Name = old.Name;
+                if (old.ByHand) WorldBuilderService.KeepHand(old, draft);
                 if (old.Kind == DraftKinds.Edit && string.Equals(old.Target, draft.Target, StringComparison.OrdinalIgnoreCase))
                 {
                     draft.Before = old.Before;

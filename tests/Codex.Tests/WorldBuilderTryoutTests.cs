@@ -113,4 +113,127 @@ public class WorldBuilderTryoutTests
         await chat.SendAsync("Thanks.", _ => { }, CancellationToken.None);
         Assert.Contains($"\"Binder\" differs from what was accepted in: {lost}.", said());
     }
+
+    // ---- By hand ----
+
+    private const string Heals = "export const onUsed = () => [{ heal: { amount: 2 } }];";
+
+    private static object Gift => new { @ref = "f", kind = "homebrew", type = "feat", name = "Hearth Gift", text = "Warmth.", properties = new { category = "general" }, scripts = new[] { new { ability = "Hearth Gift", script = Heals } } };
+
+    [Fact]
+    public async Task AnEntryChangedByHand_IsSavedAsTheGameMasterLeftIt_AndTheModelIsTold()
+    {
+        var saving = await ServiceAsync();
+        var (said, chat) = await ProposeAsync(saving, Binder(Souls, new { name = "Grave Hide", level = 3, description = "You have resistance to necrotic damage." }));
+        var draft = chat.Proposal!.Drafts.Single();
+        var form = await saving.Service.ForHandAsync(Campaign(), chat.Proposal, draft);
+        var hide = ((IEnumerable<object>)form.Properties["features"]).Cast<IDictionary<string, object>>().Last();
+        hide["takes"] = "Bonus Action";
+        form.Description = "Binds the dead.";
+        form.Properties.Remove("hitDie");
+        await chat.EditByHandAsync(draft, form);
+
+        await chat.SendAsync("Go on.", _ => { }, CancellationToken.None);
+        Assert.Contains("changed the waiting entry binder by hand", said());
+        await chat.ApplyAsync();
+        var stored = Assert.Single(saving.Entries);
+        Assert.Equal("Binds the dead.", stored.Description);
+        Assert.False(stored.Properties.ContainsKey("hitDie"));
+        Assert.Contains("Bonus Action", JsonSerializer.Serialize(stored.Properties));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task AProposedScript_OpensInTheForm_AndCountsAsAcceptedOnlyWhenItIsChangedThere(bool changed)
+    {
+        var saving = await ServiceAsync();
+        var (_, chat) = await ProposeAsync(saving, Gift);
+        var draft = chat.Proposal!.Drafts.Single();
+        var form = await saving.Service.ForHandAsync(Campaign(), chat.Proposal, draft);
+        Assert.Equal(Heals, form.Properties["script"]);
+        if (changed) form.Properties["script"] = Heals.Replace("2", "5");
+        form.Name = "Ember Gift";
+        await chat.EditByHandAsync(draft, form);
+
+        Assert.Equal(changed ? Heals.Replace("2", "5") : null, Assert.Single(draft.Scripts).Accepted);
+        Assert.False(draft.Properties.ContainsKey("script"));
+        await chat.ApplyAsync();
+        var stored = Assert.Single(saving.Entries);
+        Assert.Equal("Ember Gift", stored.Name);
+        Assert.Equal(changed, stored.Properties.ContainsKey("script"));
+    }
+
+    [Fact]
+    public async Task ARenamedAbility_KeepsItsProposedScript_AndARemovedOneLosesIt()
+    {
+        var saving = await ServiceAsync();
+        var (_, chat) = await ProposeAsync(saving, new
+        {
+            @ref = "c", kind = "homebrew", type = "class", name = "Binder", text = "Binds.",
+            properties = new { features = new[] { new { name = "A", level = 1, description = "a" }, new { name = "B", level = 1, description = "b" } } },
+            scripts = new[] { new { ability = "A", script = Heals }, new { ability = "B", script = Heals.Replace("2", "9") } }
+        });
+        var draft = chat.Proposal!.Drafts.Single();
+        var form = await saving.Service.ForHandAsync(Campaign(), chat.Proposal, draft);
+        var rows = ((IEnumerable<object>)form.Properties["features"]).Cast<IDictionary<string, object>>().ToList();
+        rows[0]["name"] = "Alpha";
+        form.Properties["features"] = new List<object> { rows[0] };
+        await chat.EditByHandAsync(draft, form);
+
+        Assert.Equal(("Alpha", Heals), (Assert.Single(draft.Scripts).Ability, draft.Scripts[0].Script));
+    }
+
+    [Fact]
+    public async Task AnEditChangedByHand_ChangesAndEmptiesFields_AndAScriptTakenOutStaysOut()
+    {
+        var saving = await ServiceAsync(new HomebrewEntryDocument
+        {
+            Id = "hb", Type = "class", EntryId = "binder", Name = "Binder", SystemId = "srd5e", Description = "Binds.",
+            Properties = { ["hitDie"] = "d8", ["features"] = new List<object> { new Dictionary<string, object> { ["name"] = "Mended", ["level"] = 1L, ["description"] = "Old.", ["script"] = Heals } } }
+        });
+        var (_, chat) = await ProposeAsync(saving, new { @ref = "e", kind = "edit", target = "existing:homebrew:class/binder", text = "Binds more." });
+        var draft = chat.Proposal!.Drafts.Single();
+        var form = await saving.Service.ForHandAsync(Campaign(), chat.Proposal, draft);
+        Assert.Equal("Binds more.", form.Description);
+        form.Properties.Remove("hitDie");
+        form.Properties["features"] = new List<object> { new Dictionary<string, object> { ["name"] = "Mended", ["level"] = 1L, ["description"] = "New." } };
+        await chat.EditByHandAsync(draft, form);
+        Assert.Empty(draft.LostScripts());
+
+        var result = await chat.ApplyAsync();
+        var stored = saving.Entries.Last();
+        Assert.False(stored.Properties.ContainsKey("hitDie"));
+        Assert.DoesNotContain("\"script\"", JsonSerializer.Serialize(stored.Properties["features"]));
+        Assert.Empty(Assert.Single(result.Stored).Differs!);
+    }
+
+    [Fact]
+    public async Task EntriesAddedLater_LeaveWhatWasChangedByHand()
+    {
+        var saving = await ServiceAsync();
+        var turns = 0;
+        var model = new WorldBuilderTests.ScriptedModel(
+            _ => WorldBuilderTests.Calls("c1", "propose_changes", JsonSerializer.Serialize(new { entries = new[] { Gift } })),
+            _ => new ChatMessage(ChatRole.Assistant, "Ready."),
+            _ => WorldBuilderTests.Calls("c2", "propose_changes", JsonSerializer.Serialize(new { add = true, entries = new[] { new { @ref = "p", kind = "wiki", name = "Quay", text = "A quay." } } })),
+            _ => new ChatMessage(ChatRole.Assistant, $"Added {++turns}."));
+        var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign(), Dm);
+        await chat.SendAsync("Go.", _ => { }, CancellationToken.None);
+        var form = await saving.Service.ForHandAsync(Campaign(), chat.Proposal!, chat.Proposal!.Drafts[0]);
+        form.Description = "Warmer.";
+        await chat.EditByHandAsync(chat.Proposal.Drafts[0], form);
+
+        await chat.SendAsync("And a page.", _ => { }, CancellationToken.None);
+        Assert.Equal(2, chat.Proposal!.Drafts.Count);
+        Assert.Equal("Warmer.", chat.Proposal.Drafts.Single(d => d.Ref == "f").Body);
+    }
+
+    [Fact]
+    public async Task TheFormsEntry_IsTriedAsItStands()
+    {
+        var tried = await (await ServiceAsync()).Service.TryOutAsync(Campaign(), Dm, new HomebrewEntryDocument
+        {
+            Type = "feat", EntryId = "gift", Name = "Gift", Description = "Warmth.", SystemId = "srd5e", Properties = { ["script"] = "nonsense(" }
+        }, "en");
+        Assert.Equal(TryoutMark.Broken, Assert.Single(tried!.Rows!).Mark);
+    }
 }

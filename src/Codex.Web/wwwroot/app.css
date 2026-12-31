@@ -3117,6 +3117,7 @@ dialog.wb-raw-dialog { width: min(880px, 96vw); }
 .tryout-problem { display: flex; align-items: baseline; gap: var(--space-2); color: var(--warning); }
 .tryout-problem > svg { flex: none; }
 .tryout-mark-Works { color: var(--success); background: var(--success-soft); }
+.tryout-mark-Broken { color: var(--danger); background: var(--danger-soft); }
 .tryout-mark-Partly { color: var(--warning); background: var(--warning-soft); }
 
 .wb-fields { display: grid; grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr); gap: var(--space-2) var(--space-7); margin: 0 0 var(--space-6); font-size: var(--fs-md); }

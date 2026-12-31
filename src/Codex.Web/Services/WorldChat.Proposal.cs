@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
@@ -233,6 +234,21 @@ public sealed partial class WorldChat
         if (result.Facts.Count > 0) links.Add(new WorldChatLink { Kind = "lore", Name = result.Facts.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         return links;
     }
+
+    /// <summary>Takes the game master's own version of a waiting homebrew entry, and tells the model, which would otherwise go on from what it wrote itself.</summary>
+    public async Task EditByHandAsync(WorldDraft draft, HomebrewEntryDocument edited)
+    {
+        if (IsBusy) throw new InvalidOperationException("A turn or an apply is under way.");
+        if (Proposal?.Drafts.Contains(draft) != true) return;
+        await builder.TakeHandAsync(campaign, Proposal, draft, edited);
+        var now = JsonSerializer.Serialize(new { name = draft.Rename ?? draft.Name, text = draft.Body, properties = draft.Properties, removedFields = draft.Cleared }, ProposalJson);
+        if (now.Length > MaxHandNote) now = now[..MaxHandNote] + "...";
+        history.Add(new ChatMessage(ChatRole.User, $"(A note from the app: the game master changed the waiting entry {draft.Ref} by hand. If you propose it again, start from their version and keep what they changed. It now holds:\n{Fenced(now)}\n)"));
+        Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.ByHand.Done", draft.Rename ?? draft.Name], icon: "edit-3"));
+        await SaveAsync();
+    }
+
+    private const int MaxHandNote = 12_000;
 
     /// <summary>Drops the proposal without saving it, and tells the model so.</summary>
     public async Task DiscardAsync()

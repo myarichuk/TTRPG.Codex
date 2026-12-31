@@ -19,7 +19,7 @@ public class WorldProposalRowsTests : ComponentTestBase
 
     private static Dictionary<string, object> Feature(string name, long level, string description) => new() { ["name"] = name, ["level"] = level, ["description"] = description };
 
-    private IRenderedComponent<WorldProposalPanel> Open(WorldDraft draft, string culture = "en", Func<WorldDraft, Task<bool>>? outdated = null, EntryTryout? tried = null)
+    private IRenderedComponent<WorldProposalPanel> Open(WorldDraft draft, string culture = "en", Func<WorldDraft, Task<bool>>? outdated = null, EntryTryout? tried = null, Action<string>? ask = null, Action<WorldDraft>? byHand = null)
     {
         Services.AddSingleton(Localizer.For(culture));
         // What "Try it" beside a proposed script asks for.
@@ -47,6 +47,8 @@ public class WorldProposalRowsTests : ComponentTestBase
         {
             p.Add(x => x.Proposal, bundle);
             p.Add(x => x.Outdated, outdated);
+            if (ask != null) p.Add(x => x.OnAsk, ask);
+            if (byHand != null) p.Add(x => x.OnByHand, byHand);
             if (tried != null) p.Add(x => x.TryOut, _ => Task.FromResult<IReadOnlyDictionary<string, EntryTryout>>(new Dictionary<string, EntryTryout> { [draft.Ref] = tried }));
             p.AddCascadingValue(context);
         });
@@ -121,6 +123,32 @@ public class WorldProposalRowsTests : ComponentTestBase
 
         cut.Find(Id("world-reader-back")).Click();
         Assert.Single(cut.FindAll(Id("world-ability-flag")));
+    }
+
+    [Theory]
+    [InlineData("en", "Broken: 1")]
+    [InlineData("he", "תקולות: 1")]
+    [InlineData("ru", "Сломано: 1")]
+    public void TheGaps_GoToTheModelInTheReadersWords_OrIntoTheForm(string culture, string summary)
+    {
+        string? asked = null;
+        WorldDraft? opened = null;
+        var draft = Bellwarden();
+        var cut = Open(draft, culture, tried: new EntryTryout(
+        [
+            new("Bell Hand", 1, "Frightens.", [EventMessage.Of("Tryout.AtWill")], [], ["Prone"]),
+            new("Torn", 2, "Heals.", [], [EventMessage.Of("Tryout.UseFailed")], []),
+            new("Fine", 2, "Heals.", [EventMessage.Of("Tryout.AtWill")], [], [])
+        ]), ask: text => asked = text, byHand: d => opened = d);
+
+        Assert.Contains(summary, cut.Find(Id("world-abilities-summary")).TextContent);
+        Assert.Single(cut.FindAll(".tryout-mark-Broken"));
+        cut.Find(Id("world-abilities-ask")).Click();
+        cut.Find(Id("world-abilities-by-hand")).Click();
+        Assert.Contains("Prone", asked);
+        Assert.Contains("Torn", asked);
+        Assert.DoesNotContain("Fine", asked);
+        Assert.Same(draft, opened);
     }
 
     [Fact]

@@ -336,4 +336,9 @@
   <data name="Wizard.Change.TextStill" xml:space="preserve"><value>בתיאור עדיין כתוב {0}. בדקו אם גם זה צריך להשתנות.</value></data>
   <data name="Wizard.Change.EditText" xml:space="preserve"><value>עריכת התיאור</value></data>
   <data name="Wizard.Change.Refused" xml:space="preserve"><value>לא נשמר. אתם כבר לא שליטי המבוך כאן, או שמישהו אחר שינה את הרשומה בזמן שהטופס היה פתוח. סגרו את הטופס ופתחו אותו שוב.</value></data>
+  <data name="Wizard.Proposed" xml:space="preserve"><value>תוכן ביתי מוצע</value></data>
+  <data name="Wizard.ProposedNote" xml:space="preserve"><value>עוד לא נשמר דבר בספרייה. השינויים שלכם חוזרים להצעה, וההחלה שומרת אותם.</value></data>
+  <data name="Wizard.ProposedSave" xml:space="preserve"><value>עדכון ההצעה</value></data>
+  <data name="Wizard.ProposedGone" xml:space="preserve"><value>ההצעה כבר לא ממתינה, ולכן אין לאן להחזיר את השינויים. העתיקו מה שצריך לפני הסגירה.</value></data>
+  <data name="Wizard.TextStale" xml:space="preserve"><value>{0}: מה שזה עושה השתנה, והטקסט לא. בדקו שהטקסט עדיין נכון.</value></data>
 </root>

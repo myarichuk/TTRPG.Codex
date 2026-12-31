@@ -13,7 +13,7 @@ namespace Codex.Web.Services;
 public sealed record EntryTryout(IReadOnlyList<AbilityTryoutRow>? Rows)
 {
     /// <summary>The game master should look: something could not be tried, or does less than its text says.</summary>
-    public bool Doubtful => Rows == null || Rows.Any(r => r.Mark == TryoutMark.Partly || r.Problems.Count > 0);
+    public bool Doubtful => Rows == null || Rows.Any(r => r.Mark is TryoutMark.Partly or TryoutMark.Broken);
 }
 
 /// <summary>A homebrew entry as it is stored after an apply.</summary>
@@ -39,7 +39,8 @@ public sealed partial class WorldBuilderService
     /// <summary>Tries the abilities of every homebrew entry <paramref name="bundle"/> makes or changes (<see cref="AbilityTryout"/>), by the entry's ref. Of a changed entry, only the abilities
     /// that changed. A proposed script counts as accepted, unless the game master accepted other words for it. Entries without abilities are not in it.</summary>
     /// <param name="culture">The language the lists and numbers are named in.</param>
-    public async Task<IReadOnlyDictionary<string, EntryTryout>> TryOutAsync(CampaignDocument campaign, CampaignAccess access, WorldBundle bundle, string culture)
+    /// <param name="only">Try only the entry with this ref; the others are there for it to name.</param>
+    public async Task<IReadOnlyDictionary<string, EntryTryout>> TryOutAsync(CampaignDocument campaign, CampaignAccess access, WorldBundle bundle, string culture, string? only = null)
     {
         DmOnly(access);
         var tried = new Dictionary<string, EntryTryout>(StringComparer.Ordinal);
@@ -52,7 +53,7 @@ public sealed partial class WorldBuilderService
         var known = new WithProposed(await CachedEntryResolver.LoadAsync(library, campaign, access, system), made.Values.ToArray());
         var shown = system.Localize(culture);
         var name = Localizer.For(culture)["Actor.Script.Try.SampleName"];
-        foreach (var (draft, entry) in made)
+        foreach (var (draft, entry) in made.Where(m => only == null || m.Key.Ref == only))
         {
             try
             {
@@ -111,15 +112,15 @@ public sealed partial class WorldBuilderService
                 continue;
             }
 
-            foreach (var row in entry.Rows.Where(r => r.Mark != TryoutMark.TextOnly || r.Problems.Count > 0))
+            foreach (var row in entry.Rows.Where(r => r.Mark != TryoutMark.TextOnly))
             {
-                sb.Append($"- {row.Name}: {(row.Mark == TryoutMark.Works ? "works." : row.Mark == TryoutMark.Partly ? "partly." : "does nothing.")} {Say(row.Does)}");
+                sb.Append($"- {row.Name}: {(row.Mark == TryoutMark.Works ? "works." : row.Mark == TryoutMark.Partly ? "partly." : "BROKEN.")} {Say(row.Does)}");
                 if (row.Problems.Count > 0) sb.Append($" PROBLEM: {Say(row.Problems)}");
                 if (row.Unbacked.Count > 0) sb.Append($" In the text, and nothing does it: {string.Join(", ", row.Unbacked)}.");
                 sb.AppendLine();
             }
 
-            if (entry.Rows.Where(r => r.Mark == TryoutMark.TextOnly && r.Problems.Count == 0).Select(r => r.Name).ToList() is { Count: > 0 } words) sb.AppendLine($"- text only, the app does nothing for: {string.Join(", ", words)}.");
+            if (entry.Rows.Where(r => r.Mark == TryoutMark.TextOnly).Select(r => r.Name).ToList() is { Count: > 0 } words) sb.AppendLine($"- text only, the app does nothing for: {string.Join(", ", words)}.");
         }
 
         var report = sb.ToString().TrimEnd();
@@ -151,7 +152,8 @@ public sealed partial class WorldBuilderService
                 }
 
                 var wanted = system == null ? EntryOf(draft) : Proposed(system.Canonical, bundle, draft, onlyAccepted: true, d => entryIds.GetValueOrDefault(d.Ref));
-                var fields = draft.Scripts.Any(s => s.Accepted != null) ? wanted.Properties.Keys.Union(draft.Properties.Keys) : draft.Properties.Keys;
+                IEnumerable<string> fields = draft.Scripts.Any(s => s.Accepted != null) ? wanted.Properties.Keys.Union(draft.Properties.Keys) : draft.Properties.Keys;
+                fields = fields.Union(draft.Cleared);
                 var differs = new List<string>();
                 if (stored.Name != name) differs.Add(l["WorldChat.Tryout.PartName"]);
                 if ((draft.Kind == DraftKinds.Homebrew ? draft.Body ?? draft.Pitch : draft.Body) is { } body && (stored.Description ?? string.Empty).Trim() != WorldBundleParser.ResolveLinks(body, bundle, keepLinks: false).Trim()) differs.Add(l["WorldChat.Tryout.PartText"]);

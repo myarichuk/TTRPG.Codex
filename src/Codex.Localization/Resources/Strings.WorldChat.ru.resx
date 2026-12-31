@@ -272,4 +272,11 @@
   <data name="WorldChat.Tryout.Gone" xml:space="preserve"><value>Не удалось перечитать «{0}» после сохранения. Откройте запись в Библиотеке и проверьте.</value></data>
   <data name="WorldChat.Tryout.PartName" xml:space="preserve"><value>название</value></data>
   <data name="WorldChat.Tryout.PartText" xml:space="preserve"><value>текст</value></data>
+  <data name="WorldChat.Tryout.Mark.Broken" xml:space="preserve"><value>Сломано</value></data>
+  <data name="WorldChat.Tryout.SummaryBroken" xml:space="preserve"><value>Сломано: {0}</value></data>
+  <data name="WorldChat.Tryout.Ask" xml:space="preserve"><value>Попросить ИИ восполнить пробелы</value></data>
+  <data name="WorldChat.Tryout.ByHandButton" xml:space="preserve"><value>Исправить вручную</value></data>
+  <data name="WorldChat.Tryout.Ask.Message" xml:space="preserve"><value>Сделай так, чтобы эти умения в «{0}» делали то, что написано в их тексте. Если приложение чего-то не умеет, скажи мне. Остальное в предложении оставь как есть.</value></data>
+  <data name="WorldChat.Tryout.Ask.Untried" xml:space="preserve"><value>«{0}» не удалось проверить: его данные нарушают правила. Найди ошибку и предложи запись заново. Остальное в предложении оставь как есть.</value></data>
+  <data name="WorldChat.ByHand.Done" xml:space="preserve"><value>Вы изменили «{0}» вручную. Запись всё ещё ждёт применения.</value></data>
 </root>

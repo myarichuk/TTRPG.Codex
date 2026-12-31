@@ -207,9 +207,16 @@ A model says "done" whether or not anything went in, so three things hold its wo
    of a choice, compares modifiers and granted entries, and runs the script (through `ScriptTrial`, so there is no repository to write to). What it saw is a list of `EventMessage`s (`Tryout.*`), so
    it reads in every language. `WorldBuilderService.TryOutAsync` runs it over the homebrew of a proposal, for an edit only over the abilities that change.
 2. **The receipt.** `propose_changes` answers with that list in English (`Report`) and tells the model to say only what it shows, and to mend or name the rest. The game master sees the same list
-   on the entry (`ProposedAbilities`): the text with what happened, marked *Works*, *Partly* or *Text only*, and a flag in the list of entries. A waiting script counts as accepted there, and the row says so.
+   on the entry (`ProposedAbilities`): the text with what happened, marked *Works*, *Partly*, *Broken* (something set up that failed) or *Text only*, and a flag in the list of entries. A waiting script counts as accepted there, and the row says so.
 3. **The read-back.** After an apply, `ReadBackAsync` loads each homebrew entry again and compares name, text, fields and accepted scripts with what was accepted. The chat says they are the same or
    names what differs, to the game master and to the model. A read-back that fails is reported and never undoes the apply.
+
+A gap is closed in one of two ways. *Ask the AI* sends the list as the game master's own message. *Fix by hand* opens the waiting entry in the homebrew form (`HomebrewWizard.OpenProposedAsync`), which hands it
+back instead of storing it: `ForHandAsync` makes the whole entry from the draft, `TakeHandAsync` puts it back. A proposed script the game master leaves alone stays undecided; one they change is accepted as they left it.
+The draft is then `ByHand`: entries the model adds later leave it as it is, and a note tells the model what it holds now.
+
+The form's last step runs the same tryout on any homebrew with abilities. Text and effect are stored apart and nothing can prove that they agree, so the form compares the entry with what it opened: an ability whose
+data changed under the same text is named once, before the save, and never blocks it.
 
 `Unbacked` is a hint, not proof: it looks for conditions, damage types, dice, rests, action costs and resources the text names and the data does not. A sentence that needs none of these words passes,
 and a word used in passing is marked. Not tried: spells, items, creatures, and rows of a table read by level. The instructions to the model are only that; the list on the entry is the check.

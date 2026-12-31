@@ -272,4 +272,11 @@
   <data name="WorldChat.Tryout.Gone" xml:space="preserve"><value>לא ניתן היה לקרוא שוב את {0} אחרי השמירה. פתחו אותה בספרייה כדי לבדוק.</value></data>
   <data name="WorldChat.Tryout.PartName" xml:space="preserve"><value>שם</value></data>
   <data name="WorldChat.Tryout.PartText" xml:space="preserve"><value>טקסט</value></data>
+  <data name="WorldChat.Tryout.Mark.Broken" xml:space="preserve"><value>תקולה</value></data>
+  <data name="WorldChat.Tryout.SummaryBroken" xml:space="preserve"><value>תקולות: {0}</value></data>
+  <data name="WorldChat.Tryout.Ask" xml:space="preserve"><value>לבקש מהבינה להשלים את החסר</value></data>
+  <data name="WorldChat.Tryout.ByHandButton" xml:space="preserve"><value>תיקון ידני</value></data>
+  <data name="WorldChat.Tryout.Ask.Message" xml:space="preserve"><value>ב״{0}״, גרום ליכולות האלה לעשות את מה שכתוב בטקסט שלהן. אם לאפליקציה אין דרך לעשות משהו, אמור לי. השאר את שאר ההצעה כמו שהיא.</value></data>
+  <data name="WorldChat.Tryout.Ask.Untried" xml:space="preserve"><value>לא היה אפשר לנסות את ״{0}״: הנתונים שלו שוברים את הכללים. מצא מה לא תקין והצע אותו שוב. השאר את שאר ההצעה כמו שהיא.</value></data>
+  <data name="WorldChat.ByHand.Done" xml:space="preserve"><value>שיניתם את {0} ידנית. הרשומה עדיין ממתינה להחלה.</value></data>
 </root>
