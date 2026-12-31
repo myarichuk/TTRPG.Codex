@@ -12,7 +12,7 @@ Open [[ui:Page.Campaign.Section.Cast]].
 
 **Players** press [[ui:Campaign.Cast.NewPlayer]] and build their own character. In the D&D SRD, Four Degrees, Black Flag and Forged in the Dark, [[ui:Campaign.Cast.CreateGuided]] walks through what the system builds a character from (class, people, background, scores, feats and spells, and equipment, or a scoundrel's action dots and special ability) one step at a time, says what each step still needs, and ends with a list of anything left open.
 
-Each step is saved as you go on to the next. [[ui:Campaign.Cast.CreateSheet]] skips the steps. You can stop halfway: the sheet of an unfinished level 1 character offers [[ui:Actor.Guide.Resume]].
+Each step is saved as you go on to the next. [[ui:Campaign.Cast.CreateSheet]] skips the steps. You can stop halfway: the sheet of an unfinished level 1 character offers [[ui:Actor.Guide.Resume]]. Each class and people has a line that says what it is like to play. A step gets its tick once you have put something in it; one you left empty says so in the review.
 
 In the D&D SRD, the [[ui:Actor.Kits.Title]] panel in the equipment step adds a class or background kit to the inventory in one press; coins and "of your choice" items stay for you to add. A skill, cantrip or spell you picked twice gets a note, so you can pick something else.
 

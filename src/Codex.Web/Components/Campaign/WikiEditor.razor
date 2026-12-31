@@ -92,6 +92,8 @@
                 </MarkdownEditor>
                 @if (IsQuest && things != null)
                 {
+                    <label class="d-flex align-items-center gap-2 mb-1"><input type="checkbox" class="field-box" @bind="draft.QuestDone" aria-describedby="quest-done-hint" data-testid="wiki-quest-done" /> @L["Campaign.Wiki.QuestDone"]</label>
+                    <p id="quest-done-hint" class="field-hint">@L["Campaign.Wiki.QuestDoneHint"]</p>
                     <MysteryFields Mystery="Mystery" Things="things" Changed="StateHasChanged" />
                 }
                 @if (IsFaction && things != null)
@@ -262,7 +264,7 @@
     private bool IsDirty() => DraftSnapshot() != savedDraft;
 
     private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, Readers, draft.Kind, string.Join(",", draft.Tags), IsChapter ? System.Text.Json.JsonSerializer.Serialize(Chapter) : null,
-        IsQuest ? System.Text.Json.JsonSerializer.Serialize(Mystery.Tidied()) : null, IsFaction ? System.Text.Json.JsonSerializer.Serialize(Faction.Tidied()) : null, placeParentId, placeKind, pendingArt != null, removeArt);
+        IsQuest ? draft.QuestDone + System.Text.Json.JsonSerializer.Serialize(Mystery.Tidied()) : null, IsFaction ? System.Text.Json.JsonSerializer.Serialize(Faction.Tidied()) : null, placeParentId, placeKind, pendingArt != null, removeArt);
 
     protected override async Task OnInitializedAsync()
     {
@@ -287,7 +289,7 @@
             {
                 Id = current.Id, CampaignId = current.CampaignId, Slug = current.Slug, Title = current.Title,
                 Body = Mentions.ForEditing(current.Body), Visibility = current.Visibility, KnownTo = new List<string>(current.KnownTo), Tags = new List<string>(current.Tags), AuthorUserId = current.AuthorUserId,
-                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId, Chapter = current.Chapter?.Copy(), Mystery = current.Mystery?.Copy(), Faction = current.Faction?.Copy()
+                PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId, Chapter = current.Chapter?.Copy(), Mystery = current.Mystery?.Copy(), QuestDone = current.QuestDone, Faction = current.Faction?.Copy()
             }, current);
             if (Linked is { } on)
             {

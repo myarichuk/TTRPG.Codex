@@ -66,7 +66,7 @@ else if (Slug != null)
                 <div class="d-flex flex-wrap gap-1 mt-1">
                     @if (current.Kind != WikiPageKind.General)
                     {
-                        <span class="pill" data-testid="wiki-kind"><LucideIcon IconName="@KindIcon(current.Kind)" Size="14" /> @KindLabel(current.Kind)</span>
+                        <span class="pill" data-testid="wiki-kind"><LucideIcon IconName="@KindIcon(current.Kind)" Size="14" /> @KindLabel(current.Kind)@(current.QuestDone ? $" · {L["Campaign.Overview.QuestDone"]}" : null)</span>
                     }
                     @* A player is told only of a page the rest of the party can't read. *@
                     @if (Ctx.IsDm)

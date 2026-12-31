@@ -14,7 +14,7 @@ Inside a campaign, a side rail holds the sections. On a phone it becomes a strip
 
 | Section | What it is for |
 | --- | --- |
-| [[ui:Page.Campaign.Section.Overview]] | The description, a cast summary, who is online, members and the invite link. |
+| [[ui:Page.Campaign.Section.Overview]] | When you next play, what happened last time, the open quests, the party, who is in the campaign and the invite link. |
 | [[ui:Page.Campaign.Section.Table]] | The live table: initiative, hit points, conditions, dice. |
 | [[ui:Page.Campaign.Section.Sessions]] | Planned, live and finished sessions, with recaps, notes and the event log. |
 | [[ui:Page.Campaign.Section.Journal]] | Your private notebook. Nobody else can read it, the GM included. |

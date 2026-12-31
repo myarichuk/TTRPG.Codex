@@ -1051,6 +1051,39 @@
   <data name="Actor.Guide.InventoryHint" xml:space="preserve"><value>Add what your character starts with, and put on what they wear and wield.</value></data>
   <data name="Actor.Guide.StoryHint" xml:space="preserve"><value>The rest of the details, and who your character is.</value></data>
   <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Nothing left to choose</value></data>
+  <data name="Actor.Guide.StillEmpty" xml:space="preserve"><value>Still empty. You can fill it in later.</value></data>
+  <data name="Actor.Widget.Examples" xml:space="preserve"><value>Examples: press one to use it</value></data>
+  <data name="Actor.Plays.barbarian" xml:space="preserve"><value>Charges in, hits hard and takes blows that would drop anyone else. Simple to play.</value></data>
+  <data name="Actor.Plays.bard" xml:space="preserve"><value>Lifts friends, unsettles foes and talks a way out of trouble, with magic behind the music.</value></data>
+  <data name="Actor.Plays.cleric" xml:space="preserve"><value>Heals and protects the party, and can stand in the front line while doing it.</value></data>
+  <data name="Actor.Plays.druid" xml:space="preserve"><value>Works the magic of nature: healing, storms, beasts and thorns.</value></data>
+  <data name="Actor.Plays.fighter" xml:space="preserve"><value>Best with weapons and armor, turn after turn. A good first character.</value></data>
+  <data name="Actor.Plays.lorekeeper" xml:space="preserve"><value>Solves problems with knowledge first and spells second.</value></data>
+  <data name="Actor.Plays.mechanist" xml:space="preserve"><value>Builds and improves gear, and always has a tool for the job.</value></data>
+  <data name="Actor.Plays.monk" xml:space="preserve"><value>Fast and hard to pin down, fighting with fists and plain weapons.</value></data>
+  <data name="Actor.Plays.paladin" xml:space="preserve"><value>An armored protector who heals allies and strikes with holy force.</value></data>
+  <data name="Actor.Plays.ranger" xml:space="preserve"><value>A hunter at home in the wild, deadly with a bow and good at finding the way.</value></data>
+  <data name="Actor.Plays.rogue" xml:space="preserve"><value>Sneaks, picks locks and lands one precise, painful hit at a time.</value></data>
+  <data name="Actor.Plays.sorcerer" xml:space="preserve"><value>Born with magic: few spells, but bent and boosted at will.</value></data>
+  <data name="Actor.Plays.theurge" xml:space="preserve"><value>Studies both holy and learned magic, with a spell for most problems.</value></data>
+  <data name="Actor.Plays.vanguard" xml:space="preserve"><value>Holds the front line and keeps enemies off everyone else.</value></data>
+  <data name="Actor.Plays.warden" xml:space="preserve"><value>Holds a spot in the front line and keeps others standing.</value></data>
+  <data name="Actor.Plays.warlock" xml:space="preserve"><value>Made a bargain for power: a few strong spells that return after a short rest.</value></data>
+  <data name="Actor.Plays.witch" xml:space="preserve"><value>Lays curses and brews trouble, with a familiar at hand.</value></data>
+  <data name="Actor.Plays.wizard" xml:space="preserve"><value>Knows the most spells of all, but breaks easily. Rewards planning ahead.</value></data>
+  <data name="Actor.People.beastkin" xml:space="preserve"><value>Part beast, with an animal's senses, claws or speed.</value></data>
+  <data name="Actor.People.dragonborn" xml:space="preserve"><value>Proud folk of dragon blood who breathe fire, frost or worse.</value></data>
+  <data name="Actor.People.dwarf" xml:space="preserve"><value>Tough and stubborn, at home under stone. Hard to bring down.</value></data>
+  <data name="Actor.People.elf" xml:space="preserve"><value>Quick, long-lived and keen-eyed, with a touch of magic.</value></data>
+  <data name="Actor.People.gnome" xml:space="preserve"><value>Small, curious and full of tricks.</value></data>
+  <data name="Actor.People.goblin" xml:space="preserve"><value>Small, fast and reckless, and fond of fire and noise.</value></data>
+  <data name="Actor.People.goliath" xml:space="preserve"><value>Mountain folk with the strength of giants.</value></data>
+  <data name="Actor.People.halfling" xml:space="preserve"><value>Small, brave and unusually lucky.</value></data>
+  <data name="Actor.People.human" xml:space="preserve"><value>Fits any class: more skills and more choice than anyone.</value></data>
+  <data name="Actor.People.leshy" xml:space="preserve"><value>A spirit of the woods in a body of leaves and roots.</value></data>
+  <data name="Actor.People.orc" xml:space="preserve"><value>Strong and fierce, still standing when others would fall.</value></data>
+  <data name="Actor.People.smallfolk" xml:space="preserve"><value>Small, nimble and easily overlooked, which they put to good use.</value></data>
+  <data name="Actor.People.tiefling" xml:space="preserve"><value>Marked by an old fiendish bloodline, with horns and some dark magic.</value></data>
   <data name="Actor.Guide.Complete" xml:space="preserve"><value>Complete</value></data>
   <data name="Actor.Guide.Change" xml:space="preserve"><value>Change</value></data>
   <data name="Actor.Guide.GoTo" xml:space="preserve"><value>Go to {0}</value></data>

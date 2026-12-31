@@ -7525,6 +7525,17 @@
             "boolean"
           ],
           "description": "The text a `roll` button or a `text` field shows, or the label handed to one of the system's own widgets, in place of its default."
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "For `text`: a few examples the player can press while the field is empty (`[Burglar, Smuggler]`), for a system whose rules leave the words to them."
         }
       },
       "additionalProperties": false

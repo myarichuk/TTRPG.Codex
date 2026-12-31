@@ -1871,6 +1871,7 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .entry-card:hover { border-color: var(--accent); }
 .entry-card:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
 .entry-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.entry-card-line { font-size: var(--fs-sm); line-height: 1.4; color: var(--text-2); }
 .entry-card-body { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); }
 .entry-card-body > :first-child { font-size: var(--fs-md); }
 .entry-card:has(input:disabled):not(:has(input:checked)) { cursor: not-allowed; background: transparent; border-style: dashed; }
@@ -2084,11 +2085,11 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
     .order-row > .participant:not(.selected) { flex-basis: calc(33.33% - var(--space-3)); }
 }
 /* A character's card, in a bronze frame: warm brown leather in the dark theme, a sheet of parchment in the light one. */
-.table-card.parchment {
+.table-card.parchment, .story-panel.parchment {
     background: radial-gradient(circle at 50% 30%, #35281a, #1f170f); border: 1px solid #a9864a;
     outline: 1px solid #5d4520; outline-offset: -5px; padding: var(--space-8); box-shadow: 0 0 0 3px #1c130b, 0 0 0 4px #a9864a, 0 10px 28px rgba(0, 0, 0, 0.45);
 }
-:root[data-theme="light"] .table-card.parchment { background: radial-gradient(circle at 50% 40%, #f0e4c5, #dcc894); }
+:root[data-theme="light"] .table-card.parchment, :root[data-theme="light"] .story-panel.parchment { background: radial-gradient(circle at 50% 40%, #f0e4c5, #dcc894); }
 .table-card.parchment .table-card-name { font-family: var(--font-display); font-size: var(--fs-xl); }
 .table-card-stats dd { font-family: var(--font-display); font-size: var(--fs-lg); font-variant-numeric: lining-nums; }
 .table-card-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-3) var(--space-7); align-items: start; }
@@ -2097,6 +2098,24 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 body:has(.table-scene) { background: none; }
 .table-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgba(10, 8, 6, 0.6), rgba(10, 8, 6, 0.82)), var(--cover) center / cover no-repeat; }
 :root[data-theme="light"] .table-scene { background: linear-gradient(rgba(230, 219, 194, 0.84), rgba(230, 219, 194, 0.93)), var(--cover) center / cover no-repeat; }
+/* The campaign's own page: when it plays next, the story so far, and the party's faces. */
+.now-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.now-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
+.now-session { font-family: var(--font-display); font-size: var(--fs-xl); }
+.story-panel h2 { font-family: var(--font-display); font-size: var(--fs-2xl, 1.6rem); margin: var(--space-1) 0 var(--space-3); }
+.story-panel h2 a { color: inherit; text-decoration: none; }
+.story-panel h2 a:hover { text-decoration: underline; }
+.story-panel .story-quests { font-size: var(--fs-xl); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--rule); }
+.story-panel > .story-quests:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.story-recap { font-size: var(--fs-lg); line-height: 1.6; max-width: 68ch; }
+.story-recap::first-letter { font-family: var(--font-display); font-size: 3.1em; line-height: 0.8; float: inline-start; padding-inline-end: 0.08em; padding-block-start: 0.06em; color: var(--danger); }
+.story-mark { width: 32px; height: 32px; }
+:root[data-theme="light"] .story-mark { filter: brightness(0) opacity(0.65); }
+.party-row { display: flex; flex-wrap: wrap; gap: var(--space-5); list-style: none; padding: 0; margin: 0; }
+.party-tile { display: grid; justify-items: center; gap: var(--space-1); width: 8.5rem; text-align: center; text-decoration: none; color: var(--text); }
+.party-tile .avatar { border: 2px solid #a9864a; }
+.party-tile:hover .avatar { border-color: var(--accent); }
+.party-name { font-family: var(--font-display); font-size: var(--fs-md); overflow-wrap: anywhere; }
 .command-more { margin-top: var(--space-4); border-top: 1px solid var(--rule); }
 .command-more > summary { cursor: pointer; min-height: 40px; padding-top: var(--space-4); font-weight: 700; color: var(--text-2); }
 .command-more > summary:hover { color: var(--accent); }

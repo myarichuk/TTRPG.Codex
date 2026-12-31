@@ -427,6 +427,15 @@
             <label for="@($"{id}-{Widget.Key}")" class="field-label">@Say(Widget.Label ?? Widget.Key!)</label>
             <textarea id="@($"{id}-{Widget.Key}")" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="2" disabled="@(!CanEdit)" value="@TextOf(Widget.Key)"
                       @onchange="e => SetValueAsync(Widget.Key!, e.Value?.ToString(), true)" data-testid="@($"text-{Widget.Key}")"></textarea>
+            @if (CanEdit && Widget.Examples.Count > 0 && string.IsNullOrWhiteSpace(TextOf(Widget.Key)))
+            {
+                <div class="chips mt-1" role="group" aria-label="@L["Actor.Widget.Examples"]" title="@L["Actor.Widget.Examples"]">
+                    @foreach (var example in Widget.Examples)
+                    {
+                        <button type="button" class="chip" @onclick="() => SetValueAsync(Widget.Key!, Say(example), true)" data-testid="@($"example-{Widget.Key}")">@Say(example)</button>
+                    }
+                </div>
+            }
         </div>
         break;
 

@@ -12,9 +12,9 @@
   <data name="Admin.Setup.ChangeLater" xml:space="preserve"><value>Это можно изменить позже на странице администрирования.</value></data>
   <data name="Admin.Setup.SignUp" xml:space="preserve"><value>Кто может создать учётную запись?</value></data>
   <data name="Admin.Setup.Campaigns" xml:space="preserve"><value>Кто может создавать кампании?</value></data>
-  <data name="Admin.Setup.Fetch" xml:space="preserve"><value>Откуда стили книги могут загружать шрифты и картинки?</value></data>
   <data name="Admin.Setup.Done" xml:space="preserve"><value>Сервер готов</value></data>
   <data name="Admin.Setup.Done.Intro" xml:space="preserve"><value>Что может понадобиться дальше:</value></data>
+  <data name="Admin.Setup.Done.Campaign" xml:space="preserve"><value>Создать первую кампанию</value></data>
   <data name="Admin.Setup.Done.Ai" xml:space="preserve"><value>Подключить модель ИИ для кнопок ИИ</value></data>
   <data name="Admin.Setup.Done.Library" xml:space="preserve"><value>Посмотреть библиотеку игровых систем и материалов</value></data>
   <data name="Admin.Setup.Done.Admin" xml:space="preserve"><value>Открыть страницу администрирования: учётные записи, настройки и журнал</value></data>
@@ -100,7 +100,6 @@
   <data name="Admin.Log.RoleTaken" xml:space="preserve"><value>{0}: снятие роли с учётной записи {1}</value></data>
   <data name="Admin.Log.Deleted" xml:space="preserve"><value>{0}: удаление учётной записи {1}</value></data>
   <data name="Admin.Log.SettingsChanged" xml:space="preserve"><value>{0}: изменение настроек сервера</value></data>
-  <data name="Admin.Setup.ServerAi" xml:space="preserve"><value>Кто может пользоваться ключом ИИ сервера?</value></data>
   <data name="Admin.Settings.ServerAi" xml:space="preserve"><value>Кто может пользоваться ключом ИИ сервера</value></data>
   <data name="Admin.Settings.ServerAi.Hint" xml:space="preserve"><value>Те, у кого нет своей модели ИИ, используют ключ из настроек сервера (если он есть) с дневным лимитом на каждого. Свою модель может добавить любой.</value></data>
   <data name="Admin.Settings.ServerAi.GameMasters" xml:space="preserve"><value>Мастера</value></data>

@@ -754,6 +754,22 @@
   <data name="Campaign.Setup.BuilderNoAi" xml:space="preserve"><value>Когда ИИ будет настроен, строитель мира сможет набросать для вас страницы, места и персонажей.</value></data>
   <data name="Campaign.Overview.RecentPages" xml:space="preserve"><value>Недавно изменённые страницы</value></data>
   <data name="Campaign.Overview.OpenWiki" xml:space="preserve"><value>Открыть вики</value></data>
+  <data name="Campaign.Overview.LastTime" xml:space="preserve"><value>В прошлый раз</value></data>
+  <data name="Campaign.Overview.NoRecap.Dm" xml:space="preserve"><value>Пока никто не записал, что произошло.</value></data>
+  <data name="Campaign.Overview.NoRecap.Player" xml:space="preserve"><value>Мастер ещё не написал пересказ.</value></data>
+  <data name="Campaign.Overview.WriteRecap" xml:space="preserve"><value>Написать пересказ</value></data>
+  <data name="Campaign.Overview.ReadSession" xml:space="preserve"><value>Открыть сессию</value></data>
+  <data name="Campaign.Overview.Quests" xml:space="preserve"><value>Задания</value></data>
+  <data name="Campaign.Overview.QuestDone" xml:space="preserve"><value>Завершено</value></data>
+  <data name="Campaign.Overview.MarkDone" xml:space="preserve"><value>Отметить завершённым</value></data>
+  <data name="Campaign.Overview.QuestDoneLabel" xml:space="preserve"><value>Отметить задание «{0}» как завершённое</value></data>
+  <data name="Campaign.Overview.QuestDoneSaved" xml:space="preserve"><value>Задание «{0}» завершено. Страница остаётся в вики.</value></data>
+  <data name="Campaign.Overview.QuestChanged" xml:space="preserve"><value>Страницу тем временем изменили, поэтому ничего не сохранено. Попробуйте ещё раз.</value></data>
+  <data name="Campaign.Overview.Party" xml:space="preserve"><value>Группа</value></data>
+  <data name="Campaign.Overview.NextSession" xml:space="preserve"><value>Следующая сессия</value></data>
+  <data name="Campaign.Overview.PlanNext" xml:space="preserve"><value>Запланировать следующую сессию</value></data>
+  <data name="Campaign.Wiki.QuestDone" xml:space="preserve"><value>Задание завершено</value></data>
+  <data name="Campaign.Wiki.QuestDoneHint" xml:space="preserve"><value>Завершённое задание исчезает из обзора. Страница остаётся.</value></data>
   <data name="Campaign.Book.Title" xml:space="preserve"><value>Книга кампании</value></data>
   <data name="Campaign.Book.Edition" xml:space="preserve"><value>Издание</value></data>
   <data name="Campaign.Book.Edition.Dm" xml:space="preserve"><value>Издание мастера</value></data>

@@ -1051,6 +1051,39 @@
   <data name="Actor.Guide.InventoryHint" xml:space="preserve"><value>Добавьте начальное снаряжение персонажа и отметьте, что он носит и держит в руках.</value></data>
   <data name="Actor.Guide.StoryHint" xml:space="preserve"><value>Остальные подробности и то, кто ваш персонаж.</value></data>
   <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Всё выбрано</value></data>
+  <data name="Actor.Guide.StillEmpty" xml:space="preserve"><value>Пока пусто. Можно заполнить позже.</value></data>
+  <data name="Actor.Widget.Examples" xml:space="preserve"><value>Примеры: нажмите, чтобы подставить</value></data>
+  <data name="Actor.Plays.barbarian" xml:space="preserve"><value>Рвётся вперёд, бьёт сильно и выдерживает удары, которые свалили бы любого другого. Играть просто.</value></data>
+  <data name="Actor.Plays.bard" xml:space="preserve"><value>Воодушевляет друзей, сбивает с толку врагов и выкручивается словами, а за музыкой стоит магия.</value></data>
+  <data name="Actor.Plays.cleric" xml:space="preserve"><value>Лечит и защищает группу и при этом может стоять в первых рядах.</value></data>
+  <data name="Actor.Plays.druid" xml:space="preserve"><value>Владеет магией природы: исцеление, бури, звери и шипы.</value></data>
+  <data name="Actor.Plays.fighter" xml:space="preserve"><value>Лучше всех владеет оружием и доспехами, ход за ходом. Хороший первый персонаж.</value></data>
+  <data name="Actor.Plays.lorekeeper" xml:space="preserve"><value>Решает задачи сначала знаниями, а потом заклинаниями.</value></data>
+  <data name="Actor.Plays.mechanist" xml:space="preserve"><value>Собирает и улучшает снаряжение, и нужный инструмент всегда под рукой.</value></data>
+  <data name="Actor.Plays.monk" xml:space="preserve"><value>Быстр и неуловим, сражается кулаками и простым оружием.</value></data>
+  <data name="Actor.Plays.paladin" xml:space="preserve"><value>Защитник в доспехах: лечит союзников и разит священной силой.</value></data>
+  <data name="Actor.Plays.ranger" xml:space="preserve"><value>Охотник, для которого глушь как дом: смертоносен с луком и всегда найдёт дорогу.</value></data>
+  <data name="Actor.Plays.rogue" xml:space="preserve"><value>Крадётся, вскрывает замки и наносит один точный и болезненный удар за раз.</value></data>
+  <data name="Actor.Plays.sorcerer" xml:space="preserve"><value>Рождён с магией: заклинаний немного, зато их можно менять и усиливать.</value></data>
+  <data name="Actor.Plays.theurge" xml:space="preserve"><value>Изучает и священную, и учёную магию: заклинание найдётся почти на всё.</value></data>
+  <data name="Actor.Plays.vanguard" xml:space="preserve"><value>Держит передовую и не подпускает врагов к остальным.</value></data>
+  <data name="Actor.Plays.warden" xml:space="preserve"><value>Держит место в первом ряду и не даёт другим упасть.</value></data>
+  <data name="Actor.Plays.warlock" xml:space="preserve"><value>Заключил сделку ради силы: мало заклинаний, но мощных, и они возвращаются после короткого отдыха.</value></data>
+  <data name="Actor.Plays.witch" xml:space="preserve"><value>Насылает проклятия и варит неприятности, а рядом фамильяр.</value></data>
+  <data name="Actor.Plays.wizard" xml:space="preserve"><value>Знает больше всех заклинаний, но хрупок. Для тех, кто любит планировать.</value></data>
+  <data name="Actor.People.beastkin" xml:space="preserve"><value>Наполовину зверь: чутьё, когти или быстрота животного.</value></data>
+  <data name="Actor.People.dragonborn" xml:space="preserve"><value>Гордый народ драконьей крови, что дышит огнём, холодом или чем похуже.</value></data>
+  <data name="Actor.People.dwarf" xml:space="preserve"><value>Крепкий и упрямый, под камнем как дома. Свалить его трудно.</value></data>
+  <data name="Actor.People.elf" xml:space="preserve"><value>Быстрый, долговечный и зоркий, с каплей магии.</value></data>
+  <data name="Actor.People.gnome" xml:space="preserve"><value>Маленький, любопытный и полный хитростей.</value></data>
+  <data name="Actor.People.goblin" xml:space="preserve"><value>Маленький, быстрый и безрассудный, любит огонь и шум.</value></data>
+  <data name="Actor.People.goliath" xml:space="preserve"><value>Горный народ с силой великанов.</value></data>
+  <data name="Actor.People.halfling" xml:space="preserve"><value>Маленький, храбрый и на редкость везучий.</value></data>
+  <data name="Actor.People.human" xml:space="preserve"><value>Подходит для любого класса: больше навыков и больше выбора, чем у других.</value></data>
+  <data name="Actor.People.leshy" xml:space="preserve"><value>Лесной дух в теле из листьев и корней.</value></data>
+  <data name="Actor.People.orc" xml:space="preserve"><value>Сильный и яростный, стоит на ногах там, где другие упали бы.</value></data>
+  <data name="Actor.People.smallfolk" xml:space="preserve"><value>Маленькие, ловкие и незаметные, и умеют этим пользоваться.</value></data>
+  <data name="Actor.People.tiefling" xml:space="preserve"><value>Отмечен древней кровью исчадий: рога и немного тёмной магии.</value></data>
   <data name="Actor.Guide.Complete" xml:space="preserve"><value>Завершить</value></data>
   <data name="Actor.Guide.Change" xml:space="preserve"><value>Изменить</value></data>
   <data name="Actor.Guide.GoTo" xml:space="preserve"><value>Перейти: {0}</value></data>

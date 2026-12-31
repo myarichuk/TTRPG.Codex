@@ -234,6 +234,9 @@ public class WikiPageDocument
     /// <summary>On a page of kind <see cref="WikiPageKind.Quest"/> that is a mystery, its conclusions, clues and suspects; null on every other.</summary>
     public WikiMystery? Mystery { get; set; }
 
+    /// <summary>On a page of kind <see cref="WikiPageKind.Quest"/>, whether the party is through with it: it leaves the overview's list. False on every other.</summary>
+    public bool QuestDone { get; set; }
+
     /// <summary>On a page of kind <see cref="WikiPageKind.Faction"/>, its aims, people and ties, once any are written; null on every other.</summary>
     public WikiFaction? Faction { get; set; }
 
@@ -451,6 +454,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
         page.UpdatedAt = DateTime.UtcNow;
         page.Chapter = page.Kind == WikiPageKind.Chapter ? page.Chapter ?? new WikiChapter() : null;
         page.Mystery = page.Kind == WikiPageKind.Quest ? page.Mystery?.Tidied() : null;
+        page.QuestDone &= page.Kind == WikiPageKind.Quest;
         page.Faction = page.Kind == WikiPageKind.Faction ? page.Faction?.Tidied() : null;
 
         if (existing == null)
@@ -477,6 +481,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
             existing.PlaceId = page.PlaceId;
             existing.Chapter = page.Chapter;
             existing.Mystery = page.Mystery;
+            existing.QuestDone = page.QuestDone;
             existing.Faction = page.Faction;
             existing.Links = page.Links;
             existing.UpdatedAt = page.UpdatedAt;
