@@ -60,6 +60,8 @@ Or ask the [world builder](#build). It can look up which resources and tables yo
 
 **The text and what the ability does are separate.** The app plays the fields and the script; the text is for people. The form's last step tries the abilities and shows both, as it does for [a proposal](#ai-check). If you change what an ability does and leave its text alone, the form points it out once before it saves.
 
+![The homebrew form: a feat with two uses that come back on a long rest, and the entry as players will read it.](shot:homebrew)
+
 ## Look something up without leaving the page {#lookup}
 
 In a campaign, press [[ui:Library.Lookup.Title]] at the top of the menu (on a phone, the magnifying glass beside the campaign's name) or Ctrl+K (Cmd+K on a Mac), and type a word or two. The box searches the same Library over whatever page you are on, so your notes and the table stay where you left them. Press Enter for the first result, or choose another. Escape closes the box, and the next time you open it, your last search is still there.
@@ -67,6 +69,8 @@ In a campaign, press [[ui:Library.Lookup.Title]] at the top of the menu (on a ph
 Players have it too. They find only what they can open in the Library: the creatures stay with the GM.
 
 With [an AI model](#ai-setup) set up, the box also offers to ask it what you typed ("does a tree give cover?"). It searches the Library, answers in a few sentences, and lists the entries it read, so you can open the exact rule. Nothing is sent until you press that line.
+
+![The lookup box over the table, open on the rules of a condition.](shot:lookup)
 
 ## What your players ask for {#requests}
 

@@ -303,7 +303,7 @@
                                             <span class="d-inline-flex align-items-center gap-1 me-2">
                                                 <input id="@box" type="checkbox" class="field-box mt-0" disabled="@ReadOnly" checked="@held.Contains(rest, StringComparer.OrdinalIgnoreCase)"
                                                        @onchange="@(e => EditAddAsync(index, a => GrantAddEdit.SetFreeRecovers(a, restName, (bool)e.Value!)))" />
-                                                <label for="@box" class="mb-0">@rest</label>
+                                                <label for="@box" class="mb-0">@SlotTracker.RestName(Vocabulary.System, rest)</label>
                                             </span>
                                         }
                                     </fieldset>
@@ -659,7 +659,7 @@
 
     /// <summary>The system's rests, then the moments (initiative, dawn), then any moment the data names that neither knows.</summary>
     private IEnumerable<(string Key, string Label)> RefillMoments(GrantUses uses) =>
-        Options(Vocabulary.Rests.Select(r => (r, r)).Concat(Vocabulary.Moments.Where(m => m != FeatureRecovery.Manual).Select(m => (m, L["Actor.Grants.Moment." + m].ToString()))),
+        Options(Vocabulary.Rests.Select(r => (r, SlotTracker.RestName(Vocabulary.System, r))).Concat(Vocabulary.Moments.Where(m => m != FeatureRecovery.Manual).Select(m => (m, L["Actor.Grants.Moment." + m].ToString()))),
             uses.RecoversOn.Concat(uses.Recovers.Select(r => r.On)).Where(o => o.Trim().Length > 0 && !Same(o, FeatureRecovery.Manual)).ToArray());
 
     private static RefillState Refill(GrantUses uses, string moment)

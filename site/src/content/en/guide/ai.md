@@ -41,6 +41,8 @@ In a new campaign that says little about its world, it asks you a few short ques
 
 The game master's chats in the world builder send the same long instructions with every step. With Claude, directly or through OpenRouter, the provider keeps them for an hour and charges much less to read them again; OpenAI and Gemini do this by themselves. To see the real cost under each reply, fill in **[[ui:Page.AiSettings.PriceCached]]** beside the model's other prices.
 
+![The world builder: the chat, and beside it a proposal of a place, a person and a faction, waiting for review.](shot:world-proposal)
+
 ### Check what an ability really does {#ai-check}
 
 A model can write a fine sentence that nothing in the app plays. So when a proposal has classes, subclasses, feats or other entries with abilities, the app tries each ability on a sample character, which it throws away. It presses the button, spends the resource, rests and runs the script. Open the entry and read "[[ui:WorldChat.Tryout.Title]]": the text of each ability, and with it what happened.

@@ -38,6 +38,8 @@ You can also place without a mouse. Move the cross-hair with the arrow keys (hol
 
 **Maps inside maps.** A place can have its own map. On the map of its region, pick the place and press [[ui:Map.OpenMap]]. A breadcrumb at the top leads back up.
 
+![A region's map with two places on it, and the side panel that lists them.](shot:map)
+
 ## Versions of a map {#maps-versions}
 
 The same place can need more than one picture: summer and winter, before and after a siege or a fire, the ground floor and the cellar. Each is a version of the map.

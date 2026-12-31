@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { languages, party, encounterPlans } from './demo-data.mjs';
 import { bookChapter, chapterText } from './demo-book.mjs';
+import { moreShots } from './more-shots.mjs';
 import { loadStrings } from './resx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -29,9 +30,11 @@ const PY = args.python ?? 'python3'; // for the printed-pages shot: needs Pillow
 const BOOK_ONLY = 'book-only' in args || process.argv.includes('--book-only');
 // --encounters-only: the same, for the prepared-encounter screens (the Encounters list, the editor and the table's picker).
 const ENC_ONLY = 'encounters-only' in args || process.argv.includes('--encounters-only');
-const SKIP_TABLE = BOOK_ONLY || ENC_ONLY;
 // --notes-only: the same, for the session notebook open over an NPC's page.
 const NOTES_ONLY = 'notes-only' in args || process.argv.includes('--notes-only');
+// --more-only: the same, for the screens of more-shots.mjs.
+const MORE_ONLY = 'more-only' in args || process.argv.includes('--more-only');
+const SKIP_TABLE = BOOK_ONLY || ENC_ONLY || MORE_ONLY;
 
 const KIND = { pc: 0, npc: 1, monster: 2 };
 const VIS = { Hidden: 0, Unknown: 1, Known: 2 };
@@ -49,7 +52,7 @@ async function login(page, username) {
   await page.locator('#username').fill(username);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('form:has(#username) button[type=submit]').click();
-  await page.waitForURL((u) => !u.toString().includes('/login'));
+  await page.waitForURL((u) => !u.toString().includes('/login'), { waitUntil: 'commit' });
   await interactive(page);
 }
 
@@ -149,7 +152,7 @@ async function captureLanguage(browser, lang) {
   await dm.goto(`/campaigns/${campaignId}`);
   await interactive(dm);
   await dm.getByTestId('setup-checklist').waitFor();
-  if (!ENC_ONLY && !NOTES_ONLY) await shoot(dm, lang, 'setup');
+  if (!ENC_ONLY && !NOTES_ONLY && !MORE_ONLY) await shoot(dm, lang, 'setup');
 
   // ---- pictures: the campaign's cover (the book's title page) and portraits ----
   const art = join(here, 'demo-art');
@@ -365,7 +368,7 @@ async function captureLanguage(browser, lang) {
   // ---- the book: print panel, pictures, the editor ----
   // Nothing here asks a model or draws a picture, and no key is ever entered: the AI and picture screens are shown as they
   // are before a run (the "set up a model" notes and the choices), and the editor's Ask AI bar is only ever in view, never used.
-  if (!ENC_ONLY) {
+  if (!ENC_ONLY && !MORE_ONLY) {
     await dm.evaluate(() => localStorage.removeItem('codex-theme')); // the app is dark unless the reader chose otherwise
     // The party edition: with no chapter the finished pages, with one the editor.
     const openBook = async (height, chapter = '') => {
@@ -533,7 +536,7 @@ async function captureLanguage(browser, lang) {
   // ---- prepared encounters: the list, the editor, and the table's picker ----
   // Three plans are made through the editor, the way a GM would. Nothing here asks a model: "Build with AI" is only in view, never used.
   // It runs last, because the first plan places a complex hazard on its place and the earlier screens should not show it.
-  if (!BOOK_ONLY) {
+  if (!BOOK_ONLY && !MORE_ONLY) {
     const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const plans = encounterPlans[lang];
     await dm.evaluate(() => localStorage.removeItem('codex-theme'));
@@ -620,6 +623,8 @@ async function captureLanguage(browser, lang) {
     await goTop(dm);
     await shoot(dm, lang, 'encounter-start');
   }
+
+  if (!BOOK_ONLY && !ENC_ONLY) await moreShots({ dm, d, lang, run, campaignId, art, post, shoot, interactive, settle });
 
   for (const { ctx } of playerPages) await ctx.close();
   await dmCtx.close();

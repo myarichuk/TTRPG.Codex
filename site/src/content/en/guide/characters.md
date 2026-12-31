@@ -14,6 +14,8 @@ Open [[ui:Page.Campaign.Section.Cast]].
 
 Each step is saved as you go on to the next. [[ui:Campaign.Cast.CreateSheet]] skips the steps. You can stop halfway: the sheet of an unfinished level 1 character offers [[ui:Actor.Guide.Resume]]. Each class and people has a line that says what it is like to play. A step gets its tick once you have put something in it; one you left empty says so in the review.
 
+![Creating a character step by step: the class step, with a short word on what each class is like to play.](shot:creation)
+
 In the D&D SRD, the [[ui:Actor.Kits.Title]] panel in the equipment step adds a class or background kit and its coins to the inventory in one press; "of your choice" items stay for you to add. A skill, cantrip or spell you picked twice gets a note, so you can pick something else.
 
 With an AI model set up, [[ui:Actor.Advice.Title]] at the foot of each step takes your question, or one of a few ready ones. It is a conversation: you can ask on, and it stays open from step to step. Each answer marks what it means on the page above, such as a class card or a line of the rules. It never picks for you. The last step before the review can suggest a history, which you put in yourself.

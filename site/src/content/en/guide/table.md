@@ -24,7 +24,7 @@ This is the part you use at the table.
 6. The [[ui:Combat.Notes.Tab]] tab on the edge of the screen holds quick notes you can mention people and places in. They flow into the session log. An unfinished note in the notebook waits for you while you move between the campaign's pages. [How the notebook works](#notebook).
 7. When the fight is over, press [[ui:Combat.EndEncounter]]. When the evening is over, press [[ui:Combat.EndTable]].
 
-![The live table: initiative order, hit-point bars, condition badges and the dice tray.](shot:table)
+![The live table: initiative order, hit-point bars, condition badges and the buttons that run the fight.](shot:table)
 
 ## Moves the rules don't cover {#improvise}
 
@@ -37,6 +37,8 @@ Press [[ui:Combat.Improvise]] and a panel opens for the whole table. From then o
 - **Take a step back.** While the move is open, a creature's undo button goes back one change at a time.
 
 Press [[ui:Combat.Improvise.Done]] and the session log tells the move as one story, under the name you gave it. One press on [[ui:Combat.Challenge.UndoAll]] takes back everything it changed, as long as nothing else has changed those creatures since. The move also ends with the turn, unless you tick [[ui:Combat.Improvise.KeepGoing]]. This works in every system.
+
+![An improvised move: its name, what each character did with the rolls, and the line that adds more.](shot:improvise)
 
 ## Plan the rolls first: a challenge {#challenge}
 
@@ -118,6 +120,8 @@ When the party earns a level, the GM opens [[ui:Page.Campaign.Section.Cast]], th
 
 A game system whose sheets carry no items has nothing to show here.
 
+![The Items page: gold and loot in the party's stash, and what each character carries.](shot:items)
+
 ## Show the players something {#show}
 
 The GM presses [[ui:Campaign.Shown.Open]] at the table to hold up a picture, a letter or both. The pictures are the campaign's own: maps, places, wiki pages and portraits, or one [[ui:Campaign.Shown.FromDevice]]. Everyone at the table sees it at once, and a player on another page gets a button that takes them there. Pressing the picture shows it on the whole screen. [[ui:Campaign.Shown.Stop]] ends it.
@@ -125,6 +129,8 @@ The GM presses [[ui:Campaign.Shown.Open]] at the table to hold up a picture, a l
 Showing the picture of a hidden place shows that picture and the words typed with it, and nothing else about the place. If the players do not know its name yet, the title starts empty.
 
 When a fight is in a place, a button beside it opens the map of that place, or of the nearest place around it that has one. A player gets the button only for a map they may see.
+
+![The table while a picture and a few words are held up for the players.](shot:shown)
 
 ## Clocks {#clocks}
 
