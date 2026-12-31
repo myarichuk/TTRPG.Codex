@@ -7,7 +7,7 @@ permissions:
 jobs:
   firefox:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -31,7 +31,7 @@ jobs:
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
             export DEBUG_FILE="$RUNNER_TEMP/pw$i.log"
             if dotnet test tests/Codex.Tests --configuration Release --no-build --filter 'FullyQualifiedName~BookDraftEnginesE2ETests&DisplayName~firefox' > out.txt 2>&1; then echo "RUN $i ok"; grep -E 'Duration' out.txt | cut -c1-200; else
-              echo "RUN $i FAILED"; grep -vE '^ +(info|warn)|PluginLoader|Loading content' out.txt | cut -c1-300 | grep -E 'stopped|preview never|Error|Expected|But was|line [0-9]+|expect' | head -20
+              echo "RUN $i FAILED"; grep -vE '^ +(info|warn)|PluginLoader|Loading content' out.txt | cut -c1-300 | grep -E 'Exception|stopped|preview never|Error|Expected|But was|line [0-9]+|expect' | head -20
               echo "--- api"; grep -a 'pw:api' "$DEBUG_FILE" | cut -c1-260 | tail -40
               echo "--- protocol"; grep -a 'pw:protocol' "$DEBUG_FILE" | cut -c1-420 | tail -150
             fi
