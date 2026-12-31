@@ -35,7 +35,7 @@ public partial class ActorSheet
         {
             if (system?.ActorFields.FirstOrDefault(f => f.Key == from.Field) is not { TargetEntityType: { } type } || editSheet.GetValueOrDefault(from.Field)?.ToString() is not { Length: > 0 } id
                 || resolver?.Resolve(type, id) is not { } entry) continue;
-            kits.AddRange(StartingKits.Read(entry, from.Property, rules.Types.SelectMany(t => inventoryOptions.GetValueOrDefault(t) ?? Array.Empty<ContentEntry>())));
+            kits.AddRange(StartingKits.Read(entry, from.Property, rules.Types.SelectMany(t => inventoryOptions.GetValueOrDefault(t) ?? Array.Empty<ContentEntry>()), rules.Coins?.Fields));
         }
 
         return kits;

@@ -622,6 +622,25 @@
   <data name="Campaign.Items.NotEnough" xml:space="preserve"><value>There aren't that many {0} to hand over any more.</value></data>
   <data name="Campaign.Items.Gone" xml:space="preserve"><value>That character isn't in play any more.</value></data>
   <data name="Campaign.Items.NotAllowed" xml:space="preserve"><value>You can't hand that over.</value></data>
+  <data name="Campaign.Items.Stash" xml:space="preserve"><value>The party’s stash</value></data>
+  <data name="Campaign.Items.Stash.Empty" xml:space="preserve"><value>Nothing here yet. Put loot here until the party decides who takes it.</value></data>
+  <data name="Campaign.Items.Take" xml:space="preserve"><value>Take</value></data>
+  <data name="Campaign.Items.Coins" xml:space="preserve"><value>Give coins</value></data>
+  <data name="Campaign.Items.Coins.Share" xml:space="preserve"><value>Share among the party</value></data>
+  <data name="Campaign.Items.Coins.Give" xml:space="preserve"><value>Give all to {0}</value></data>
+  <data name="Campaign.Items.Coins.Hint" xml:space="preserve"><value>Shared coins are split evenly. What is left over goes to the stash.</value></data>
+  <data name="Campaign.Items.Coins.Given" xml:space="preserve"><value>{0} has the coins.</value></data>
+  <data name="Campaign.Items.Coins.Shared" xml:space="preserve"><value>The coins are shared out.</value></data>
+  <data name="Campaign.Items.Coins.Partly" xml:space="preserve"><value>Some of the coins could not be handed over. Check who has what.</value></data>
+  <data name="Campaign.News.Got" xml:space="preserve"><value>{0} was given: {1}.</value></data>
+  <data name="Campaign.News.Level" xml:space="preserve"><value>{0} can take level {1}.</value></data>
+  <data name="Campaign.News.LevelGo" xml:space="preserve"><value>Level up {0}</value></data>
+  <data name="Campaign.News.Dismiss" xml:space="preserve"><value>Got it</value></data>
+  <data name="Campaign.Party.LevelUp" xml:space="preserve"><value>Everyone levels up</value></data>
+  <data name="Campaign.Party.LevelWaiting" xml:space="preserve"><value>Still to take their level: {0}</value></data>
+  <data name="Campaign.Party.LevelBack" xml:space="preserve"><value>Take it back</value></data>
+  <data name="Campaign.Party.LevelGranted" xml:space="preserve"><value>Players told to take their next level: {0}.</value></data>
+  <data name="Campaign.Party.LevelTakenBack" xml:space="preserve"><value>Taken back. Characters: {0}.</value></data>
   <data name="Campaign.Wiki.PutOnMap" xml:space="preserve"><value>Add to Places</value></data>
   <data name="Campaign.Wiki.Illustration" xml:space="preserve"><value>Illustration</value></data>
   <data name="Campaign.Wiki.IllustrationHint" xml:space="preserve"><value>Shown beside the page's text. Whoever can read the page sees it.</value></data>

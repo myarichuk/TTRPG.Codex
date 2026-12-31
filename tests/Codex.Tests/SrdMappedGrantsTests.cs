@@ -790,17 +790,17 @@ public class SrdMappedGrantsTests : IAsyncLifetime
             foreach (var entry in _registry.GetEntries("srd5e", type, Packs)) Assert.NotEmpty(StartingKits.Read(entry, property, items));
         }
 
-        IReadOnlyList<StartingKit> Kits(string type, string id, string property) => StartingKits.Read(_registry.GetEntry("srd5e", type, id)!, property, items);
-        static string Says(StartingKit kit) => kit.Letter + ": " + string.Join(", ", kit.Items.Select(i => $"{i.Quantity} {i.Item.Id}")) + (kit.HasMore ? " +" : "");
+        IReadOnlyList<StartingKit> Kits(string type, string id, string property) => StartingKits.Read(_registry.GetEntry("srd5e", type, id)!, property, items, new[] { "cp", "sp", "ep", "gp", "pp" });
+        static string Says(StartingKit kit) => kit.Letter + ": " + string.Join(", ", kit.Items.Select(i => $"{i.Quantity} {i.Item.Id}").Concat(kit.Coins.Select(c => $"{c.Count} {c.Field}"))) + (kit.HasMore ? " +" : "");
 
         Assert.Equal(new[]
         {
-            "A: 1 chain-mail, 1 greatsword, 1 flail, 8 javelin, 1 dungeoneer-pack +",
-            "B: 1 studded-leather-armor, 1 scimitar, 1 shortsword, 1 longbow, 20 arrows, 1 quiver, 1 dungeoneer-pack +"
+            "A: 1 chain-mail, 1 greatsword, 1 flail, 8 javelin, 1 dungeoneer-pack, 4 gp",
+            "B: 1 studded-leather-armor, 1 scimitar, 1 shortsword, 1 longbow, 20 arrows, 1 quiver, 1 dungeoneer-pack, 11 gp", "C: 155 gp"
         }, Kits("class", "fighter", "startingEquipment").Select(Says));
-        Assert.Equal(new[] { "A: 2 dagger, 1 quarterstaff, 1 robe, 1 spellbook, 1 scholars-pack +" }, Kits("class", "wizard", "startingEquipment").Select(Says));
-        Assert.Equal(new[] { "A: 1 calligraphers-supplies, 1 book, 10 parchment, 1 robe +" }, Kits("background", "acolyte", "equipment").Select(Says));
-        Assert.Equal(new[] { "A: 2 dagger, 1 thieves-tools, 1 crowbar, 2 pouch, 1 clothes-travelers +" }, Kits("background", "criminal", "equipment").Select(Says));
+        Assert.Equal(new[] { "A: 2 dagger, 1 quarterstaff, 1 robe, 1 spellbook, 1 scholars-pack, 5 gp", "B: 55 gp" }, Kits("class", "wizard", "startingEquipment").Select(Says));
+        Assert.Equal(new[] { "A: 1 calligraphers-supplies, 1 book, 10 parchment, 1 robe, 8 gp +", "B: 50 gp" }, Kits("background", "acolyte", "equipment").Select(Says));
+        Assert.Equal(new[] { "A: 2 dagger, 1 thieves-tools, 1 crowbar, 2 pouch, 1 clothes-travelers, 16 gp", "B: 50 gp" }, Kits("background", "criminal", "equipment").Select(Says));
     }
 
     /// <summary>Divine Order and Primal Order: one role trains martial weapons and heavier armor, the other gives a cantrip and Wisdom on two skills.</summary>

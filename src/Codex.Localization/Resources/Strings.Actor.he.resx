@@ -105,7 +105,7 @@
   <data name="Actor.Kits.Title" xml:space="preserve"><value>ציוד התחלתי</value></data>
   <data name="Actor.Kits.Letters" xml:space="preserve"><value>אבגדהו</value></data>
   <data name="Actor.Kits.Name" xml:space="preserve"><value>{0}: ערכה {1}</value></data>
-  <data name="Actor.Kits.More" xml:space="preserve"><value>בערכה יש עוד, כמו מטבעות או פריט לבחירתכם. ראו בטקסט למעלה.</value></data>
+  <data name="Actor.Kits.More" xml:space="preserve"><value>בערכה יש עוד, כמו פריט לבחירתכם. ראו בטקסט למעלה.</value></data>
   <data name="Actor.Kits.Take" xml:space="preserve"><value>לקיחת הערכה</value></data>
   <data name="Actor.Kits.TakeLabel" xml:space="preserve"><value>לקיחת הציוד ההתחלתי: {0}, ערכה {1}</value></data>
   <data name="Actor.Kits.Taken" xml:space="preserve"><value>כבר אצלכם</value></data>
@@ -119,6 +119,7 @@
   <data name="Actor.Inv.Items" xml:space="preserve"><value>פריטים</value></data>
   <data name="Actor.Inv.NoneInLibrary" xml:space="preserve"><value>אין פריטים בספרייה.</value></data>
   <data name="Actor.Inv.Ac" xml:space="preserve"><value>דר״ש {0}</value></data>
+  <data name="Actor.Coins" xml:space="preserve"><value>מטבעות</value></data>
   <data name="Actor.Own.List" xml:space="preserve"><value>פריטים משלכם</value></data>
   <data name="Actor.Own.Ask" xml:space="preserve"><value>בקשת פריט משלכם משליט המבוך</value></data>
   <data name="Actor.Own.Waiting" xml:space="preserve"><value>ממתין לשליט המבוך</value></data>

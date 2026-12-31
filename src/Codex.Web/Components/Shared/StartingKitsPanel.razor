@@ -3,7 +3,7 @@
 @inject IContentRegistry Registry
 
 @* The starting gear a class or a background prints as text, as kits to take with one press while a character is made. What the Library has no item for
-   (coins, an instrument of your choice) stays in the text, and the panel says so. *@
+   (an instrument of your choice) stays in the text, and the panel says so. *@
 @if (Kits.Count > 0)
 {
     <section class="panel" aria-labelledby="@(id)-heading" data-testid="starting-kits">
@@ -12,11 +12,11 @@
             @foreach (var kit in Kits)
             {
                 var source = Registry.Name(kit.Source, L.Culture.Name);
-                var taken = kit.Items.All(i => Items.Where(h => h.Entry.Id == i.Item.Id).Sum(h => h.Quantity) >= i.Quantity);
+                var taken = kit.Items.Count == 0 ? takenHere.Contains(RowKey(kit)) : kit.Items.All(i => Items.Where(h => h.Entry.Id == i.Item.Id).Sum(h => h.Quantity) >= i.Quantity);
                 <li class="list-row py-2" tabindex="-1" @ref="rows[RowKey(kit)]" data-testid="starting-kit">
                     <span class="row-main">
                         <strong>@L["Actor.Kits.Name", source, Letter(kit)]</strong>
-                        <span class="small-muted d-block">@string.Join(", ", kit.Items.Select(i => (i.Quantity > 1 ? i.Quantity + " × " : "") + Registry.Name(i.Item, L.Culture.Name)))</span>
+                        <span class="small-muted d-block">@string.Join(", ", kit.Items.Select(i => (i.Quantity > 1 ? i.Quantity + " × " : "") + Registry.Name(i.Item, L.Culture.Name)).Concat(kit.Coins.Select(c => $"{CoinPurse.Label(Definition, c.Field)} × {c.Count}")))</span>
                         @if (kit.HasMore)
                         {
                             <span class="small-muted d-block">@L["Actor.Kits.More"]</span>
@@ -33,6 +33,9 @@
 @code {
     [Parameter, EditorRequired] public InventoryRules Rules { get; set; } = null!;
     [Parameter, EditorRequired] public IReadOnlyList<StartingKit> Kits { get; set; } = Array.Empty<StartingKit>();
+    /// <summary>The system in the reader's language: it names the coins.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
     [Parameter] public IReadOnlyList<InventoryItem> Items { get; set; } = Array.Empty<InventoryItem>();
     [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = new();
     [Parameter] public EventCallback Changed { get; set; }
@@ -40,6 +43,9 @@
     private readonly string id = "kits-" + Guid.NewGuid().ToString("N")[..6];
 
     private readonly Dictionary<string, ElementReference> rows = new();
+
+    // The kits of nothing but coins taken on this page: nothing on the sheet tells them from coins it had.
+    private readonly HashSet<string> takenHere = new();
 
     private static string RowKey(StartingKit kit) => kit.Source.Id + "/" + kit.Letter;
 
@@ -50,7 +56,9 @@
     {
         var raw = SheetRuleEngine.RawList(Sheet, Rules.Key);
         foreach (var (item, quantity) in kit.Items) InventoryMoves.Add(raw, Rules, item.Id, quantity);
-        Sheet[Rules.Key] = raw.Cast<object>().ToList();
+        if (raw.Count > 0) Sheet[Rules.Key] = raw.Cast<object>().ToList();
+        foreach (var (field, count) in kit.Coins) InventoryMoves.ChangeCoins(Sheet, field, count);
+        takenHere.Add(RowKey(kit));
         await Changed.InvokeAsync();
         // The button is greyed out now, which would drop the keyboard's place on the page.
         if (rows.TryGetValue(RowKey(kit), out var row)) await row.FocusAsync(preventScroll: true);

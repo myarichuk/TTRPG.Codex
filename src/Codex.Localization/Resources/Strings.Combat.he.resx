@@ -366,6 +366,9 @@
   <data name="Combat.Card.Show" xml:space="preserve"><value>הצגת פרטים נוספים: {0}</value></data>
   <data name="Combat.Card.Hide" xml:space="preserve"><value>הסתרת פרטים: {0}</value></data>
   <data name="Combat.Card.Equipped" xml:space="preserve"><value>בשימוש:</value></data>
+  <data name="Combat.Card.Pack" xml:space="preserve"><value>ציוד</value></data>
+  <data name="Combat.Card.EquipLabel" xml:space="preserve"><value>{0}: בשימוש</value></data>
+  <data name="Combat.Card.UseOne" xml:space="preserve"><value>שימוש באחד: {0}</value></data>
   <data name="Combat.Card.Rules" xml:space="preserve"><value>מה זה עושה</value></data>
   <data name="Combat.Prepared.Open" xml:space="preserve"><value>התחלת מפגש קרב מוכן</value></data>
   <data name="Combat.Prepared.ListLabel" xml:space="preserve"><value>מפגשי קרב מוכנים</value></data>

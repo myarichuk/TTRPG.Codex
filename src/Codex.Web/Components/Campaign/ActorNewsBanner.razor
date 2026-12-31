@@ -1,0 +1,66 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@inject IContentRegistry ContentRegistry
+@inject IActorRepository ActorRepo
+
+@* What happened to this player's own characters while someone else was doing it: loot handed to them, coins, a level the GM granted (ActorDocument.News). It is on every page of the
+   campaign until it is read. The region is always there, so a screen reader hears what is put in it. *@
+<div role="status" aria-live="polite" data-testid="actor-news">
+    @if (Shown() is { Count: > 0 } news)
+    {
+        <div class="status actor-news">
+            <ul class="list-unstyled mb-0 flex-grow-1">
+                @foreach (var (actor, line) in news)
+                {
+                    <li data-testid="@(line == null ? "news-given" : "news-level")">
+                        <LucideIcon IconName="@(line == null ? "package" : "trending-up")" Size="18" />
+                        @if (line == null)
+                        {
+                            <span>@L["Campaign.News.Got", actor.Name, string.Join(", ", Given(actor).Select(Text))]</span>
+                        }
+                        else
+                        {
+                            <span>@L["Campaign.News.Level", actor.Name, line.Count]</span>
+                            <a class="cx-btn cx-plaque cx-sm" href="@Ctx.BasePath/actors/@actor.Id#level-up" aria-label="@L["Campaign.News.LevelGo", actor.Name]" data-testid="news-level-go">@L["Actor.Sheet.LevelUp"]</a>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (news.Any(n => n.Level == null))
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="DismissAsync" data-testid="news-dismiss">@L["Campaign.News.Dismiss"]</CodexButton>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CampaignContext Ctx { get; set; } = null!;
+
+    /// <summary>On a character's sheet, that character's news alone; null everywhere else.</summary>
+    [Parameter] public string? OnlyActorId { get; set; }
+
+    // A line for what each character was given, and one for a level it may take and has not taken.
+    private List<(ActorDocument Actor, ActorNews? Level)> Shown() => Ctx.Actors.Where(a => a.OwnerUserId == Ctx.UserId && (OnlyActorId == null || a.Id == OnlyActorId))
+        .SelectMany(a => a.News.Where(n => n.Kind == ActorNews.LevelUp && n.Count > (YamlValues.GetInt(a.Sheet, n.Id) ?? 1)).Select(n => (a, (ActorNews?)n)).Concat(Given(a).Any() ? new[] { (a, (ActorNews?)null) } : []))
+        .ToList();
+
+    private static IEnumerable<ActorNews> Given(ActorDocument actor) => actor.News.Where(n => n.Kind != ActorNews.LevelUp);
+
+    private string Text(ActorNews line)
+    {
+        var name = line.Kind == ActorNews.Coins ? CoinPurse.Label(Ctx.System, line.Id)
+            : ContentRegistry.GetEntry(Ctx.Campaign.SystemId, line.Type, line.Id) is { } entry ? ContentRegistry.Name(entry, L.Culture.Name)
+            : line.Name.Length > 0 ? line.Name : line.Id;
+        return $"{name} × {line.Count}";
+    }
+
+    private async Task DismissAsync()
+    {
+        foreach (var actor in Shown().Where(n => n.Level == null).Select(n => n.Actor))
+        {
+            if (await ActorRepo.DismissNewsAsync(actor.Id, Ctx.Access)) actor.News.RemoveAll(n => n.Kind != ActorNews.LevelUp);
+        }
+    }
+}

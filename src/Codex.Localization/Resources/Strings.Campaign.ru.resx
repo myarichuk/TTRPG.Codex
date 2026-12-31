@@ -622,6 +622,25 @@
   <data name="Campaign.Items.NotEnough" xml:space="preserve"><value>Столько «{0}» для передачи уже нет.</value></data>
   <data name="Campaign.Items.Gone" xml:space="preserve"><value>Этого персонажа больше нет в игре.</value></data>
   <data name="Campaign.Items.NotAllowed" xml:space="preserve"><value>Это нельзя передать.</value></data>
+  <data name="Campaign.Items.Stash" xml:space="preserve"><value>Общие вещи группы</value></data>
+  <data name="Campaign.Items.Stash.Empty" xml:space="preserve"><value>Пока пусто. Складывайте сюда добычу, пока группа решает, кому она достанется.</value></data>
+  <data name="Campaign.Items.Take" xml:space="preserve"><value>Взять</value></data>
+  <data name="Campaign.Items.Coins" xml:space="preserve"><value>Выдать монеты</value></data>
+  <data name="Campaign.Items.Coins.Share" xml:space="preserve"><value>Разделить на всю группу</value></data>
+  <data name="Campaign.Items.Coins.Give" xml:space="preserve"><value>Всё одному: {0}</value></data>
+  <data name="Campaign.Items.Coins.Hint" xml:space="preserve"><value>Монеты делятся поровну. Остаток идёт в общие вещи.</value></data>
+  <data name="Campaign.Items.Coins.Given" xml:space="preserve"><value>Монеты выданы: {0}.</value></data>
+  <data name="Campaign.Items.Coins.Shared" xml:space="preserve"><value>Монеты разделены.</value></data>
+  <data name="Campaign.Items.Coins.Partly" xml:space="preserve"><value>Часть монет передать не удалось. Проверьте, что у кого есть.</value></data>
+  <data name="Campaign.News.Got" xml:space="preserve"><value>{0}, получено: {1}.</value></data>
+  <data name="Campaign.News.Level" xml:space="preserve"><value>{0} может получить уровень {1}.</value></data>
+  <data name="Campaign.News.LevelGo" xml:space="preserve"><value>Повысить уровень: {0}</value></data>
+  <data name="Campaign.News.Dismiss" xml:space="preserve"><value>Понятно</value></data>
+  <data name="Campaign.Party.LevelUp" xml:space="preserve"><value>Всем новый уровень</value></data>
+  <data name="Campaign.Party.LevelWaiting" xml:space="preserve"><value>Ещё не взяли уровень: {0}</value></data>
+  <data name="Campaign.Party.LevelBack" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Campaign.Party.LevelGranted" xml:space="preserve"><value>Игроки узнают о новом уровне. Персонажей: {0}.</value></data>
+  <data name="Campaign.Party.LevelTakenBack" xml:space="preserve"><value>Отменено. Персонажей: {0}.</value></data>
   <data name="Campaign.Wiki.PutOnMap" xml:space="preserve"><value>Добавить в места</value></data>
   <data name="Campaign.Wiki.Illustration" xml:space="preserve"><value>Иллюстрация</value></data>
   <data name="Campaign.Wiki.IllustrationHint" xml:space="preserve"><value>Показывается рядом с текстом страницы. Её видят все, кто может читать страницу.</value></data>

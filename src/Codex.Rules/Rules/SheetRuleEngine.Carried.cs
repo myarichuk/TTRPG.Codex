@@ -18,7 +18,8 @@ public sealed partial class SheetRuleEngine
     {
         if (rules.Weight is not { } weight)
         {
-            return items.Sum(i => (ToDouble(i.Entry.Properties.GetValueOrDefault(rules.WeightProperty)) ?? 0) * i.Quantity);
+            return items.Sum(i => (ToDouble(i.Entry.Properties.GetValueOrDefault(rules.WeightProperty)) ?? 0) * i.Quantity)
+                + (resolver.RulesOff.Contains(HouseRules.CoinBulk) ? 0 : CoinWeight(rules, sheet));
         }
 
         var size = SizeOf(rules, sheet);

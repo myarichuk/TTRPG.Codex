@@ -105,7 +105,7 @@
   <data name="Actor.Kits.Title" xml:space="preserve"><value>Starting gear</value></data>
   <data name="Actor.Kits.Letters" xml:space="preserve"><value>ABCDEF</value></data>
   <data name="Actor.Kits.Name" xml:space="preserve"><value>{0}: kit {1}</value></data>
-  <data name="Actor.Kits.More" xml:space="preserve"><value>The kit has more, such as coins or something of your choice. See the text above.</value></data>
+  <data name="Actor.Kits.More" xml:space="preserve"><value>The kit has more, such as something of your choice. See the text above.</value></data>
   <data name="Actor.Kits.Take" xml:space="preserve"><value>Take kit</value></data>
   <data name="Actor.Kits.TakeLabel" xml:space="preserve"><value>Take the starting gear of {0}, kit {1}</value></data>
   <data name="Actor.Kits.Taken" xml:space="preserve"><value>You have it</value></data>
@@ -119,6 +119,7 @@
   <data name="Actor.Inv.Items" xml:space="preserve"><value>items</value></data>
   <data name="Actor.Inv.NoneInLibrary" xml:space="preserve"><value>No items in the Library.</value></data>
   <data name="Actor.Inv.Ac" xml:space="preserve"><value>AC {0}</value></data>
+  <data name="Actor.Coins" xml:space="preserve"><value>Coins</value></data>
   <data name="Actor.Own.List" xml:space="preserve"><value>Your own items</value></data>
   <data name="Actor.Own.Ask" xml:space="preserve"><value>Ask the GM for your own item</value></data>
   <data name="Actor.Own.Waiting" xml:space="preserve"><value>Waiting for the GM</value></data>

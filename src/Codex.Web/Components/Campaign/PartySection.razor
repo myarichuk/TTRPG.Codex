@@ -6,6 +6,7 @@
 @inject IRegionRepository RegionRepo
 @inject IJSRuntime JS
 @inject AiFeatures Ai
+@inject IActorRepository ActorRepo
 
 @* The Cast section's second view, for the GM: every player's character with their history and highlights in one place, to build the world around them.
    It works without AI; with a text model set up, the world builder can start from the party or from one character.
@@ -26,6 +27,20 @@
 @if (writing == null)
 {
     <CastViews Party="true" />
+    @if (LevelField != null && Players.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3" data-testid="party-level">
+            @if (Players.Any(a => Level(a) < MaxLevel && !IsWaiting(a)))
+            {
+                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="trending-up" Disabled="granting" OnClick="() => GrantAsync(false)" data-testid="party-level-up">@L["Campaign.Party.LevelUp"]</CodexButton>
+            }
+            @if (Players.Where(IsWaiting).ToList() is { Count: > 0 } waiting)
+            {
+                <span class="small-muted" data-testid="party-level-waiting">@L["Campaign.Party.LevelWaiting", string.Join(", ", waiting.Select(a => a.Name))]</span>
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="granting" OnClick="() => GrantAsync(true)" data-testid="party-level-back">@L["Campaign.Party.LevelBack"]</CodexButton>
+            }
+        </div>
+    }
 }
 @if (party == null)
 {
@@ -108,6 +123,30 @@ else
             </PartyMemberCard>
         }
     };
+
+    // Everyone levels up: each player is told and takes the level on their own sheet, where the choices are.
+    private bool granting;
+
+    private string? LevelField => Ctx.System?.FieldRoles.Level;
+    private double MaxLevel => Ctx.System?.ActorFields.FirstOrDefault(f => f.Key == LevelField)?.Max ?? int.MaxValue;
+    private IReadOnlyList<ActorDocument> Players => Ctx.Actors.Where(a => a.Kind == ActorKind.PlayerCharacter).ToList();
+    private int Level(ActorDocument actor) => YamlValues.GetInt(actor.Sheet, LevelField!) ?? 1;
+    private bool IsWaiting(ActorDocument actor) => actor.News.Any(n => n.Kind == ActorNews.LevelUp && n.Count > Level(actor));
+
+    private async Task GrantAsync(bool takeBack)
+    {
+        granting = true;
+        try
+        {
+            var count = await ActorRepo.GrantLevelAsync(Ctx.Access, LevelField!, (int)MaxLevel, takeBack);
+            Ctx.Notify(Flash.Success(L[takeBack ? "Campaign.Party.LevelTakenBack" : "Campaign.Party.LevelGranted", count]));
+            await Ctx.ReloadAsync();
+        }
+        finally
+        {
+            granting = false;
+        }
+    }
 
     private static string WriteId(string actorId) => "party-write-" + actorId;
 

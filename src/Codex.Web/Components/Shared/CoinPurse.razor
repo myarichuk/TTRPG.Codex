@@ -1,0 +1,42 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* The coins a sheet (or the party's stash) holds, one per kind (InventoryRules.Coins). *@
+<div class="coin-purse" role="group" aria-label="@L["Actor.Coins"]" data-testid="coin-purse">
+    @foreach (var field in Fields)
+    {
+        var count = InventoryMoves.Coins(Sheet, field);
+        <span class="coin coin-@field">
+            <span class="coin-disc" aria-hidden="true"></span>
+            @if (CanEdit)
+            {
+                <label for="@id-@field">@Label(Definition, field)</label>
+                <input id="@id-@field" type="number" min="0" class="field-input field-sm" value="@count" @onchange="e => SetAsync(field, e.Value?.ToString())" data-testid="@($"coins-{field}")" />
+            }
+            else
+            {
+                <span>@Label(Definition, field)</span> <strong data-testid="@($"coins-{field}")">@count</strong>
+            }
+        </span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Fields { get; set; } = Array.Empty<string>();
+    [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = new();
+    [Parameter] public SystemDefinition? Definition { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private readonly string id = "coins-" + Guid.NewGuid().ToString("N")[..6];
+
+    /// <summary>A coin as the system names it to this reader.</summary>
+    public static string Label(SystemDefinition? definition, string field) => definition?.ActorFields.FirstOrDefault(f => f.Key == field)?.Label ?? field;
+
+    private async Task SetAsync(string field, string? typed)
+    {
+        if (!int.TryParse(typed, out var count) || count < 0) return;
+        Sheet[field] = (long)count;
+        await Changed.InvokeAsync();
+    }
+}

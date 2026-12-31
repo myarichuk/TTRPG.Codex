@@ -26,7 +26,7 @@ public static class EventTerms
             EventTerm.ConditionKind => system?.DisplayCondition(culture, key),
             EventTerm.DamageTypeKind or EventTerm.RestKind => system?.DisplayOption(culture, string.Empty, key),
             EventTerm.MomentKind => shown?.Moments.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase)) is { Label.Length: > 0 } moment ? moment.Label : null,
-            EventTerm.ResourceKind => shown?.Resources.FirstOrDefault(r => r.Key == key)?.Label,
+            EventTerm.ResourceKind => shown?.Resources.FirstOrDefault(r => r.Key == key)?.Label ?? shown?.ActorFields.FirstOrDefault(f => f.Key == key)?.Label, // or a coin
             EventTerm.SlotKind => Slot(system, shown, l, key),
             EventTerm.SystemKind => SystemWord(shown, features, key),
             EventTerm.RollKind when key.Split(EventTerm.ListSeparator).Select(w => SystemWord(shown, features, w) ?? w).ToList() is var words => EventTerm.RollWords(words[0], words.Skip(1).ToList()),

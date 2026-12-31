@@ -2,8 +2,15 @@ using Codex.Plugin.Abstractions;
 
 namespace Codex.Runtime;
 
-/// <summary>Some of one item handed from one character to another; no giver means the DM gives it from the Library.</summary>
-public sealed record ItemMove(string? FromActorId, string ToActorId, string ItemId, int Quantity);
+/// <summary>Some of one item handed from one character to another; no giver means the DM gives it from the Library. Either side may be the party's stash (<see cref="Stash"/>).</summary>
+/// <param name="Type">The item's entity type, for the note its new owner reads and the table's log.</param>
+/// <param name="Name">The item's own (English) name, for the same.</param>
+/// <param name="Coins"><paramref name="ItemId"/> is one of the system's coin fields (<see cref="InventoryRules.Coins"/>), not an item.</param>
+public sealed record ItemMove(string? FromActorId, string ToActorId, string ItemId, int Quantity, string Type = "", string Name = "", bool Coins = false)
+{
+    /// <summary>Stands for the party's stash in place of an actor's id (<see cref="CampaignObjectsDocument.Stash"/>).</summary>
+    public const string Stash = "stash";
+}
 
 public enum ItemMoveResult
 {
@@ -112,7 +119,15 @@ public interface IActorRepository
     /// <paramref name="settle"/> runs on each sheet whose inventory changed, before the save, so what the sheet derives from its load
     /// (the conditions carried Bulk brings) is worked out again with the new items; it is the caller's, since the repository holds no library.
     /// </summary>
+    /// <remarks>Everyone at the table may put into the party's stash and take out of it for their own character. A receiver who did not do it themselves is told (<see cref="ActorDocument.News"/>).</remarks>
     Task<ItemMoveResult> TryMoveItemAsync(ItemMove move, InventoryRules rules, CampaignAccess access, Action<ActorDocument>? settle = null);
+
+    /// <summary>The GM lets every player character that has not been told already take its next level: each gets a note with that level (<see cref="ActorNews.LevelUp"/>), and the
+    /// player takes it on the sheet. With <paramref name="takeBack"/> the notes not yet followed go instead. Returns how many characters it concerned; 0 when the caller is not the GM.</summary>
+    Task<int> GrantLevelAsync(CampaignAccess access, string levelField, int maxLevel, bool takeBack = false);
+
+    /// <summary>The player has read what their character was given (<see cref="ActorDocument.News"/>): the notes go, except a level still to take. The owner's or the GM's to do.</summary>
+    Task<bool> DismissNewsAsync(string actorId, CampaignAccess access);
 
     /// <summary>Changes the items a character waits for (<see cref="ActorDocument.Proposals"/>): its owner's or the GM's to do. A copy that was the latest stays the
     /// latest, so what else is edited on it can still be saved. What a player writes never holds a GM's block. False when the caller may not, or too many wait already.</summary>

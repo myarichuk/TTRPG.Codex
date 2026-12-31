@@ -204,7 +204,7 @@ public partial class ActorSheet
             .Concat(system?.SheetRules?.Multiclass is { } mc ? new[] { mc.Key, mc.ClassLevelKey } : Array.Empty<string>())
             .Concat(system?.SheetRules?.HitPoints is { } hp ? new[] { hp.ModeKey, hp.RollsKey } : Array.Empty<string>())
             .Concat(system?.SheetRules?.ArmorClass is { } ac ? new[] { ac.Key, ac.ModeKey, ac.MiscField } : Array.Empty<string>())
-            .Concat(system?.SheetRules?.Inventory is { } inv ? new[] { inv.Key } : Array.Empty<string>())
+            .Concat(system?.SheetRules?.Inventory is { } inv ? new[] { inv.Key }.Concat(inv.Coins?.Fields ?? new()) : Array.Empty<string>())
             .Concat(system?.SheetRules?.Skills is { } sk ? sk.SkillRanks().Concat(sk.SaveRanks()).Select(r => r.SheetKey) : Enumerable.Empty<string>())
             .Concat(system?.SheetRules is { } ranked ? ranked.Ranked.SelectMany(l => ranked.RanksFor(l)).Select(r => r.SheetKey) : Enumerable.Empty<string>())
             .Concat(system?.SheetRules?.Inherits.Select(i => i.AppliedKey) ?? Enumerable.Empty<string>())

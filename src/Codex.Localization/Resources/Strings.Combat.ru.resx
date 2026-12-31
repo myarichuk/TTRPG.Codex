@@ -366,6 +366,9 @@
   <data name="Combat.Card.Show" xml:space="preserve"><value>Показать больше: {0}</value></data>
   <data name="Combat.Card.Hide" xml:space="preserve"><value>Показать меньше: {0}</value></data>
   <data name="Combat.Card.Equipped" xml:space="preserve"><value>Надето и в руках:</value></data>
+  <data name="Combat.Card.Pack" xml:space="preserve"><value>Снаряжение</value></data>
+  <data name="Combat.Card.EquipLabel" xml:space="preserve"><value>{0}: надето</value></data>
+  <data name="Combat.Card.UseOne" xml:space="preserve"><value>Израсходовать одно: {0}</value></data>
   <data name="Combat.Card.Rules" xml:space="preserve"><value>Что делает</value></data>
   <data name="Combat.Prepared.Open" xml:space="preserve"><value>Начать подготовленное столкновение</value></data>
   <data name="Combat.Prepared.ListLabel" xml:space="preserve"><value>Подготовленные столкновения</value></data>

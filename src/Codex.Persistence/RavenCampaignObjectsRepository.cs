@@ -15,6 +15,8 @@ public sealed class RavenCampaignObjectsRepository(RavenDbService dbService) : I
         return CampaignObjects.Visible(system, stored?.State, access.IsDm);
     }
 
+    public async Task<Dictionary<string, object>> GetStashAsync(CampaignAccess access) => (await GetDocumentAsync(access.CampaignId))?.Stash ?? new();
+
     public async Task<Dictionary<string, object>?> TryChangeAsync(CampaignAccess access, Func<Dictionary<string, object>, bool> change)
     {
         if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true, SystemMissing: false } current) return null;

@@ -107,8 +107,16 @@ A system can add controls to a creature's panel, and they appear only when they 
 
 - **The GM** opens [[ui:Campaign.Items.Give]] to give a character something, or moves an item from one character to another, monsters included.
 - **A player** hands something their own character carries to another player's character.
+- **[[ui:Campaign.Items.Stash]]** holds what nobody has claimed yet. The GM puts loot in it, players take from it for their own characters and put things back.
+- **Coins** are handed over the same way in systems that count them, such as fifth edition. The GM types a sum under [[ui:Campaign.Items.Coins]] and presses [[ui:Campaign.Items.Coins.Share]] to split it evenly. What is left over goes to the stash.
 
-Whatever arrives is in the inventory but not equipped, so its owner decides whether to wear or wield it. A game system whose sheets carry no items has nothing to show here.
+A player whose character was given something by somebody else reads what it was at the top of the campaign's pages, until they press [[ui:Campaign.News.Dismiss]].
+
+Whatever arrives is in the inventory but not equipped, so its owner decides whether to wear or wield it. At the table, [[ui:Combat.Card.Pack]] on the character's card opens the same things: put on, put away or use up an item without leaving the table.
+
+When the party earns a level, the GM opens [[ui:Page.Campaign.Section.Cast]], then the party, and presses [[ui:Campaign.Party.LevelUp]]. Every player gets a button that opens their own sheet at the next level.
+
+A game system whose sheets carry no items has nothing to show here.
 
 ## Clocks {#clocks}
 

@@ -3,6 +3,7 @@
 @using Codex.Rules
 @using Codex.Runtime
 @inject IActorRepository ActorRepo
+@inject CampaignRuntimeManager Tables
 @inject IHomebrewRepository Homebrew
 @inject CampaignLibrary Library
 
@@ -147,7 +148,7 @@
         }
 
         var resolver = await CachedEntryResolver.LoadAsync(Library, Ctx.Campaign, Ctx.Access, Ctx.System!);
-        var given = await ActorRepo.TryMoveItemAsync(new ItemMove(null, actor.Id, entry.EntryId, 1), Ctx.System!.SheetRules!.Inventory!, Ctx.Access, to =>
+        var given = await Tables.MoveItemAsync(new ItemMove(null, actor.Id, entry.EntryId, 1, entry.Type, entry.Name), Ctx.System!.SheetRules!.Inventory!, Ctx.Access, to =>
         {
             to.Proposals.RemoveAll(p => p.Id == proposal.Id);
             ItemsSection.SettleLoad(to, Ctx.System, resolver);

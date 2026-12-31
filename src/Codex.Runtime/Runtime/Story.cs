@@ -237,3 +237,59 @@ public sealed record ChangeItemCommand(string ActorId, string Type, string ItemI
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Items",
         new[] { EventMessage.Of(_moved >= 0 ? "Items.Got" : "Items.Lost", runtime.ActorTerm(ActorId), EventTerm.Entry(Type, ItemId, Name), Math.Abs(_moved)) }, new[] { ActorId });
 }
+
+/// <summary>A creature puts on, takes up or puts away something it carries. Putting on armor takes off the armor worn, and a shield the shield held. Undoable like damage.</summary>
+/// <param name="Name">The item's own (English) name, for the log.</param>
+public sealed record EquipItemCommand(string ActorId, string Type, string ItemId, string Name, bool On) : IUndoableCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+
+    public string UndoKind => "Items";
+
+    public void Apply(CampaignRuntime runtime)
+    {
+        if (runtime.System is not { SheetRules: { Inventory: { } rules } all } system || runtime.GetActorDocument(ActorId) is not { } actor) return;
+        var resolver = actor.Reading(runtime.Resolver, system);
+        var raw = SheetRuleEngine.RawList(actor.Sheet, rules.Key).ToList();
+        if (!InventoryMoves.Equip(raw, rules, ItemId, On, WornOnce(all.ArmorClass, rules, resolver))) return;
+        runtime.ChangeSheet(ActorId, sheet =>
+        {
+            sheet[rules.Key] = raw.Cast<object>().ToList();
+            SheetRuleEngine.SettleCarried(system, resolver, sheet);
+        });
+    }
+
+    // Which items the new one takes the place of: one suit of armor and one shield are worn at a time.
+    private Func<string, bool>? WornOnce(ArmorClassRules? armor, InventoryRules rules, IEntryResolver resolver)
+    {
+        if (armor == null || SlotOf(ItemId) is not { } slot) return null;
+        return id => SlotOf(id) == slot;
+
+        string? SlotOf(string id) => rules.Types.Select(type => resolver.Resolve(type, id)).FirstOrDefault(e => e != null) is not { } entry ? null
+            : SheetRuleEngine.IsShield(entry, armor) ? "shield" : SheetRuleEngine.IsBodyArmor(entry, armor) ? "armor" : null;
+    }
+
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Items",
+        new[] { EventMessage.Of(On ? "Items.PutOn" : "Items.PutAway", runtime.ActorTerm(ActorId), EventTerm.Entry(Type, ItemId, Name)) }, new[] { ActorId });
+}
+
+/// <summary>Items or coins changed hands away from the live state (<see cref="IActorRepository.TryMoveItemAsync"/>, already stored): the table takes the sheets as they are now, so its
+/// cards show them and its own later changes start from them.</summary>
+public sealed record ItemHandedCommand(ItemMove Move, IReadOnlyList<ActorDocument> Actors) : IRuntimeCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
+
+    public void Apply(CampaignRuntime runtime)
+    {
+        foreach (var actor in Actors) runtime.RefreshDocument(actor);
+    }
+
+    public SessionEvent Describe(CampaignRuntime runtime)
+    {
+        object what = Move.Coins ? EventTerm.Resource(Move.ItemId, Move.Name) : EventTerm.Entry(Move.Type, Move.ItemId, Move.Name);
+        return SessionEvent.From("Items", new[]
+        {
+            Move.ToActorId == ItemMove.Stash ? EventMessage.Of("Items.Stashed", what, Move.Quantity) : EventMessage.Of("Items.Got", runtime.ActorTerm(Move.ToActorId), what, Move.Quantity)
+        }, Actors.Select(a => a.Id).ToArray());
+    }
+}

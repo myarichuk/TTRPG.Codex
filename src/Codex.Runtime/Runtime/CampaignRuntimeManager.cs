@@ -500,6 +500,16 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
         return true;
     }
 
+    /// <summary>Hands items or coins over (<see cref="IActorRepository.TryMoveItemAsync"/>). While the table is live it takes the changed sheets at once, and its log says who got what.</summary>
+    public async Task<ItemMoveResult> MoveItemAsync(ItemMove move, Codex.Plugin.Abstractions.InventoryRules rules, CampaignAccess access, Action<ActorDocument>? settle = null)
+    {
+        var result = await actorRepository.TryMoveItemAsync(move, rules, access, settle);
+        if (result != ItemMoveResult.Moved || TryGet(access.CampaignId) == null) return result;
+        var changed = await actorRepository.GetForRulesAsync(access, new[] { move.FromActorId, move.ToActorId }.OfType<string>().Where(id => id != ItemMove.Stash));
+        await SendIfLiveAsync(access.CampaignId, new ItemHandedCommand(move, changed));
+        return result;
+    }
+
     /// <summary>The dice the campaign's system rolls with (R8): its plugin's roller, the standard one otherwise. A sheet rolling
     /// away from the table uses this too, so it rolls as the table would.</summary>
     public IDiceRoller DiceRollerFor(string systemId) => pluginLoader.GetPlugin(systemId)?.GetDiceRoller() ?? StandardDiceRoller.Instance;
