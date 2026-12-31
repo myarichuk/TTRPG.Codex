@@ -255,7 +255,8 @@ jobs:
             `~/Library/Application Support/TTRPG.Codex` or `~/.local/share/ttrpg-codex`), so upgrades keep it.
 
             The packages are not code-signed yet: Windows SmartScreen and macOS Gatekeeper will ask
-            before running them (on macOS, right-click the .pkg and choose Open).
+            before running them. The website's install page shows how to allow it, step by step:
+            https://myarichuk.github.io/TTRPG.Codex/install/
           files: |
             dist/*
 
