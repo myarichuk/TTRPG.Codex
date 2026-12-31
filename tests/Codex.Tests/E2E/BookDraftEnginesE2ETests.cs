@@ -36,6 +36,25 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
     private const string PageStarts = @"() => [...document.querySelector('[data-testid=book-draft-preview]').contentDocument.querySelectorAll('.page')]
         .map(p => p.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)).join(' | ')";
 
+    // Waits until something is true of the preview's page (`d`), read through the book page as the app itself reads it. Not with a FrameLocator:
+    // Playwright's Firefox now and then misses the page put in the frame (the log has its "load" and no new page), and the next look into the
+    // frame then never ends, whatever its time limit. It came on busy machines, when themes follow each other quickly (main's runs 52748783336 and 52887180730).
+    private static async Task PreviewAsync(IPage page, string isTrue)
+    {
+        try
+        {
+            await page.WaitForFunctionAsync($"() => {{ const d = document.querySelector('[data-testid=book-draft-preview]')?.contentDocument; return !!d && !!({isTrue}); }}",
+                null, new() { Timeout = 15_000, PollingInterval = 100 });
+        }
+        catch (TimeoutException)
+        {
+            var has = await page.EvaluateAsync<string>("() => { const d = document.querySelector('[data-testid=book-draft-preview]')?.contentDocument; return `${d?.body?.className}: ${d?.body?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 300)}`; }");
+            throw new TimeoutException($"The preview never came to: {isTrue}. It has {has}");
+        }
+    }
+
+    private static string OnePageSays(string words) => $"[...d.querySelectorAll('.page')].filter(p => p.textContent.replace(/\\s+/g, ' ').includes('{words}')).length === 1";
+
     [Theory]
     [InlineData("chromium")]
     [InlineData("webkit")]
@@ -100,9 +119,8 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
             new Codex.Web.TestSeedActor { Id = "bde-short-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Short", Biography = Story(30), Visibility = Codex.Runtime.ActorVisibility.Known }]);
         step("opening the book");
         await OpenAsync(dm, campaignId);
-        var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
-        await Assertions.Expect(preview.Locator(".page h1").First).ToHaveTextAsync("Saltmere Chronicle");
-        await Assertions.Expect(preview.Locator(".page", new() { HasText = "Keeps the lighthouse." })).ToHaveCountAsync(1);
+        await PreviewAsync(dm, "d.querySelector('.page h1')?.textContent.trim() === 'Saltmere Chronicle'");
+        await PreviewAsync(dm, OnePageSays("Keeps the lighthouse."));
         await Assertions.Expect(dm.GetByTestId("book-draft-run-on")).ToBeHiddenAsync();
         step("reading the first pages");
         var gaps = await dm.EvaluateAsync<int[]>(FirstColumnGaps);
@@ -132,8 +150,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         dm = await SignInAsync(fresh);
         step("opening the long book");
         await OpenAsync(dm, campaignId);
-        preview = dm.FrameLocator("[data-testid=book-draft-preview]");
-        await Assertions.Expect(preview.Locator(".page", new() { HasText = "Line 129 of" })).ToHaveCountAsync(1);
+        await PreviewAsync(dm, OnePageSays("Line 129 of"));
         await Assertions.Expect(dm.GetByTestId("book-draft-run-on")).ToBeVisibleAsync();
         step("reading the long book's pages");
         gaps = await dm.EvaluateAsync<int[]>(FirstColumnGaps);
@@ -144,36 +161,27 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         var first = await dm.EvaluateAsync<string>(PageStarts);
         step("changing the theme");
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("plain");
-        await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
+        await PreviewAsync(dm, "d.body?.matches('.theme-plain')");
         // Back to the theme the book started in.
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync(Codex.Core.Book.BookDraftThemes.Default.Id);
-        await Assertions.Expect(preview.Locator("body.theme-" + Codex.Core.Book.BookDraftThemes.Default.Id)).ToHaveCountAsync(1);
+        await PreviewAsync(dm, $"d.body?.matches('.theme-{Codex.Core.Book.BookDraftThemes.Default.Id}')");
         var again = "";
         for (var tries = 0; tries < 50 && (again = await dm.EvaluateAsync<string>(PageStarts)) != first; tries++) await dm.WaitForTimeoutAsync(100);
         Assert.Equal(first, again);
-        // Themes picked in quick succession leave one editor (an opening began while the last was still drawing; Firefox kept both).
-        foreach (var theme in new[] { "ashen-vellum", "plain", "ashen-vellum", "plain" }) await dm.GetByTestId("book-draft-theme").SelectOptionAsync(theme);
-        await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
+        // Themes picked in quick succession leave one editor (an opening began while the last was still drawing; Firefox kept both). The last one is
+        // none of the others, here and below: seen, it says that every opening is over, and nothing is typed into an editor about to be replaced.
+        foreach (var theme in new[] { "ashen-vellum", Codex.Core.Book.BookDraftThemes.Default.Id, "ashen-vellum", "plain" }) await dm.GetByTestId("book-draft-theme").SelectOptionAsync(theme);
+        await PreviewAsync(dm, "d.body?.matches('.theme-plain')");
         // From here on the pictures are slow, so the pages are drawn long after the editor is there: what is typed meanwhile is saved all the same.
         step("changing the theme with slow pictures");
-        // Slowed in the page, not with RouteAsync: while that is on, Playwright's Firefox can miss the page put in a frame (it says "load" and nothing
-        // else), and the next look into the frame never ends, whatever its time limit.
-        await dm.EvaluateAsync("""
-            () => {
-                const real = window.codexRealFetch = window.fetch;
-                window.fetch = async (...call) => {
-                    if (/\/draft\/[^/]+\/art$/.test(String(call[0]))) await new Promise(r => setTimeout(r, 4000));
-                    return real(...call);
-                };
-            }
-            """);
+        await dm.RouteAsync("**/draft/*/art", async route => { await Task.Delay(4000); await route.ContinueAsync(); });
         // Two themes picked before the page could turn the list off: the last one counts (it was dropped, and the book kept the first).
         step("picking two themes at once");
-        await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['ashen-vellum', 'plain']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
+        await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['" + Codex.Core.Book.BookDraftThemes.Default.Id + "', 'ashen-vellum']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
         step("waiting a moment");
         await dm.WaitForTimeoutAsync(1500);
-        step("looking for the plain theme with slow pictures");
-        await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
+        step("looking for the last theme with slow pictures");
+        await PreviewAsync(dm, "d.body?.matches('.theme-ashen-vellum')");
         step("counting the editors");
         await Assertions.Expect(dm.Locator(".cm-content")).ToHaveCountAsync(1);
 
@@ -184,13 +192,13 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await dm.Keyboard.TypeAsync("\nPUBLIC_GM_LINE\n");
         await Assertions.Expect(dm.Locator("[data-testid=book-draft-chapter][data-section=cast] .book-draft-badge-edited")).ToBeVisibleAsync();
         await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved");
-        await Assertions.Expect(preview.Locator(".page", new() { HasText = "PUBLIC_GM_LINE" })).ToHaveCountAsync(1);
+        await PreviewAsync(dm, OnePageSays("PUBLIC_GM_LINE"));
         step("drawing the book once more");
-        await dm.EvaluateAsync("() => { window.fetch = window.codexRealFetch; }");
+        await dm.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
 
-        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
-        await Assertions.Expect(preview.Locator("body.theme-ashen-vellum")).ToHaveCountAsync(1);
-        await Assertions.Expect(preview.Locator(".page", new() { HasText = "PUBLIC_GM_LINE" })).ToHaveCountAsync(1);
+        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("plain");
+        await PreviewAsync(dm, "d.body?.matches('.theme-plain')");
+        await PreviewAsync(dm, OnePageSays("PUBLIC_GM_LINE"));
 
         step("closing the window");
         Assert.True(errors.Count == 0, string.Join("\n----\n", errors));
