@@ -123,7 +123,7 @@ public static class FeatureGrantCheck
         void UseProblems(string name, IDictionary<string, object> data)
         {
             var shown = string.IsNullOrWhiteSpace(name) ? entry.Name : name;
-            if (Text(data, "takes") is { Length: > 0 } takes && vocabulary.ActionCosts.Count > 0 && !vocabulary.ActionCosts.Contains(takes, StringComparer.OrdinalIgnoreCase))
+            if (FeatureGrantData.TakesOf(data.TryGetValue("takes", out var cost) ? cost : null) is { Length: > 0 } takes && vocabulary.ActionCosts.Count > 0 && !vocabulary.ActionCosts.Contains(takes, StringComparer.OrdinalIgnoreCase))
             {
                 problems.Add($"{shown}: \"takes\" is one of {string.Join(", ", vocabulary.ActionCosts)}, not \"{takes}\".");
             }

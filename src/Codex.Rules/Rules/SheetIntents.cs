@@ -109,8 +109,9 @@ public static class SheetIntents
             YamlValues.ToNumber(sheet.GetValueOrDefault(key)) ?? track?.Start ?? Clamp(0, track);
 
         /// <summary>Whether the sheet lacks the track: on a system with sheet kinds, a track its kind does not declare (a crew track named by a
-        /// handler that also reaches a scoundrel). The intent is left unapplied, so nothing stray is written.</summary>
-        private bool Lacks(SheetTrack? track, string key) => track == null && system.SheetKinds.Count > 0 && !SheetRuleEngine.IsUsesKey(key) && key != pool;
+        /// handler that also reaches a scoundrel). The intent is left unapplied, so nothing stray is written. A pool the sheet already
+        /// holds (hit points, a level of slots) is its own, though no kind declares it as a track.</summary>
+        private bool Lacks(SheetTrack? track, string key) => track == null && system.SheetKinds.Count > 0 && !SheetRuleEngine.IsUsesKey(key) && key != pool && !sheet.ContainsKey(key);
 
         private bool Set(string key, double to)
         {

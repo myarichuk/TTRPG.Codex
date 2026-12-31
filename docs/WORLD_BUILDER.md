@@ -110,6 +110,9 @@ Its parameters are the proposal's own fields (`ProposalTool`). Until 2026-12-25 
 Haiku 5.5 on 2026-12-24, 4 of 40 calls broke right where that object opens: the model went on with the markup of a direct parameter, which is not
 JSON. The old shape is still read, as is a list sent as a string. A call to any tool that is not JSON is answered with what is wrong with it.
 
+A homebrew entry's fields written on the entry itself instead of in `properties` are read as its properties (`ProposalTool.GatherFields`), and a field its type does not have, or a value that does not
+fit, is a warning: until 2026-12-31 both were dropped without a word. A new entry never takes the id of a pack's entry of its type (`CampaignLibrary.NewEntryId`), since a sheet holds only the id.
+
 A proposed class, subclass, feat or ability is checked like the homebrew form checks one (`FeatureGrantCheck`), and a `spends` whose key no
 feature, resource or slot owns, or a modifier whose target no rule reads, is a warning. Nested parts of a feature are kept eight levels deep (`FieldCoercion.NestedDepth`); until 2026-12-28 it was
 three, which cut a ticked bonus's cost (`optIn.spends`) without a word. Rows of a table read by level need no name.

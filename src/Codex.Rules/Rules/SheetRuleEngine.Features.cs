@@ -641,7 +641,7 @@ public sealed partial class SheetRuleEngine
         {
             Imposes = data.GetValueOrDefault("imposes") is IDictionary<string, object> imposes && Cell(imposes, "conditions") is { } conditions
                 ? new FeatureImposes(Text(imposes, "save"), Text(imposes, "dc"), conditions) : null,
-            Takes = data.GetValueOrDefault("takes")?.ToString()?.Trim() is { Length: > 0 } takes ? takes : null,
+            Takes = FeatureGrantData.TakesOf(data.GetValueOrDefault("takes")) is { Length: > 0 } takes ? takes : null,
             Script = data.GetValueOrDefault(AbilityScripts.Key) is string script && !string.IsNullOrWhiteSpace(script) ? script : null
         };
     }

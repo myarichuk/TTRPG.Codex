@@ -32,7 +32,7 @@ second for all the scripts of one event together; those after it are skipped and
 - The admin's switch (`Codex:Systems:Scripts`) turns homebrew scripts off with the systems' own. The text is kept.
 - Only a GM saves homebrew, and an entry with a script is marked in the Library and in the review of requests, where its text can be read.
 - A script the world builder writes goes in its own list on the entry (`DraftScript`), never in the fields: `FieldCoercion` drops the key from a
-  model's rows. The game master reads each one beside the script it replaces, and only what they accept (`DraftScript.Accepted`, which they may
+  model's rows. A `scripts` list the model put among the entry's fields is read as that list, not dropped. The game master reads each one beside the script it replaces, and only what they accept (`DraftScript.Accepted`, which they may
   have edited) is saved. A ticked entry whose script was not accepted is saved without it. An edit that is only scripts arrives unticked. An entry
   saved since the proposal is refused by its stamp, and the review says so (`WorldBuilderService.OutdatedAsync`).
 - When a model rewrites an entry's features, `AbilityScripts.CarryOver` gives each script to the ability of the same name (then the same `id`) in the

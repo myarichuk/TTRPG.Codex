@@ -171,8 +171,10 @@
     private string SpellName(ContentEntry entry) => EntryName?.Invoke(entry) ?? entry.Name;
 
     /// <summary>"Rank 3" or "Level 3".</summary>
-    private string LevelText(SlotPoolRule rule, int level) =>
-        rule.LevelLabel is { } word ? $"{Definition?.DisplayValue(word) ?? word} {level}" : L["Actor.Slots.Level", level].ToString();
+    private string LevelText(SlotPoolRule rule, int level) => LevelText(L, Definition, rule, level);
+
+    internal static string LevelText(Localizer L, SystemDefinition? system, SlotPoolRule rule, int level) =>
+        rule.LevelLabel is { } word ? $"{system?.DisplayValue(word) ?? word} {level}" : L["Actor.Slots.Level", level].ToString();
 
     private string ListName(string key) => Definition?.SheetRules?.Lists.FirstOrDefault(l => l.Key == key)?.Label ?? key;
 
