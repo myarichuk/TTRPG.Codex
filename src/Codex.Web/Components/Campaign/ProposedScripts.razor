@@ -1,6 +1,7 @@
 @using Codex.Core.WorldBuilder
 @using Codex.Plugin.Abstractions
 @using Codex.Web.Components.Shared
+@using Codex.Web.Services
 
 @* The scripts the world builder wrote for an entry's abilities. Each is read beside the script it would replace and accepted by itself; one that is not accepted is not saved. *@
 <section class="mb-3" aria-labelledby="@id" data-testid="world-scripts">
@@ -35,6 +36,8 @@
     private WorldDraft? looked;
     private bool outdated;
 
+    [CascadingParameter] public CampaignContext? Ctx { get; set; }
+
     [Parameter, EditorRequired] public WorldDraft Draft { get; set; } = null!;
     [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
     [Parameter] public bool Locked { get; set; }
@@ -60,7 +63,7 @@
     {
         await LookAsync();
         if (outdated) return;
-        if (await compare!.ShowAsync(L["Library.ScriptOf", name], script.Before, script.Accepted ?? script.Script, L["WorldChat.Scripts.Proposed"], L["WorldChat.Scripts.Accept"]) is not { } text) return;
+        if (await compare!.ShowAsync(L["Library.ScriptOf", name], script.Before, script.Accepted ?? script.Script, L["WorldChat.Scripts.Proposed"], L["WorldChat.Scripts.Accept"], Ctx == null ? null : new ScriptSubject(Ctx, () => WorldBuilderService.EntryOf(Draft), script.Ability)) is not { } text) return;
         script.Accepted = text;
         await Changed.InvokeAsync(true);
     }

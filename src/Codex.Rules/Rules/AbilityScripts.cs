@@ -362,6 +362,7 @@ public static class AbilityScripts
             var result = engine.Call(listener, JsValue.Undefined, new[] { SystemScripts.ToJs(engine, fields), SystemScripts.ToJs(engine, Facts(model, sheet, evaluation)), ctx });
             var budget = SystemScripts.MaxResultSize;
             var returned = SystemScripts.FromJs(result, ref budget);
+            host.Answered(ability, returned);
             if (returned == null) return new();
             if (returned is not IList list) throw Refuse($"{function} returned something that is not a list of requests");
             if (list.Count > MaxRequests) throw Refuse($"{function} returned more than {MaxRequests} requests");
@@ -540,6 +541,9 @@ public interface IAbilityScriptHost
 
     /// <summary>There was no time left to ask this one.</summary>
     void Skipped(AbilityRef ability);
+
+    /// <summary>What the script returned, as plain data and before it is checked; null when it returned nothing. For a person trying a script out.</summary>
+    void Answered(AbilityRef ability, object? returned) { }
 }
 
 /// <summary>What an ability's script said or came to on a sheet away from the table, for the page to show.</summary>

@@ -281,6 +281,9 @@ public sealed partial class SheetRuleEngine
         if (Rules?.Inventory is { RuneType: not null }) found.AddRange(InventoryFeatures(sheet, ClassViews(sheet, new List<ClassLevel>())[0]));
         // A sheet kind's own sources come after sheetRules': the same selection, over the kind's lists.
         found.AddRange(KindFeatures(system, resolver, sheet, collected, copies, linked));
+        // An ability whose script is being tried, on a character who does not have it.
+        if (resolver is AbilityTrial trial && !found.Any(trial.Is))
+            found.Add(Feature(trial.Name, null, trial.Entry, null, ClassViews(sheet, new List<ClassLevel>())[0], null, trial.Row));
         if (Rules is { Grants.Count: > 0 } granting)
         {
             for (var i = 0; i < found.Count; i++) found[i] = WithGrants(found[i], granting.Grants, sheet);

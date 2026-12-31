@@ -24,7 +24,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
     public string CampaignId { get; }
     public CodexWorld World { get; } = new();
 
-    private readonly IActorRepository _actorRepository;
+    private readonly IActorRepository? _actorRepository;
     private readonly ComponentRegistry _componentRegistry;
     private readonly ISessionRepository? _sessionRepository;
     private readonly SessionDocument? _activeSession;
@@ -163,6 +163,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// command loop mutates on its own thread (F13).</summary>
     public RuntimeSnapshot Snapshot => _snapshot;
 
+    /// <param name="actorRepository">Where the creatures are written back. Null: a table that stores nothing (<see cref="ScriptTrial"/>).</param>
     /// <param name="sessionRepository">Persists <paramref name="activeSession"/>'s appended events (3.2).
     /// Optional so a caller that only needs bare ECS mutation (e.g. a unit test exercising a single
     /// command in isolation) doesn't have to stand up a session too; when omitted, commands still
@@ -178,7 +179,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <param name="activeEncounter">The session's unfinished encounter, restored as the live one.</param>
     public CampaignRuntime(
         string campaignId,
-        IActorRepository actorRepository,
+        IActorRepository? actorRepository,
         ComponentRegistry componentRegistry,
         ILogger logger,
         ISessionRepository? sessionRepository = null,
@@ -1251,6 +1252,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <summary>An ability's script is running, so what it does is not told to other abilities (<see cref="TableScripts"/>). The command loop runs one command at a time.</summary>
     internal bool ScriptsRunning { get; set; }
 
+    /// <summary>Told what each script returned, before it is checked (<see cref="ScriptTrial"/>).</summary>
+    internal Action<AbilityRef, object?>? ScriptAnswered { get; set; }
+
     /// <summary>What each creature's ability scripts did in its last change, for its table card: the session's log is read after the game, and nobody would see it at the table. Gone
     /// with the creature's next change, and when that change is taken back.</summary>
     private readonly Dictionary<string, List<EventMessage>> _scriptLines = new(StringComparer.Ordinal);
@@ -1626,6 +1630,15 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// </summary>
     private async Task PersistDirtyAsync()
     {
+        if (_actorRepository == null)
+        {
+            _retireOnPersist.Clear();
+            _dirtyActorIds.Clear();
+            _pendingSheetWrites.Clear();
+            _pendingSheetKeys.Clear();
+            return;
+        }
+
         foreach (var retiring in _retireOnPersist.ToList())
         {
             var at = DateTime.UtcNow;
@@ -1664,7 +1677,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     private async Task PersistActorAsync(string actorId)
     {
-        if (!_actorEntities.TryGetValue(actorId, out var entity) || !_actorDocs.TryGetValue(actorId, out var cached))
+        if (_actorRepository == null || !_actorEntities.TryGetValue(actorId, out var entity) || !_actorDocs.TryGetValue(actorId, out var cached))
         {
             return;
         }

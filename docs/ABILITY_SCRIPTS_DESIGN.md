@@ -57,6 +57,17 @@ as when the GM adds it.
   script on the left, the one that would replace it on the right, where it can be edited.
 - `ScriptCopy.Keep`, in `TrySaveAsync`, keeps the scripts a save changed or took out: five for an ability, twenty for an entry. Players never get them.
 
+## Trying a script
+
+`ScriptTry` (under the script box, and in `ScriptCompare`) runs the text in the editor before it is saved.
+
+- `ScriptTrial` copies the character and makes a `CampaignRuntime` for it alone, with no repositories, so it has nowhere to write. The event runs by the
+  table's own commands: resistances, the system's rule and the log's lines are the table's, not a second version of them.
+- `AbilityTrial` is the library with the edited entry in place of the saved one. `CollectFeatures` adds the ability when the character does not have it.
+- The ability's counter is full. In a fight the character is the only one in the order, so `ctx.encounter.myTurn` is always true there.
+- `IAbilityScriptHost.Answered` tells what a script returned before it is checked. That is how a missing `return` is told from an empty list; the live
+  table does not say either.
+
 ## Not built
 
 Buttons and offers, effects on others that the GM confirms, scripts on conditions, more events, merging two versions of a script by

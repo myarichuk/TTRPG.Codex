@@ -893,6 +893,29 @@
   <data name="Actor.Script.Rolled" xml:space="preserve"><value>{0} rolled {1}.</value></data>
   <data name="Actor.Script.Failed" xml:space="preserve"><value>The script of {0} could not run and changed nothing ({1}).</value></data>
   <data name="Actor.Script.Skipped" xml:space="preserve"><value>The script of {0} was skipped, because the scripts before it took too long.</value></data>
+  <data name="Actor.Script.Try.Title" xml:space="preserve"><value>Try it</value></data>
+  <data name="Actor.Script.Try.Hint" xml:space="preserve"><value>Runs the script on a copy of the character, with all uses of the ability available. Nothing is saved.</value></data>
+  <data name="Actor.Script.Try.Character" xml:space="preserve"><value>Character</value></data>
+  <data name="Actor.Script.Try.Sample" xml:space="preserve"><value>Sample character (level 5)</value></data>
+  <data name="Actor.Script.Try.SampleName" xml:space="preserve"><value>Sample character</value></data>
+  <data name="Actor.Script.Try.Event" xml:space="preserve"><value>What happens</value></data>
+  <data name="Actor.Script.Try.On.onDamaged" xml:space="preserve"><value>Takes damage</value></data>
+  <data name="Actor.Script.Try.On.onHealed" xml:space="preserve"><value>Is healed</value></data>
+  <data name="Actor.Script.Try.On.onTurnStart" xml:space="preserve"><value>Its turn starts</value></data>
+  <data name="Actor.Script.Try.On.onTurnEnd" xml:space="preserve"><value>Its turn ends</value></data>
+  <data name="Actor.Script.Try.On.onMoment" xml:space="preserve"><value>A rest or another moment</value></data>
+  <data name="Actor.Script.Try.On.onUsed" xml:space="preserve"><value>Uses the ability</value></data>
+  <data name="Actor.Script.Try.Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Actor.Script.Try.Moment" xml:space="preserve"><value>Which one</value></data>
+  <data name="Actor.Script.Try.InFight" xml:space="preserve"><value>In a fight</value></data>
+  <data name="Actor.Script.Try.Run" xml:space="preserve"><value>Try it</value></data>
+  <data name="Actor.Script.Try.Nothing" xml:space="preserve"><value>The script returned nothing, so nothing changes. It must return a list, for example:</value></data>
+  <data name="Actor.Script.Try.Empty" xml:space="preserve"><value>The script returned an empty list, so it changes nothing in this case.</value></data>
+  <data name="Actor.Script.Try.Returned" xml:space="preserve"><value>The script returned:</value></data>
+  <data name="Actor.Script.Try.Unheard" xml:space="preserve"><value>The script was not called, because nothing happened that it listens to. A character immune to the damage, for example, takes none.</value></data>
+  <data name="Actor.Script.Try.Unsaved" xml:space="preserve"><value>This was only a try. Nothing was saved.</value></data>
+  <data name="Actor.Script.Try.Fix" xml:space="preserve"><value>Fix the mistake in the script first.</value></data>
+  <data name="Actor.Script.Try.Failed" xml:space="preserve"><value>This could not be tried: {0}</value></data>
   <data name="Actor.Grants.Title" xml:space="preserve"><value>What it does on the sheet</value></data>
   <data name="Actor.Grants.None" xml:space="preserve"><value>Nothing yet</value></data>
   <data name="Actor.Grants.SumModifiers" xml:space="preserve"><value>Modifiers: {0}</value></data>

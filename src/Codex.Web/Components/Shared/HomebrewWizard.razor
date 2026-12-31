@@ -25,6 +25,7 @@
     @if (draft != null)
     {
         <CascadingValue Value="(IReadOnlyList<ScriptCopy>)draft.EarlierScripts">
+        <CascadingValue Value="subject">
         <form class="wizard" @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
             <header class="wizard-head">
                 <div>
@@ -317,6 +318,7 @@
             </footer>
         </form>
         </CascadingValue>
+        </CascadingValue>
     }
 </dialog>
 
@@ -375,6 +377,7 @@
     private readonly string dialogId = "hbw-" + Guid.NewGuid().ToString("N")[..6];
     private ConfirmDialog confirm = null!;
     private HomebrewEntryDocument? draft;
+    private ScriptSubject? subject;
     private bool isNew;
     private string snapshot = string.Empty;
     private int current;
@@ -393,6 +396,7 @@
         changing = changed;
         types = (await Library.TypesAsync(Ctx.Campaign, Ctx.Access)).ToList();
         draft = Copy(entry);
+        subject = Ctx.IsDm ? new ScriptSubject(Ctx, () => draft?.ToEntry()) : null;
         isNew = string.IsNullOrEmpty(entry.Id);
         pendingArt = null;
         removeArt = false;
