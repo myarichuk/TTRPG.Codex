@@ -1,6 +1,7 @@
 ---
 title: Make your own system
 lead: A game system in TTRPG.Codex is a folder of plain text files. This guide builds a small one from nothing, step by step, and shows how to load it and test it.
+open: what
 description: A developer guide to writing a TTRPG.Codex game system: the system.yaml file, sheet fields and layout, derived values, lists, features with modifiers, uses and choices, moments, translations, how to check and load it, and common mistakes.
 ---
 

@@ -26,9 +26,11 @@
     "previous": "Previous",
     "next": "Next",
     "edit": "Suggest an edit to this page on GitHub",
-    "search": "Search the guide",
-    "searchNone": "Nothing found. Try fewer words.",
+    "search": "Search the site",
+    "searchNone": "Nothing found. Try fewer words, or another word for it.",
     "searchFound": "Results: {0}",
+    "searchMany": "Results: {0}. The best {1} are shown.",
+    "searchHint": "Type a word or two. The up and down arrows move through the results.",
     "openAll": "Open every section",
     "closeAll": "Close every section",
     "nextStep": "Next step",
@@ -50,7 +52,8 @@
     "lead": "Initiative, character sheets, maps, notes and secrets, in one app on your own computer. Your players join from their phones with a link.",
     "primary": "Download for free",
     "secondary": "See it in play",
-    "note": "Windows, macOS or Linux. Players only need a browser."
+    "note": "Windows, macOS or Linux. Players only need a browser.",
+    "player": "Are you a player? See how to join."
   },
   "why": {
     "title": "Made by a GM with too many apps open",
@@ -77,21 +80,25 @@
   "play": {
     "title": "Roll for initiative",
     "text": "The app keeps the turn order, the hit points and the conditions. When you deal damage, every player sees it at once.",
+    "link": "How to run the table",
     "alt": "The live table in the sample campaign: Aria Stonehelm's turn, with drowned sailors and a brine wraith in the order."
   },
   "notebook": {
     "title": "Take notes without leaving the scene",
     "text": "While you play, the notebook opens beside any page of the campaign, so you can look someone up and keep writing. In a fight, each note keeps the round and whose turn it was. For a conversation, choose who is talking and write down each line as it is said.",
+    "link": "How the notebook works",
     "alt": "The session notebook open beside Odessa Vale's page: a note being written, and below it a clue and a short conversation."
   },
   "plot": {
     "title": "Prepare between sessions",
     "text": "Write down the places, people and groups of your world, and link them as you type. When a player asks about a name from three months ago, you will find it in seconds.",
+    "link": "How to build your world",
     "alt": "A wiki page about Saltmere Harbour, with a secret only the GM sees and a preview card on a link."
   },
   "secrets": {
     "title": "Secrets stay secret until you share them",
     "text": "You decide what the players see. Anything hidden never reaches their screens, so nobody stumbles on it.",
+    "link": "How to keep a secret",
     "players": {
       "label": "What the players see",
       "name": "A figure in a wet cloak",
@@ -106,6 +113,7 @@
   "pocket": {
     "title": "Players join from their phones",
     "text": "They open a link, and there is nothing to install. Their own character is at the top of the screen, and the sheet does the sums.",
+    "link": "Joining a game, for players",
     "altTable": "A player's phone showing their own character's card above the initiative order.",
     "altSheet": "A character sheet on a phone."
   },
@@ -156,6 +164,7 @@
   "book": {
     "title": "Print the campaign as a book",
     "text": "With a cover, the cast and the places you visited. Make one edition for the players, and another with all the secrets for yourself.",
+    "link": "How to make the book",
     "alt": "Pages from a printed campaign book: the cover with the sunken bell tower, a chapter that opens under a painted sea serpent with read-aloud text, a sidebar and a table, and a page with a creature's numbers and a tavern scene."
   },
   "gameSystems": {
@@ -177,6 +186,7 @@
     },
     "contentTypes": {
       "class": "Classes",
+      "species": "Species",
       "ancestry": "Ancestries",
       "lineage": "Lineages",
       "heritage": "Heritages",
@@ -228,6 +238,12 @@
       "link": "Make your own system"
     }
   },
+  "lost": {
+    "title": "This page wandered off the map",
+    "lead": "There is nothing at this address.",
+    "text": "The address may be old, or have a typo in it. Search from the top of the page, or start again from the home page.",
+    "home": "Go to the home page"
+  },
   "download": {
     "title": "Install it, start a campaign, send the link",
     "lead": "The app sits in your system tray and opens in your browser. The first account becomes the server admin; everyone else joins from your invite link. There is nothing else to install.",
@@ -238,6 +254,13 @@
     "installLink": "Step-by-step install guide",
     "allReleases": "All releases",
     "fromSource": "Build from source",
+    "phone": {
+      "title": "You are on a phone",
+      "text": "TTRPG.Codex installs on a computer: Windows, macOS or Linux. Send yourself this page and carry on there.",
+      "send": "Send this page to your computer",
+      "copied": "Link copied",
+      "player": "I'm a player: how do I join?"
+    },
     "platforms": [
       {
         "os": "win",

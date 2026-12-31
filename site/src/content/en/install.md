@@ -1,6 +1,7 @@
 ---
 title: Install TTRPG.Codex
 lead: Download, start, share a link with your players. No cloud account, and nothing else to install.
+open: download, first-run
 description: How to install TTRPG.Codex on Windows, macOS or Linux, let players join from their own devices, install it on a phone, back up your campaigns and run it from source.
 ---
 
@@ -8,18 +9,12 @@ TTRPG.Codex runs on **your computer**, the GM's. Your players open it in an ordi
 
 ## Choose a download {#download}
 
-Open the [latest release](https://github.com/myarichuk/TTRPG.Codex/releases/latest) and pick the file for your system. Each package already contains the .NET runtime it needs.
+<!-- downloads -->
 
-| System | Installer | Portable |
-| --- | --- | --- |
-| Windows (x64) | `TTRPG.Codex-<version>-win-x64-setup.exe`, installs for your user, no admin rights needed | `.zip` |
-| macOS (Apple silicon) | `.pkg`, installs to Applications | `.tar.gz` |
-| Linux (x64) | `.deb` (Debian, Ubuntu and relatives) | `.tar.gz` |
-
-If you are not sure which to take, take the installer.
+If you are not sure which to take, take the installer. Each package already contains the .NET runtime it needs.
 
 > [!NOTE]
-> The packages are not code-signed yet, so Windows and macOS will ask for your confirmation the first time. The steps below show where to click.
+> The packages are not code-signed yet, so Windows and macOS stop them the first time. The steps below show where to click.
 
 ## Windows {#windows}
 
@@ -31,8 +26,12 @@ Prefer no installer? Unzip the `.zip` anywhere and run `launcher\ttrpg-codex-tra
 
 ## macOS {#macos}
 
-1. Open the `.pkg`. If macOS refuses because it is from an unidentified developer, **right-click the file and choose Open**, then confirm.
-2. Start **TTRPG.Codex** from Applications. Its icon appears in the menu bar.
+1. Open the `.pkg`. macOS says it can't check the file and does not open it. Choose **Done**, not **Move to Trash**.
+2. Open **System Settings > Privacy & Security** and scroll down to **Security**. Beside the line about the file, choose **Open Anyway**. The button is there for about an hour after you tried to open the file.
+3. Confirm with your password or Touch ID, and finish the installer.
+4. Start **TTRPG.Codex** from Applications. Its icon appears in the menu bar.
+
+If macOS stops the app itself too, allow it once in the same place. On versions before macOS 15 Sequoia there is a shorter way: right-click the file and choose **Open**.
 
 Prefer no installer? Extract the `.tar.gz` and run `launcher/ttrpg-codex-tray`.
 

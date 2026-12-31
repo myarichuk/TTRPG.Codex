@@ -49,6 +49,12 @@ As a campaign grows, small things break: a page links to one that is gone, a hom
 
 Filter by how serious it is or by what it is about. If something is meant to be that way, press [[ui:Campaign.Issues.Dismiss]] and, if you like, note why. It moves to a list of its own, where you can restore it. Tick [[ui:Campaign.Issues.Filter.Noise]] to see minor things too, such as pages nothing links to.
 
+## Delete a campaign {#delete}
+
+Only the campaign's owner can do this, and it cannot be undone. The characters, sessions, lore, notes and homebrew go with it, so press [[ui:Campaign.Settings.Export]] first if you may want any of it back.
+
+At the bottom of [[ui:Page.Campaign.Section.Settings]], press [[ui:Campaign.Settings.Delete.Button]]. The bin on the campaign's card, on the [[ui:Page.Home.Title]] page, does the same. If you only want to stop running it, you can give the campaign to a co-GM instead ([how](#co-gm)).
+
 ## Language and theme {#language}
 
 TTRPG.Codex speaks English, Russian and Hebrew. Pick the language from the picker in the header or on the sign-in page; it is remembered for your account. The interface, the game system's labels and the SRD rules content all follow it, and Hebrew mirrors the layout right to left. The launcher has its own language setting.
@@ -56,3 +62,24 @@ TTRPG.Codex speaks English, Russian and Hebrew. Pick the language from the picke
 The header also has a theme toggle: dark stone by default, or [[ui:Layout.Theme.ToParchment]].
 
 ![The live table in the light parchment theme.](shot:table-light)
+
+## Keyboard shortcuts {#keys}
+
+On a Mac, press Cmd where the table says Ctrl.
+
+| Where | Keys | What they do |
+| --- | --- | --- |
+| Anywhere in a campaign | Ctrl+K | Open [[ui:Library.Lookup.Title]] |
+| Any editor | Ctrl+S | Save |
+| A text box with a toolbar | Ctrl+B, Ctrl+I | Bold, italic |
+| The GM's text boxes | Ctrl+Shift+H | Make a secret |
+| A template you are filling in | Tab, Shift+Tab, Esc | Next field, previous field, stop |
+| The notebook | Ctrl+Enter | Add the note |
+| A conversation in the notebook | Enter, ↑ and ↓ | Add the line, switch speaker |
+| A map | + and −, arrow keys | Zoom, move |
+| AI changes to a book chapter | Alt+↓ and Alt+↑ | Next change, previous change |
+| AI changes to a book chapter | Ctrl+Enter, Ctrl+Backspace | Accept, reject |
+| The script editor | Ctrl+Space | Offer names |
+| The script editor | Ctrl+M | Let Tab leave the editor |
+
+The table also has access keys: T for the next turn, N for the notes, R for the dice and F to find a creature. How you press them depends on the browser: Alt and the letter in Chrome and Edge on Windows, Alt+Shift and the letter in Firefox, and Ctrl+Option and the letter on a Mac.

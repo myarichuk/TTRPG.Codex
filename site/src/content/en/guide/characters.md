@@ -138,6 +138,29 @@ The [[ui:Actor.Sheet.LevelUp]] panel explains what the next level brings from th
 
 Hit points on the sheet and on the live table are the same number: change one and the other follows.
 
+## The crew {#crew}
+
+In Forged in the Dark, the group has a sheet of its own.
+
+1. In [[ui:Page.Campaign.Section.Cast]], press [[ui:Campaign.Cast.NewDm]] (a player's button says [[ui:Campaign.Cast.NewPlayer]]). Type the crew's name, and under [[ui:Campaign.Cast.SheetKind]] choose “Crew”.
+2. Fill in the crew's tier, turf and hold, and pick its special abilities and upgrades. Reputation, coin, heat and wanted level are boxes you tick as the story goes. When heat runs over nine, the wanted level goes up by one.
+3. On each scoundrel's sheet, choose the crew in the “Crew” list. The step-by-step creation asks for it too.
+
+The crew's sheet then lists its [[ui:Actor.Members.Heading]]. Whatever the crew has that helps everyone reaches each member's sheet by itself: with the upgrade Composed, for example, every member gets one more stress box. If the crew is deleted, those bonuses wait until it is back or you choose another crew.
+
+Only the GM and the player the crew's sheet belongs to can change it, so agree on who keeps it. If the GM makes it, everyone sees it once it is revealed, like any other member of the cast.
+
+## Animal companions and familiars {#companions}
+
+In Four Degrees, a companion or a familiar has a sheet of its own, tied to its character.
+
+1. In [[ui:Page.Campaign.Section.Cast]], press [[ui:Campaign.Cast.NewPlayer]] ([[ui:Campaign.Cast.NewDm]] for the GM). Type a name, and under [[ui:Campaign.Cast.SheetKind]] choose “Animal companion” or “Familiar”.
+2. Choose whose it is: “Owner” for a companion, “Bonded to” for a familiar. Its level now follows that character.
+3. **A companion:** pick its type, then its stage (young, mature, nimble or savage). A nimble or savage one can also have a specialization. Hit points, armor class, saves, skills and attacks are worked out from these.
+4. **A familiar:** pick its abilities for the day. It has two, and more if its master's feats give more. Armor class and saves come from its master. Type the master's spellcasting modifier once, for Perception and a few skills.
+
+At the table it takes its place in the order like anyone else, and it spends its owner's hero points. The stage and the specialization are yours to set: the app does not check them against the owner's feats.
+
 ## Characters you keep {#vault}
 
 A character in a campaign belongs to that campaign. [[ui:Vault.Title]], in the bar at the top, is where you keep characters of your own, outside any campaign, so you can play them again somewhere else.

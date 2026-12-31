@@ -19,9 +19,10 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 |---|---|
 | `src/content/<lang>/site.json` | Navigation, footer and every section of the home page. All languages share one shape; the build fails if a key is missing. |
 | `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md`, `privacy.md` | The long pages, in Markdown with a small front matter. |
+| `src/content/<lang>/search.json` | Words the search skips, and synonyms: what people type, and what the site calls it. |
 | `src/content/<lang>/guide/*.md` | The pages of the guide. `GUIDE` in `build.mjs` sets their order; a new page goes there and in `tools/audit.mjs`. |
 | `src/systems-sample.json` | The game systems page's list for a build that cannot read the newest release. |
-| `src/assets/` | CSS, JS, fonts, the app's icon, the paper texture and brush edge, the screenshots, and the paintings (`art/`). |
+| `src/assets/` | CSS, JS (`site.js`, and `search.js` for the matching), fonts, the app's icon, the paper texture and brush edge, the screenshots, and the paintings (`art/`). |
 | `tools/` | Screenshot capture, optimiser, preview server, checks. |
 | `build.mjs` | The generator. |
 
@@ -37,14 +38,23 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
   keeps the reader's place; the build checks this.
 - Link to a section of the guide with its id alone, `[Conditions](#conditions)`: the build finds the page it is on. Ids
   are therefore unique across the guide. Other pages are `/install/#players`, from the site's root in the same language.
-- The guide's sections fold. A closed one shows its heading and how its text begins, so begin with the point. `layout: steps`
-  in the front matter numbers the sections and shows one at a time; the last one is not a step ("What can wait").
+- The sections of the guide, the install page and the page about making a system fold. A closed one shows its heading and how its text begins, so begin with the point. `layout: steps`
+  in the front matter numbers the sections and shows one at a time; the last one is not a step ("What can wait"). `open: a, b` names sections that
+  start open, and makes a page outside the guide fold.
+- `<!-- downloads -->` in a page is the download buttons, the same as on the home page. The sizes come from the newest release.
 - Write for someone who has not used the app: plain and friendly, neither a brochure nor a story. Say GM, not DM.
 - Code blocks are coloured at build time by highlight.js (pinned in `package.json`; `yaml` and `bash`, with `sh`, `shell`
   and `zsh` as aliases). Tag a fence with its language; the page ships no script for it. The colours are in `site.css`
   (`--hl-*`) and are at least 4.5:1 on the code background in both themes. Keep code blocks identical in every language.
 - Icons come from the app's own Lucide set (`LucideIcon.razor`).
 - Use the terms in `docs/i18n-glossary.md`. Prefer plural or neutral Hebrew, as the app does.
+
+## Search
+
+The magnifying glass on every page, or Ctrl+K, opens it. The build writes one row for each section into `assets/search/<lang>.json`,
+and `src/assets/search.js` does the matching: beginnings of words, endings cut off for each language, one or two wrong letters, and the
+synonyms of `search.json`. When the site uses its own word for something people call by another name, add it there.
+`tools/check.mjs` fails on a synonym that leads nowhere or changes nothing.
 
 ## The game systems page
 
@@ -60,7 +70,7 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 ## Adding a language
 
 Add the code to `LANGS` in `build.mjs`, the names in `langNames`/`langShort`, a `src/content/<code>/` folder with
-the four files above, and the language to the screenshot script. Add the culture to the app first
+the files above, and the language to the screenshot script. Add the culture to the app first
 (`docs/LOCALIZATION.md`); the labels come from its resources.
 
 ## Screenshots
@@ -96,7 +106,7 @@ taken before any run.
 The home page has eight places for a painting: `harbour`, `fight`, `aria`, `wraith`, `desk`, `bell-ringer`, `party` and `morning`.
 The long pages have one each, for the band at the top: `head-install`, `head-systems`, `head-guide` and `head-make-a-system`
 (wide, about 2.6:1, with the subject right of the middle, because the title is on the left).
-A place with no picture is left out of the page, so they can arrive one at a time.
+A place with no picture is left out of the page, so they can arrive one at a time. The page for a wrong address (`404.html`) borrows `head-systems`.
 
 ```sh
 python3 site/tools/optimize-art.py aria ~/Downloads/aria.png   # resizes, writes two WebP sizes and art/manifest.json
