@@ -33,6 +33,19 @@ public class SheetRestTests
         Assert.DoesNotContain("DeathSaveFailures", sheet.Keys);
     }
 
+    // Black Flag declares sheet kinds, and hit points and slots are no track of any kind: the rest left them as they were and said they were back.
+    [Fact]
+    public void ALongRest_BringsThemBack_WhereTheSystemHasSheetKinds()
+    {
+        var bfrd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "bfrd", "system.yaml"));
+        Assert.NotEmpty(bfrd.SheetKinds);
+        var sheet = new Dictionary<string, object> { ["kind"] = "character", ["level"] = 5L, ["HP"] = 3L, ["HP_Max"] = 38L, ["slots_1"] = 0L, ["slots_1_Max"] = 4L };
+
+        SheetRest.Take(bfrd, _resolver, sheet, "Long Rest", new[] { "slots_1" }, isPlayer: true);
+
+        Assert.Equal((38L, 4L), (Convert.ToInt64(sheet["HP"]), Convert.ToInt64(sheet["slots_1"])));
+    }
+
     [Fact]
     public void AShortRest_LeavesThem()
     {

@@ -883,6 +883,12 @@
             draft.Name = draft.Name.Trim();
             draft.SystemId = Ctx.Campaign.SystemId;
             draft.AuthorUserId = Ctx.UserId;
+            // A new entry only: a stored one keeps the id the sheets hold.
+            if (string.IsNullOrEmpty(draft.Id) && string.IsNullOrWhiteSpace(draft.EntryId) && draft.Name.Length > 0)
+            {
+                draft.EntryId = Library.NewEntryId(Ctx.Campaign, await Homebrew.GetVisibleForCampaignAsync(Ctx.Access) ?? [], draft.Type, draft.Name);
+            }
+
             if (!await Homebrew.TrySaveAsync(draft, Ctx.Access))
             {
                 error = L["Wizard.Error.OnlyDm"];
