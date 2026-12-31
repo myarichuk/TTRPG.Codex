@@ -165,8 +165,8 @@ public static partial class AbilityTryout
             {
                 var name = $@"(?<![\p{{L}}\d]){Regex.Escape(word)}(?![\p{{L}}\d])";
                 var whole = new Regex(name, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-                // "Takes no action" promises nothing.
-                left = Regex.Replace(left, $@"(?<!\p{{L}})(?:no|without|без|ללא|בלי)\s+(?:an?\s+)?{name}", " ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                // "Takes no action" and "instead of falling unconscious" promise nothing.
+                left = Regex.Replace(left, $@"(?<!\p{{L}})(?:(?:no|without|без|ללא|בלי)\s+(?:an?\s+)?|(?:instead of|вместо|במקום)\s+(?:\p{{L}}+\s+){{0,2}}){name}", " ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 if (!whole.IsMatch(left)) continue;
                 left = whole.Replace(left, " ");
                 // What a use costs matters to an ability with a button; to any other the words are how a person plays it.
@@ -280,11 +280,18 @@ public static partial class AbilityTryout
 
             // What a class gives by itself has no text of its own: the entry's is about the whole class.
             var says = TextOf(data) is { Length: > 0 } text ? text : ReferenceEquals(data, entry.Properties) || found.Level != null ? feature.Description ?? string.Empty : string.Empty;
-            // The slots are in a table of the class, not in the feature that tells of them.
-            if (does.Count == 0 && problems.Count == 0 && found.Level != null && SpellWords.Any(w => says.Contains(w, StringComparison.OrdinalIgnoreCase)) && Slots(evaluation) is { } slots) does.Add(slots);
+            // The slots are in a table of the class, not in the feature that tells of them, which comes with the first of them.
+            var refilled = string.Empty;
+            if (does.Count == 0 && problems.Count == 0 && found.Level != null && SpellWords.Any(w => says.Contains(w, StringComparison.OrdinalIgnoreCase)) && Slots(evaluation, found.Level.Value) is { } pool)
+            {
+                var label = shown.SheetRules?.SlotPools.FirstOrDefault(p => p.Key == pool.Rule.Key)?.Label ?? pool.Rule.Label;
+                does.Add(EventMessage.Of("Tryout.Slots", label, string.Join(", ", pool.Max.OrderBy(m => m.Key).Select(m => $"{m.Key}: {m.Value}"))));
+                refilled = " " + string.Join(" ", pool.Rule.RecoversOn);
+            }
+
             // An ability that does nothing is all for the players to do by hand: naming the words one by one would say no more.
             var unbacked = does.Count == 0 ? [] : Unbacked(words, shown, says,
-                JsonSerializer.Serialize(data.Where(p => p.Key is not ("name" or "description")).ToDictionary(p => p.Key, p => p.Value), Plain) + " " + counter?.Heals + (counter?.HealsTemporary == true ? " " + SystemDefinition.TemporaryKeyOf(system) : string.Empty) + " " + Behind(feature, spender, evaluation),
+                JsonSerializer.Serialize(data.Where(p => p.Key is not ("name" or "description")).ToDictionary(p => p.Key, p => p.Value), Plain) + " " + counter?.Heals + (counter?.HealsTemporary == true ? " " + SystemDefinition.TemporaryKeyOf(system) : string.Empty) + " " + Behind(feature, spender, evaluation) + refilled,
                 feature.Takes == null && (counter != null || spender != null));
             return new AbilityTryoutRow(feature.Name, feature.Level, says, does, problems, unbacked);
         }
@@ -299,15 +306,10 @@ public static partial class AbilityTryout
             foreach (var choice in evaluation.PendingChoices.Where(c => !c.IsRow && c.Target == "skills" && ReferenceEquals(c.Feature.Source, entry) && c.Feature.Name != entry.Name)) does.Add(EventMessage.Of("Tryout.AddsChoice", choice.Count, choice.Label));
         }
 
-        /// <summary>The spell slots the class being tried gives by its table; null for anything else.</summary>
-        private EventMessage? Slots(SheetEvaluation evaluation)
-        {
-            var given = system.SheetRules!.SlotPools.Where(rule => rule.Sources.Count == 0 && entry.Properties.ContainsKey(rule.Table) && system.ActorFields.FirstOrDefault(f => f.Key == rule.Field)?.TargetEntityType is { } type && Same(type, entry.Type))
-                .Select(rule => evaluation.SlotPools.FirstOrDefault(p => p.Rule == rule)).FirstOrDefault(p => p is { Max.Count: > 0 });
-            if (given == null) return null;
-            var label = shown.SheetRules?.SlotPools.FirstOrDefault(p => p.Key == given.Rule.Key)?.Label ?? given.Rule.Label;
-            return EventMessage.Of("Tryout.Slots", label, string.Join(", ", given.Max.OrderBy(m => m.Key).Select(m => $"{m.Key}: {m.Value}")));
-        }
+        /// <summary>The spell slots the class being tried gives by its table from <paramref name="level"/> on; null for anything else.</summary>
+        private SlotPool? Slots(SheetEvaluation evaluation, int level) => system.SheetRules!.SlotPools
+            .Where(rule => rule.Sources.Count == 0 && system.ActorFields.FirstOrDefault(f => f.Key == rule.Field)?.TargetEntityType is { } type && Same(type, entry.Type) && Maps(entry.Properties, rule.Table).Min(row => Whole(row, "level")) == level)
+            .Select(rule => evaluation.SlotPools.FirstOrDefault(p => p.Rule == rule)).FirstOrDefault(p => p is { Max.Count: > 0 });
 
         /// <summary>What the ability brings by what it names: when the pool it spends from comes back, and what the conditions it puts on a target do.</summary>
         private string Behind(ActiveFeature feature, FeatureSpender? spender, SheetEvaluation evaluation)
@@ -371,7 +373,8 @@ public static partial class AbilityTryout
         {
             if (spender?.Cost.Key is { } key)
             {
-                var pool = EventTerm.Slot(key, spender.Cost.Label ?? key);
+                var slots = system.SheetRules!.SlotPools.FirstOrDefault(p => p.Owns(key));
+                var pool = EventTerm.Slot(key, slots != null ? $"{slots.Label} {key[(slots.Key.Length + 1)..]}" : spender.Cost.Label ?? key);
                 await using var table = Seat(sheet);
                 if (table.GetEntity(Hero)!.Value.Get<ResourcePoolComponent>() is var pools && Left(table, key) < spender.Cost.Amount) pools.Set(key, spender.Cost.Amount);
                 var before = Left(table, key);

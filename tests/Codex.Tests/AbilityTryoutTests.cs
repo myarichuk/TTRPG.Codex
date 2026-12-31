@@ -81,7 +81,7 @@ public class AbilityTryoutTests
     {
         var row = await FeatAsync(systemId, "Spend a level 1 spell slot. The target is Frightened.", ("spends", Map(("key", "slots_1"), ("amount", 1L))),
             ("imposes", Map(("save", save), ("dc", dc), ("conditions", List(Map(("name", "Frightened")))))));
-        Assert.Contains("Costs 1 from", Say(row.Does));
+        Assert.Contains("Costs 1 from Spell slots 1.", Say(row.Does));
         Assert.Contains("Frightened", Say(row.Does));
         Assert.Equal("", Say(row.Problems));
     }
@@ -90,7 +90,7 @@ public class AbilityTryoutTests
     [Fact]
     public async Task WhatWorksInPlay_IsNotMarkedDown()
     {
-        var falls = await FeatAsync("bfrd", "When you drop to 0 you get back up with 1 hit point. It costs no action, no reaction.", ("uses", Map(("max", 1L), ("recoversOn", List("Long Rest")))),
+        var falls = await FeatAsync("bfrd", "When you drop to 0 you get back up with 1 hit point instead of falling unconscious. It costs no action, no reaction.", ("uses", Map(("max", 1L), ("recoversOn", List("Long Rest")))),
             ("script", "export function onDamaged(ev, sheet, ctx) { if (!ev.wentDown || ev.died || ctx.me.uses < 1) return []; return [{ uses: { by: -1 } }, { heal: { amount: 1 } }]; }"));
         Assert.Contains("On damage, its script did this", Say(falls.Does));
         Assert.Equal(("", TryoutMark.Works), (Say(falls.Problems) + string.Join(",", falls.Unbacked), falls.Mark));
@@ -133,10 +133,10 @@ public class AbilityTryoutTests
         {
             Id = "caller", Type = "class", Name = "Caller", Properties = Map(("hitDie", 8L), ("casterType", "full"), ("spellcastingAbility", "cha"),
                 ("spellcasting", List(Map(("level", 1L), ("slots", "2")), Map(("level", 5L), ("slots", "4/3/2")))),
-                ("features", List(Map(("name", "Spellcasting"), ("level", 1L), ("description", "You cast spells.")), Map(("name", "Omen"), ("level", 1L), ("description", "You sense storms.")))))
+                ("features", List(Map(("name", "Spellcasting"), ("level", 1L), ("description", "You cast spells. Slots return on a Long Rest.")), Map(("name", "Sovereign"), ("level", 5L), ("description", "Cast one spell without a slot.")), Map(("name", "Omen"), ("level", 1L), ("description", "You sense storms.")))))
         });
         Assert.Equal("Spell slots from the class table: 1: 4, 2: 3, 3: 2.", Say(rows[0].Does));
-        Assert.Equal(TryoutMark.TextOnly, rows[1].Mark);
+        Assert.Equal(new[] { TryoutMark.Works, TryoutMark.TextOnly, TryoutMark.TextOnly }, rows.Select(r => r.Mark));
     }
 
     [Fact]
