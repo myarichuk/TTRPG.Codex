@@ -19,13 +19,14 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: '10.0.x', dotnet-quality: 'preview' }
       - run: dotnet build tests/Codex.Tests --configuration Release
-      - run: pwsh tests/Codex.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox
+      - run: pwsh tests/Codex.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium webkit firefox
       - name: Loop
         shell: bash
         env:
           DEBUG: pw:api,pw:protocol
           CODEX_TEST_TEMP: ${{ runner.os == 'Windows' && runner.temp || '' }}
         run: |
+          dotnet test tests/Codex.Tests --configuration Release --no-build --filter 'FullyQualifiedName~BookDraftEnginesE2ETests&DisplayName~webkit' 2>&1 | grep -E 'Duration|line [0-9]+' | cut -c1-200 | sed 's/^/WEBKIT /'
           for i in $(seq ${{ matrix.busy }}); do (while :; do :; done) & done
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
             export DEBUG_FILE="$RUNNER_TEMP/pw$i.log"
