@@ -133,7 +133,15 @@
                 <ul class="list-unstyled small mb-1">
                     @foreach (var line in scriptLines)
                     {
-                        <li>@line.Render(L, ScriptTerms())</li>
+                        // A script that went wrong is a problem, not news.
+                        var wrong = line.Key is "Script.Failed" or "Script.Skipped";
+                        <li class="script-line @(wrong ? "field-error" : null)" data-testid="@(wrong ? "script-problem" : null)">
+                            @if (wrong)
+                            {
+                                <LucideIcon IconName="alert-triangle" Size="14" />
+                            }
+                            <span>@line.Render(L, ScriptTerms())</span>
+                        </li>
                     }
                 </ul>
             }

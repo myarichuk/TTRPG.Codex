@@ -346,7 +346,8 @@ public static partial class SheetEvents
             ["values"] = evaluated.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
             ["tracks"] = tracks,
             ["lists"] = lists,
-            ["conditions"] = evaluated.Conditions.Cast<object?>().ToList(),
+            // A system without sheet kinds has nothing evaluated here, and its creatures hold conditions all the same.
+            ["conditions"] = (model.Kind == null ? SheetConditions.Holding(system, sheet).Select(h => h.Name) : evaluated.Conditions).Cast<object?>().ToList(),
             ["conditionValues"] = conditionValues,
             ["resources"] = resources,
             ["features"] = new SheetRuleEngine(system, model.Resolver).ActiveFeatures(sheet).Select(f => f.Source.Id).Distinct(StringComparer.Ordinal).Cast<object?>().ToList()

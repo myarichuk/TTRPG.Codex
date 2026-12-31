@@ -301,7 +301,14 @@ public static class AbilityScripts
         }
     }
 
-    private static string Said(Exception ex) => (SystemScripts.Located(ex) is { } line ? $"line {line}: " : "") + SystemScripts.Describe(ex).TrimEnd('.');
+    // A script throws what it likes, so its words are cut as a log line is: they go in the log and on the creature's card.
+    private static string Said(Exception ex) => (SystemScripts.Located(ex) is { } line ? $"line {line}: " : "") + Cut(SystemScripts.Describe(ex).TrimEnd('.'));
+
+    private static string Cut(string text)
+    {
+        var line = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return line.Length > MaxLogChars ? line[..MaxLogChars] + "…" : line;
+    }
 
     /// <summary>What a request asks that is not possible: the script changes nothing, and the log says this.</summary>
     private static Exception Refuse(string message) => new SystemScripts.ResultException(message);
@@ -392,8 +399,7 @@ public static class AbilityScripts
             {
                 case "log":
                     if (fields.Count != 1 || !fields.TryGetValue("", out var said) || said is not string text || string.IsNullOrWhiteSpace(text)) throw Refuse("log takes a text, like { log: \"The ward holds\" }");
-                    var line = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-                    return () => host.Say(ability, line.Length > MaxLogChars ? line[..MaxLogChars] + "…" : line);
+                    return () => host.Say(ability, Cut(text));
                 case "uses":
                     Only(kind, fields, "by");
                     if (counter == null) throw Refuse("uses: this ability has no counter of uses");
