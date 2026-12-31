@@ -3,7 +3,7 @@
 //
 //   src/content/<lang>/site.json   chrome and the home page (every language has the same shape)
 //   src/content/<lang>/search.json what people type for a thing the site calls something else (assets/search.js)
-//   src/content/<lang>/<page>.md   long-form pages (install, guide and the pages under it, make-a-system) with a small front matter
+//   src/content/<lang>/<page>.md   long-form pages (install, guide and the pages under it, make-a-system, whats-new) with a small front matter
 //   the newest release              the cards of the game systems page (tools/release.mjs)
 //   src/assets/                    CSS, JS, fonts, screenshots (copied as they are)
 //
@@ -33,7 +33,7 @@ const LANGS = ['en', 'ru', 'he'];
 const GUIDE_GROUPS = [['first-session', 'join'], ['characters', 'world', 'library', 'scripts', 'encounters'], ['table', 'book'], ['ai', 'settings', 'server']].map((g) => g.map((p) => `guide/${p}`));
 const GUIDE = ['guide', ...GUIDE_GROUPS.flat()];
 const DOCS = ['install', ...GUIDE, 'make-a-system'];
-const PAGES = [...DOCS, 'privacy']; // long pages; the last is in the footer only, not in the reading order
+const PAGES = [...DOCS, 'whats-new', 'privacy']; // long pages; the last two are not in the reading order
 // Code is coloured here, at build time (highlight.js, pinned in package.json); the page ships no script for it.
 hljs.registerLanguage('yaml', hljsYaml);
 hljs.registerLanguage('bash', hljsBash);
@@ -315,6 +315,7 @@ function footer(lang, dir, slug, same) {
 <li><a href="${link(dir, dirOf(lang, 'systems'))}">${esc(t.nav.systems)}</a></li>
 <li><a href="${link(dir, dirOf(lang, 'guide'))}">${esc(t.nav.guide)}</a></li>
 <li><a href="${link(dir, dirOf(lang, 'make-a-system'))}">${esc(t.nav['make-a-system'])}</a></li>
+<li><a href="${link(dir, dirOf(lang, 'whats-new'))}">${esc(content[lang].docs['whats-new'].meta.title)}</a></li>
 ${LANGS.filter((l) => l !== lang).map((l) => `<li><a href="${link(dir, dirOf(l, same))}" lang="${l}" hreflang="${l}">${langNames[l]}</a></li>`).join('\n')}
 </ul></div>
 </div>
@@ -339,7 +340,7 @@ function downloads(lang, slug) {
   const button = (b, cls, glyph = '') => `<a class="${cls}" href="${REPO}/releases/latest" data-asset="${b.asset}">${glyph}<span>${esc(b.label)}</span><span class="size" dir="ltr" data-asset-size></span></a>`;
   return `<div data-release="https://api.github.com/repos/myarichuk/TTRPG.Codex/releases/latest">
 <div class="panel on-phone" data-on-phone hidden><h3>${esc(d.phone.title)}</h3><p>${esc(d.phone.text)}</p><div class="cta-row"><button class="btn btn-primary" type="button" data-share="${link(dir, dirOf(lang, 'install'))}" data-copied="${esc(d.phone.copied)}">${esc(d.phone.send)}</button><a class="btn" href="${link(dir, dirOf(lang, 'guide/join'))}">${esc(d.phone.player)}</a></div></div>
-<p class="release-line" hidden><span>${esc(d.latest)}</span><span data-release-version></span><span>${esc(d.published)} <span data-release-date></span></span></p>
+<p class="release-line" hidden><span>${esc(d.latest)}</span><span data-release-version></span><span>${esc(d.published)} <span data-release-date></span></span><a href="${link(dir, dirOf(lang, 'whats-new'))}">${esc(content[lang].docs['whats-new'].meta.title)}</a></p>
 <div class="platforms">${d.platforms.map((p) => `<div class="platform" data-os="${p.os}"><span class="pill" hidden>${esc(d.recommended)}</span><h3>${esc(p.name)}</h3><p class="sub">${esc(p.sub)}</p><div class="actions">${button(p.primary, 'btn btn-primary', icon('download'))}${button(p.secondary, 'btn')}</div></div>`).join('')}</div>
 </div>`;
 }
@@ -554,7 +555,9 @@ function searchIndex(lang) {
     return [docs[d].meta.title, h ? plain(h[2]) : '', dirOf('en', d) + (h ? `#${h[1]}` : ''), h ? plain(part.slice(h[0].length)) : `${docs[d].meta.lead} ${plain(part)}`];
   }));
   const systems = [[g.title, '', 'systems/', g.lead], [g.title, g.builtIn.name, 'systems/#list', g.builtIn.text], ...release.systems.map((s) => [g.title, s.name, 'systems/#list', g.about[s.id] ?? s.description ?? ''])];
-  return { ...words, rows: [...rows, ...systems] };
+  // One row for "What's new": its short lines about old versions would push the guide's own sections down.
+  const news = docs['whats-new'].meta;
+  return { ...words, rows: [...rows, ...systems, [news.title, '', 'whats-new/', news.lead]] };
 }
 
 // The page for an address that does not exist, in every language at once: the address may not say which one was wanted.
