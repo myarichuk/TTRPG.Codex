@@ -16,6 +16,8 @@ If your app does not have these yet, they come with the next version.
 - The initiative order is a row of portraits with hit-point bars, so everyone sees whose turn it is.
 - A character’s card opens with what they can do on their turn, and a press on a die rolls it.
 - Characters from Forged in the Dark have their action rolls, stress and harm on the card too.
+- The GM can [hold up a picture, a letter or a map](/guide/table/#show) for all the players at once.
+- Maps are larger on a wide screen, and the map of where the fight is opens from the table.
 
 **Loot and levels**
 

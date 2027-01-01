@@ -105,11 +105,14 @@ WebP files.
 
 Options for step 2: `--book-only true` sets the campaign up and takes only the book's screens (the finished pages,
 the pictures tray and the editor: its chapters, Ask AI, the party leak check and a stale chapter); `--encounters-only true` does the same for the prepared-encounter screens (the Encounters list, the editor and the
-table's picker); `--notes-only true` does it for the session notebook; `--chrome <path>`
+table's picker); `--notes-only true` does it for the session notebook; `--more-only true` does it for the nine screens of `tools/more-shots.mjs`
+(a map, items, "Show the players", character creation, lookup, Improvise, the homebrew form, an ability's script and a world
+builder proposal; their texts are in `tools/demo-more.mjs`); `--chrome <path>`
 uses an installed Chrome when Playwright's own browser is not downloaded; `--python <path>` picks the Python that
 has Pillow. The printed-pages picture (`book-pages`) also needs poppler's `pdftoppm`, and is skipped without it.
-Nothing in the script asks a model or draws a picture, and it never types a key: the AI and picture screens are
-taken before any run.
+Nothing in the script asks a real model or draws a picture, and it never types a key: the AI and picture screens are
+taken before any run, and the world builder's proposal is answered by a small stand-in inside `tools/more-shots.mjs`.
+Use a fresh data directory for every run.
 
 ## Paintings
 

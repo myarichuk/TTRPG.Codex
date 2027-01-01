@@ -34,6 +34,8 @@ You then read what the table's log would say: the dice, what changed, and any mi
 
 You can also do this while you compare versions, and while you review a script the world builder wrote.
 
+![A script in the homebrew form, and what a try of it did to a character.](shot:ability-script)
+
 ## Go back to an earlier version {#script-earlier}
 
 Each time a save changes or removes a script, the old one is kept: up to five for each ability. They are under [[ui:Actor.Script.Title]] in the homebrew form. [[ui:Actor.Script.Earlier.Compare]] opens the old version beside the current one with the differences marked. You can take back a single change with its arrow, edit the text, and press [[ui:Actor.Script.Earlier.Restore]]. Then save the entry as usual.

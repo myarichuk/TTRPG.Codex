@@ -47,6 +47,17 @@ public class FeatureGrantEditorModifierRowTests : ComponentTestBase
     }
 
     [Fact]
+    public void ARefillNamesItsRest_InTheReadersLanguage()
+    {
+        var russian = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+        russian.ValueLabels = new Dictionary<string, string> { ["Long Rest"] = "Долгий отдых" };
+        var feature = new Dictionary<string, object> { ["uses"] = new Dictionary<string, object> { ["max"] = 2L } };
+        var cut = Render<FeatureGrantEditor>(p => p.Add(x => x.Vocabulary, FeatureGrantVocabulary.For(russian)!).Add(x => x.Feature, feature));
+
+        Assert.Contains("Долгий отдых", cut.Find(Id("grant-refills")).TextContent);
+    }
+
+    [Fact]
     public void TheRowOffersTheVocabularysTargetsAndTypes_WithTheTypesWordsAndLabelledNames()
     {
         var vocabulary = FeatureGrantVocabulary.For(Srd)!;
