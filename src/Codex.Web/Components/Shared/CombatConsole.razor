@@ -760,7 +760,7 @@ else
         var state = snapshot.Actor(actor.Id);
         return Definition == null
             ? new Dictionary<string, object>(actor.Sheet)
-            : state?.LiveView(Definition, actor.Sheet) ?? SheetConditions.LiveView(Definition, actor.Sheet, null, null);
+            : state?.TableView(Definition, actor.Sheet) ?? SheetConditions.LiveView(Definition, actor.Sheet, null, null);
     }
 
     private SheetEvaluation? EvaluationOf(ActorDocument actor)

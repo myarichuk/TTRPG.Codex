@@ -945,7 +945,7 @@
     private Dictionary<string, object> LiveSheet() =>
         Definition == null
             ? new Dictionary<string, object>(Actor.Sheet)
-            : State?.LiveView(Definition, Actor.Sheet) ?? SheetConditions.LiveView(Definition, Actor.Sheet, null, null);
+            : State?.TableView(Definition, Actor.Sheet) ?? SheetConditions.LiveView(Definition, Actor.Sheet, null, null);
 
     private ActionRoll SaveRoll(string attribute, string name, int bonus) =>
         new(L["Actor.Skills.Save", name], bonus, null, RollKind.Save, About: EventMessage.Of("Roll.Name.Save", new EventTerm(EventTerm.SaveKind, attribute, name))) { Key = attribute, BonusIsWhole = true };

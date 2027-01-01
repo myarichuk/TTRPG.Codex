@@ -87,12 +87,19 @@ public class EncounterDifficultyUiTests : ComponentTestBase
         cut.WaitForState(() => cut.FindAll(Id("encounter-line")).Count == 1, Patience);
         Assert.Equal("Low: 20 pts for 2 characters of level 2", cut.Find(Id("encounter-difficulty-live")).TextContent.Trim());
 
+        // What the live region said each time the page was drawn with the new total: read as it happens, because a busy machine may look only after the changes have "stopped".
+        var said = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        cut.OnMarkupUpdated += (_, _) =>
+        {
+            if (Summary(cut).StartsWith("Moderate", StringComparison.Ordinal)) said.Enqueue(cut.Find(Id("encounter-difficulty-live")).TextContent.Trim());
+        };
+
         cut.Find(Id("encounter-line-count")).Change("5");
 
         cut.WaitForAssertion(() => Assert.Equal("Moderate: 50 pts for 2 characters of level 2", Summary(cut)), Patience);
-        // The page changed at once; the live region still has the old line, and only says the new one once the changes have stopped.
-        Assert.Equal("Low: 20 pts for 2 characters of level 2", cut.Find(Id("encounter-difficulty-live")).TextContent.Trim());
         cut.WaitForAssertion(() => Assert.Equal("Moderate: 50 pts for 2 characters of level 2", cut.Find(Id("encounter-difficulty-live")).TextContent.Trim()), Patience);
+        // The page changed at once; the live region still had the old line, and only says the new one once the changes have stopped.
+        Assert.Equal("Low: 20 pts for 2 characters of level 2", said.First());
         Assert.Equal("polite", cut.Find(Id("encounter-difficulty-live")).GetAttribute("aria-live"));
         Assert.Equal("status", cut.Find(Id("encounter-difficulty-live")).GetAttribute("role"));
         // Nothing was saved: the stored plan still has two.
