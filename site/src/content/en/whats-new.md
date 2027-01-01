@@ -18,6 +18,7 @@ If your app does not have these yet, they come with the next version.
 - Characters from Forged in the Dark have their action rolls, stress and harm on the card too.
 - The GM can [hold up a picture, a letter or a map](/guide/table/#show) for all the players at once.
 - Maps are larger on a wide screen, and the map of where the fight is opens from the table.
+- A recap started from the evening’s log now has your notes in it, word for word. Secret ones stay out.
 
 **Loot and levels**
 
