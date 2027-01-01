@@ -30,6 +30,13 @@ public sealed class StoryTests
         Assert.Contains("torch|equipped:1", Carried(t, t.Grog));
         Assert.Equal("Grog equips Torch.", t.Session.Events[^1].Description);
 
+        // A card at the table shows it at once; the sheet page, which lays the table's state over what its player is editing, keeps the player's own list.
+        var system = t.Runtime.System!;
+        var editing = new Dictionary<string, object> { ["inventory"] = new List<object> { "torch" } };
+        var state = t.Runtime.Snapshot.Actor(t.Grog.Id)!;
+        Assert.Equal(new object[] { "torch|equipped:1" }, state.TableView(system, editing)["inventory"]);
+        Assert.Equal(new object[] { "torch" }, state.LiveView(system, editing)["inventory"]);
+
         await t.Runtime.EnqueueAsync(new UndoLastChangeCommand(t.Grog.Id));
         Assert.Contains("torch", Carried(t, t.Grog));
     }

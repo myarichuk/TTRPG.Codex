@@ -289,7 +289,7 @@
 
     /// <summary>The creature's sheet as the table has it (statuses, values, waives and reasons), or null before the table has state for it.</summary>
     private Dictionary<string, object>? LiveSheet =>
-        Definition == null || State == null ? null : State.LiveView(Definition, Actor?.Sheet ?? new Dictionary<string, object>());
+        Definition == null || State == null ? null : State.TableView(Definition, Actor?.Sheet ?? new Dictionary<string, object>());
 
     /// <summary>The reason a condition the sheet holds (set on the sheet page, or a valued one raised at the table) was set for, or null.</summary>
     private string? ReasonOnSheet(string condition) => LiveSheet is { } live ? SheetConditions.ReasonOf(live, condition) : null;

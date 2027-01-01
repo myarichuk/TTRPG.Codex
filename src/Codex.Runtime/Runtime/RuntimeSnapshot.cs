@@ -86,11 +86,14 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
     /// <summary>The sheet as the table has it (<see cref="Codex.Rules.SheetConditions.LiveView(SystemDefinition, IReadOnlyDictionary{string, object}, IReadOnlyDictionary{string, int}?, IEnumerable{string}?, IEnumerable{string}?)"/>): <paramref name="sheet"/> with its own conditions as the
     /// table has them, the pools over its numbers and the statuses joined in. A copy, never saved.</summary>
     public Dictionary<string, object> LiveView(SystemDefinition system, IReadOnlyDictionary<string, object> sheet) =>
-        Codex.Rules.SheetConditions.LiveView(system, WithCarried(system, WithTableConditions(sheet)), Pools, Effects.Select(e => e.EffectId),
+        Codex.Rules.SheetConditions.LiveView(system, WithTableConditions(sheet), Pools, Effects.Select(e => e.EffectId),
             // A track nobody has marked yet is on no sheet: the table's number of it still counts.
             system.SheetKinds.SelectMany(k => k.Tracks).Where(t => t.Holds == null && t.Display != "slots").Select(t => t.Key));
 
-    // What was given, taken or put on at the table is on the table's copy of the sheet; the page's own follows when it reloads.
+    /// <summary><see cref="LiveView"/> with what the creature carries as the table has it: what was given, taken or put on there is on the table's copy of the sheet, and the one
+    /// a card was drawn with follows when it reloads. For the table's own screens only: the sheet page keeps the inventory its player is editing.</summary>
+    public Dictionary<string, object> TableView(SystemDefinition system, IReadOnlyDictionary<string, object> sheet) => LiveView(system, WithCarried(system, sheet));
+
     private IReadOnlyDictionary<string, object> WithCarried(SystemDefinition system, IReadOnlyDictionary<string, object> sheet)
     {
         if (Carried == null || system.SheetRules?.Inventory is not { } inventory) return sheet;
