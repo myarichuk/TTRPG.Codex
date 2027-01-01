@@ -17,6 +17,9 @@ public static class MediaEndpoints
     public static string CoverUrl(CampaignDocument campaign) => $"/media/campaigns/{campaign.Id}/cover?v={campaign.CoverVersion}";
     public static string PortraitUrl(ActorDocument actor) => $"/media/actors/{actor.Id}/portrait?v={actor.PortraitVersion}";
 
+    /// <summary>The picture the GM is showing the table; null when it is words alone.</summary>
+    public static string? ShownUrl(string campaignId, ShownThing thing) => thing.PictureOn == null ? null : $"/media/campaigns/{campaignId}/shown?v={thing.Version}";
+
     /// <summary>A map's picture; null until it has one. The version changes with every new picture.</summary>
     public static string? MapImageUrl(MapDocument map) => map.Image is { } image ? $"/media/maps/{Uri.EscapeDataString(map.Id)}/image?v={image.Version}" : null;
 
@@ -31,6 +34,18 @@ public static class MediaEndpoints
             }
 
             var file = await media.GetAsync(campaignId, RavenMediaStore.CampaignCover);
+            return file == null ? Results.NotFound() : Image(response, file);
+        });
+
+        // What the GM holds up, for every member and only while it is held up: the picture of a place the players have not found is still
+        // refused at its own address.
+        app.MapGet("/media/campaigns/{campaignId}/shown", async (string campaignId, long v, ClaimsPrincipal user, ICampaignAccessResolver resolver, ICampaignObjectsRepository objects, IMediaStore media, HttpResponse response) =>
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var access = userId == null ? null : await resolver.ResolveAsync(campaignId, userId);
+            var shown = access == null ? null : await objects.GetShownAsync(access);
+            if (shown is not { PictureOn: { } on, PictureName: { } name } || shown.Version != v) return Results.NotFound();
+            var file = await media.GetAsync(on, name);
             return file == null ? Results.NotFound() : Image(response, file);
         });
 

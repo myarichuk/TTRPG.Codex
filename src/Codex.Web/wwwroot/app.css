@@ -2085,11 +2085,11 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
     .order-row > .participant:not(.selected) { flex-basis: calc(33.33% - var(--space-3)); }
 }
 /* A character's card, in a bronze frame: warm brown leather in the dark theme, a sheet of parchment in the light one. */
-.table-card.parchment, .story-panel.parchment {
+.table-card.parchment, .story-panel.parchment, .shown-thing.parchment {
     background: radial-gradient(circle at 50% 30%, #35281a, #1f170f); border: 1px solid #a9864a;
     outline: 1px solid #5d4520; outline-offset: -5px; padding: var(--space-8); box-shadow: 0 0 0 3px #1c130b, 0 0 0 4px #a9864a, 0 10px 28px rgba(0, 0, 0, 0.45);
 }
-:root[data-theme="light"] .table-card.parchment, :root[data-theme="light"] .story-panel.parchment { background: radial-gradient(circle at 50% 40%, #f0e4c5, #dcc894); }
+:root[data-theme="light"] .table-card.parchment, :root[data-theme="light"] .story-panel.parchment, :root[data-theme="light"] .shown-thing.parchment { background: radial-gradient(circle at 50% 40%, #f0e4c5, #dcc894); }
 .table-card.parchment .table-card-name { font-family: var(--font-display); font-size: var(--fs-xl); }
 .table-card-stats dd { font-family: var(--font-display); font-size: var(--fs-lg); font-variant-numeric: lining-nums; }
 .table-card-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-3) var(--space-7); align-items: start; }
@@ -2505,7 +2505,7 @@ html:has(.md-full) { overflow: hidden; }
 @media (max-width: 960px) { .map-layout { grid-template-columns: minmax(0, 1fr); } }
 .map-main { min-width: 0; }
 .map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
-.map-keys-hint { margin-inline-start: var(--space-3); }
+.map-keys-hint { margin: var(--space-2) 0 0; }
 .map-tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .map-version-tools { margin-bottom: var(--space-6); }
 .map-version-tools h3 { margin-bottom: var(--space-3); }
@@ -2555,6 +2555,48 @@ html:has(.md-full) { overflow: hidden; }
 .map-empty { display: grid; gap: var(--space-4); }
 .map-file { display: grid; gap: var(--space-2); max-width: 32rem; }
 .map-replace { margin-top: var(--space-4); }
+.map-file-button { justify-self: start; }
+.map-pin[data-turned] .map-label { text-anchor: end; transform: translateX(-26px); }
+/* On a wide screen the map has the page, and the places lie over it. */
+@media (min-width: 961px) {
+    .map-layout.is-over { display: block; position: relative; }
+    .is-over .map-viewport { max-height: max(26rem, calc(100vh - 11rem)); min-height: 26rem; }
+    .is-over .map-panel { position: absolute; inset-inline-end: var(--space-4); top: 3.4rem; width: 18rem; max-height: 24.5rem; overflow-y: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-2, 0 6px 20px rgba(0, 0, 0, 0.4)); }
+    .is-over .map-panel .panel { margin: 0; }
+    .is-over .map-panel .panel + .panel { margin-top: 1px; }
+    .is-over .map-panel .map-row { flex-wrap: wrap; }
+    .is-over .map-panel .map-row .row-main { flex-basis: 9rem; }
+    .is-over.is-panel-hidden .map-panel { display: none; }
+}
+@media (max-width: 960px) { .map-panel-toggle { display: none; } }
+/* What the GM holds up for the table. */
+.show-tools { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
+.show-panel { margin-bottom: var(--space-6); }
+.show-choose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.show-choose .field-input { flex: 1 1 12rem; width: auto; }
+.show-choose [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.show-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-3); max-height: 21rem; overflow-y: auto; margin-bottom: var(--space-5); padding: 3px; }
+.show-choice { display: grid; align-content: start; gap: 2px; padding: var(--space-2); text-align: start; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.show-choice img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+.show-choice:hover { border-color: var(--accent); }
+.show-choice[aria-pressed="true"] { outline: 2px solid var(--accent); border-color: var(--accent); }
+.show-choice-name { font-weight: 600; overflow-wrap: anywhere; }
+.show-panel form { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start; }
+.show-preview { max-width: min(100%, 16rem); max-height: 14rem; border: 1px solid var(--border-strong); }
+.show-words { flex: 1 1 18rem; display: grid; gap: var(--space-2); }
+.show-words .cx-btn { justify-self: start; margin-top: var(--space-2); }
+.shown-thing { margin: 0 0 var(--space-6); text-align: center; }
+.shown-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.shown-picture { display: block; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0; border: 1px solid #a9864a; background: none; cursor: zoom-in; }
+.shown-picture img { display: block; max-width: 100%; max-height: min(60vh, 34rem); }
+.shown-thing figcaption { max-width: 42rem; margin: var(--space-5) auto 0; }
+.shown-thing h3 { font-family: var(--font-display); margin: 0 0 var(--space-3); }
+.shown-text { margin: 0; text-align: start; white-space: pre-line; font-size: var(--fs-lg); line-height: 1.65; }
+.shown-big { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: var(--space-4); background: rgba(8, 6, 4, 0.96); }
+.shown-big img { width: 100%; height: 100%; object-fit: contain; }
+.shown-big form { position: absolute; top: var(--space-4); inset-inline-end: var(--space-4); z-index: 1; }
+.shown-big .icon-btn { width: 44px; height: 44px; background: var(--surface); }
+.shown-note { align-items: center; }
 .map-panel .panel + .panel { margin-top: var(--space-6); }
 .map-row { margin-inline-start: calc(min(var(--depth, 0), 4) * var(--space-6)); flex-wrap: nowrap; align-items: center; }
 .map-row .row-main { flex: 1 1 0; min-width: 0; }
@@ -2568,7 +2610,6 @@ html:has(.md-full) { overflow: hidden; }
 .map-row-name[aria-expanded="true"] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; }
 @media (max-width: 640px) {
     .map-viewport { max-height: 60vh; }
-    .map-keys-hint { flex-basis: 100%; margin-inline-start: 0; }
 }
 /* Keys and a mouse wheel: no use on a touch screen, where pinch and drag work as in any map. Still read out with the map. */
 @media (pointer: coarse) { .map-keys-hint { display: none; } }

@@ -17,6 +17,7 @@
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject ICampaignObjectsRepository ObjectsRepo
 
 @* A window (a sheet, a session) names the tab itself. *@
 @if (WindowKind == null)
@@ -164,6 +165,16 @@ else
             @if (context != null)
             {
                 <ActorNewsBanner Ctx="context" OnlyActorId="@(WindowKind == "actor" ? Arg1 : null)" />
+                <div role="status" aria-live="polite">
+                    @if (context.Shown is { } shown && !context.IsDm && (WindowKind != null || CurrentSection != "table"))
+                    {
+                        <div class="status shown-note" data-testid="shown-note">
+                            <LucideIcon IconName="eye" Size="18" />
+                            <span>@(shown.Title.Length > 0 ? L["Campaign.Shown.NoteTitled", shown.Title] : L["Campaign.Shown.Note"])</span>
+                            <a class="cx-btn cx-plaque cx-sm" href="@BasePath/table" data-testid="shown-look">@L["Campaign.Shown.Look"]</a>
+                        </div>
+                    }
+                </div>
             }
 
             <SystemChangedNotice Campaign="campaign" Access="access" OnAccepted="SystemAcceptedAsync" />
@@ -480,6 +491,7 @@ else
                 return;
             }
 
+            if (context != null) context.Shown = await ObjectsRepo.GetShownAsync(reader);
             var fresh = (await ActorRepo.GetVisibleForCampaignAsync(reader)).ToDictionary(a => a.Id);
             if (campaignId != CampaignId || actors == null) return;
             // Only the requests are taken over, so a form open on this page keeps what it holds. A character made since the page opened needs the whole list.
@@ -571,6 +583,7 @@ else
                 Access = access,
                 UserId = currentUserId!,
                 System = await ConditionSource.SheetDefinitionAsync(campaign, RuntimeManager.TryGet(campaign.Id)?.System, uiCulture), // the running table's own definition, else the merged one: the page and the table read the same
+                Shown = await ObjectsRepo.GetShownAsync(access),
                 Actors = actors.Where(a => !a.Retired).ToList(),
                 AllActors = actors,
                 ReloadAsync = async () => { await ReloadAsync(); StateHasChanged(); },

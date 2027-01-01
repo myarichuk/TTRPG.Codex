@@ -15,6 +15,7 @@ public class TableSectionTests : ComponentTestBase
     {
         ComponentFactories.AddStub<CombatConsole>();
         ComponentFactories.AddStub<CampaignObjectsPanel>();
+        ComponentFactories.AddStub<ShowPanel>();
         var inPlay = new ActorDocument { Id = "a1", CampaignId = "c1", Name = "Mira", Kind = ActorKind.PlayerCharacter };
         var retired = new ActorDocument { Id = "a2", CampaignId = "c1", Name = "Old Tom", Kind = ActorKind.NonPlayerCharacter, Retired = true };
         var ctx = new CampaignContext

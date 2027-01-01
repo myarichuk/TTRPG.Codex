@@ -118,6 +118,14 @@ When the party earns a level, the GM opens [[ui:Page.Campaign.Section.Cast]], th
 
 A game system whose sheets carry no items has nothing to show here.
 
+## Show the players something {#show}
+
+The GM presses [[ui:Campaign.Shown.Open]] at the table to hold up a picture, a letter or both. The pictures are the campaign's own: maps, places, wiki pages and portraits, or one [[ui:Campaign.Shown.FromDevice]]. Everyone at the table sees it at once, and a player on another page gets a button that takes them there. Pressing the picture shows it on the whole screen. [[ui:Campaign.Shown.Stop]] ends it.
+
+Showing the picture of a hidden place shows that picture and the words typed with it, and nothing else about the place. If the players do not know its name yet, the title starts empty.
+
+When a fight is in a place, a button beside it opens the map of that place, or of the nearest place around it that has one. A player gets the button only for a map they may see.
+
 ## Clocks {#clocks}
 
 A clock is a circle cut into segments that fills as something gets closer: the guards find you, the ritual ends. They are there in systems that use them, such as Forged in the Dark.

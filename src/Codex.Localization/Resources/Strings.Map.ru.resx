@@ -38,7 +38,7 @@
   <data name="Map.Marker.Hidden" xml:space="preserve"><value>{0}, скрыто</value></data>
   <data name="Map.Picture.None.Gm" xml:space="preserve"><value>У этой карты пока нет картинки. Выберите её, чтобы отметить на ней места.</value></data>
   <data name="Map.Picture.None.Player" xml:space="preserve"><value>У этой карты пока нет картинки.</value></data>
-  <data name="Map.Picture.Choose" xml:space="preserve"><value>Картинка</value></data>
+  <data name="Map.Picture.Choose" xml:space="preserve"><value>Выбрать картинку</value></data>
   <data name="Map.Picture.Replace" xml:space="preserve"><value>Заменить картинку</value></data>
   <data name="Map.Picture.Hint" xml:space="preserve"><value>JPEG, PNG или WebP, не больше 25 МБ. Когда карту покажут, игроки увидят всю картинку, поэтому не оставляйте на ней секретов.</value></data>
   <data name="Map.Picture.Uploading" xml:space="preserve"><value>Загружаем картинку…</value></data>

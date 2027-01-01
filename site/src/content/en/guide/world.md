@@ -27,7 +27,7 @@ A map is a picture, such as a region, a town or a dungeon floor, with your place
 > [!WARNING]
 > Once a map is shown, players see the whole picture, not only the places they know. Upload a picture that is safe for the players to see, with no secret rooms, hidden names or notes on it.
 
-**Look around.** Zoom with + and −, or with Ctrl (Cmd on a Mac) and the mouse wheel. Press 0 to fit the picture to the screen. Move with the arrow keys or by dragging; on a phone, pinch to zoom. The side panel lists the places on the map: [[ui:Campaign.World.Reveal]], [[ui:Campaign.World.Edit]], [[ui:Map.Move]], [[ui:Map.Remove]] and [[ui:Campaign.World.OpenPage]] are on each row. [[ui:Map.Remove]] only takes the place off the map. The place stays.
+**Look around.** Zoom with + and −, or with Ctrl (Cmd on a Mac) and the mouse wheel. Press 0 to fit the picture to the screen. Move with the arrow keys or by dragging; on a phone, pinch to zoom. [[ui:Map.Panel]] opens and closes the side panel, which lies over the map on a wide screen. It lists the places on the map: [[ui:Campaign.World.Reveal]], [[ui:Campaign.World.Edit]], [[ui:Map.Move]], [[ui:Map.Remove]] and [[ui:Campaign.World.OpenPage]] are on each row. [[ui:Map.Remove]] only takes the place off the map. The place stays.
 
 **Put a place on the map.** In the side panel, under [[ui:Map.Panel.NotOnMap]], press [[ui:Map.PlaceOnMap]] on a place. Then choose its shape:
 

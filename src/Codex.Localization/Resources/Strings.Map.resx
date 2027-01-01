@@ -38,7 +38,7 @@
   <data name="Map.Marker.Hidden" xml:space="preserve"><value>{0}, hidden</value></data>
   <data name="Map.Picture.None.Gm" xml:space="preserve"><value>This map has no picture yet. Choose one to put the places on.</value></data>
   <data name="Map.Picture.None.Player" xml:space="preserve"><value>There's no picture on this map yet.</value></data>
-  <data name="Map.Picture.Choose" xml:space="preserve"><value>Picture</value></data>
+  <data name="Map.Picture.Choose" xml:space="preserve"><value>Choose a picture</value></data>
   <data name="Map.Picture.Replace" xml:space="preserve"><value>Replace the picture</value></data>
   <data name="Map.Picture.Hint" xml:space="preserve"><value>A JPEG, PNG or WebP, up to 25 MB. Once the map is shown, players see the whole picture, so leave secrets off it.</value></data>
   <data name="Map.Picture.Uploading" xml:space="preserve"><value>Uploading the picture…</value></data>

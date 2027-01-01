@@ -23,6 +23,14 @@ export function attach(viewport, stage, dotnet, width, height) {
     let pinch = null;
 
     const box = () => viewport.getBoundingClientRect();
+    // The places panel lies over the map on a wide screen: the part of the viewport it leaves free, in the viewport's own pixels.
+    const panel = viewport.closest('.map-layout')?.querySelector('.map-panel');
+    const free = () => {
+        const r = box();
+        const p = panel && getComputedStyle(panel).position === 'absolute' ? panel.getBoundingClientRect() : null;
+        if (!p?.width) return { left: 0, width: r.width };
+        return p.left + p.width / 2 > r.left + r.width / 2 ? { left: 0, width: p.left - r.left } : { left: p.right - r.left, width: r.right - p.right };
+    };
     const fitScale = () => {
         const r = box();
         return Math.min(r.width / view.width, r.height / view.height) || 1;
@@ -46,6 +54,18 @@ export function attach(viewport, stage, dotnet, width, height) {
         stage.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
         // Markers keep their size on screen whatever the zoom (app.css: .map-marker-shape).
         stage.style.setProperty('--map-inv', String(1 / view.scale));
+        turnLabels();
+    }
+
+    // A pin's name is written after it, or before it where it would run off the map or under the panel.
+    function turnLabels() {
+        const f = free();
+        for (const pin of stage.querySelectorAll('.map-pin')) {
+            const at = pin.transform.baseVal.getItem(0).matrix;
+            const x = view.x + at.e * view.scale;
+            const need = 16 + Math.max(...[...pin.querySelectorAll('text')].map(t => t.getComputedTextLength()));
+            pin.toggleAttribute('data-turned', x + need > f.left + f.width && x - need > f.left);
+        }
     }
 
     function fit() {
@@ -207,10 +227,19 @@ export function attach(viewport, stage, dotnet, width, height) {
         sendPlacingKey(e);
     }
 
+    const main = viewport.closest('.map-main');
     const resized = new ResizeObserver(() => {
+        // Taken off the page (another view or version drawn in its place) it measures as nothing, and the panel is the new one's to place.
+        if (!viewport.isConnected) return;
+        // The panel starts where the map does, whatever stands above the map (the placing bar).
+        if (panel && main) panel.style.top = `${viewport.getBoundingClientRect().top - main.getBoundingClientRect().top + 12}px`;
         if (!view.touched) fit();
         else apply();
     });
+
+    // Pins come and go with the page's own renders.
+    const redrawn = new MutationObserver(turnLabels);
+    redrawn.observe(stage, { childList: true, subtree: true });
 
     viewport.addEventListener('pointerdown', onPointerDown);
     viewport.addEventListener('pointermove', onPointerMove);
@@ -221,6 +250,8 @@ export function attach(viewport, stage, dotnet, width, height) {
     viewport.addEventListener('keydown', onKeyDown);
     document.addEventListener('keydown', onDocumentKeyDown);
     resized.observe(viewport);
+    if (panel) resized.observe(panel);
+    if (main) resized.observe(main);
     fit();
 
     return {
@@ -243,6 +274,7 @@ export function attach(viewport, stage, dotnet, width, height) {
         },
         dispose: () => {
             resized.disconnect();
+            redrawn.disconnect();
             viewport.removeEventListener('pointerdown', onPointerDown);
             viewport.removeEventListener('pointermove', onPointerMove);
             viewport.removeEventListener('pointerup', onPointerUp);
