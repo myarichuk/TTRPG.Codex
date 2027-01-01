@@ -54,7 +54,7 @@ Players see none of this.
 
 ## Write down what happened {#fs-after}
 
-Open the session under [[ui:Page.Campaign.Section.Sessions]] and press [[ui:Session.Prefill]]. The app fills in a recap from the evening's log. Tidy it up and save it, and your players can read it.
+Open the session under [[ui:Page.Campaign.Section.Sessions]] and press [[ui:Session.Prefill]]. The app fills in a recap from the evening's log and notes. Tidy it up and save it, and your players can read it.
 
 ## What can wait {#fs-later}
 
