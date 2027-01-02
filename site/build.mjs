@@ -564,7 +564,7 @@ function searchIndex(lang) {
 function lostPage() {
   const { lost } = content.en.t;
   const line = (lang) => { const l = content[lang].t.lost; return `<li lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"><h2>${esc(lang === 'en' ? langNames.en : l.title)}</h2><p>${esc(l.text)}</p><a class="btn${lang === 'en' ? ' btn-primary' : ''}" href="${link('404/', dirOf(lang, ''))}">${esc(l.home)}</a></li>`; };
-  const body = `${docHead('en', '404', lost.title, lost.lead, 'head-systems')}
+  const body = `${docHead('en', '404', lost.title, lost.lead, 'head-lost')}
 <div class="wrap"><ul class="lost">${LANGS.map(line).join('')}</ul></div>`;
   return shell({ lang: 'en', slug: '404', title: `${lost.title} — TTRPG.Codex`, description: `${lost.title}. ${lost.text}`, body, lost: true });
 }

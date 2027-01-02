@@ -335,11 +335,13 @@ html[lang="he"] .stat-block .kind { font-style: normal; }
   .painted { padding-block: 1.75rem 15.5rem; }
   .painted > .art { inset: auto 0 1.5rem; height: 17rem; mask-image: linear-gradient(transparent 5%, #000 35%); }
   .painted > .art-head-install { object-position: 45% 50%; }
-  .painted > .art-head-make-a-system { object-position: 82% 50%; }
+  .painted > .art-head-make-a-system { object-position: 86% 50%; }
   .painted::before, [dir="rtl"] .painted::before { background: none; }
 }
 :root[data-theme="dark"] .painted::after { background: var(--bg); }
-.painted > .art-head-systems { object-position: 62% 78%; }
+.painted > .art-head-systems { object-position: 100% 45%; }
+@media (max-width: 900px) { .painted > .art-head-systems { height: 14rem; } } /* four people side by side */
+.painted > .art-head-lost { object-position: 62% 78%; }
 .lost { list-style: none; margin: 0; padding: 2.5rem 0 5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem 2.5rem; }
 .lost li { border-block-start: 2px solid var(--accent); padding-block-start: 0.8rem; }
 .doc-layout { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); padding-block: 2.5rem 5rem; align-items: start; }
