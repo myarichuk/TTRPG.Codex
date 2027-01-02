@@ -335,7 +335,7 @@ html[lang="he"] .stat-block .kind { font-style: normal; }
   .painted { padding-block: 1.75rem 15.5rem; }
   .painted > .art { inset: auto 0 1.5rem; height: 17rem; mask-image: linear-gradient(transparent 5%, #000 35%); }
   .painted > .art-head-install { object-position: 45% 50%; }
-  .painted > .art-head-make-a-system { object-position: 82% 50%; }
+  .painted > .art-head-make-a-system { object-position: 86% 50%; }
   .painted::before, [dir="rtl"] .painted::before { background: none; }
 }
 :root[data-theme="dark"] .painted::after { background: var(--bg); }
