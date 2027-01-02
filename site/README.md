@@ -120,7 +120,7 @@ The home page has eight places for a painting: `harbour`, `fight`, `aria`, `wrai
 The long pages have one each, for the band at the top: `head-install`, `head-systems`, `head-guide` and `head-make-a-system`,
 and room for `head-whats-new` and `head-privacy`, which have no picture yet
 (wide, about 2.6:1, with the subject right of the middle, because the title is on the left).
-A place with no picture is left out of the page, so they can arrive one at a time. The page for a wrong address (`404.html`) borrows `head-systems`.
+A place with no picture is left out of the page, so they can arrive one at a time. The page for a wrong address (`404.html`) has `head-lost`.
 
 ```sh
 python3 site/tools/optimize-art.py aria ~/Downloads/aria.png   # resizes, writes two WebP sizes and art/manifest.json

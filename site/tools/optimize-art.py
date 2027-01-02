@@ -4,7 +4,7 @@
     python3 site/tools/optimize-art.py <name> <picture>
 
 <name> is one of the slots in homePage (build.mjs): harbour, fight, aria, wraith, desk, bell-ringer, party, morning, and
-head-<page> for the band at the top of a long page. A slot with no
+head-<page> for the band at the top of a long page (head-lost is the page for a wrong address). A slot with no
 picture is left out of the page. Transparency is kept. Writes <name>.webp and <name>-small.webp (half the width, for phones).
 """
 import json
@@ -13,7 +13,8 @@ from pathlib import Path
 from PIL import Image
 
 WIDTHS = {"harbour": 2240, "morning": 1920, "desk": 1400, "party": 1200, "fight": 1920, "aria": 860, "wraith": 860, "bell-ringer": 920,
-          "head-install": 1920, "head-systems": 1920, "head-guide": 1640, "head-make-a-system": 1920}
+          "head-install": 1920, "head-systems": 1920, "head-guide": 1640, "head-make-a-system": 1920,
+          "head-whats-new": 1920, "head-privacy": 1920, "head-lost": 1920}
 
 name, source = sys.argv[1], Path(sys.argv[2])
 if name not in WIDTHS:
